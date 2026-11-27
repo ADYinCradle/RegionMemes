@@ -1,6 +1,7 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
+    "particle": "#lean",
     "cord": "minecraft:block/stripped_oak_log",
     "lean": "minecraft:block/red_terracotta",
     "fat": "minecraft:block/white_terracotta",

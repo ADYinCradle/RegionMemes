@@ -1,6 +1,7 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
+    "particle": "#skin",
     "cord": "minecraft:block/stripped_oak_log",
     "skin": "minecraft:block/cyan_terracotta",
     "fin": "minecraft:block/gray_terracotta",

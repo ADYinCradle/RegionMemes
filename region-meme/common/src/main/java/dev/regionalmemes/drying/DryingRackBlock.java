@@ -32,8 +32,9 @@ public final class DryingRackBlock extends BaseEntityBlock {
     public static final EnumProperty<Load> LOAD = EnumProperty.create("load", Load.class);
     private static final TagKey<Item> FISH = inputTag("drying_fish");
     private static final TagKey<Item> MEAT = inputTag("drying_meat");
-    private static final VoxelShape SHAPE = Shapes.or(box(2, 0, 3, 4, 2, 13), box(12, 0, 3, 14, 2, 13),
+    private static final VoxelShape FRAME = Shapes.or(box(2, 0, 3, 4, 2, 13), box(12, 0, 3, 14, 2, 13),
             box(2, 2, 7, 4, 13, 9), box(12, 2, 7, 14, 13, 9), box(1, 13, 6, 15, 15, 10));
+    private static final VoxelShape OUTLINE = Shapes.or(FRAME, box(4, 2, 7, 12, 13, 9));
 
     public enum Load implements StringRepresentable {
         EMPTY("empty"), FISH("fish"), MEAT("meat"), STINKY_FISH("stinky_fish"), CURED_MEAT("cured_meat");
@@ -67,7 +68,12 @@ public final class DryingRackBlock extends BaseEntityBlock {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPE;
+        return OUTLINE;
+    }
+
+    @Override
+    protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return FRAME;
     }
 
     @Override

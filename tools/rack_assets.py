@@ -42,7 +42,7 @@ def main():
         ([12.25, 12.75, 5.75], [13.75, 15.25, 10.25], "binding"),
     ])
     cord = ([7.5, 11, 7.5], [8.5, 13, 8.5], "cord")
-    model("hanging_fish", {"cord": "minecraft:block/stripped_oak_log", "skin": "minecraft:block/cyan_terracotta",
+    model("hanging_fish", {"particle": "#skin", "cord": "minecraft:block/stripped_oak_log", "skin": "minecraft:block/cyan_terracotta",
                            "fin": "minecraft:block/gray_terracotta", "eye": "minecraft:block/black_concrete"}, [
         cord, ([5.5, 10.5, 7.5], [10.5, 11.5, 8.5], "fin"), ([7, 9, 7.5], [9, 10.5, 8.5], "skin"),
         ([6, 4, 7], [10, 9, 9], "skin"), ([6.5, 3, 7.25], [9.5, 4, 8.75], "skin"),
@@ -50,7 +50,7 @@ def main():
     ])
     model("hanging_stinky_fish", {"skin": "minecraft:block/green_terracotta", "fin": "minecraft:block/brown_terracotta"},
           parent="regional_memes:block/hanging_fish")
-    model("hanging_meat", {"cord": "minecraft:block/stripped_oak_log", "lean": "minecraft:block/red_terracotta",
+    model("hanging_meat", {"particle": "#lean", "cord": "minecraft:block/stripped_oak_log", "lean": "minecraft:block/red_terracotta",
                            "fat": "minecraft:block/white_terracotta", "rind": "minecraft:block/pink_terracotta"}, [
         cord, ([6, 9, 7], [10, 11, 9], "rind"), ([5, 5, 6.75], [10, 9, 9.25], "lean"),
         ([5, 4, 6.75], [10, 5, 9.25], "fat"), ([5, 3, 7], [9, 4, 9], "lean"),
