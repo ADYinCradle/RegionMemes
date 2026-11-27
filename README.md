@@ -4,9 +4,9 @@
 
 | 模组 | 内容 | 工程目录 |
 | --- | --- | --- |
-| RegionMeme | 知了猴和桌饺 | 仓库根目录 |
+| [RegionMeme](region-meme/) | 知了猴和桌饺 | `region-meme/` |
 | [Beatjap](beatjap/README.md) | 日军士兵和刷怪蛋 | `beatjap/` |
-| [BeatjapMusic](governance-records/README.md) | 播音唱片和可选的抗战背景音乐 | `governance-records/` |
+| [BeatjapMusic](beatjap-music/README.md) | 播音唱片和可选的抗战背景音乐 | `beatjap-music/` |
 
 ## 知了猴
 
@@ -25,9 +25,9 @@
 安装 JDK 25 后，在仓库根目录运行以下命令。首次构建需要联网下载依赖。macOS 和 Linux 将 `./gradlew.bat` 换成 `sh ./gradlew`。
 
 ```powershell
-./gradlew.bat build
+./gradlew.bat -p region-meme build
 ./gradlew.bat -p beatjap build
-./gradlew.bat -p governance-records build
+./gradlew.bat -p beatjap-music build
 ```
 
 把三个工程各自在 `build/libs/` 生成的 JAR 放入同一个 NeoForge 实例的 `mods` 目录。联机时，客户端和服务端安装相同版本。升级此前的组合版本时，用新 JAR 替换旧的 `regional_memes` 和 `governance_records` JAR。
@@ -38,7 +38,7 @@
 
 ## 许可
 
-项目原创代码采用 [MIT 许可证](LICENSE)。BeatjapMusic 的第三方录音和曲谱另有来源和使用条款，详见[播音来源](governance-records/src/main/generated/AUDIO-SOURCES.md)和[背景音乐来源](governance-records/src/main/resources/BGM-SOURCES.md)。
+项目原创代码采用 [MIT 许可证](LICENSE)。BeatjapMusic 的第三方录音和曲谱另有来源和使用条款，详见[播音来源](beatjap-music/src/main/generated/AUDIO-SOURCES.md)和[背景音乐来源](beatjap-music/src/main/resources/BGM-SOURCES.md)。
 
 ## 后续开发
 

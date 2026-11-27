@@ -54,5 +54,5 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 tasks.named('jar', Jar) {
-    from('LICENSE') { into 'META-INF' }
+    from('../LICENSE') { into 'META-INF' }
 }

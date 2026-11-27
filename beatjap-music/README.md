@@ -23,17 +23,17 @@
 
 ## 构建
 
-从上级项目目录运行以下命令，需要 JDK 25。Windows 用 `.\gradlew.bat -p governance-records build`。macOS 和 Linux 用 `sh ./gradlew -p governance-records build`。
+从上级项目目录运行以下命令，需要 JDK 25。Windows 用 `.\gradlew.bat -p beatjap-music build`。macOS 和 Linux 用 `sh ./gradlew -p beatjap-music build`。
 
 音频和物品资源位于 `src/main/generated`。如需重新生成，从上级目录运行以下命令，需要 Python 3.10 及以上版本和带 libvorbis 的 FFmpeg。
 
 ```text
-python governance-records/tools/build_disc_assets.py governance-records/tools/selected_tracks.json
+python beatjap-music/tools/build_disc_assets.py beatjap-music/tools/selected_tracks.json
 ```
 
 `tools/catalog.json` 保存官方第一至第五卷目录。传入该目录可以生成全目录版本，包含 473 条录音，约 93 小时。生成会替换 `src/main/generated`，结束后重新构建模组。
 
-重新渲染背景音乐可从上级目录运行 `python governance-records/tools/build_bgm_assets.py`，需要同样的 Python 和 FFmpeg 环境。
+重新渲染背景音乐可从上级目录运行 `python beatjap-music/tools/build_bgm_assets.py`，需要同样的 Python 和 FFmpeg 环境。
 
 ## 播音来源
 
