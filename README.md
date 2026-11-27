@@ -32,6 +32,8 @@
 
 安装 JDK 25 后，在仓库根目录运行以下命令。首次构建需要联网下载依赖。macOS 和 Linux 将 `./gradlew.bat` 换成 `sh ./gradlew`。
 
+在 Windows 上，`.\dev.ps1 build` 会构建 RegionMeme 和 Beatjap，并用两个发布包运行 NeoForge 服务端玩法测试。`.\dev.ps1 clientTest` 会在独立的测试世界生成士兵、检查实际使用的渲染器，并验证熏干架各阶段的模型和食物图标。`node tools/content.mjs --write` 用游戏资源更新中文清单。
+
 ```powershell
 ./gradlew.bat -p region-meme build
 ./gradlew.bat -p beatjap build

@@ -1,0 +1,70 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.148'
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+def moduleProperties = { module ->
+    def values = new Properties()
+    file("../../${module}/gradle.properties").withInputStream { values.load(it) }
+    values
+}
+def distributions = ['region-meme': 'RegionMeme', 'beatjap': 'Beatjap'].collect { module, name ->
+    file("../../${module}/build/libs/${name}-${moduleProperties(module).mod_version}.jar")
+}
+dependencies { compileOnly files(distributions) }
+
+def testDir = layout.buildDirectory.dir('run')
+def stageMods = tasks.register('stageMods', Sync) {
+    from(distributions)
+    into(testDir.map { it.dir('mods') })
+    doFirst {
+        distributions.each { if (!it.isFile()) throw new GradleException("Build the release JAR first: " + it) }
+    }
+}
+
+neoForge {
+    version = moduleProperties('region-meme').neo_version
+    mods { regionmemes_checks { sourceSet sourceSets.main } }
+    runs {
+        gameTestServer {
+            type = 'gameTestServer'
+            gameDirectory = testDir
+            programArguments.addAll '--tests', 'regionmemes_checks:*',
+                    '--report', layout.buildDirectory.file('gametest.xml').get().asFile.absolutePath
+        }
+        clientCheck {
+            client()
+            gameDirectory = testDir
+            systemProperty 'regionmemes.checkReport', layout.buildDirectory.file('client-check.txt').get().asFile.absolutePath
+        }
+    }
+}
+
+tasks.named('downloadAssets') {
+    javaExecutable = javaToolchains.launcherFor(java.toolchain).map { it.executablePath.asFile.absolutePath }
+}
+tasks.named('runGameTestServer') {
+    dependsOn stageMods
+    def report = layout.buildDirectory.file('gametest.xml')
+    doFirst { java.nio.file.Files.deleteIfExists(report.get().asFile.toPath()) }
+    doLast {
+        def suite = new groovy.xml.XmlSlurper().parse(report.get().asFile)
+        def passed = suite.depthFirst().findAll {
+            it.name() == 'testcase' && !it.children().any { child -> child.name() in ['failure','error','skipped'] }
+        }.collect { it.@name.text() }
+        ['rack_cycle', 'ingredients_and_drops', 'creative_and_recipe'].each {
+            if (!passed.contains('regionmemes_checks:' + it)) throw new GradleException("Missing successful test " + it)
+        }
+    }
+}
+tasks.named('runClientCheck') {
+    dependsOn stageMods
+    def report = layout.buildDirectory.file('client-check.txt')
+    doFirst { java.nio.file.Files.deleteIfExists(report.get().asFile.toPath()) }
+    doLast {
+        if (!report.get().asFile.isFile()) throw new GradleException('Client verification did not finish')
+    }
+}
