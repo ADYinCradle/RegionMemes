@@ -4,7 +4,7 @@ license="MIT"
 modId="${mod_id}"
 version="${mod_version}"
 displayName="RegionMeme"
-description="破坏橡树树叶找知了猴，或把不同食材包进桌饺。"
+description="从橡树上找知了猴，把食材包成桌饺，或在熏干架上制作东北臭鱼和湖南腊肉。"
 
 [[dependencies.${mod_id}]]
 modId="neoforge"

@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:fishes",
+    "#c:foods/raw_fish",
+    "#c:foods/cooked_fish"
+  ]
+}

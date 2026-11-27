@@ -1,0 +1,7 @@
+{
+  "parent": "regional_memes:block/hanging_fish",
+  "textures": {
+    "skin": "minecraft:block/green_terracotta",
+    "fin": "minecraft:block/brown_terracotta"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "regional_memes:block/drying_rack"
+      }
+    },
+    {
+      "when": {
+        "load": "fish"
+      },
+      "apply": {
+        "model": "regional_memes:block/hanging_fish"
+      }
+    },
+    {
+      "when": {
+        "load": "meat"
+      },
+      "apply": {
+        "model": "regional_memes:block/hanging_meat"
+      }
+    },
+    {
+      "when": {
+        "load": "stinky_fish"
+      },
+      "apply": {
+        "model": "regional_memes:block/hanging_stinky_fish"
+      }
+    },
+    {
+      "when": {
+        "load": "cured_meat"
+      },
+      "apply": {
+        "model": "regional_memes:block/hanging_cured_meat"
+      }
+    }
+  ]
+}

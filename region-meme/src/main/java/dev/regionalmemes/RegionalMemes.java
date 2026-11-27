@@ -5,6 +5,8 @@ import com.mojang.serialization.JsonOps;
 import dev.regionalmemes.dumpling.TableDumplingBlock;
 import dev.regionalmemes.dumpling.TableDumplingBlockEntity;
 import dev.regionalmemes.dumpling.TableDumplingRecipe;
+import dev.regionalmemes.drying.DryingRackBlock;
+import dev.regionalmemes.drying.DryingRackBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
@@ -62,6 +64,16 @@ public final class RegionalMemes {
                     () -> new BlockEntityType<>(TableDumplingBlockEntity::new, TABLE_DUMPLING_BLOCK.get()));
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<TableDumplingRecipe>>
             TABLE_DUMPLING_RECIPE = RECIPE_SERIALIZERS.register("table_dumpling", () -> TableDumplingRecipe.SERIALIZER);
+    public static final DeferredItem<Item> STINKY_FISH = ITEMS.registerSimpleItem("stinky_fish",
+            properties -> properties.food(new FoodProperties.Builder().nutrition(5).saturationModifier(0.6F).build()));
+    public static final DeferredItem<Item> CURED_MEAT = ITEMS.registerSimpleItem("cured_meat",
+            properties -> properties.food(new FoodProperties.Builder().nutrition(7).saturationModifier(0.8F).build()));
+    public static final DeferredBlock<DryingRackBlock> DRYING_RACK = BLOCKS.registerBlock("drying_rack",
+            DryingRackBlock::new, properties -> properties.strength(2.0F).sound(SoundType.WOOD).noOcclusion());
+    public static final DeferredItem<BlockItem> DRYING_RACK_ITEM = ITEMS.registerSimpleBlockItem(DRYING_RACK);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DryingRackBlockEntity>>
+            DRYING_RACK_ENTITY = BLOCK_ENTITIES.register("drying_rack",
+                    () -> new BlockEntityType<>(DryingRackBlockEntity::new, DRYING_RACK.get()));
 
     public RegionalMemes(IEventBus modBus) {
         BLOCKS.register(modBus);
@@ -79,6 +91,11 @@ public final class RegionalMemes {
         }
         if (event.getTabKey().equals(CreativeModeTabs.FOOD_AND_DRINKS)) {
             event.accept(TABLE_DUMPLING_ITEM);
+            event.accept(STINKY_FISH);
+            event.accept(CURED_MEAT);
+        }
+        if (event.getTabKey().equals(CreativeModeTabs.FUNCTIONAL_BLOCKS)) {
+            event.accept(DRYING_RACK_ITEM);
         }
     }
 

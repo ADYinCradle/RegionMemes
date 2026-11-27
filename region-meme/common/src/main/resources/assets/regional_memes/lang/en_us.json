@@ -1,0 +1,9 @@
+{
+  "item.regional_memes.cicada_nymph": "Cicada Nymph",
+  "block.regional_memes.table_dumpling": "Table Dumplings",
+  "block.regional_memes.drying_rack": "Drying Rack",
+  "item.regional_memes.stinky_fish": "Northeastern Stinky Fish",
+  "item.regional_memes.cured_meat": "Cured Meat",
+  "message.regional_memes.drying_rack.drying": "Still drying…",
+  "tooltip.regional_memes.table_dumpling.filling": "Filling · %s"
+}

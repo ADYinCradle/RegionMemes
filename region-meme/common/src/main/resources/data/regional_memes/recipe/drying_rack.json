@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SCS",
+    "S S",
+    "P P"
+  ],
+  "key": {
+    "S": "minecraft:stick",
+    "C": "minecraft:string",
+    "P": "#minecraft:planks"
+  },
+  "result": {
+    "id": "regional_memes:drying_rack",
+    "count": 1
+  }
+}
