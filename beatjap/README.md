@@ -9,6 +9,6 @@
 | 构建 | `.\gradlew.bat -p beatjap build` | `sh ./gradlew -p beatjap build` |
 | 试玩 | `.\gradlew.bat -p beatjap runClient` | `sh ./gradlew -p beatjap runClient` |
 
-构建后将 `beatjap/build/libs/Beatjap-0.1.0.jar` 放进 NeoForge 实例的 `mods`。联机时，客户端和服务端都需要安装 Beatjap。
+构建后将 `beatjap/build/libs/Beatjap-0.1.1.jar` 放进 NeoForge 实例的 `mods`。联机时，客户端和服务端都需要安装 Beatjap。0.1.1 修复了士兵显示为史蒂夫的问题，新生成的士兵和存档中已有的士兵都会使用军装贴图。
 
 在创造物品栏的「刷怪蛋」分类获取刷怪蛋，或使用 `/summon beatjap:japanese_soldier`。从旧版「地域梗」升级时，把 Beatjap 和 RegionMeme 一起装入实例。Beatjap 为旧的士兵和刷怪蛋注册 ID 提供了别名。
