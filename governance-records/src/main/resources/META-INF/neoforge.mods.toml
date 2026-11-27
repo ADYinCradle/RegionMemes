@@ -1,0 +1,21 @@
+license="MIT (code). See AUDIO-SOURCES.md and BGM-SOURCES.md for audio credits and terms."
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="BeatjapMusic"
+description="在原版唱片机中播放共产党员网《习近平谈治国理政》有声书。另有可选抗战时期背景音乐。"
+
+[[dependencies.${mod_id}]]
+modId="neoforge"
+type="required"
+versionRange="[${neo_version},)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.${mod_id}]]
+modId="minecraft"
+type="required"
+versionRange="[${minecraft_version}]"
+ordering="NONE"
+side="BOTH"

@@ -1,0 +1,14 @@
+# Beatjap
+
+为 Minecraft Java 26.3 添加日军士兵和对应的刷怪蛋。需要 NeoForge 26.3.0.118 和 JDK 25。
+
+从整合包仓库根目录构建或启动开发客户端。
+
+| 操作 | Windows | macOS / Linux |
+| --- | --- | --- |
+| 构建 | `.\gradlew.bat -p beatjap build` | `sh ./gradlew -p beatjap build` |
+| 试玩 | `.\gradlew.bat -p beatjap runClient` | `sh ./gradlew -p beatjap runClient` |
+
+构建后将 `beatjap/build/libs/Beatjap-0.1.0.jar` 放进 NeoForge 实例的 `mods`。联机时，客户端和服务端都需要安装 Beatjap。
+
+在创造物品栏的「刷怪蛋」分类获取刷怪蛋，或使用 `/summon beatjap:japanese_soldier`。从旧版「地域梗」升级时，把 Beatjap 和 RegionMeme 一起装入实例。Beatjap 为旧的士兵和刷怪蛋注册 ID 提供了别名。

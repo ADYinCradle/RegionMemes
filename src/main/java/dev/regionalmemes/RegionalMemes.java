@@ -1,0 +1,113 @@
+package dev.regionalmemes;
+
+import com.google.gson.JsonParser;
+import com.mojang.serialization.JsonOps;
+import dev.regionalmemes.dumpling.TableDumplingBlock;
+import dev.regionalmemes.dumpling.TableDumplingBlockEntity;
+import dev.regionalmemes.dumpling.TableDumplingRecipe;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemContainerContents;
+import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.gamerules.GameRules;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+import net.neoforged.neoforge.event.level.BlockDropsEvent;
+import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+@Mod(RegionalMemes.MOD_ID)
+public final class RegionalMemes {
+    public static final String MOD_ID = "regional_memes";
+
+    private static final int CICADA_DROP_ROLL = 20;
+    private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MOD_ID);
+    private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(MOD_ID);
+    private static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
+            DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, MOD_ID);
+    private static final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZERS =
+            DeferredRegister.create(Registries.RECIPE_SERIALIZER, MOD_ID);
+
+    private static final DeferredItem<Item> CICADA_NYMPH = ITEMS.registerSimpleItem("cicada_nymph",
+            properties -> properties.component(DataComponents.FOOD,
+                    new FoodProperties.Builder().nutrition(2).saturationModifier(0.4F).build()));
+    public static final DeferredBlock<TableDumplingBlock> TABLE_DUMPLING_BLOCK = BLOCKS.registerBlock(
+            "table_dumpling", TableDumplingBlock::new,
+            properties -> properties.strength(0.5F).sound(SoundType.WOOL).noOcclusion());
+    // Decode the filling as a template while item components are still being bound.
+    public static final DeferredItem<BlockItem> TABLE_DUMPLING_ITEM = ITEMS.registerSimpleBlockItem(
+            TABLE_DUMPLING_BLOCK, properties -> properties.delayedComponent(DataComponents.CONTAINER, registries ->
+                    ItemContainerContents.CODEC.parse(registries.createSerializationContext(JsonOps.INSTANCE),
+                            JsonParser.parseString("[{\"slot\":0,\"item\":\"minecraft:bread\"}]")).getOrThrow()));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TableDumplingBlockEntity>>
+            TABLE_DUMPLING_BLOCK_ENTITY = BLOCK_ENTITIES.register("table_dumpling",
+                    () -> new BlockEntityType<>(TableDumplingBlockEntity::new, TABLE_DUMPLING_BLOCK.get()));
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<TableDumplingRecipe>>
+            TABLE_DUMPLING_RECIPE = RECIPE_SERIALIZERS.register("table_dumpling", () -> TableDumplingRecipe.SERIALIZER);
+
+    public RegionalMemes(IEventBus modBus) {
+        BLOCKS.register(modBus);
+        ITEMS.register(modBus);
+        BLOCK_ENTITIES.register(modBus);
+        RECIPE_SERIALIZERS.register(modBus);
+        modBus.addListener(RegionalMemes::addToCreativeTab);
+        NeoForge.EVENT_BUS.addListener(RegionalMemes::addCicadaDrop);
+        NeoForge.EVENT_BUS.addListener(RegionalMemes::showDumplingFilling);
+    }
+
+    private static void addToCreativeTab(BuildCreativeModeTabContentsEvent event) {
+        if (event.getTabKey().equals(CreativeModeTabs.INGREDIENTS)) {
+            event.accept(CICADA_NYMPH);
+        }
+        if (event.getTabKey().equals(CreativeModeTabs.FOOD_AND_DRINKS)) {
+            event.accept(TABLE_DUMPLING_ITEM);
+        }
+    }
+
+    private static void showDumplingFilling(ItemTooltipEvent event) {
+        ItemStack stack = event.getItemStack();
+        if (stack.is(TABLE_DUMPLING_ITEM.get())) {
+            ItemStack filling = stack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).copyOne();
+            if (!filling.isEmpty()) {
+                event.getToolTip().add(Component.translatable("tooltip.regional_memes.table_dumpling.filling", filling.getHoverName()));
+            }
+        }
+    }
+
+    private static void addCicadaDrop(BlockDropsEvent event) {
+        if (!event.getState().is(Blocks.OAK_LEAVES)
+                || !(event.getBreaker() instanceof ServerPlayer player)
+                || player.preventsBlockDrops()) {
+            return;
+        }
+
+        ServerLevel level = event.getLevel();
+        if (!level.getGameRules().get(GameRules.BLOCK_DROPS) || level.restoringBlockSnapshots
+                || level.getRandom().nextInt(CICADA_DROP_ROLL) != 0) {
+            return;
+        }
+
+        BlockPos pos = event.getPos();
+        ItemEntity drop = new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, CICADA_NYMPH.toStack());
+        drop.setDefaultPickUpDelay();
+        event.getDrops().add(drop);
+    }
+}

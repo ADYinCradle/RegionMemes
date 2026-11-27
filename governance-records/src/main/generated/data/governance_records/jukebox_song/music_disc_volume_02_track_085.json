@@ -1,0 +1,8 @@
+{
+  "sound_event": "governance_records:music_disc_volume_02_track_085",
+  "description": {
+    "translate": "jukebox_song.governance_records.music_disc_volume_02_track_085"
+  },
+  "length_in_seconds": 129.045,
+  "comparator_output": 2
+}

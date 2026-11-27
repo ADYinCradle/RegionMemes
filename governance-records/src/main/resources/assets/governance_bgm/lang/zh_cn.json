@@ -1,0 +1,10 @@
+{
+  "governance_bgm.bgm.nineteenth_route_army": "十九路军",
+  "governance_bgm.bgm.broadsword_march": "大刀进行曲",
+  "governance_bgm.bgm.defend_yellow_river": "保卫黄河",
+  "governance_bgm.bgm.new_fourth_army_eastward": "新四军东进曲",
+  "commands.governance_records.bgm.playing": "正在循环播放背景音乐《%s》",
+  "commands.governance_records.bgm.off": "抗战背景音乐已关闭",
+  "commands.governance_records.bgm.unknown_track": "未找到背景音乐“%s”",
+  "commands.governance_records.bgm.unavailable": "找不到《%s》的音频文件"
+}

@@ -1,0 +1,14 @@
+.gradle/
+.gradle-user-home/
+build/
+run/
+run-server/
+logs/
+.env
+__pycache__/
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/

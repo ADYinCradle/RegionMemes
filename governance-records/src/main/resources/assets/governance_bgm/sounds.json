@@ -1,0 +1,34 @@
+{
+  "bgm.nineteenth_route_army": {
+    "sounds": [
+      {
+        "name": "governance_bgm:bgm/nineteenth_route_army",
+        "stream": true
+      }
+    ]
+  },
+  "bgm.broadsword_march": {
+    "sounds": [
+      {
+        "name": "governance_bgm:bgm/broadsword_march",
+        "stream": true
+      }
+    ]
+  },
+  "bgm.defend_yellow_river": {
+    "sounds": [
+      {
+        "name": "governance_bgm:bgm/defend_yellow_river",
+        "stream": true
+      }
+    ]
+  },
+  "bgm.new_fourth_army_eastward": {
+    "sounds": [
+      {
+        "name": "governance_bgm:bgm/new_fourth_army_eastward",
+        "stream": true
+      }
+    ]
+  }
+}

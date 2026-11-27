@@ -1,0 +1,10 @@
+{
+  "governance_bgm.bgm.nineteenth_route_army": "The Nineteenth Route Army",
+  "governance_bgm.bgm.broadsword_march": "Broadsword March",
+  "governance_bgm.bgm.defend_yellow_river": "Defend the Yellow River",
+  "governance_bgm.bgm.new_fourth_army_eastward": "March East, New Fourth Army",
+  "commands.governance_records.bgm.playing": "Looping background music: %s",
+  "commands.governance_records.bgm.off": "Wartime background music is off",
+  "commands.governance_records.bgm.unknown_track": "Unknown background track: %s",
+  "commands.governance_records.bgm.unavailable": "Audio is unavailable for %s"
+}

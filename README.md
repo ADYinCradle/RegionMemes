@@ -1,0 +1,47 @@
+# RegionMemes 整合包
+
+适用于 Minecraft Java 26.3、NeoForge 26.3.0.118 和 Java 25。三个模组可独立构建和安装。
+
+| 模组 | 内容 | 工程目录 |
+| --- | --- | --- |
+| RegionMeme | 知了猴和桌饺 | 仓库根目录 |
+| [Beatjap](beatjap/README.md) | 日军士兵和刷怪蛋 | `beatjap/` |
+| [BeatjapMusic](governance-records/README.md) | 播音唱片和可选的抗战背景音乐 | `governance-records/` |
+
+## 知了猴
+
+- 生存或冒险模式的玩家每成功破坏一片橡树树叶，有 5% 的概率额外掉落 1 个知了猴。手打、剪刀、精准采集都适用，时运等级对这个概率没有影响。
+- 天然和手动放置的橡树树叶都适用。树叶自然腐烂、爆炸、创造模式拆除和关闭方块掉落规则时均不会掉落知了猴。原版树叶掉落照常结算。
+- 知了猴每组最多 64 个，可以用作桌饺馅料。它可以在创造物品栏的「原材料」分类中找到，物品 ID 为 `regional_memes:cicada_nymph`。
+
+## 桌饺
+
+- 在合成格里各放一份小麦到三个格子，再放一份食材到第四格，顺序任意。原版和其他模组带有食物属性的物品均可作为食材。请手动摆放这个动态配方。
+- 把饺子直接放在有支撑的方块顶面，右键一次吃完。桌饺会沿用馅料的饱食、饱和与原有效果。例如金苹果馅会提供金苹果的效果，河豚馅也会保留河豚的负面效果。
+- 鼠标悬停会显示馅料。合成出来的桌饺在放置、保存和打掉回收后都会保留馅料。物品 ID 为 `regional_memes:table_dumpling`，创造物品栏中的桌饺默认使用面包馅。
+
+## 构建和试玩
+
+安装 JDK 25 后，在仓库根目录运行以下命令。首次构建需要联网下载依赖。macOS 和 Linux 将 `./gradlew.bat` 换成 `sh ./gradlew`。
+
+```powershell
+./gradlew.bat build
+./gradlew.bat -p beatjap build
+./gradlew.bat -p governance-records build
+```
+
+把三个工程各自在 `build/libs/` 生成的 JAR 放入同一个 NeoForge 实例的 `mods` 目录。联机时，客户端和服务端安装相同版本。升级此前的组合版本时，用新 JAR 替换旧的 `regional_memes` 和 `governance_records` JAR。
+
+将对应命令里的 `build` 换成 `runClient` 可以启动该模组的开发客户端。
+
+用 `/give @s regional_memes:cicada_nymph` 检查物品渲染；用 `/give @s minecraft:oak_leaves 64` 拿到树叶并在生存模式下逐片打掉，观察随机掉落。也可在森林里直接试。
+
+## 许可
+
+项目原创代码采用 [MIT 许可证](LICENSE)。BeatjapMusic 的第三方录音和曲谱另有来源和使用条款，详见[播音来源](governance-records/src/main/generated/AUDIO-SOURCES.md)和[背景音乐来源](governance-records/src/main/resources/BGM-SOURCES.md)。
+
+## 后续开发
+
+1. 加入首次进世界的阵营选择界面。由服务端校验和保存选择，按玩家存档，在重进世界和死亡重生时恢复。
+2. 首批内容围绕山东、广东、河南、东北和日本。把阵营 ID、显示名和内容配置分开，后续可以补齐中国各省级行政区。东北可以作为一个入口，之后按需要展开为辽宁、吉林、黑龙江。
+3. 为各阵营逐步添加特色物品、配方和玩法。公用掉落与阵营专属效果使用独立的触发条件，便于单独调整和平衡。
