@@ -5,5 +5,8 @@
   "item.regional_memes.stinky_fish": "Northeastern Stinky Fish",
   "item.regional_memes.cured_meat": "Cured Meat",
   "message.regional_memes.drying_rack.drying": "Still drying…",
+  "itemGroup.regional_memes.shandong": "Shandong",
+  "itemGroup.regional_memes.northeast": "Northeast China",
+  "itemGroup.regional_memes.hunan": "Hunan",
   "tooltip.regional_memes.table_dumpling.filling": "Filling · %s"
 }

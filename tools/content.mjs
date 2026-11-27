@@ -10,10 +10,18 @@ const lang = json(assets + "/lang/zh_cn.json");
 const label = (id) => lang["item.regional_memes." + id] ?? lang["block.regional_memes." + id];
 const itemIds = readdirSync(new URL(assets + "/items/", root)).filter(f => f.endsWith(".json"))
     .map(f => f.slice(0, -5)).sort();
-const lines = ["# RegionMeme 内容清单", "", "| 物品 | 获取命令 |", "| --- | --- |"];
+const regionDir = data + "/tags/item/regions/";
+const regions = new Map(readdirSync(new URL(regionDir, root)).sort().map(file => {
+    const name = lang["itemGroup.regional_memes." + file.slice(0, -5)];
+    if (!name) throw new Error("分类缺少中文名称 " + file);
+    return [name, json(regionDir + file).values];
+}));
+const lines = ["# RegionMeme 内容清单", "", "| 物品 | 创造物品栏分类 | 获取命令 |", "| --- | --- | --- |"];
 for (const id of itemIds) {
     if (!label(id)) throw new Error("物品缺少中文名称 " + id);
-    lines.push(`| [${label(id)}](${assets}/items/${id}.json) | \`/give @s regional_memes:${id}\` |`);
+    const tabs = [...regions].filter(([, ids]) => ids.includes("regional_memes:" + id)).map(([name]) => name);
+    if (!tabs.length) throw new Error("未归类的物品 " + id);
+    lines.push(`| [${label(id)}](${assets}/items/${id}.json) | ${tabs.join("、")} | \`/give @s regional_memes:${id}\` |`);
 }
 const rackRecipe = data + "/recipe/drying_rack.json";
 const { pattern, key } = json(rackRecipe);

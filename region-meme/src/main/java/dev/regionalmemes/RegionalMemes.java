@@ -11,11 +11,14 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.tags.TagKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -43,6 +46,8 @@ public final class RegionalMemes {
     private static final int CICADA_DROP_ROLL = 20;
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MOD_ID);
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(MOD_ID);
+    private static final DeferredRegister<CreativeModeTab> REGION_TABS =
+            DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MOD_ID);
     private static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, MOD_ID);
     private static final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZERS =
@@ -76,6 +81,10 @@ public final class RegionalMemes {
                     () -> new BlockEntityType<>(DryingRackBlockEntity::new, DRYING_RACK.get()));
 
     public RegionalMemes(IEventBus modBus) {
+        registerRegion("shandong", CICADA_NYMPH);
+        registerRegion("northeast", STINKY_FISH);
+        registerRegion("hunan", CURED_MEAT);
+        REGION_TABS.register(modBus);
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
         BLOCK_ENTITIES.register(modBus);
@@ -83,6 +92,16 @@ public final class RegionalMemes {
         modBus.addListener(RegionalMemes::addToCreativeTab);
         NeoForge.EVENT_BUS.addListener(RegionalMemes::addCicadaDrop);
         NeoForge.EVENT_BUS.addListener(RegionalMemes::showDumplingFilling);
+    }
+
+    private static void registerRegion(String region, DeferredItem<?> icon) {
+        TagKey<Item> contents = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(MOD_ID, "regions/" + region));
+        REGION_TABS.register(region, () -> CreativeModeTab.builder()
+                .title(Component.translatable("itemGroup.regional_memes." + region))
+                .icon(icon::toStack)
+                .displayItems((parameters, output) -> parameters.holders().lookupOrThrow(Registries.ITEM)
+                        .get(contents).ifPresent(items -> items.forEach(item -> output.accept(item.value()))))
+                .build());
     }
 
     private static void addToCreativeTab(BuildCreativeModeTabContentsEvent event) {
