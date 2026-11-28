@@ -1,5 +1,6 @@
 package dev.regionmemes.checks;
 
+import dev.beatjap.Beatjap;
 import dev.regionalmemes.RegionalMemes;
 import dev.regionalmemes.drying.DryingRackBlock;
 import dev.regionalmemes.drying.DryingRackBlock.Load;
@@ -41,7 +42,32 @@ public final class ReleaseChecks {
         tests.register("rack_cycle", () -> ReleaseChecks::cycle);
         tests.register("ingredients_and_drops", () -> ReleaseChecks::ingredients);
         tests.register("creative_and_recipe", () -> ReleaseChecks::creativeAndRecipe);
+        tests.register("infantry_combat", () -> ReleaseChecks::infantryCombat);
         tests.register(bus);
+    }
+
+    private static void infantryCombat(GameTestHelper test) {
+        for (int x = 0; x <= 4; x++) {
+            test.setBlock(new BlockPos(x, 0, 0), Blocks.STONE);
+        }
+        var infantry = test.spawn(Beatjap.JAPANESE_SOLDIER.get(), new BlockPos(0, 1, 0));
+        var villager = test.spawnWithNoFreeWill(EntityTypes.VILLAGER, new BlockPos(3, 1, 0));
+        var attacker = test.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(4, 1, 0));
+        float startingHealth = villager.getHealth();
+
+        test.startSequence()
+                .thenWaitUntil(() -> {
+                    test.assertTrue(infantry.getTarget() == villager, "Infantry did not target a villager");
+                    test.assertTrue(villager.getHealth() == startingHealth - 3.0F, "Infantry did not land its melee attack");
+                })
+                .thenExecute(() -> {
+                    var level = test.getLevel();
+                    test.assertTrue(infantry.hurtServer(level, level.damageSources().mobAttack(attacker), 1.0F),
+                            "Infantry did not take damage from the attacker");
+                })
+                .thenWaitUntil(() -> test.assertTrue(infantry.getTarget() == attacker,
+                        "Infantry did not prioritize retaliation over its previous target"))
+                .thenSucceed();
     }
 
     private static void use(GameTestHelper test, Player player, BlockPos pos) {

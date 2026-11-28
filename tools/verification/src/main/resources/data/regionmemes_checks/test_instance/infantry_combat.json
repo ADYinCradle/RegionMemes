@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "structure": "minecraft:empty",
+  "function": "regionmemes_checks:infantry_combat",
+  "max_ticks": 120
+}
