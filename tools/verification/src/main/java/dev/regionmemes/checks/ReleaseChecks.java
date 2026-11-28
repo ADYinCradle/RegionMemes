@@ -16,6 +16,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
@@ -43,22 +44,28 @@ public final class ReleaseChecks {
         tests.register("ingredients_and_drops", () -> ReleaseChecks::ingredients);
         tests.register("creative_and_recipe", () -> ReleaseChecks::creativeAndRecipe);
         tests.register("infantry_combat", () -> ReleaseChecks::infantryCombat);
+        tests.register("gas_soldier_combat", () -> GasSoldierChecks::combat);
+        tests.register("gas_soldier_alerts", () -> GasSoldierChecks::alerts);
         tests.register(bus);
     }
 
     private static void infantryCombat(GameTestHelper test) {
         for (int x = 0; x <= 4; x++) {
-            test.setBlock(new BlockPos(x, 0, 0), Blocks.STONE);
+            for (int z = 0; z <= 2; z++) {
+                test.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
+            }
         }
-        var infantry = test.spawn(Beatjap.JAPANESE_SOLDIER.get(), new BlockPos(0, 1, 0));
-        var villager = test.spawnWithNoFreeWill(EntityTypes.VILLAGER, new BlockPos(3, 1, 0));
-        var attacker = test.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(4, 1, 0));
+        var infantry = test.spawn(Beatjap.JAPANESE_SOLDIER.get(), new BlockPos(1, 1, 1));
+        var villager = test.spawnWithNoFreeWill(EntityTypes.VILLAGER, new BlockPos(3, 1, 1));
+        var attacker = test.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(4, 1, 1));
         float startingHealth = villager.getHealth();
+        test.assertTrue(infantry.getAttributeValue(Attributes.ATTACK_DAMAGE) == 3.0, "Infantry attack damage is incorrect");
 
         test.startSequence()
                 .thenWaitUntil(() -> {
                     test.assertTrue(infantry.getTarget() == villager, "Infantry did not target a villager");
-                    test.assertTrue(villager.getHealth() == startingHealth - 3.0F, "Infantry did not land its melee attack");
+                    test.assertTrue(villager.getHealth() < startingHealth && villager.getLastHurtByMob() == infantry,
+                            "Infantry did not land its melee attack");
                 })
                 .thenExecute(() -> {
                     var level = test.getLevel();
@@ -67,6 +74,11 @@ public final class ReleaseChecks {
                 })
                 .thenWaitUntil(() -> test.assertTrue(infantry.getTarget() == attacker,
                         "Infantry did not prioritize retaliation over its previous target"))
+                .thenExecute(() -> {
+                    infantry.discard();
+                    villager.discard();
+                    attacker.discard();
+                })
                 .thenSucceed();
     }
 

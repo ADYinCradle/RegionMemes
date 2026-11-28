@@ -21,12 +21,25 @@ public final class JapaneseSoldierRenderer extends HumanoidMobRenderer<JapaneseS
     private static final float PLAYER_MODEL_SCALE = 0.9375F;
 
     public JapaneseSoldierRenderer(EntityRendererProvider.Context context) {
+        this(context, false);
+    }
+
+    private JapaneseSoldierRenderer(EntityRendererProvider.Context context, boolean gasMask) {
         super(context, new HumanoidModel<>(context.bakeLayer(ModelLayers.PLAYER)), 0.5F);
+        if (gasMask) {
+            this.addLayer(new GasMaskLayer(this, context.bakeLayer(GasMaskLayer.MODEL_LAYER)));
+        }
     }
 
     @SubscribeEvent
     public static void register(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(Beatjap.JAPANESE_SOLDIER.get(), JapaneseSoldierRenderer::new);
+        event.registerEntityRenderer(Beatjap.JAPANESE_GAS_SOLDIER.get(), context -> new JapaneseSoldierRenderer(context, true));
+    }
+
+    @SubscribeEvent
+    public static void registerLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
+        event.registerLayerDefinition(GasMaskLayer.MODEL_LAYER, GasMaskLayer::createLayer);
     }
 
     @Override

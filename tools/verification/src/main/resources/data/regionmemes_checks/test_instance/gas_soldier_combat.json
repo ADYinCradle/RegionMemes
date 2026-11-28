@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:function",
+  "environment": "regionmemes_checks:gas_soldier",
+  "structure": "minecraft:empty",
+  "function": "regionmemes_checks:gas_soldier_combat",
+  "setup_ticks": 30,
+  "max_ticks": 180
+}
