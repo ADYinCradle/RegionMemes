@@ -1,0 +1,63 @@
+{
+  "people": [
+    {
+      "key": "adyincradle",
+      "display": "ADYinCradle",
+      "kind": "human",
+      "github": "ADYinCradle",
+      "emails": [
+        "293912932+ADYinCradle@users.noreply.github.com"
+      ],
+      "names": [
+        "ADYinCradle"
+      ]
+    },
+    {
+      "key": "selenium211",
+      "display": "selenium211",
+      "kind": "human",
+      "github": null,
+      "emails": [],
+      "names": [
+        "selenium211"
+      ]
+    },
+    {
+      "key": "phungvanganh4",
+      "display": "phungvanganh4-jpg",
+      "kind": "human",
+      "github": "phungvanganh4-jpg",
+      "emails": [],
+      "names": [
+        "phungvanganh4-jpg"
+      ]
+    }
+  ],
+  "regions": {
+    "shandong": {
+      "name": "山东",
+      "color": "#d19a66"
+    },
+    "guangdong": {
+      "name": "广东",
+      "color": "#56b6c2"
+    },
+    "henan": {
+      "name": "河南",
+      "color": "#e5c07b"
+    },
+    "northeast": {
+      "name": "东北",
+      "color": "#61afef"
+    },
+    "hunan": {
+      "name": "湖南",
+      "color": "#e06c75"
+    },
+    "japan": {
+      "name": "日本",
+      "color": "#c678dd"
+    }
+  },
+  "agentOwners": {}
+}
