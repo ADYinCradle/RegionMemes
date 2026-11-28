@@ -1,12 +1,13 @@
 # RegionMemes 整合包
 
-适用于 Minecraft Java 26.3、NeoForge 26.3.0.118 和 Java 25。三个模组可独立构建和安装。
+适用于 Minecraft Java 26.3、NeoForge 26.3.0.118 和 Java 25。四个模组可独立构建和安装。
 
 | 模组 | 内容 | 工程目录 |
 | --- | --- | --- |
 | [RegionMeme](region-meme/) | 知了猴、桌饺、熏干架、东北臭鱼和腊肉 | `region-meme/` |
 | [Beatjap](beatjap/README.md) | 日军士兵和刷怪蛋 | `beatjap/` |
 | [BeatjapMusic](beatjap-music/README.md) | 播音唱片和可选的抗战背景音乐 | `beatjap-music/` |
+| [BeatjapGun](beatjapgun/README.md) | 中日两方的枪身毛坯、五种配件和加工工坊 | `beatjapgun/` |
 
 ## 知了猴
 
@@ -38,9 +39,10 @@
 ./gradlew.bat -p region-meme build
 ./gradlew.bat -p beatjap build
 ./gradlew.bat -p beatjap-music build
+./gradlew.bat -p beatjapgun build
 ```
 
-把三个工程各自在 `build/libs/` 生成的 JAR 放入同一个 NeoForge 实例的 `mods` 目录。联机时，客户端和服务端安装相同版本。升级此前的组合版本时，用新 JAR 替换旧的 `regional_memes` 和 `governance_records` JAR。
+把四个工程各自在 `build/libs/` 生成的 JAR 放入同一个 NeoForge 实例的 `mods` 目录。联机时，客户端和服务端安装相同版本。升级此前的组合版本时，用新 JAR 替换旧的 `regional_memes` 和 `governance_records` JAR。
 
 将对应命令里的 `build` 换成 `runClient` 可以启动该模组的开发客户端。
 

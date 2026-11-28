@@ -1,0 +1,48 @@
+name: release
+
+on:
+  push:
+    tags:
+      - "modpack-*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Make gradlew executable
+        run: chmod +x gradlew
+      - name: Build region-meme
+        run: ./gradlew -p region-meme build --no-daemon
+      - name: Build beatjap
+        run: ./gradlew -p beatjap build --no-daemon
+      - name: Build beatjap-music
+        run: ./gradlew -p beatjap-music build --no-daemon
+      - name: Build beatjapgun
+        run: ./gradlew -p beatjapgun build --no-daemon
+      - name: Collect main jars
+        run: |
+          mkdir -p dist
+          for f in */build/libs/*.jar; do
+            case "$f" in
+              *-sources.jar|*-javadoc.jar) ;;
+              *) cp "$f" dist/ ;;
+            esac
+          done
+          ls -l dist
+      - name: Publish release
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
+        with:
+          name: ${{ github.ref_name }}
+          generate_release_notes: true
+          files: dist/*.jar
+          fail_on_unmatched_files: true
