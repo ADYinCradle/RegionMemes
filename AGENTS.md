@@ -35,7 +35,8 @@ git config devconsole.owner <你的GitHub账号>
 - 任务的实时状态（认领、提交、驳回、确认完成）记在 GitHub Issue 上，由人在开发控制台里操作。
 - 你（agent）**不得**把任何任务标记为 `done`，**不得**关闭、评论或修改 Issue。任务做完后，由任意一位人类成员在控制台里确认完成。
 - `roadmap.json` 是计划清单。需要改它时（新增任务、补描述），保持“一个任务一行”的格式，不要重排或格式化整个文件。
-- 任务可以带 `type`（feature / bug / optimize / texture / model / copy / audio / balance / infra）和 `priority`（P0 紧急阻塞、P1 高、P2 中、P3 低）。
+- 修改模块清单、任务计划、模块路径或团队名单（roadmap.json、.devconsole.json）时，用开发控制台的「提交计划修改」，它会自动开 PR 并在构建通过后自动合并。
+- 任务可以带 `type`（feature / bug / optimize / texture / model / copy / audio / balance / gameplay / infra）和 `priority`（P0 紧急阻塞、P1 高、P2 中、P3 低）。
 
 ## 禁止提交
 
