@@ -14,24 +14,63 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Detect changed files
+        id: changes
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BEFORE_SHA: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          code=true
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            files=$(git diff --name-only "$BASE_SHA" "$HEAD_SHA")
+          elif [ "$BEFORE_SHA" != "0000000000000000000000000000000000000000" ]; then
+            files=$(git diff --name-only "$BEFORE_SHA" "$HEAD_SHA" || echo "__unknown__")
+          else
+            files="__unknown__"
+          fi
+          if [ -n "$files" ]; then
+            code=false
+            while IFS= read -r f; do
+              case "$f" in
+                roadmap.json|.devconsole.json|*.md) ;;
+                *) code=true ;;
+              esac
+            done <<< "$files"
+          fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-java@v4
+        if: steps.changes.outputs.code == 'true'
         with:
           distribution: temurin
           java-version: "25"
       - uses: gradle/actions/setup-gradle@v4
+        if: steps.changes.outputs.code == 'true'
       - name: Make gradlew executable
+        if: steps.changes.outputs.code == 'true'
         run: chmod +x gradlew
       - name: Build region-meme
+        if: steps.changes.outputs.code == 'true'
         run: ./gradlew -p region-meme build --no-daemon
       - name: Build beatjap
+        if: steps.changes.outputs.code == 'true'
         run: ./gradlew -p beatjap build --no-daemon
       - name: Build beatjap-music
+        if: steps.changes.outputs.code == 'true'
         run: ./gradlew -p beatjap-music build --no-daemon
       - name: Build beatjapgun
+        if: steps.changes.outputs.code == 'true'
         run: ./gradlew -p beatjapgun build --no-daemon
       - name: Upload jars
+        if: steps.changes.outputs.code == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: mod-jars
           path: "*/build/libs/*.jar"
           if-no-files-found: error
+      - name: Skip notice
+        if: steps.changes.outputs.code == 'false'
+        run: echo "仅计划/文档改动，跳过模组构建"
