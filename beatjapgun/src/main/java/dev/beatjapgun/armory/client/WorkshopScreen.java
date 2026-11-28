@@ -14,9 +14,9 @@ import net.minecraft.world.inventory.Slot;
 public final class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> {
     private static final int WIDTH = 304, HEIGHT = 235;
     private static final Identifier CHEST = Identifier.withDefaultNamespace("textures/gui/container/generic_54.png");
-    private static final int PAPER = 0xff091d38, GRID = 0xff2e5276, GRID_MAJOR = 0xff416c97;
-    private static final int FRAME = 0xff477397, WELL = 0xff0b2340, INK = 0xffeff8ff, MUTED = 0xffb1d5ef;
-    private static final int MINT = 0xff62ff50, GOLD = 0xffffe84c, VANILLA_TEXT = 0xff404040;
+    private static final int PAPER = 0xff091a29, GRID = 0xff172d40, GRID_MAJOR = 0xff284153;
+    private static final int FRAME = 0xff41677b, WELL = 0xff0b2032, INK = 0xffe8f4f1, MUTED = 0xffb2d2dc;
+    private static final int MINT = 0xff83cb93, GOLD = 0xffe8d69e, VANILLA_TEXT = 0xff404040;
     private Button assemble;
 
     public WorkshopScreen(WorkshopMenu menu, Inventory inv, Component title) {
@@ -57,13 +57,10 @@ public final class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> 
         g.fill(7, 19, 297, 132, 0xff373737);
         g.fill(8, 20, 297, 132, 0xffffffff);
         g.fill(8, 20, 296, 131, PAPER);
-        g.pose().pushMatrix();
-        g.pose().scale(.5f, .5f);
         for (int x = 12; x < 296; x += 8)
-            g.fill(2*x, 40, 2*x+1, 262, (x-12)%32 == 0 ? GRID_MAJOR : GRID);
+            g.fill(x, 20, x+1, 131, (x-12)%32 == 0 ? GRID_MAJOR : GRID);
         for (int y = 25; y < 131; y += 8)
-            g.fill(16, 2*y, 592, 2*y+1, (y-25)%32 == 0 ? GRID_MAJOR : GRID);
-        g.pose().popMatrix();
+            g.fill(8, y, 296, y+1, (y-25)%32 == 0 ? GRID_MAJOR : GRID);
         g.fill(55, 23, 56, 128, FRAME);
         g.pose().popMatrix();
     }
@@ -95,10 +92,9 @@ public final class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> 
             centered(g, label("refit_hint"), 176, 82, MUTED);
         } else {
             for (var socket : body.sockets) drawLeader(g, body, socket);
-            String variant = body.id();
-            if (menu.fitting(Socket.OPTIC) == WorkshopModule.SCOPE) variant += "_optic";
-            if (menu.fitting(Socket.MAGAZINE) == WorkshopModule.EXTENDED_MAGAZINE) variant += "_extension";
-            g.blit(Armory.id("textures/gui/workshop/" + variant + ".png"), 81, 47, 273, 105, 0, 1, 0, 1);
+            WorkshopDrawing.draw(g, body, menu.fitting(Socket.OPTIC) == WorkshopModule.SCOPE,
+                    menu.fitting(Socket.MAGAZINE) == WorkshopModule.EXTENDED_MAGAZINE,
+                    81, 47, 192, 58);
             for (var socket : body.sockets) {
                 var slot = menu.getSlot(WorkshopMenu.slotFor(socket));
                 socketFrame(g, slot, false);
@@ -132,35 +128,41 @@ public final class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> 
 
     private void drawLeader(GuiGraphicsExtractor g, WeaponBody body, Socket kind) {
         var s = menu.getSlot(WorkshopMenu.slotFor(kind));
-        boolean left = s.x < 150, top = s.y < 70;
-        int startX = s.x+8, startY = top ? s.y+19 : s.y-3;
-        boolean fitted = s.hasItem();
+        boolean top = s.y < 70, fitted = s.hasItem();
+        int x = s.x+8, y = top ? s.y+18 : s.y-2;
         int endX = switch (kind) {
-            case CHARM -> 105;
-            case MAGAZINE -> body == WeaponBody.C96 ? 165 : (fitted ? 174 : 181);
-            case OPTIC -> body == WeaponBody.TYPE_100 ? 169 : 160;
-            case AMMUNITION -> body == WeaponBody.C96 ? 223 : 244;
+            case CHARM -> 103;
+            case MAGAZINE -> body == WeaponBody.C96 ? 164 : (fitted ? 174 : 180);
+            case OPTIC -> body == WeaponBody.TYPE_100 ? 169 : 159;
+            case AMMUNITION -> body == WeaponBody.C96 ? 218 : (body == WeaponBody.BAYI_CARBINE ? 223 : 247);
         };
         int endY = switch (kind) {
-            case CHARM -> 77;
-            case MAGAZINE -> fitted ? 92 : 84;
-            case OPTIC -> fitted ? 53 : 63;
-            case AMMUNITION -> body == WeaponBody.C96 ? 61 : 71;
+            case CHARM -> 74;
+            case MAGAZINE -> fitted ? 89 : 82;
+            case OPTIC -> fitted ? 57 : 65;
+            case AMMUNITION -> body == WeaponBody.C96 ? 62 : 71;
         };
-        int bendX = startX + (left ? 15 : -15), bendY = startY + (top ? 7 : -7);
-        int color = fitted ? 0xffe6cd69 : 0xff8ebceb;
-        dashed(g, startX, startY, bendX, bendY, color);
-        dashed(g, bendX, bendY, endX, endY, color);
-        g.outline(endX-2, endY-2, 5, 5, color);
+        int elbowY = switch (kind) {
+            case CHARM -> 58;
+            case OPTIC -> 52;
+            case MAGAZINE -> 99;
+            case AMMUNITION -> 94;
+        };
+        int color = fitted ? 0xff89a8ad : 0xff557889;
+        dashedAxis(g, x, y, x, elbowY, color);
+        dashedAxis(g, x, elbowY, endX, elbowY, color);
+        dashedAxis(g, endX, elbowY, endX, endY, color);
+        g.fill(endX, endY, endX+1, endY+1, color);
     }
 
-    private static void dashed(GuiGraphicsExtractor g, int x0, int y0, int x1, int y1, int color) {
-        int steps = Math.max(Math.abs(x1-x0), Math.abs(y1-y0));
-        for (int i=0; i<=steps; i++) {
-            if (i%7 >= 4) continue;
-            int x = x0 + Math.round((x1-x0)*i/(float)steps);
-            int y = y0 + Math.round((y1-y0)*i/(float)steps);
-            g.fill(x, y, x+1, y+1, color);
+    private static void dashedAxis(GuiGraphicsExtractor g, int x0, int y0, int x1, int y1, int color) {
+        boolean vertical = x0 == x1;
+        int low = vertical ? Math.min(y0,y1) : Math.min(x0,x1);
+        int high = vertical ? Math.max(y0,y1) : Math.max(x0,x1);
+        for (int p = low; p < high; p += 5) {
+            int end = Math.min(p+3, high);
+            if (vertical) g.fill(x0, p, x0+1, end, color);
+            else g.fill(p, y0, end, y0+1, color);
         }
     }
 

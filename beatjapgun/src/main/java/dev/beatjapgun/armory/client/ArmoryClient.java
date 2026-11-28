@@ -4,6 +4,7 @@ import dev.beatjapgun.BeatjapGun;
 import dev.beatjapgun.armory.*;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -17,6 +18,9 @@ public final class ArmoryClient {
 
     @SubscribeEvent public static void keys(RegisterKeyMappingsEvent e) { e.register(RELOAD); }
     @SubscribeEvent public static void menus(RegisterMenuScreensEvent e) { e.register(Armory.MENU.get(), WorkshopScreen::new); }
+    @SubscribeEvent public static void drawings(AddClientReloadListenersEvent e) {
+        e.addListener(Armory.id("workshop_drawings"), (ResourceManagerReloadListener)WorkshopDrawing::reload);
+    }
     @SubscribeEvent public static void tick(ClientTickEvent.Post e) {
         var client = Minecraft.getInstance();
         while (RELOAD.consumeClick()) {

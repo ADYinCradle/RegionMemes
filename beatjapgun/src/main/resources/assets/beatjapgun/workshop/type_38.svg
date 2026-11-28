@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 192" width="640" height="192" fill="none" stroke-width="3.3333" stroke-linecap="butt" stroke-linejoin="miter">
+  <title>三八式步枪 · 工坊侧视</title>
+  <g id="guide">
+    <path stroke="#72d0d3" opacity="0.29" d="M12 149 H629 M626 49 V160"/>
+  </g>
+  <g id="body">
+    <path stroke="#72d0d3" d="M16 100 Q17 96 22 96 L110 81 Q116 80 119 82 L124 90 Q127 93 134 92 L154 88 Q171 84 187 73 L199 67 L209 67 L212 72 L239 72 L242 70 H278 L285 72 H403 L410 74 L491 75 L505 76 L510 78 L508 82 L499 84 L434 84 L423 86 L331 88 L285 91 L255 92 L250 96 H213 L209 98 H171 Q154 99 136 106 L34 145 L22 148 Q19 148 19 144 Z"/>
+    <path stroke="#e7f5f2" d="M20 98 L23 143 L24 147 M199 69 L204 66 L220 65 M215 97 L245 96"/>
+    <path stroke="#72d0d3" d="M27 99 L48 95 M132 94 Q155 91 173 81 M292 86 L389 83"/>
+    <path stroke="#e7f5f2" d="M204 67 L211 61 L218 61 L220 58 H260 L265 60 H318 L321 62 H395 L402 64 H496 L502 66 H613 L619 65 L622 67 V73 L618 75 H506 L502 76 M227 65 H266 L273 64 H317 M324 67 L390 67 M515 70 H611"/>
+    <path stroke="#e7f5f2" d="M217 58 V68 H222 V58 M258 60 V66 M318 61 V70 H323 V62 M400 64 V83 H405 V65 M491 65 L493 83 H498 V66 M615 66 V74"/>
+    <path stroke="#e7f5f2" d="M332 60 L337 56 H348 L352 61 M573 66 L580 62 L584 54 H588 L591 65 M213 98 C212 107 217 114 226 113 Q237 113 242 105 L245 97 M222 98 Q221 104 227 107"/>
+    <path stroke="#72d0d3" d="M258 69 L272 72 L283 81 M281 81 Q282 77 286 78 Q291 80 289 83 Q286 86 282 84 Z M68 129 Q71 127 73 127 L73 129 L68 131 Z"/>
+    <path stroke="#e37275" d="M229 65 H250 V69 H229 M262 69 H272 M219 94 H237"/>
+    <path stroke="#ebcb81" d="M582 56 H588"/>
+    <path stroke="#83cb93" d="M480 79 H489"/>
+    <path stroke="#72d0d3" d="M31 105 L52 101 L83 96 M107 103 Q125 96 143 95"/>
+    <path stroke="#e7f5f2" d="M24 105 L27 129 M173 91 L184 84 L194 81 M292 76 H315"/>
+    <path stroke="#ebcb81" d="M52 119 Q52 114 58 113 Q65 112 66 117 Q66 122 60 124 Q53 125 52 119 Z M196 89 H204"/>
+    <path stroke="#83cb93" d="M120 102 L141 96 M409 78 H437 M492 74 L493 82"/>
+    <path stroke="#e37275" d="M254 75 H267 M391 68 H400 M217 95 H240"/>
+  </g>
+  <g id="optic" display="none">
+    <path stroke="#e7f5f2" d="M222 36 L227 33 H236 L239 35 H275 L284 31 H295 L299 33 V40 L295 43 H284 L276 40 H240 L236 42 H227 L222 40 Z M229 34 V41 M289 33 V41"/>
+    <path stroke="#72d0d3" d="M244 41 V52 H249 V41 M271 41 V52 H276 V41 M241 54 H280 L282 58 H238 Z"/>
+    <path stroke="#e37275" d="M295 34 V39"/>
+    <path stroke="#83cb93" d="M230 35 V40"/>
+    <path stroke="#ebcb81" d="M246 52 H257"/>
+  </g>
+</svg>

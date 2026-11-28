@@ -1,28 +1,21 @@
 package dev.beatjapgun.checks;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import com.mojang.blaze3d.platform.Lighting;
-import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.platform.NativeImage;
 import dev.beatjapgun.armory.*;
 import dev.beatjapgun.armory.client.WorkshopScreen;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.navigation.ScreenRectangle;
-import net.minecraft.client.gui.render.pip.PictureInPictureRenderer;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.item.MissingItemModel;
 import net.minecraft.client.renderer.item.TrackingItemStackRenderState;
-import net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
@@ -41,16 +34,16 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.ComputeFovModifierEvent;
-import net.neoforged.neoforge.client.event.RegisterPictureInPictureRenderersEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
 @EventBusSubscriber(modid = "beatjapgun_checks", value = Dist.CLIENT)
 public final class ArmoryClientChecks {
-    private enum Stage { TITLE, WORLD, OPEN, PREVIEW, FIT, BENCH_PICTURE, TAKE, RETURN, LOAD, HOLD, HAND_PICTURE, GALLERY, SAVING }
+    private enum Stage { TITLE, WORLD, OPEN, PREVIEW, FIT, BENCH_PICTURE, SCALED, TAKE, RETURN, LOAD, HOLD, HAND_PICTURE, SAVING }
     private static Stage stage = Stage.TITLE;
     private static Path report;
     private static final List<WeaponBody> PREVIEWS = List.of(WeaponBody.C96, WeaponBody.BAYI_CARBINE, WeaponBody.TYPE_38);
-    private static int ticks, frames, preview;
+    private static int ticks, frames, preview, previousScale, testScale;
+    private static byte[] fittedPixels;
 
     private static void openWorkshop(Minecraft client) {
         var id = client.player.getUUID();
@@ -145,6 +138,18 @@ public final class ArmoryClientChecks {
                         menu.fitting(WorkshopModule.Socket.AMMUNITION)!=WorkshopModule.EMBER_RUNE || ++frames<8) return;
                 stage=Stage.SAVING;
                 picture(client,"armory-workshop.png",() -> {
+                    previousScale = client.options.guiScale().get();
+                    testScale = client.getWindow().getGuiScale() == 2 ? 3 : 2;
+                    client.options.guiScale().set(testScale);
+                    frames = 0;
+                    stage = Stage.SCALED;
+                });
+            }
+            case SCALED -> {
+                if (client.getWindow().getGuiScale()!=testScale || ++frames<6) return;
+                stage = Stage.SAVING;
+                picture(client,"armory-workshop-rescaled.png",() -> {
+                    client.options.guiScale().set(previousScale);
                     press((WorkshopScreen)client.gui.screen(),Component.translatable("armory.beatjapgun.assemble"));
                     stage=Stage.TAKE;
                 });
@@ -191,17 +196,8 @@ public final class ArmoryClientChecks {
                 if (++frames<8) return;
                 stage=Stage.SAVING;
                 picture(client,"armory-first-person.png",() -> {
-                    client.gui.setScreen(new CatalogPicture());
-                    frames=0;
-                    stage=Stage.GALLERY;
-                });
-            }
-            case GALLERY -> {
-                if (++frames<12) return;
-                stage=Stage.SAVING;
-                picture(client,"armory-catalog.png",() -> {
                     try {
-                        Files.writeString(report,"PASS: blank-driven workshop, all four socket layouts, four baked gun models, physical fitting slots, tooltip dates removed, scope zoom, reload key and sustained fire.\n");
+                        Files.writeString(report,"PASS: blank-driven workshop, four vector profiles, identical five-ink pixel grid at two GUI scales, all four socket layouts, four baked gun models, physical fitting slots, tooltip dates removed, scope zoom, reload key and sustained fire.\n");
                     } catch (Exception e) { throw new IllegalStateException(e); }
                     client.stop();
                 });
@@ -235,11 +231,8 @@ public final class ArmoryClientChecks {
             if (!lines.contains(Component.translatable("faction.beatjapgun."+body.faction).getString()) ||
                     lines.stream().anyMatch(line -> line.contains(Integer.toString(body.year))))
                 throw new AssertionError("Tooltip faction or unwanted date on " + body);
-            for (String optic : body.sockets.contains(WorkshopModule.Socket.OPTIC) ? List.of("", "_optic") : List.of(""))
-                for (String ext : body.sockets.contains(WorkshopModule.Socket.MAGAZINE) ? List.of("", "_extension") : List.of("")) {
-                    var texture = Armory.id("textures/gui/workshop/"+body.id()+optic+ext+".png");
-                    if (client.getResourceManager().getResource(texture).isEmpty()) throw new AssertionError("Missing drawing " + texture);
-                }
+            var drawing = Armory.id("workshop/"+body.id()+".svg");
+            if (client.getResourceManager().getResource(drawing).isEmpty()) throw new AssertionError("Missing vector " + drawing);
             if (client.getModelManager().getItemModel(id) instanceof MissingItemModel) throw new AssertionError("Missing "+id);
             for (var context:List.of(ItemDisplayContext.GUI,ItemDisplayContext.FIRST_PERSON_RIGHT_HAND,ItemDisplayContext.THIRD_PERSON_RIGHT_HAND)) {
                 var state=new TrackingItemStackRenderState();
@@ -252,66 +245,50 @@ public final class ArmoryClientChecks {
         }
     }
     private static void picture(Minecraft client,String name,Runnable next) {
+        var screen = client.gui.screen() instanceof WorkshopScreen w && w.getMenu().body()!=null ? w : null;
+        int scale = client.getWindow().getGuiScale();
+        int left = screen == null ? 0 : (screen.getLeftPos()+81)*scale;
+        int top = screen == null ? 0 : (screen.getTopPos()+47)*scale;
         Screenshot.takeScreenshot(client.gameRenderer.mainRenderTarget(), image -> {
-            try(image) { image.writeToFile(report.resolveSibling(name)); }
+            try(image) {
+                if (screen != null) verifyDrawing(image, left, top, scale, name);
+                image.writeToFile(report.resolveSibling(name));
+            }
             catch(Exception e) { throw new IllegalStateException(e); }
             client.execute(next);
         });
     }
 
-    // Render each actual baked model at the size of its card, bypassing the small inventory icon cache.
-    private record ModelPreview(TrackingItemStackRenderState item, int x0, int y0, int x1, int y1,
-                                float scale) implements PictureInPictureRenderState {
-        @Override public ScreenRectangle scissorArea() { return null; }
-        @Override public ScreenRectangle bounds() { return PictureInPictureRenderState.getBounds(x0, y0, x1, y1, null); }
-    }
-
-    @SubscribeEvent
-    public static void registerPreviews(RegisterPictureInPictureRenderersEvent event) {
-        event.register(ModelPreview.class, ModelPreviewRenderer::new);
-    }
-
-    private static final class ModelPreviewRenderer extends PictureInPictureRenderer<ModelPreview> {
-        @Override public Class<ModelPreview> getRenderStateClass() { return ModelPreview.class; }
-        @Override protected float getTranslateY(int height, int guiScale) { return height / 2.0F; }
-        @Override protected String getTextureLabel() { return "armory_catalog_model"; }
-        @Override protected void renderToTexture(ModelPreview preview, PoseStack pose, SubmitNodeCollector nodes) {
-            Minecraft.getInstance().gameRenderer.lighting().setupFor(Lighting.Entry.ITEMS_3D);
-            pose.scale(1, -1, -1);
-            var center = preview.item().getModelBoundingBox().getCenter();
-            pose.translate(-center.x, -center.y, 0);
-            preview.item().submit(pose, nodes, 15728880, OverlayTexture.NO_OVERLAY, 0);
+    private static void verifyDrawing(NativeImage pixels, int left, int top, int scale, String name) {
+        int[] counts = new int[6];
+        byte[] drawing = new byte[192*58];
+        for (int y = 0; y < 58; y++) {
+            for (int x = 0; x < 192; x++) {
+                int sx = left+x*scale, sy = top+y*scale;
+                int color = pixels.getPixel(sx,sy);
+                int ink = switch (color & 0xffffff) {
+                    case 0x72d0d3 -> 1;
+                    case 0xe7f5f2 -> 2;
+                    case 0xe37275 -> 3;
+                    case 0xebcb81 -> 4;
+                    case 0x83cb93 -> 5;
+                    default -> 0;
+                };
+                if (ink == 0) continue;
+                drawing[y*192+x] = (byte)ink;
+                counts[ink]++;
+                for (int dy=0; dy<scale; dy++) for (int dx=0; dx<scale; dx++) {
+                    if (pixels.getPixel(sx+dx,sy+dy) != color)
+                        throw new AssertionError("Partial Minecraft GUI pixel in " + name);
+                }
+            }
         }
-    }
-
-    private static final class CatalogPicture extends Screen {
-        CatalogPicture() { super(Component.literal("枪型一览")); }
-        @Override public boolean isPauseScreen() { return false; }
-        @Override public void extractRenderState(GuiGraphicsExtractor g,int mx,int my,float partial) {
-            int page=Math.min(width-16,530), left=(width-page)/2;
-            int header=29, gap=5, w=(page-gap)/2, h=(height-header-12-gap)/2;
-            g.fill(0,0,width,height,0xff202927);
-            g.text(font,"加工工坊  /  枪型一览",left+1,10,0xfff3e9cf,false);
-            String version="BEATJAPGUN  0.4.0";
-            g.text(font,version,left+page-font.width(version)-2,10,0xffb5c3af,false);
-            card(g,left,header,w,h,WeaponBody.C96,"中国","毛瑟 C96","2 槽");
-            card(g,left+w+gap,header,w,h,WeaponBody.TYPE_38,"日本","三八式步枪","1 槽");
-            card(g,left,header+h+gap,w,h,WeaponBody.BAYI_CARBINE,"中国","八一式马步枪","3 槽");
-            card(g,left+w+gap,header+h+gap,w,h,WeaponBody.TYPE_100,"日本","百式冲锋枪","4 槽");
-        }
-        private void card(GuiGraphicsExtractor g,int x,int y,int w,int h,WeaponBody body,String origin,String name,String slots) {
-            g.fill(x,y,x+w,y+h,0xffdbd6c5);
-            g.fill(x,y,x+w,y+2,body.faction.equals("china") ? 0xff708d76 : 0xffa27459);
-            g.text(font,origin,x+7,y+7,0xff48574d,false);
-            g.text(font,name,x+7,y+h-14,0xff29332e,false);
-            g.text(font,slots,x+w-font.width(slots)-7,y+h-14,0xff576357,false);
-            var item = new TrackingItemStackRenderState();
-            minecraft.getItemModelResolver().updateForLiving(item, new ItemStack(Armory.gun(body)),
-                    ItemDisplayContext.GUI, minecraft.player);
-            var bounds = item.getModelBoundingBox();
-            float scale = (float) Math.min((w - 24) / bounds.getXsize(), (h - 37) / bounds.getYsize());
-            if (body == WeaponBody.BAYI_CARBINE || body == WeaponBody.TYPE_100) scale *= .89F;
-            g.submitPictureInPictureRenderState(new ModelPreview(item, x + 4, y + 16, x + w - 4, y + h - 15, scale));
-        }
+        int highlights = counts[3]+counts[4]+counts[5];
+        if (counts[1]<100 || counts[2]<100 || counts[3]<4 || counts[4]<4 || counts[5]<4 ||
+                highlights*3>counts[1]+counts[2] || counts[1]+counts[2]+highlights>drawing.length/8)
+            throw new AssertionError("Expected an open outline with all five inks in " + name);
+        if (name.equals("armory-workshop.png")) fittedPixels = drawing;
+        if (name.equals("armory-workshop-rescaled.png") && !Arrays.equals(fittedPixels,drawing))
+            throw new AssertionError("Changing GUI scale changed the gun's logical pixels");
     }
 }
