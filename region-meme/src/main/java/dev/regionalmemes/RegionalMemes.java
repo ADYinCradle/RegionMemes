@@ -73,6 +73,7 @@ public final class RegionalMemes {
             properties -> properties.food(new FoodProperties.Builder().nutrition(5).saturationModifier(0.6F).build()));
     public static final DeferredItem<Item> CURED_MEAT = ITEMS.registerSimpleItem("cured_meat",
             properties -> properties.food(new FoodProperties.Builder().nutrition(7).saturationModifier(0.8F).build()));
+    private static final DeferredItem<Item> RAT = ITEMS.registerSimpleItem("rat");
     public static final DeferredBlock<DryingRackBlock> DRYING_RACK = BLOCKS.registerBlock("drying_rack",
             DryingRackBlock::new, properties -> properties.strength(2.0F).sound(SoundType.WOOD).noOcclusion());
     public static final DeferredItem<BlockItem> DRYING_RACK_ITEM = ITEMS.registerSimpleBlockItem(DRYING_RACK);
@@ -84,6 +85,7 @@ public final class RegionalMemes {
         registerRegion("shandong", CICADA_NYMPH);
         registerRegion("northeast", STINKY_FISH);
         registerRegion("hunan", CURED_MEAT);
+        registerRegion("guangdong", RAT);
         REGION_TABS.register(modBus);
         BLOCKS.register(modBus);
         ITEMS.register(modBus);

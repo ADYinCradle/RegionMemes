@@ -4,9 +4,11 @@
   "block.regional_memes.drying_rack": "Drying Rack",
   "item.regional_memes.stinky_fish": "Northeastern Stinky Fish",
   "item.regional_memes.cured_meat": "Cured Meat",
+  "item.regional_memes.rat": "Rat",
   "message.regional_memes.drying_rack.drying": "Still drying…",
   "itemGroup.regional_memes.shandong": "Shandong",
   "itemGroup.regional_memes.northeast": "Northeast China",
   "itemGroup.regional_memes.hunan": "Hunan",
+  "itemGroup.regional_memes.guangdong": "Guangdong",
   "tooltip.regional_memes.table_dumpling.filling": "Filling · %s"
 }

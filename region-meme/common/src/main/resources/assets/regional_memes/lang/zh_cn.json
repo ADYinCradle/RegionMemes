@@ -4,9 +4,11 @@
   "block.regional_memes.drying_rack": "熏干架",
   "item.regional_memes.stinky_fish": "东北臭鱼",
   "item.regional_memes.cured_meat": "腊肉",
+  "item.regional_memes.rat": "老鼠",
   "message.regional_memes.drying_rack.drying": "正在熏干……",
   "itemGroup.regional_memes.shandong": "山东",
   "itemGroup.regional_memes.northeast": "东北",
   "itemGroup.regional_memes.hunan": "湖南",
+  "itemGroup.regional_memes.guangdong": "广东",
   "tooltip.regional_memes.table_dumpling.filling": "馅料 %s"
 }

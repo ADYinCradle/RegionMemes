@@ -63,8 +63,8 @@
       "id": "region-tabs",
       "group": "region-meme",
       "name": "地域创造物品栏",
-      "regions": ["shandong", "northeast", "hunan"],
-      "description": "按山东、东北、湖南分类的创造模式标签页与中文清单",
+      "regions": ["shandong", "northeast", "hunan", "guangdong"],
+      "description": "按地区分类的创造模式标签页与中文清单",
       "paths": ["region-meme/**/tags/item/regions/**", "内容清单.md", "tools/content.mjs"],
       "tasks": [
         {"id": "tabs", "title": "三个地区标签页", "status": "done"},
