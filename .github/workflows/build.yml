@@ -1,0 +1,37 @@
+name: build
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Make gradlew executable
+        run: chmod +x gradlew
+      - name: Build region-meme
+        run: ./gradlew -p region-meme build --no-daemon
+      - name: Build beatjap
+        run: ./gradlew -p beatjap build --no-daemon
+      - name: Build beatjap-music
+        run: ./gradlew -p beatjap-music build --no-daemon
+      - name: Build beatjapgun
+        run: ./gradlew -p beatjapgun build --no-daemon
+      - name: Upload jars
+        uses: actions/upload-artifact@v4
+        with:
+          name: mod-jars
+          path: "*/build/libs/*.jar"
+          if-no-files-found: error

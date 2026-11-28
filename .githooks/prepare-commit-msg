@@ -1,0 +1,37 @@
+#!/bin/sh
+# 当提交作者是 AI agent 身份时，追加 "Owner: <登录名>" trailer，标明运行该 agent 的人。
+# 一次性启用：git config core.hooksPath .githooks && git config devconsole.owner <GitHub账号>
+# 任何内部问题都不阻塞提交（始终 exit 0）。
+
+msgfile=$1
+[ -n "$msgfile" ] && [ -f "$msgfile" ] || exit 0
+
+owner=$(git config --get devconsole.owner 2>/dev/null)
+owner=$(printf %s "$owner" | tr -d '\r\n')
+[ -n "$owner" ] || exit 0
+
+case "$2" in
+  merge|squash) exit 0 ;;
+esac
+
+ident=$(git var GIT_AUTHOR_IDENT 2>/dev/null) || exit 0
+email=${ident#*<}
+email=${email%%>*}
+[ -n "$email" ] || exit 0
+
+patterns=$(git config --get devconsole.agentEmails 2>/dev/null)
+[ -n "$patterns" ] || patterns='*@localhost noreply@anthropic.com'
+
+matched=0
+set -f
+for p in $patterns; do
+  case "$email" in
+    $p) matched=1; break ;;
+  esac
+done
+set +f
+
+[ "$matched" = 1 ] || exit 0
+
+git interpret-trailers --in-place --if-exists doNothing --trailer "Owner: $owner" "$msgfile" >/dev/null 2>&1
+exit 0
