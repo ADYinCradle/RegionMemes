@@ -178,6 +178,11 @@ public final class ReleaseChecks {
         checkTab(test, parameters, "shandong", List.of("cicada_nymph"));
         checkTab(test, parameters, "northeast", List.of("table_dumpling", "stinky_fish", "drying_rack"));
         checkTab(test, parameters, "hunan", List.of("cured_meat", "drying_rack"));
+        checkTab(test, parameters, "guangdong", List.of("rat"));
+        var rat = BuiltInRegistries.ITEM.getOptional(Identifier.fromNamespaceAndPath(RegionalMemes.MOD_ID, "rat")).orElseThrow();
+        var ratStack = new ItemStack(rat);
+        test.assertTrue(rat.getClass() == Item.class && !ratStack.has(DataComponents.FOOD) && !ratStack.has(DataComponents.CONSUMABLE),
+                "Guangdong rat should be a plain, non-consumable item");
         var stick = new ItemStack(Items.STICK);
         var grid = CraftingInput.of(3, 3, List.of(stick, new ItemStack(Items.STRING), stick, stick, ItemStack.EMPTY, stick,
                 new ItemStack(Blocks.OAK_PLANKS), ItemStack.EMPTY, new ItemStack(Blocks.BIRCH_PLANKS)));
