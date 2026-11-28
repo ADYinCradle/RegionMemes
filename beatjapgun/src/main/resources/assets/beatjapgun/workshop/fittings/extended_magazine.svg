@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12" fill="none" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter">
+  <title>扩充弹匣</title>
+  <path data-knockout="true" stroke="#72d0d3" d="M5 0 L11 2 L10 5 Q8 8 4 11 L0 9 L3 6 L5 3 Z"/>
+  <path stroke="#e7f5f2" d="M5 1 L10 3 M0 9 L4 11 M7 3 Q6 6 3 8"/>
+  <path stroke="#ebcb81" d="M5 10 L7 8"/>
+  <path stroke="#e37275" d="M7 2 L9 3"/>
+</svg>

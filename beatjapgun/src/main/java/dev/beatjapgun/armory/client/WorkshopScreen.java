@@ -9,6 +9,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
+import org.jspecify.annotations.Nullable;
 
 public final class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> {
     private static final int WIDTH = 304, HEIGHT = 235;
@@ -105,6 +107,18 @@ public final class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> 
             }
             WorkshopDrawing.draw(g, body, menu.fittings(), 81, 47, 192, 58);
         }
+    }
+
+    @Override protected void renderSlotContents(GuiGraphicsExtractor g, ItemStack stack, Slot slot, @Nullable String count) {
+        if (slot.index > 0 && slot.index < WorkshopMenu.INVENTORY_START) {
+            var part = Armory.moduleOf(stack);
+            if (part != null) {
+                WorkshopDrawing.drawSlot(g, part, slot.x, slot.y);
+                g.itemDecorations(font, stack, slot.x, slot.y, count);
+                return;
+            }
+        }
+        super.renderSlotContents(g, stack, slot, count);
     }
 
     private void centered(GuiGraphicsExtractor g, Component text, int x, int y, int color) {

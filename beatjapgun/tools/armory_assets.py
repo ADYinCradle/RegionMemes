@@ -19,70 +19,6 @@ TILES = {
     "blue": ("3a6877", "paper"), "glass": ("75b4aa", "glass"),
 }
 BODIES = ("c96", "bayi_carbine", "type_38", "type_100")
-# Each character is one Minecraft GUI pixel; rows are padded with transparency.
-FITTINGS = {
-    "buddy_portrait": (
-        "......rr......",
-        ".....r..r.....",
-        "......yy......",
-        ".yyyyyyyyyyyy.",
-        "ywwddddddddwry",
-        "ywdgggggggdwry",
-        "ywdgggrgggdwry",
-        "ywdddddddddwry",
-        "ywddwwywwddwry",
-        "ywdywdywdydwry",
-        "ywddywywyddwry",
-        "ywdddyyydddwry",
-        "ywdgggrgggdwry",
-        "ywdggryrggdwry",
-        ".yyyyyyyyyyyy.",
-        "..rr......rr..",
-    ),
-    "extended_magazine": (
-        "..yyyyyyyyy.",
-        "..ywgggggry.",
-        "...grbgbgr..",
-        "...grbgbgr..",
-        "...grbgbgr..",
-        "..ggrbggr...",
-        "..grbggr....",
-        ".ggrbggr....",
-        "yggrggr.....",
-        "yygggr......",
-        ".ryyy.......",
-        "..rr........",
-    ),
-    "scope": (
-        ".yyy.................ggg.",
-        "yrbby...yy..........gwbwg",
-        "yrbbyyyygryyyyyyyyyygwbbg",
-        "yrbbrbbbgrbbgbbbbbrrgwbbg",
-        "yrbbyyyygryyyyyyyyyygwbbg",
-        ".yyy..ggrr....ggrr...ggg.",
-        "......gr......gr.........",
-        ".....yyyy....yyyy........",
-    ),
-    "calibration_screw": (
-        "..gg.....gg..",
-        ".gwg....gyyg.",
-        "ggwgryrygyyyg",
-        ".gyyryrygrryg",
-        "..ggrgrgrryg.",
-        "....g...ggg..",
-    ),
-    "quick_release": (
-        "..yyy........",
-        ".yrwwyyyyyy..",
-        "yrbwrrrgggwy.",
-        "yrbwrrggbggy.",
-        ".yyrrggggrry.",
-        "..rgrr...rr..",
-        "..gggrr......",
-        "...ggg.......",
-    ),
-}
-INKS = {"r": "#fc4f52", "g": "#65e85e", "y": "#ffdd55", "b": "#3e91bb", "w": "#fff5d9", "d": "#263d50"}
 
 
 def put(path, data):
@@ -290,18 +226,103 @@ def bench():
     put(ROOT/"data/minecraft/tags/block/mineable/axe.json",{"replace":False,"values":["beatjapgun:workshop"]})
 
 
-def fitting_sprite(name):
-    rows = FITTINGS[name]
-    image = Image.new("RGBA", (max(map(len, rows)), len(rows)))
-    draw = ImageDraw.Draw(image)
-    for y, row in enumerate(rows):
-        for x, ink in enumerate(row):
-            if ink != ".":
-                draw.point((x, y), fill=INKS[ink])
-    path = ASSETS / f"textures/gui/fittings/{name}.png"
-    path.parent.mkdir(parents=True, exist_ok=True)
-    image.save(path)
-    return image
+def portrait_print():
+    # A faded paper print on the face of the little wood-backed frame.
+    rows = (
+        "pppppppppppppppt",
+        "pttttppppppttttp",
+        "pttttggggggttttp",
+        "pttgggghgggggttp",
+        "ptgghggkggghggtp",
+        "pttkkkkkkkkkkttp",
+        "pttthssssshttttp",
+        "ptthskssskshtttp",
+        "ptthssstssshtttp",
+        "pttthssksshttttp",
+        "ptttthssshtttttp",
+        "pttggghshgggtttp",
+        "ptgggkhthkgggttp",
+        "ptgggghkhgggggtp",
+        "pttttttttttttttp",
+        "tppppppppppppppt",
+    )
+    colors = {"p": "#e5d7bb", "t": "#cbb99b", "g": "#777566", "h": "#695545",
+              "k": "#453c35", "s": "#d7b996"}
+    image = Image.new("RGB", (16, 16))
+    image.putdata([tuple(bytes.fromhex(colors[c][1:])) for row in rows for c in row])
+    image.save(ASSETS / "textures/item/buddy_portrait.png")
+
+
+def fitting_models():
+    photo = box([3, 2, 7], [13, 13, 8.6], "umber")
+    photo["faces"]["south"] = {"uv": [0, 0, 16, 16], "texture": "#print"}
+    portrait = [photo, box([2.7, 1.6, 6.9], [13.3, 2.25, 8.9], "walnut"),
+                box([2.65, 2, 6.9], [3.15, 13, 8.9], "walnut"),
+                box([12.85, 2, 6.9], [13.35, 13, 8.9], "walnut"),
+                box([2.7, 12.8, 6.9], [13.3, 13.3, 8.9], "brass"),
+                box([6.6, 13.2, 7.35], [7.25, 15.0, 8.1], "brass"),
+                box([8.75, 13.2, 7.35], [9.4, 15.0, 8.1], "brass"),
+                box([6.65, 14.7, 7.35], [9.35, 15.3, 8.1], "brass")]
+
+    magazine = [box([6.4, 9.5, 6.3], [12.5, 14, 9.8], "blued"),
+                box([5.5, 6.5, 6.35], [12, 9.6, 9.75], "blued"),
+                box([4.3, 4.4, 6.4], [10.9, 6.6, 9.7], "blued"),
+                box([3.4, 2.3, 6.45], [9.7, 4.5, 9.65], "blued"),
+                box([6.25, 13.1, 6.1], [12.7, 14.25, 10], "steel"),
+                box([3.0, 1.8, 6.2], [9.9, 2.7, 9.95], "edge")]
+    for x in (7.3, 9.9):
+        magazine.extend([box([x, 9.3, 6.15], [x+.65, 12.6, 9.92], "inset"),
+                         box([x-.9, 6.8, 6.17], [x-.25, 9.3, 9.9], "inset"),
+                         box([x-1.9, 4.8, 6.23], [x-1.25, 6.8, 9.84], "inset")])
+
+    scope = [*rounded_strip(2.6, 13.4, 7.1, 9.6, 2.9, "blued"),
+             *rounded_strip(.6, 3.9, 6.25, 10.55, 4.65, "steel"),
+             *rounded_strip(12.25, 15.4, 6.6, 10.2, 4.15, "blued"),
+             strip(.45, .67, 6.95, 9.85, 3.35, "glass"),
+             strip(15.35, 15.6, 7.15, 9.65, 2.9, "glass"),
+             strip(6.1, 6.9, 5.7, 9.8, 3.0, "steel"), strip(10.0, 10.8, 5.7, 9.8, 3.0, "steel"),
+             strip(5.5, 11.3, 5.2, 5.9, 3.15, "black")]
+
+    screw = [*rounded_strip(1.35, 11.5, 6.5, 9.3, 3.0, "steel"),
+             *rounded_strip(11.1, 14.2, 4.7, 11.15, 6.3, "brass"),
+             strip(14.15, 14.32, 7.45, 8.25, 4.55, "umber")]
+    for z in (2.1, 4.35, 6.6, 8.85):
+        screw.extend(rounded_strip(z, z+.9, 5.95, 9.8, 3.95, "edge"))
+
+    buckle = [box([4.6, 1.7, 7.1], [10.7, 6.5, 8.6], "grip"),
+              box([3.2, 5.3, 6.5], [11.9, 6.75, 9.0], "blued"),
+              box([3.1, 6.6, 6.55], [4.5, 12.6, 8.95], "steel"),
+              box([10.5, 6.6, 6.55], [11.9, 12.6, 8.95], "steel"),
+              box([3.1, 12, 6.55], [11.9, 13.35, 8.95], "edge"),
+              box([4.6, 7.6, 8.9], [12.4, 9.1, 10.15], "brass",
+                  {"origin": [5.5, 8.35, 9], "axis": "z", "angle": 22.5}),
+              box([4.55, 7.5, 9.8], [6.45, 9.2, 10.6], "steel")]
+
+    # The same atlas and side lighting as the guns. Frame the small objects for a 16 px inventory cell.
+    return {
+        "buddy_portrait": (portrait, [-18, 15, -7], 1.02),
+        "extended_magazine": (magazine, [-16, 23, -8], 1.02),
+        "scope": (scope, [15, 59, -18], 1.0),
+        "calibration_screw": (screw, [19, 49, -27], 1.1),
+        "quick_release": (buckle, [-12, -22, -13], 1.06),
+    }
+
+
+def write_fitting(name, elements, angle, size):
+    textures = {"particle": "#atlas", "atlas": "beatjapgun:item/armory_materials"}
+    if name == "buddy_portrait":
+        textures["print"] = "beatjapgun:item/buddy_portrait"
+    display = {
+        "gui": transform(angle, [0, 0, 0], size),
+        "fixed": transform([0, 0, 0], [0, 0, 0], .82),
+        "ground": transform(angle, [0, 2, 0], .5),
+        "firstperson_righthand": transform([0, 18, -8], [1.3, .8, 0], .64),
+        "firstperson_lefthand": transform([0, -18, 8], [1.3, .8, 0], .64),
+        "thirdperson_righthand": transform([60, 0, 0], [0, 1, 1], .46),
+        "thirdperson_lefthand": transform([60, 0, 0], [0, 1, 1], .46),
+    }
+    put(ASSETS/f"models/item/{name}.json", {"textures": textures, "display": display, "elements": elements})
+    put(ASSETS/f"items/{name}.json", {"model": {"type": "minecraft:model", "model": "beatjapgun:item/"+name}})
 
 
 def sprite(name):
@@ -315,13 +336,6 @@ def sprite(name):
         d.line([(9,7),(10 if i==0 else 12,10 if i==0 else 8)],fill="#f4e5bd",width=2)
         d.line((3,11,5+i,11),fill="#e8ba6c")
         d.point((11,4),fill="#eee2c3")
-    elif name in FITTINGS:
-        icon = fitting_sprite(name)
-        if name == "scope":
-            icon = icon.rotate(32, resample=Image.Resampling.NEAREST, expand=True)
-        k = min(15/icon.width, 15/icon.height)
-        icon = icon.resize((round(icon.width*k), round(icon.height*k)), Image.Resampling.NEAREST)
-        image.alpha_composite(icon, ((16-icon.width)//2, (16-icon.height)//2))
     else:
         for x,y in ((2,6),(6,2),(8,7)):
             d.polygon([(x,y+2),(x+2,y),(x+4,y+1),(x+4,y+6),(x+2,y+8),(x,y+7)],fill="#564635")
@@ -362,7 +376,9 @@ if __name__ == "__main__":
     for body, geometry in build_models().items():
         write_body(body, geometry)
         sprite(body+"_blank")
-    for name in (*FITTINGS,"arcade_round"):
-        sprite(name)
+    portrait_print()
+    for name, (elements, angle, size) in fitting_models().items():
+        write_fitting(name, elements, angle, size)
+    sprite("arcade_round")
     bench()
     recipes()

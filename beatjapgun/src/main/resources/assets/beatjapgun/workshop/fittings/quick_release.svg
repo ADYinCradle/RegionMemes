@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 13 8" fill="none" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter">
+  <title>易拆卸</title>
+  <path data-knockout="true" stroke="#72d0d3" d="M1 1 H10 L12 3 L11 5 H7 L5 7 H2 L3 4 H1 Z"/>
+  <path stroke="#e7f5f2" d="M1 1 H5 M4 4 L7 2 H10 M7 5 H10"/>
+  <path stroke="#e37275" d="M2 3 H3"/>
+  <path stroke="#ebcb81" d="M4 6 L5 5"/>
+</svg>

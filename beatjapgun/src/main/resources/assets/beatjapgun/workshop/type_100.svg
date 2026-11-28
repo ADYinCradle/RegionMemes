@@ -23,11 +23,11 @@
     <path stroke="#83cb93" d="M337 97 Q330 107 324 112 M433 79 H456 M198 92 H208"/>
     <path stroke="#e37275" d="M285 77 H308 M369 66 H380 M600 69 H609"/>
   </g>
-  <g id="fittings" display="none" image-rendering="pixelated">
-    <image id="buddy_portrait" href="../textures/gui/fittings/buddy_portrait.png" x="44" y="115" width="46.67" height="53.33"/>
-    <image id="extended_magazine" href="../textures/gui/fittings/extended_magazine.png" x="302" y="112" width="40" height="40"/>
-    <image id="scope" href="../textures/gui/fittings/scope.png" x="249" y="32" width="83.33" height="26.67"/>
-    <image id="calibration_screw" href="../textures/gui/fittings/calibration_screw.png" x="483" y="60" width="43.33" height="20"/>
-    <image id="quick_release" href="../textures/gui/fittings/quick_release.png" x="377" y="73" width="43.33" height="26.67"/>
+  <g id="fittings" display="none">
+    <image id="buddy_portrait" href="fittings/buddy_portrait.svg" x="44" y="115" width="46.67" height="53.33"/>
+    <image id="extended_magazine" href="fittings/extended_magazine.svg" x="302" y="112" width="40" height="40"/>
+    <image id="scope" href="fittings/scope.svg" x="249" y="32" width="83.33" height="26.67"/>
+    <image id="calibration_screw" href="fittings/calibration_screw.svg" x="483" y="60" width="46.67" height="23.33"/>
+    <image id="quick_release" href="fittings/quick_release.svg" x="377" y="73" width="43.33" height="26.67"/>
   </g>
 </svg>

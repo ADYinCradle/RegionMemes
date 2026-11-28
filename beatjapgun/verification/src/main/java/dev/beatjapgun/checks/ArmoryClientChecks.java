@@ -14,13 +14,17 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.renderer.item.MissingItemModel;
 import net.minecraft.client.renderer.item.TrackingItemStackRenderState;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.TooltipFlag;
@@ -39,7 +43,7 @@ import net.neoforged.neoforge.common.NeoForge;
 
 @EventBusSubscriber(modid = "beatjapgun_checks", value = Dist.CLIENT)
 public final class ArmoryClientChecks {
-    private enum Stage { TITLE, WORLD, OPEN, PREVIEW, BARE, SINGLE, FIT, BENCH_PICTURE, SCALED, TAKE, RETURN, LOAD, AIM, HOLD, HAND_PICTURE, SAVING }
+    private enum Stage { TITLE, WORLD, OPEN, PREVIEW, BARE, SINGLE, FIT, BENCH_PICTURE, SCALED, TAKE, RETURN, LOAD, AIM, HOLD, HAND_PICTURE, INVENTORY_PICTURE, SAVING }
     private static Stage stage = Stage.TITLE;
     private static Path report;
     private static final List<WeaponBody> PREVIEWS = List.of(WeaponBody.C96, WeaponBody.BAYI_CARBINE, WeaponBody.TYPE_38);
@@ -48,6 +52,7 @@ public final class ArmoryClientChecks {
     private static int partPreview;
     private static final List<WorkshopModule> PARTS = List.of(WorkshopModule.BUDDY_PORTRAIT, WorkshopModule.EXTENDED_MAGAZINE,
             WorkshopModule.SCOPE, WorkshopModule.CALIBRATION_SCREW, WorkshopModule.QUICK_RELEASE);
+    private static final int PREVIEW_BLANKS = WorkshopMenu.INVENTORY_START + 24;
     private static final int[] SOURCE = {3, 4, 1, 6, 5};
     private static final EnumMap<WorkshopModule, byte[]> singlePixels = new EnumMap<>(WorkshopModule.class);
 
@@ -65,8 +70,13 @@ public final class ArmoryClientChecks {
             player.getInventory().setItem(4,new ItemStack(Armory.module(WorkshopModule.EXTENDED_MAGAZINE)));
             player.getInventory().setItem(5,new ItemStack(Armory.module(WorkshopModule.QUICK_RELEASE)));
             player.getInventory().setItem(6,new ItemStack(Armory.module(WorkshopModule.CALIBRATION_SCREW)));
+            // Keep the inventory models visible next to their weapon set while previewing the CAD fittings.
+            for (int i=0; i<PARTS.size(); i++)
+                player.getInventory().setItem(9+i,new ItemStack(Armory.module(PARTS.get(i))));
+            for (var body : WeaponBody.values())
+                player.getInventory().setItem(18+body.ordinal(),new ItemStack(Armory.gun(body)));
             for (int i=0; i<PREVIEWS.size(); i++)
-                player.getInventory().setItem(9+i,new ItemStack(Armory.blank(PREVIEWS.get(i))));
+                player.getInventory().setItem(33+i,new ItemStack(Armory.blank(PREVIEWS.get(i))));
             var pos = player.blockPosition().offset(1,0,0);
             var level = player.level();
             level.setBlockAndUpdate(pos,Armory.WORKSHOP.get().defaultBlockState());
@@ -105,7 +115,7 @@ public final class ArmoryClientChecks {
                 verifyModels(client);
                 stage=Stage.SAVING;
                 picture(client,"armory-workshop-empty.png",() -> {
-                    move(client,WorkshopMenu.INVENTORY_START,0);
+                    move(client,PREVIEW_BLANKS,0);
                     frames=0;
                     stage=Stage.PREVIEW;
                 });
@@ -119,9 +129,9 @@ public final class ArmoryClientChecks {
                         throw new AssertionError("Wrong socket shown for " + body);
                 stage=Stage.SAVING;
                 picture(client,"armory-workshop-"+body.id()+".png",() -> {
-                    move(client,0,WorkshopMenu.INVENTORY_START+preview);
+                    move(client,0,PREVIEW_BLANKS+preview);
                     if (++preview < PREVIEWS.size()) {
-                        move(client,WorkshopMenu.INVENTORY_START+preview,0);
+                        move(client,PREVIEW_BLANKS+preview,0);
                         frames=0;
                         stage=Stage.PREVIEW;
                     } else {
@@ -242,8 +252,17 @@ public final class ArmoryClientChecks {
                 if (++frames<8) return;
                 stage=Stage.SAVING;
                 picture(client,"armory-first-person.png",() -> {
+                    KeyMapping.click(client.options.keyInventory.getKey());
+                    frames=0;
+                    stage=Stage.INVENTORY_PICTURE;
+                });
+            }
+            case INVENTORY_PICTURE -> {
+                if (!(client.gui.screen() instanceof InventoryScreen) || ++frames<6) return;
+                stage=Stage.SAVING;
+                picture(client,"armory-inventory.png",() -> {
                     try {
-                        Files.writeString(report,"PASS: blank-driven workshop, four vector profiles, five individual removable decals and combined overlay at two GUI scales, four universal slot layouts, four baked gun models, date-free tooltips, reload binding, right-click scope view and held attack across an empty magazine and automatic reload.\n");
+                        Files.writeString(report,"PASS: blank-driven workshop, four vector profiles, five removable vector fittings in the gun palette at two GUI scales, CAD sockets and five shared-material models in the standard player inventory, four slot layouts and four baked gun models, date-free tooltips, reload binding, right-click scope view and held attack across an empty magazine and automatic reload.\n");
                     } catch (Exception e) { throw new IllegalStateException(e); }
                     client.stop();
                 });
@@ -279,25 +298,45 @@ public final class ArmoryClientChecks {
                 throw new AssertionError("Tooltip faction or unwanted date on " + body);
             var drawing = Armory.id("workshop/"+body.id()+".svg");
             if (client.getResourceManager().getResource(drawing).isEmpty()) throw new AssertionError("Missing vector " + drawing);
-            if (client.getModelManager().getItemModel(id) instanceof MissingItemModel) throw new AssertionError("Missing "+id);
-            for (var context:List.of(ItemDisplayContext.GUI,ItemDisplayContext.FIRST_PERSON_RIGHT_HAND,ItemDisplayContext.THIRD_PERSON_RIGHT_HAND)) {
-                var state=new TrackingItemStackRenderState();
-                client.getItemModelResolver().updateForLiving(state,new ItemStack(Armory.gun(body)),context,client.player);
-                var material=state.pickParticleMaterial(RandomSource.create(0));
-                if (state.getModelBoundingBox().getSize()<=0 || material==null ||
-                        !material.sprite().contents().name().equals(Armory.id("item/armory_materials")))
-                    throw new AssertionError("Missing geometry or texture for "+body+" in "+context);
-            }
+            verifyMaterialModel(client, gun, id);
+        }
+        for (var part : PARTS)
+            verifyMaterialModel(client, new ItemStack(Armory.module(part)), Armory.id(part.getSerializedName()));
+    }
+
+    private static void verifyMaterialModel(Minecraft client, ItemStack stack, Identifier id) {
+        if (client.getModelManager().getItemModel(id) instanceof MissingItemModel) throw new AssertionError("Missing "+id);
+        for (var context:List.of(ItemDisplayContext.GUI,ItemDisplayContext.FIRST_PERSON_RIGHT_HAND,ItemDisplayContext.THIRD_PERSON_RIGHT_HAND)) {
+            var state=new TrackingItemStackRenderState();
+            client.getItemModelResolver().updateForLiving(state,stack,context,client.player);
+            var material=state.pickParticleMaterial(RandomSource.create(0));
+            if (state.getModelBoundingBox().getSize()<=0 || material==null ||
+                    !material.sprite().contents().name().equals(Armory.id("item/armory_materials")))
+                throw new AssertionError("Missing weapon geometry or shared material for "+id+" in "+context);
         }
     }
+
     private static void picture(Minecraft client,String name,Runnable next) {
         var screen = client.gui.screen() instanceof WorkshopScreen w && w.getMenu().body()!=null ? w : null;
+        var inventory = client.gui.screen() instanceof InventoryScreen i ? i : null;
         int scale = client.getWindow().getGuiScale();
         int left = screen == null ? 0 : (screen.getLeftPos()+81)*scale;
         int top = screen == null ? 0 : (screen.getTopPos()+47)*scale;
         Screenshot.takeScreenshot(client.gameRenderer.mainRenderTarget(), image -> {
             try(image) {
-                if (screen != null) verifyDrawing(image, left, top, scale, name);
+                if (screen != null) {
+                    verifyDrawing(image, left, top, scale, name);
+                    if (name.startsWith("armory-fitting-")) {
+                        var menu = screen.getMenu();
+                        verifySlot(image, screen, menu.getSlot(WorkshopMenu.slotFor(3)), scale, true);
+                        verifySlot(image, screen, menu.getSlot(WorkshopMenu.INVENTORY_START+partPreview), scale, false);
+                    }
+                }
+                if (inventory != null) for (int i=0; i<PARTS.size(); i++) {
+                    var slot = inventory.getMenu().getSlot(9+i);
+                    if (!slot.getItem().is(Armory.module(PARTS.get(i)))) throw new AssertionError("Missing inventory sample "+PARTS.get(i));
+                    verifySlot(image, inventory, slot, scale, false);
+                }
                 image.writeToFile(report.resolveSibling(name));
             }
             catch(Exception e) { throw new IllegalStateException(e); }
@@ -305,27 +344,37 @@ public final class ArmoryClientChecks {
         });
     }
 
+    private static int ink(int rgb) {
+        return switch (rgb & 0xffffff) {
+            case 0x72d0d3 -> 1;
+            case 0xe7f5f2 -> 2;
+            case 0xe37275 -> 3;
+            case 0xebcb81 -> 4;
+            case 0x83cb93 -> 5;
+            case 0xfc4f52, 0x65e85e, 0xffdd55 -> throw new AssertionError("Legacy fluorescent fitting ink");
+            default -> 0;
+        };
+    }
+
+    private static void verifySlot(NativeImage image, AbstractContainerScreen<?> screen, Slot slot, int scale, boolean blueprint) {
+        int lines=0, material=0;
+        for (int y=0; y<16; y++) for (int x=0; x<16; x++) {
+            int color=image.getPixel((screen.getLeftPos()+slot.x+x)*scale, (screen.getTopPos()+slot.y+y)*scale);
+            if (ink(color)>0) lines++;
+            else if (Math.abs((color>>16 & 255)-(color & 255))>4) material++;
+        }
+        if (blueprint ? lines<12 : lines!=0 || material<12)
+            throw new AssertionError("Wrong appearance in "+(blueprint ? "fitting well" : "player inventory")+" for "+slot.getItem());
+    }
+
     private static void verifyDrawing(NativeImage pixels, int left, int top, int scale, String name) {
-        int[] counts = new int[12];
+        int[] counts = new int[6];
         byte[] drawing = new byte[192*58];
         for (int y = 0; y < 58; y++) {
             for (int x = 0; x < 192; x++) {
                 int sx = left+x*scale, sy = top+y*scale;
                 int color = pixels.getPixel(sx,sy);
-                int ink = switch (color & 0xffffff) {
-                    case 0x72d0d3 -> 1;
-                    case 0xe7f5f2 -> 2;
-                    case 0xe37275 -> 3;
-                    case 0xebcb81 -> 4;
-                    case 0x83cb93 -> 5;
-                    case 0xfc4f52 -> 6;
-                    case 0x65e85e -> 7;
-                    case 0xffdd55 -> 8;
-                    case 0x3e91bb -> 9;
-                    case 0xfff5d9 -> 10;
-                    case 0x263d50 -> 11;
-                    default -> 0;
-                };
+                int ink = ink(color);
                 if (ink == 0) continue;
                 drawing[y*192+x] = (byte)ink;
                 counts[ink]++;
@@ -339,15 +388,18 @@ public final class ArmoryClientChecks {
         if (counts[1]<100 || counts[2]<100 || counts[3]<4 || counts[4]<4 || counts[5]<4 ||
                 highlights*3>counts[1]+counts[2] || counts[1]+counts[2]+highlights>drawing.length/8)
             throw new AssertionError("Expected an open outline with all five inks in " + name);
-        int accents = counts[6] + counts[7] + counts[8];
-        if (name.equals("armory-workshop-type_100.png")) {
-            if (accents != 0) throw new AssertionError("Bare drawing already has fitting ink");
-            barePixels = drawing;
-        }
+        if (name.equals("armory-workshop-type_100.png")) barePixels = drawing;
         if (name.startsWith("armory-fitting-")) {
             var part = PARTS.get(partPreview);
-            if (counts[6]<2 || counts[7]<2 || counts[8]<2 || accents<25)
-                throw new AssertionError("Missing colored decal for " + part);
+            int outlines = 0, accents = 0;
+            for (int i=0; i<drawing.length; i++) {
+                if (drawing[i]==barePixels[i] || drawing[i]==0) continue;
+                if (drawing[i]<=2) outlines++;
+                else accents++;
+            }
+            if (outlines<10 || accents<1 || accents*2>outlines)
+                throw new AssertionError("Expected visible cyan/white linework with restrained accents for "+part
+                        +": "+outlines+" outline pixels, "+accents+" accents");
             for (var seen : singlePixels.values()) if (Arrays.equals(seen,drawing))
                 throw new AssertionError("Two fittings have the same visible decal");
             singlePixels.put(part, drawing);

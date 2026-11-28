@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 7" fill="none" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter">
+  <title>校准螺旋</title>
+  <path data-knockout="true" stroke="#72d0d3" d="M0 3 L2 2 H9 L10 0 H12 L13 1 V5 L12 6 H10 L9 4 H2 Z"/>
+  <path stroke="#e7f5f2" d="M3 2 L2 4 M6 2 L5 4 M11 1 V5"/>
+  <path stroke="#ebcb81" d="M10 0 H12"/>
+  <path stroke="#83cb93" d="M7 4 H9"/>
+</svg>
