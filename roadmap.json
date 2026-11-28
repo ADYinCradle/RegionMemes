@@ -307,7 +307,8 @@
       "paths": ["tools/verification/**", "dev.ps1", "gradle/**", "gradlew*"],
       "tasks": [
         {"id": "server-tests", "title": "服务端玩法测试", "status": "done"},
-        {"id": "client-check", "title": "客户端渲染检查", "status": "done"}
+        {"id": "client-check", "title": "客户端渲染检查", "status": "done"},
+        {"id": "release-0-2-0", "title": "准备 modpack-0.2.0 的四个模组版本", "status": "done"}
       ]
     },
     {
