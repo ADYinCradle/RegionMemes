@@ -18,6 +18,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -48,7 +49,7 @@ final class ArmoryChecks {
         return new WorkshopMenu(1,player.getInventory(),ContainerLevelAccess.create(test.getLevel(),test.absolutePos(TABLE)));
     }
 
-    static void catalog(GameTestHelper test) {
+    static void assembly(GameTestHelper test) {
         var level = test.getLevel();
         Item i=Items.IRON_INGOT, c=Items.COPPER_INGOT, w=Items.OAK_PLANKS, p=Items.PAPER, a=Items.AIR;
         var blanks = List.of(craft(level,c,p,a,i,c),craft(level,w,i,w,a,p,c),
@@ -61,18 +62,28 @@ final class ArmoryChecks {
         for (var body : WeaponBody.values()) {
             var blank = blanks.get(body.ordinal());
             test.assertTrue(blank.is(Armory.blank(body)), "Unique blank recipe for " + body);
-            int button = WorkshopMenu.FORGE+body.ordinal();
-            test.assertTrue(!menu.clickMenuButton(player,button), "Made a gun without a blank");
-            player.getInventory().add(blank);
-            test.assertTrue(menu.clickMenuButton(player,button) && menu.gunStack().is(Armory.gun(body)),
-                    "Same player must be able to make either faction and any era on this tick: " + body);
-            test.assertTrue(GunLoadout.of(menu.gunStack()).equals(GunLoadout.EMPTY) &&
-                    player.getInventory().countItem(Armory.blank(body)) == 0, "New body or consumed blank");
-            menu.getSlot(0).remove(1);
+            player.getInventory().setItem(0,blank.copyWithCount(2));
+            test.assertTrue(!menu.clickMenuButton(player,WorkshopMenu.ASSEMBLE), "Blank only in pack cannot make a gun");
+            menu.clicked(WorkshopMenu.HOTBAR_START,0,ContainerInput.QUICK_MOVE,player);
+            test.assertTrue(menu.body()==body && menu.workpiece().getCount()==1 &&
+                    player.getInventory().getItem(0).getCount()==1, "Shift-click stages one blank");
+            for (var socket : WorkshopModule.Socket.values()) {
+                var slot = menu.getSlot(WorkshopMenu.slotFor(socket));
+                test.assertTrue(slot.isActive()==body.sockets.contains(socket), "Visible sockets match " + body);
+                for (var part : WorkshopModule.values())
+                    test.assertTrue(slot.mayPlace(new ItemStack(Armory.module(part))) ==
+                            (body.sockets.contains(socket) && part.socket==socket), "Slot compatibility " + body + "/" + part);
+            }
+            test.assertTrue(menu.clickMenuButton(player,WorkshopMenu.ASSEMBLE) &&
+                    menu.getCarried().is(Armory.gun(body)) && menu.workpiece().isEmpty(), "Finished " + body);
+            test.assertTrue(GunLoadout.of(menu.getCarried()).equals(GunLoadout.EMPTY), "Bare gun is available in any era");
+            test.assertTrue(!menu.clickMenuButton(player,WorkshopMenu.ASSEMBLE), "Repeat packet cannot make a second gun");
+            menu.clicked(WorkshopMenu.HOTBAR_START+1,0,ContainerInput.PICKUP,player);
+            player.getInventory().setItem(1,ItemStack.EMPTY);
         }
-        player.getInventory().add(new ItemStack(Armory.blank(WeaponBody.C96)));
+        menu.clicked(WorkshopMenu.HOTBAR_START,0,ContainerInput.QUICK_MOVE,player);
         player.setPos(test.absoluteVec(new Vec3(100,2,0)));
-        test.assertTrue(!menu.clickMenuButton(player,WorkshopMenu.FORGE) && menu.gunStack().isEmpty(),"Remote workshop access");
+        test.assertTrue(!menu.clickMenuButton(player,WorkshopMenu.ASSEMBLE) && menu.body()!=null,"Remote workshop access");
         test.succeed();
     }
 
@@ -142,32 +153,73 @@ final class ArmoryChecks {
         var player = test.makeMockServerPlayerInLevel();
         GameType.SURVIVAL.updatePlayerAbilities(player.getAbilities());
         var menu = open(test,player);
-        var gun = new ItemStack(Armory.gun(WeaponBody.TYPE_100));
-        menu.getSlot(0).set(gun);
-        for (var module : WorkshopModule.values()) player.getInventory().add(new ItemStack(Armory.module(module)));
-        for (var module : List.of(WorkshopModule.EXTENDED_MAGAZINE,WorkshopModule.EMBER_RUNE,WorkshopModule.SCOPE,WorkshopModule.ECHO_SEAL)) {
-            test.assertTrue(menu.clickMenuButton(player,WorkshopMenu.INSTALL+module.ordinal()) &&
-                    player.getInventory().countItem(Armory.module(module)) == 0, "Install " + module);
-        }
-        test.assertTrue(!menu.clickMenuButton(player,WorkshopMenu.INSTALL+WorkshopModule.VENOM_RUNE.ordinal()) &&
-                player.getInventory().countItem(Armory.module(WorkshopModule.VENOM_RUNE)) == 1, "Conflicting ammunition modules");
-        test.assertTrue(GunLoadout.of(gun).capacity(WeaponBody.TYPE_100)==24,"Extended capacity");
+        int hotbar = WorkshopMenu.HOTBAR_START;
+        var inv = player.getInventory();
+        var body = WeaponBody.TYPE_100;
+        var scope = Armory.module(WorkshopModule.SCOPE);
+        var extension = Armory.module(WorkshopModule.EXTENDED_MAGAZINE);
+        int optic = WorkshopMenu.slotFor(WorkshopModule.Socket.OPTIC);
+        int magazine = WorkshopMenu.slotFor(WorkshopModule.Socket.MAGAZINE);
+        int effect = WorkshopMenu.slotFor(WorkshopModule.Socket.AMMUNITION);
+        inv.setItem(0,new ItemStack(Armory.blank(body)));
+        inv.setItem(1,new ItemStack(scope,2));
+        inv.setItem(2,new ItemStack(extension));
+        inv.setItem(3,new ItemStack(Armory.module(WorkshopModule.EMBER_RUNE)));
+        inv.setItem(4,new ItemStack(Armory.module(WorkshopModule.VENOM_RUNE)));
+        menu.clicked(hotbar,0,ContainerInput.QUICK_MOVE,player);
+        menu.clicked(hotbar+1,0,ContainerInput.PICKUP,player);
+        menu.clicked(effect,0,ContainerInput.PICKUP,player);
+        test.assertTrue(menu.getCarried().getCount()==2 && !menu.getSlot(effect).hasItem(),"Wrong type rejected");
+        menu.clicked(optic,0,ContainerInput.PICKUP,player);
+        test.assertTrue(menu.getCarried().getCount()==1 && !menu.clickMenuButton(player,WorkshopMenu.ASSEMBLE),
+                "One module per slot and occupied cursor protected");
+        menu.clicked(hotbar+1,0,ContainerInput.PICKUP,player);
+        menu.clicked(hotbar+2,0,ContainerInput.QUICK_MOVE,player);
+        menu.clicked(hotbar+3,0,ContainerInput.QUICK_MOVE,player);
+        menu.clicked(hotbar+4,0,ContainerInput.QUICK_MOVE,player);
+        test.assertTrue(menu.fitting(WorkshopModule.Socket.AMMUNITION)==WorkshopModule.EMBER_RUNE &&
+                inv.countItem(Armory.module(WorkshopModule.VENOM_RUNE))==1, "Conflicting module stays in inventory");
+        test.assertTrue(menu.clickMenuButton(player,WorkshopMenu.ASSEMBLE), "Finalize staged fittings");
+        var gun = menu.getCarried();
+        test.assertTrue(GunLoadout.of(gun).modules().size()==3 && GunLoadout.of(gun).capacity(body)==24 &&
+                inv.countItem(scope)==1 && inv.countItem(extension)==0,"Staged parts consumed once");
         GunLoadout.of(gun).setRounds(gun,23);
-        test.assertTrue(menu.clickMenuButton(player,WorkshopMenu.SOCKET) && !menu.clickMenuButton(player,WorkshopMenu.SOCKET),
-                "One removal per fitted module");
-        test.assertTrue(player.getInventory().countItem(Armory.module(WorkshopModule.EXTENDED_MAGAZINE))==1 &&
-                GunLoadout.of(gun).rounds()==16 && player.getInventory().countItem(Armory.AMMO.get())==7,
-                "Excess rounds returned exactly once");
+        gun.setDamageValue(9);
+        menu.clicked(0,0,ContainerInput.PICKUP,player);
+        gun = menu.workpiece();
+        test.assertTrue(menu.getSlot(optic).getItem().is(scope), "Refit projects installed scope");
+        menu.clicked(magazine,0,ContainerInput.QUICK_MOVE,player);
+        menu.clicked(magazine,0,ContainerInput.QUICK_MOVE,player);
+        test.assertTrue(inv.countItem(extension)==1 && GunLoadout.of(gun).rounds()==16 &&
+                inv.countItem(Armory.AMMO.get())==7,"Removing expansion returns excess rounds exactly once");
+        menu.clicked(hotbar+4,0,ContainerInput.PICKUP,player);
+        menu.clicked(effect,0,ContainerInput.PICKUP,player);
+        test.assertTrue(menu.getCarried().is(Armory.module(WorkshopModule.EMBER_RUNE)) &&
+                GunLoadout.of(gun).modules().contains(WorkshopModule.VENOM_RUNE), "Swap installed effect in place");
+        menu.clicked(hotbar+4,0,ContainerInput.PICKUP,player);
         var ops = test.getLevel().registryAccess().createSerializationContext(NbtOps.INSTANCE);
-        var restored=ItemStack.CODEC.parse(ops,ItemStack.CODEC.encodeStart(ops,gun).getOrThrow()).getOrThrow();
-        test.assertTrue(ItemStack.isSameItemSameComponents(gun,restored), "Fittings and rounds survive save/load");
-        var serviceGun = new ItemStack(Armory.gun(WeaponBody.TYPE_38));
-        menu.getSlot(0).set(serviceGun);
-        test.assertTrue(!menu.clickMenuButton(player,WorkshopMenu.INSTALL) &&
-                !menu.clickMenuButton(player,WorkshopMenu.SOCKET+1), "One-slot body restricted");
+        var restored = ItemStack.CODEC.parse(ops,ItemStack.CODEC.encodeStart(ops,gun).getOrThrow()).getOrThrow();
+        test.assertTrue(ItemStack.isSameItemSameComponents(gun,restored) && gun.getDamageValue()==9,"Refit preserves wear and save data");
         menu.removed(player);
-        test.assertTrue(player.getInventory().countItem(Armory.gun(WeaponBody.TYPE_38))==1 && menu.gunStack().isEmpty(),
-                "Return workpiece on closing");
+        test.assertTrue(inv.countItem(Armory.gun(body))==1 && inv.countItem(scope)==1, "Closing a refit returns only the fitted gun");
+
+        menu = open(test,player);
+        menu.setCarried(new ItemStack(Armory.blank(body)));
+        menu.clicked(0,0,ContainerInput.PICKUP,player);
+        menu.clicked(hotbar+1,0,ContainerInput.QUICK_MOVE,player);
+        var oneSlot = WeaponBody.TYPE_38;
+        menu.setCarried(new ItemStack(Armory.blank(oneSlot)));
+        menu.clicked(0,0,ContainerInput.PICKUP,player);
+        test.assertTrue(menu.body()==oneSlot && menu.getCarried().is(Armory.blank(body)) &&
+                !menu.getSlot(optic).hasItem() && inv.countItem(scope)==1,"Swapping blank refunds staged fittings");
+        menu.clicked(hotbar+5,0,ContainerInput.PICKUP,player);
+        menu.clicked(hotbar+1,0,ContainerInput.QUICK_MOVE,player);
+        menu.setCarried(new ItemStack(extension));
+        menu.clicked(magazine,0,ContainerInput.PICKUP,player);
+        test.assertTrue(menu.getCarried().is(extension) && !menu.getSlot(magazine).hasItem(),"Inactive socket rejects clicks");
+        menu.removed(player);
+        test.assertTrue(inv.countItem(Armory.blank(oneSlot))==1 && inv.countItem(scope)==1 &&
+                inv.countItem(extension)==2, "Closing an unfinished assembly returns loose items and held stack");
         test.getLevel().getServer().getPlayerList().remove(player);
         test.succeed();
     }

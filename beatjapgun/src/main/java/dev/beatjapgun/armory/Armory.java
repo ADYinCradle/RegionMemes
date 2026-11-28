@@ -17,6 +17,7 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.SoundType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
@@ -51,6 +52,20 @@ public final class Armory {
     public static HistoricGun gun(WeaponBody body) { return GUNS.get(body).get(); }
     public static Item blank(WeaponBody body) { return BLANKS.get(body).get(); }
     public static Item module(WorkshopModule part) { return MODULES.get(part).get(); }
+
+    public static WeaponBody bodyOf(ItemStack stack) {
+        if (stack.isEmpty()) return null;
+        if (stack.getItem() instanceof HistoricGun gun) return gun.body;
+        for (var body : WeaponBody.values()) if (stack.is(blank(body))) return body;
+        return null;
+    }
+
+    public static WorkshopModule moduleOf(ItemStack stack) {
+        if (!stack.isEmpty()) {
+            for (var part : WorkshopModule.values()) if (stack.is(module(part))) return part;
+        }
+        return null;
+    }
 
     public static void register(DeferredRegister.Items items, IEventBus bus) {
         for (var body : WeaponBody.values()) {
@@ -107,8 +122,7 @@ public final class Armory {
         if (stack.getItem() instanceof HistoricGun gun) {
             var state = GunLoadout.of(stack);
             var text = e.getToolTip();
-            text.add(Component.translatable("armory.beatjapgun.provenance",
-                    Component.translatable("faction.beatjapgun." + gun.body.faction), gun.body.dateNote()).withStyle(ChatFormatting.GOLD));
+            text.add(Component.translatable("faction.beatjapgun." + gun.body.faction).withStyle(ChatFormatting.GOLD));
             text.add(Component.translatable("armory.beatjapgun.ammo_count", state.rounds(), state.capacity(gun.body)).withStyle(ChatFormatting.AQUA));
             text.add(Component.translatable("armory.beatjapgun.controls", Component.keybind(RELOAD_KEY)).withStyle(ChatFormatting.GRAY));
             text.add(Component.translatable("armory.beatjapgun.stats", gun.body.damage, gun.body.interval, gun.body.range).withStyle(ChatFormatting.GRAY));

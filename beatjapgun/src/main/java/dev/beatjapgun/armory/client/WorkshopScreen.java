@@ -1,145 +1,206 @@
 package dev.beatjapgun.armory.client;
 
 import dev.beatjapgun.armory.*;
-import java.util.Arrays;
-import java.util.List;
+import dev.beatjapgun.armory.WorkshopModule.Socket;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.inventory.Slot;
 
 public final class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> {
-    private static final int WIDTH = 292, HEIGHT = 213;
-    private static final int INK = 0xffe7e2ca, MUTED = 0xffb1b9a6, BRASS = 0xffe4bf75;
-    private final Button[] models = new Button[2], sockets = new Button[4], modules = new Button[5];
-    private final Button[] factions = new Button[2], eras = new Button[3];
-    private boolean japan;
-    private int era;
-    private List<WeaponBody> catalog = List.of();
-    private ItemStack lastWorkpiece = ItemStack.EMPTY;
+    private static final int WIDTH = 304, HEIGHT = 235;
+    private static final Identifier CHEST = Identifier.withDefaultNamespace("textures/gui/container/generic_54.png");
+    private static final int PAPER = 0xff091d38, GRID = 0xff2e5276, GRID_MAJOR = 0xff416c97;
+    private static final int FRAME = 0xff477397, WELL = 0xff0b2340, INK = 0xffeff8ff, MUTED = 0xffb1d5ef;
+    private static final int MINT = 0xff62ff50, GOLD = 0xffffe84c, VANILLA_TEXT = 0xff404040;
+    private Button assemble;
 
-    public WorkshopScreen(WorkshopMenu menu, Inventory inv, Component title) { super(menu, inv, title, WIDTH, HEIGHT); }
-    private static Component label(String key) { return Component.translatable("armory.beatjapgun." + key); }
-    private Button button(int x, int y, int w, int h, Component text, Runnable action) {
-        return addRenderableWidget(Button.builder(text, b -> action.run()).bounds(leftPos+x, topPos+y, w, h).build());
+    public WorkshopScreen(WorkshopMenu menu, Inventory inv, Component title) {
+        super(menu, inv, title, WIDTH, HEIGHT);
+        inventoryLabelX = 72;
+        inventoryLabelY = 141;
     }
-    private void send(int id) { if (minecraft.gameMode != null) minecraft.gameMode.handleInventoryButtonClick(menu.containerId, id); }
+    private static Component label(String key) { return Component.translatable("armory.beatjapgun." + key); }
 
     @Override protected void init() {
         super.init();
-        factions[0] = button(8, 26, 65, 17, Component.translatable("faction.beatjapgun.china"), () -> { japan = false; refresh(); });
-        factions[1] = button(75, 26, 65, 17, Component.translatable("faction.beatjapgun.japan"), () -> { japan = true; refresh(); });
-        for (int i=0; i<eras.length; i++) {
-            final int index = i;
-            eras[i] = button(8+45*i, 45, 43, 16, label("era" + i), () -> { era = index; refresh(); });
-        }
-        for (int i=0; i<models.length; i++) {
-            final int index = i;
-            models[i] = button(8, 68+25*i, 132, 22, Component.empty(), () -> send(WorkshopMenu.FORGE + catalog.get(index).ordinal()));
-        }
-        for (int i=0; i<sockets.length; i++) {
-            final int index = i;
-            sockets[i] = button(152+32*i, 65, 30, 19, Component.empty(), () -> send(WorkshopMenu.SOCKET + index));
-        }
-        for (var part : WorkshopModule.values()) {
-            modules[part.ordinal()] = button(152+26*part.ordinal(), 98, 24, 20, Component.empty(),
-                    () -> send(WorkshopMenu.INSTALL+part.ordinal()));
-            modules[part.ordinal()].setTooltip(Tooltip.create(part.title().copy().append("\n").append(part.description())));
-        }
-        refresh();
+        assemble = addRenderableWidget(Button.builder(label("assemble"), b -> {
+            if (minecraft.gameMode != null) minecraft.gameMode.handleInventoryButtonClick(menu.containerId, WorkshopMenu.ASSEMBLE);
+        }).bounds(leftPos + 216, topPos + 134, 80, 19).build());
+        refreshAction();
     }
 
-    private void refresh() {
-        catalog = Arrays.stream(WeaponBody.values()).filter(b -> b.faction.equals(japan ? "japan" : "china"))
-                .filter(b -> era == 0 || (era == 1 ? b.year < 1940 : b.year >= 1940)).toList();
-        factions[0].active = japan;
-        factions[1].active = !japan;
-        for (int i=0; i<eras.length; i++) eras[i].active = i != era;
-        for (int i=0; i<models.length; i++) {
-            var row = models[i];
-            row.visible = i < catalog.size();
-            if (row.visible) {
-                var body = catalog.get(i);
-                row.setMessage(body.title());
-                row.setTooltip(Tooltip.create(body.dateNote().copy().append("\n").append(Component.translatable(
-                        "armory.beatjapgun.forge_hint", new ItemStack(Armory.blank(body)).getHoverName()))));
-            }
-        }
-        var stack = menu.gunStack();
-        lastWorkpiece = stack.copy();
-        HistoricGun gun = stack.getItem() instanceof HistoricGun g ? g : null;
-        var load = GunLoadout.of(stack);
-        for (int i=0; i<sockets.length; i++) {
-            var box = sockets[i];
-            box.visible = gun != null && i < gun.body.sockets.size();
-            if (box.visible) {
-                var slot = gun.body.sockets.get(i);
-                var installed = load.installed(slot);
-                box.setMessage(installed == null ? slot.title() : Component.empty());
-                box.setTooltip(Tooltip.create(installed == null ? slot.title().copy().append("\n").append(label("socket_hint")) :
-                        installed.title().copy().append("\n").append(label("remove_hint"))));
-            }
-        }
-        for (var part : WorkshopModule.values()) {
-            modules[part.ordinal()].active = gun != null && gun.body.sockets.contains(part.socket) &&
-                    load.installed(part.socket) == null;
-        }
+    private void refreshAction() {
+        assemble.active = menu.body() != null && menu.getCarried().isEmpty();
+        assemble.setMessage(label(menu.workpiece().getItem() instanceof HistoricGun ? "retrieve" : "assemble"));
     }
 
     @Override protected void containerTick() {
         super.containerTick();
-        if (!ItemStack.matches(lastWorkpiece, menu.gunStack())) refresh();
+        refreshAction();
     }
 
     @Override public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float partial) {
         super.extractBackground(g, mx, my, partial);
-        int x = leftPos, y = topPos;
-        g.fill(x,y,x+WIDTH,y+HEIGHT,0xff272e2d);
-        g.outline(x,y,WIDTH,HEIGHT,0xffb8a176);
-        g.fill(x+2,y+2,x+WIDTH-2,y+21,0xff384541);
-        g.fill(x+5,y+23,x+144,y+120,0xff343c38);
-        g.fill(x+147,y+23,x+WIDTH-5,y+120,0xff202825);
-        g.fill(x+6,y+121,x+WIDTH-6,y+122,0xff77745e);
-        for (var slot : menu.slots) {
-            int sx=x+slot.x-1, sy=y+slot.y-1;
-            g.fill(sx,sy,sx+18,sy+18,0xff19201e);
-            g.outline(sx,sy,18,18,0xff6c796d);
-        }
+        g.pose().pushMatrix();
+        g.pose().translate(leftPos, topPos);
+        // Grow the chest's blank panel while preserving its pixel corners, edges and inventory at 1:1.
+        chestBand(g, 0, 6, 0, 6);
+        chestBand(g, 6, HEIGHT-12, 6, 8);
+        chestBand(g, HEIGHT-6, 6, 216, 6);
+        g.blit(RenderPipelines.GUI_TEXTURED, CHEST, 71, 154, 7, 139, 162, 76, 256, 256);
+
+        g.fill(7, 19, 297, 132, 0xff373737);
+        g.fill(8, 20, 297, 132, 0xffffffff);
+        g.fill(8, 20, 296, 131, PAPER);
+        g.pose().pushMatrix();
+        g.pose().scale(.5f, .5f);
+        for (int x = 12; x < 296; x += 8)
+            g.fill(2*x, 40, 2*x+1, 262, (x-12)%32 == 0 ? GRID_MAJOR : GRID);
+        for (int y = 25; y < 131; y += 8)
+            g.fill(16, 2*y, 592, 2*y+1, (y-25)%32 == 0 ? GRID_MAJOR : GRID);
+        g.pose().popMatrix();
+        g.fill(55, 23, 56, 128, FRAME);
+        g.pose().popMatrix();
+    }
+
+    private static void chestBand(GuiGraphicsExtractor g, int y, int height, int v, int srcHeight) {
+        g.blit(RenderPipelines.GUI_TEXTURED, CHEST, 0, y, 0, v, 6, height, 6, srcHeight, 256, 256);
+        g.blit(RenderPipelines.GUI_TEXTURED, CHEST, 6, y, 6, v, WIDTH-12, height, 164, srcHeight, 256, 256);
+        g.blit(RenderPipelines.GUI_TEXTURED, CHEST, WIDTH-6, y, 170, v, 6, height, 6, srcHeight, 256, 256);
     }
 
     @Override protected void extractLabels(GuiGraphicsExtractor g, int mx, int my) {
-        g.text(font, title, 9, 7, BRASS, false);
-        g.text(font, label("catalog"), 80, 7, MUTED, false);
-        g.text(font, label("fittings"), 152, 26, INK, false);
-        g.text(font, label("module_shelf"), 152, 87, MUTED, false);
-        int selectedFaction = japan ? 75 : 8;
-        g.fill(selectedFaction+2, 40, selectedFaction+63, 42, BRASS);
-        g.fill(10+45*era, 58, 49+45*era, 60, BRASS);
-        var stack = menu.gunStack();
-        if (stack.getItem() instanceof HistoricGun gun) {
-            var state = GunLoadout.of(stack);
-            g.text(font, gun.body.title(), 176, 38, INK, false);
-            g.text(font, Component.translatable("armory.beatjapgun.ammo_count", state.rounds(), state.capacity(gun.body)),
-                    176, 50, MUTED, false);
-            for (int i=0;i<gun.body.sockets.size();i++) {
-                var installed = state.installed(gun.body.sockets.get(i));
-                if (installed != null) g.item(new ItemStack(Armory.module(installed)),159+32*i,67);
-            }
+        super.extractLabels(g, mx, my);
+        var body = menu.body();
+        if (body != null) {
+            var faction = Component.translatable("faction.beatjapgun." + body.faction);
+            int split = WIDTH - 16 - font.width(faction);
+            g.text(font, body.title(), split - 8 - font.width(body.title()), 6, VANILLA_TEXT, false);
+            g.fill(split - 4, 7, split - 3, 15, 0xff888888);
+            g.text(font, faction, split + 2, 6, VANILLA_TEXT, false);
+        }
+        centered(g, label(menu.workpiece().getItem() instanceof HistoricGun ? "gun_input" : "workpiece"), 31, 48, MUTED);
+        socketFrame(g, menu.getSlot(0), true);
+        if (menu.workpiece().isEmpty()) {
+            g.fill(27, 75, 29, 83, FRAME);
+            g.fill(24, 78, 32, 80, FRAME);
+        }
+        if (body == null) {
+            centered(g, label("place_blank"), 176, 65, INK);
+            centered(g, label("refit_hint"), 176, 82, MUTED);
         } else {
-            g.text(font, label("insert_body"), 176, 42, MUTED, false);
+            for (var socket : body.sockets) drawLeader(g, body, socket);
+            String variant = body.id();
+            if (menu.fitting(Socket.OPTIC) == WorkshopModule.SCOPE) variant += "_optic";
+            if (menu.fitting(Socket.MAGAZINE) == WorkshopModule.EXTENDED_MAGAZINE) variant += "_extension";
+            g.blit(Armory.id("textures/gui/workshop/" + variant + ".png"), 81, 47, 273, 105, 0, 1, 0, 1);
+            for (var socket : body.sockets) {
+                var slot = menu.getSlot(WorkshopMenu.slotFor(socket));
+                socketFrame(g, slot, false);
+                int labelX = slot.x < 150 ? slot.x + 22 : slot.x - 6 - font.width(socket.title());
+                boardLabel(g, socket.title(), labelX, slot.y+4, slot.hasItem() ? GOLD : MUTED);
+                if (!slot.hasItem()) ghost(g, slot, socket);
+            }
         }
-        for (int i=0; i<catalog.size(); i++) {
-            var body = catalog.get(i);
-            g.item(new ItemStack(Armory.gun(body)), 11, 71+25*i);
-            var year = Integer.toString(body.year);
-            g.text(font, year, 136-font.width(year), 75+25*i, BRASS, true);
+    }
+
+    private void centered(GuiGraphicsExtractor g, Component text, int x, int y, int color) {
+        boardLabel(g, text, x - font.width(text)/2, y, color);
+    }
+
+    private void boardLabel(GuiGraphicsExtractor g, Component text, int x, int y, int color) {
+        g.fill(x-2, y-1, x+font.width(text)+2, y+font.lineHeight+1, PAPER);
+        g.text(font, text, x, y, color, false);
+    }
+
+    private void socketFrame(GuiGraphicsExtractor g, Slot slot, boolean input) {
+        int x = slot.x-2, y = slot.y-2;
+        boolean matches = !menu.getCarried().isEmpty() && slot.mayPlace(menu.getCarried());
+        int color = matches ? MINT : (input || slot.hasItem() ? GOLD : 0xff99caff);
+        g.fill(x, y, x+20, y+20, WELL);
+        g.outline(x, y, 20, 20, matches ? MINT : FRAME);
+        g.fill(x, y, x+5, y+1, color);
+        g.fill(x, y, x+1, y+5, color);
+        g.fill(x+15, y+19, x+20, y+20, color);
+        g.fill(x+19, y+15, x+20, y+20, color);
+    }
+
+    private void drawLeader(GuiGraphicsExtractor g, WeaponBody body, Socket kind) {
+        var s = menu.getSlot(WorkshopMenu.slotFor(kind));
+        boolean left = s.x < 150, top = s.y < 70;
+        int startX = s.x+8, startY = top ? s.y+19 : s.y-3;
+        boolean fitted = s.hasItem();
+        int endX = switch (kind) {
+            case CHARM -> 105;
+            case MAGAZINE -> body == WeaponBody.C96 ? 165 : (fitted ? 174 : 181);
+            case OPTIC -> body == WeaponBody.TYPE_100 ? 169 : 160;
+            case AMMUNITION -> body == WeaponBody.C96 ? 223 : 244;
+        };
+        int endY = switch (kind) {
+            case CHARM -> 77;
+            case MAGAZINE -> fitted ? 92 : 84;
+            case OPTIC -> fitted ? 53 : 63;
+            case AMMUNITION -> body == WeaponBody.C96 ? 61 : 71;
+        };
+        int bendX = startX + (left ? 15 : -15), bendY = startY + (top ? 7 : -7);
+        int color = fitted ? 0xffe6cd69 : 0xff8ebceb;
+        dashed(g, startX, startY, bendX, bendY, color);
+        dashed(g, bendX, bendY, endX, endY, color);
+        g.outline(endX-2, endY-2, 5, 5, color);
+    }
+
+    private static void dashed(GuiGraphicsExtractor g, int x0, int y0, int x1, int y1, int color) {
+        int steps = Math.max(Math.abs(x1-x0), Math.abs(y1-y0));
+        for (int i=0; i<=steps; i++) {
+            if (i%7 >= 4) continue;
+            int x = x0 + Math.round((x1-x0)*i/(float)steps);
+            int y = y0 + Math.round((y1-y0)*i/(float)steps);
+            g.fill(x, y, x+1, y+1, color);
         }
-        for (var part : WorkshopModule.values()) g.item(new ItemStack(Armory.module(part)),156+26*part.ordinal(),100);
-        g.text(font, playerInventoryTitle, 8, 123, MUTED, false);
-        var hint = menu.feedback().getString();
-        g.text(font, font.plainSubstrByWidth(hint, 216), 67, 123, BRASS, false);
+    }
+
+    private static void ghost(GuiGraphicsExtractor g, Slot slot, Socket kind) {
+        int x = slot.x+8, y = slot.y+8, color = 0xff7197bd;
+        switch (kind) {
+            case OPTIC -> {
+                g.outline(x-3, y-3, 6, 6, color);
+                g.fill(x-5, y, x+5, y+1, color);
+                g.fill(x, y-5, x+1, y+5, color);
+            }
+            case MAGAZINE -> {
+                g.outline(x-3, y-4, 6, 8, color);
+                g.fill(x-2, y-1, x+2, y, color);
+                g.fill(x-2, y+1, x+2, y+2, color);
+            }
+            case AMMUNITION, CHARM -> {
+                for (int i=-3; i<=3; i++) {
+                    int d = 3 - Math.abs(i);
+                    g.fill(x-d, y+i, x-d+1, y+i+1, color);
+                    g.fill(x+d, y+i, x+d+1, y+i+1, color);
+                }
+                if (kind == Socket.CHARM) g.fill(x-1, y-1, x+2, y+2, color);
+            }
+        }
+    }
+
+    @Override protected void extractTooltip(GuiGraphicsExtractor g, int mx, int my) {
+        super.extractTooltip(g, mx, my);
+        if (hoveredSlot == null || hoveredSlot.hasItem() || !menu.getCarried().isEmpty()) return;
+        if (hoveredSlot.index == 0) g.setTooltipForNextFrame(font, label("place_blank"), mx, my);
+        var body = menu.body();
+        if (body != null) for (var kind : body.sockets) {
+            if (hoveredSlot.index != WorkshopMenu.slotFor(kind)) continue;
+            var options = Component.empty();
+            for (var part : WorkshopModule.values()) if (part.socket == kind) {
+                if (!options.getSiblings().isEmpty()) options.append(" / ");
+                options.append(part.title());
+            }
+            g.setTooltipForNextFrame(font, options, mx, my);
+        }
     }
 }

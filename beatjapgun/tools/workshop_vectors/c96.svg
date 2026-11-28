@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="192" viewBox="0 0 640 192" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <title>毛瑟 C96 · 工坊侧视图</title>
+  <style>
+    .green { stroke: #62ff50; }
+    .red { stroke: #ff4354; stroke-width: 2.6; }
+    .yellow { stroke: #ffe84c; stroke-width: 2.9; }
+    .blue { stroke: #438fff; stroke-width: 2.7; }
+    .white { stroke: #f7fbff; }
+  </style>
+  <g id="body" stroke-width="3.5">
+    <path class="green" d="M192 48 L201 35 L214 33 L222 39 L242 40 L250 32 L341 32 L349 38 L364 39 V53 L346 56 L338 88 L322 92 H242 L231 99 L216 96 L204 84 L193 82 Z"/>
+    <path class="white" d="M244 37 H341 L347 41 H363 M364 40 L385 39 L392 37 L490 37 L495 35 L504 37 V50 L498 52 L489 49 H393 L386 51 L367 51"/>
+    <path class="blue" d="M397 43 H480 M491 39 V47 M354 42 V50"/>
+    <path class="yellow" d="M469 36 L476 23 H482 L485 36 M274 30 L284 24 H311 L318 31"/>
+    <path class="red" d="M222 46 H254 L262 50 H328 L332 55 L324 73 H235 L226 67 Z"/>
+    <path class="blue" d="M239 52 H252 M265 55 H315 M245 66 H290"/>
+    <circle class="yellow" cx="212" cy="56" r="5"/>
+    <path class="green" d="M198 80 L220 90 L212 107 L184 161 Q181 167 173 168 L138 163 Q134 161 136 154 L164 104 L174 81 L194 76"/>
+    <path class="red" d="M179 87 L202 94 L172 155 L146 152 Z"/>
+    <path class="blue" d="M177 101 L190 102 M172 111 L186 112 M168 121 L180 122 M163 131 L175 132 M157 141 L171 142"/>
+    <circle class="yellow" cx="174" cy="121" r="4"/>
+    <path class="white" d="M140 157 L173 163 M150 166 Q148 177 155 177 Q164 177 166 168"/>
+    <path class="green" d="M259 92 L257 116 L306 118 L321 95 M259 115 L256 121 L306 124 L311 118"/>
+    <path class="blue" d="M266 96 L264 111 L302 113 L309 99"/>
+    <path class="yellow" d="M210 100 Q221 119 233 117 Q251 116 254 96 M228 96 Q225 104 231 108"/>
+    <path class="white" d="M213 33 L208 26 L205 18 L197 16 L189 20 L187 28 L193 36 L199 38"/>
+    <circle class="red" cx="198" cy="26" r="4"/>
+    <path class="yellow" d="M333 79 L327 85 H309"/>
+  </g>
+  <g id="extension" display="none" stroke-width="3.5">
+    <path class="yellow" d="M258 122 L254 143 L297 148 L306 125"/>
+    <path class="blue" d="M264 129 L294 132 M261 136 L291 139"/>
+    <path class="white" d="M252 144 L298 150 L301 146"/>
+  </g>
+</svg>

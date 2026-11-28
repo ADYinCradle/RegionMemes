@@ -63,7 +63,7 @@ tasks.named('runGameTestServer') {
         def passed = suite.depthFirst().findAll {
             it.name() == 'testcase' && !it.children().any { child -> child.name() in ['failure', 'error', 'skipped'] }
         }.collect { it.@name.text() }
-        ['armory_catalog', 'armory_fittings', 'armory_cycle', 'legacy_saves'].each {
+        ['armory_assembly', 'armory_fittings', 'armory_cycle', 'legacy_saves'].each {
             if (!passed.contains("beatjapgun_checks:" + it)) throw new GradleException("Missing successful test " + it)
         }
     }
@@ -72,7 +72,7 @@ tasks.named('runClientCheck') {
     dependsOn stageGun
     doFirst { java.nio.file.Files.deleteIfExists(clientReport.get().asFile.toPath()) }
     doLast {
-        if (!clientReport.get().asFile.getText('UTF-8').contains('PASS: workshop catalog filters'))
+        if (!clientReport.get().asFile.getText('UTF-8').contains('PASS: blank-driven workshop'))
             throw new GradleException('BeatjapGun client verification did not finish')
     }
 }

@@ -2,6 +2,6 @@
   "type": "minecraft:function",
   "environment": "minecraft:default",
   "structure": "minecraft:empty",
-  "function": "beatjapgun_checks:armory_catalog",
+  "function": "beatjapgun_checks:armory_assembly",
   "max_ticks": 110
 }

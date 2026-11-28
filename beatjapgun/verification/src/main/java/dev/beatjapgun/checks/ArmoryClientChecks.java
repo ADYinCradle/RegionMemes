@@ -26,7 +26,10 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
@@ -43,10 +46,11 @@ import net.neoforged.neoforge.common.NeoForge;
 
 @EventBusSubscriber(modid = "beatjapgun_checks", value = Dist.CLIENT)
 public final class ArmoryClientChecks {
-    private enum Stage { TITLE, WORLD, OPEN, FORGE, FIT, BENCH_PICTURE, RETURN, LOAD, HOLD, HAND_PICTURE, GALLERY, SAVING }
+    private enum Stage { TITLE, WORLD, OPEN, PREVIEW, FIT, BENCH_PICTURE, TAKE, RETURN, LOAD, HOLD, HAND_PICTURE, GALLERY, SAVING }
     private static Stage stage = Stage.TITLE;
     private static Path report;
-    private static int ticks, frames;
+    private static final List<WeaponBody> PREVIEWS = List.of(WeaponBody.C96, WeaponBody.BAYI_CARBINE, WeaponBody.TYPE_38);
+    private static int ticks, frames, preview;
 
     private static void openWorkshop(Minecraft client) {
         var id = client.player.getUUID();
@@ -58,6 +62,12 @@ public final class ArmoryClientChecks {
             player.getInventory().setItem(0,new ItemStack(Armory.blank(WeaponBody.TYPE_100)));
             player.getInventory().setItem(1,new ItemStack(Armory.module(WorkshopModule.SCOPE)));
             player.getInventory().setItem(2,new ItemStack(Armory.AMMO.get(),4));
+            player.getInventory().setItem(3,new ItemStack(Armory.module(WorkshopModule.EMBER_RUNE)));
+            player.getInventory().setItem(4,new ItemStack(Armory.module(WorkshopModule.EXTENDED_MAGAZINE)));
+            player.getInventory().setItem(5,new ItemStack(Armory.module(WorkshopModule.ECHO_SEAL)));
+            player.getInventory().setItem(6,new ItemStack(Armory.module(WorkshopModule.VENOM_RUNE)));
+            for (int i=0; i<PREVIEWS.size(); i++)
+                player.getInventory().setItem(9+i,new ItemStack(Armory.blank(PREVIEWS.get(i))));
             var pos = player.blockPosition().offset(1,0,0);
             var level = player.level();
             level.setBlockAndUpdate(pos,Armory.WORKSHOP.get().defaultBlockState());
@@ -68,6 +78,8 @@ public final class ArmoryClientChecks {
     @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
         var client=Minecraft.getInstance();
         if (!client.isGameLoadFinished()) return;
+        // Recipe toasts from the fresh test world would cover the workshop title in its screenshots.
+        if (client.gui.screen() instanceof WorkshopScreen) client.gui.toastManager().clear();
         if (++ticks>2400) throw new AssertionError("Armory client timed out at " + stage);
         if (stage == Stage.SAVING) return;
         if (stage == Stage.TITLE && client.gui.overlay() == null) {
@@ -87,34 +99,65 @@ public final class ArmoryClientChecks {
                 if (client.gui.screen() == null && client.getSingleplayerServer() != null) openWorkshop(client);
             }
             case OPEN -> {
-                if (!(client.gui.screen() instanceof WorkshopScreen screen)) return;
+                if (!(client.gui.screen() instanceof WorkshopScreen) || ++frames<6) return;
+                var menu = (WorkshopMenu)player.containerMenu;
+                if (menu.body()!=null || menu.slots.subList(1,WorkshopMenu.INVENTORY_START).stream().anyMatch(s -> s.isActive()))
+                    throw new AssertionError("Empty board must have no fitting slots");
                 verifyModels(client);
-                if (!visible(screen,WeaponBody.C96.title()) || !visible(screen,WeaponBody.BAYI_CARBINE.title()))
-                    throw new AssertionError("Missing Chinese collection");
-                press(screen,Component.translatable("armory.beatjapgun.era2"));
-                if (visible(screen,WeaponBody.C96.title()) || !visible(screen,WeaponBody.BAYI_CARBINE.title()))
-                    throw new AssertionError("Era filter");
-                press(screen,Component.translatable("faction.beatjapgun.japan"));
-                if (visible(screen,WeaponBody.TYPE_38.title()) || !visible(screen,WeaponBody.TYPE_100.title()))
-                    throw new AssertionError("Japanese catalog");
-                press(screen,WeaponBody.TYPE_100.title());
-                stage=Stage.FORGE;
+                stage=Stage.SAVING;
+                picture(client,"armory-workshop-empty.png",() -> {
+                    move(client,WorkshopMenu.INVENTORY_START,0);
+                    frames=0;
+                    stage=Stage.PREVIEW;
+                });
             }
-            case FORGE -> {
+            case PREVIEW -> {
                 var menu=(WorkshopMenu)player.containerMenu;
-                if (!menu.gunStack().is(Armory.gun(WeaponBody.TYPE_100))) return;
-                client.gameMode.handleInventoryButtonClick(menu.containerId,WorkshopMenu.INSTALL+WorkshopModule.SCOPE.ordinal());
-                stage=Stage.FIT;
+                var body=PREVIEWS.get(preview);
+                if (menu.body()!=body || ++frames<6) return;
+                for (var socket : WorkshopModule.Socket.values())
+                    if (menu.getSlot(WorkshopMenu.slotFor(socket)).isActive()!=body.sockets.contains(socket))
+                        throw new AssertionError("Wrong socket shown for " + body);
+                stage=Stage.SAVING;
+                picture(client,"armory-workshop-"+body.id()+".png",() -> {
+                    move(client,0,WorkshopMenu.INVENTORY_START+preview);
+                    if (++preview < PREVIEWS.size()) {
+                        move(client,WorkshopMenu.INVENTORY_START+preview,0);
+                        frames=0;
+                        stage=Stage.PREVIEW;
+                    } else {
+                        move(client,WorkshopMenu.HOTBAR_START,0);
+                        stage=Stage.FIT;
+                    }
+                });
             }
             case FIT -> {
                 var menu=(WorkshopMenu)player.containerMenu;
-                if (!GunLoadout.of(menu.gunStack()).modules().contains(WorkshopModule.SCOPE)) return;
+                if (menu.body()!=WeaponBody.TYPE_100) return;
+                move(client,WorkshopMenu.HOTBAR_START+1,WorkshopMenu.slotFor(WorkshopModule.Socket.OPTIC));
+                move(client,WorkshopMenu.HOTBAR_START+3,WorkshopMenu.slotFor(WorkshopModule.Socket.AMMUNITION));
+                frames=0;
                 stage=Stage.BENCH_PICTURE;
             }
             case BENCH_PICTURE -> {
-                if (++frames<6) return;
+                var menu=(WorkshopMenu)player.containerMenu;
+                if (menu.fitting(WorkshopModule.Socket.OPTIC)!=WorkshopModule.SCOPE ||
+                        menu.fitting(WorkshopModule.Socket.AMMUNITION)!=WorkshopModule.EMBER_RUNE || ++frames<8) return;
                 stage=Stage.SAVING;
-                picture(client,"armory-workshop.png",() -> { player.closeContainer(); stage=Stage.RETURN; });
+                picture(client,"armory-workshop.png",() -> {
+                    press((WorkshopScreen)client.gui.screen(),Component.translatable("armory.beatjapgun.assemble"));
+                    stage=Stage.TAKE;
+                });
+            }
+            case TAKE -> {
+                var menu=(WorkshopMenu)player.containerMenu;
+                var result=menu.getCarried();
+                if (!result.is(Armory.gun(WeaponBody.TYPE_100))) return;
+                if (menu.body()!=null || !GunLoadout.of(result).modules().containsAll(List.of(WorkshopModule.SCOPE,WorkshopModule.EMBER_RUNE)))
+                    throw new AssertionError("Server result must contain the chosen fittings and consume the blank");
+                client.gameMode.handleContainerInput(menu.containerId,WorkshopMenu.HOTBAR_START,0,ContainerInput.PICKUP,player);
+                player.closeContainer();
+                stage=Stage.RETURN;
             }
             case RETURN -> {
                 if (!(player.getMainHandItem().is(Armory.gun(WeaponBody.TYPE_100)))) return;
@@ -158,7 +201,7 @@ public final class ArmoryClientChecks {
                 stage=Stage.SAVING;
                 picture(client,"armory-catalog.png",() -> {
                     try {
-                        Files.writeString(report,"PASS: workshop catalog filters, four baked gun models, socket installation, scope zoom, reload key and sustained fire.\n");
+                        Files.writeString(report,"PASS: blank-driven workshop, all four socket layouts, four baked gun models, physical fitting slots, tooltip dates removed, scope zoom, reload key and sustained fire.\n");
                     } catch (Exception e) { throw new IllegalStateException(e); }
                     client.stop();
                 });
@@ -172,7 +215,12 @@ public final class ArmoryClientChecks {
                 b.getMessage().getString().strip().equals(label.getString())) return b;
         return null;
     }
-    private static boolean visible(WorkshopScreen screen,Component label) { return find(screen,label)!=null; }
+    private static void move(Minecraft client,int from,int to) {
+        var player = client.player;
+        int id = player.containerMenu.containerId;
+        client.gameMode.handleContainerInput(id,from,0,ContainerInput.PICKUP,player);
+        client.gameMode.handleContainerInput(id,to,0,ContainerInput.PICKUP,player);
+    }
     private static void press(WorkshopScreen screen,Component label) {
         var button=find(screen,label);
         if (button==null || !button.active) throw new AssertionError("Disabled or absent button "+label);
@@ -181,6 +229,17 @@ public final class ArmoryClientChecks {
     private static void verifyModels(Minecraft client) {
         for (var body:WeaponBody.values()) {
             var id=Armory.id(body.id());
+            var gun = new ItemStack(Armory.gun(body));
+            var lines = gun.getTooltipLines(Item.TooltipContext.of(client.level),client.player,TooltipFlag.NORMAL)
+                    .stream().map(Component::getString).toList();
+            if (!lines.contains(Component.translatable("faction.beatjapgun."+body.faction).getString()) ||
+                    lines.stream().anyMatch(line -> line.contains(Integer.toString(body.year))))
+                throw new AssertionError("Tooltip faction or unwanted date on " + body);
+            for (String optic : body.sockets.contains(WorkshopModule.Socket.OPTIC) ? List.of("", "_optic") : List.of(""))
+                for (String ext : body.sockets.contains(WorkshopModule.Socket.MAGAZINE) ? List.of("", "_extension") : List.of("")) {
+                    var texture = Armory.id("textures/gui/workshop/"+body.id()+optic+ext+".png");
+                    if (client.getResourceManager().getResource(texture).isEmpty()) throw new AssertionError("Missing drawing " + texture);
+                }
             if (client.getModelManager().getItemModel(id) instanceof MissingItemModel) throw new AssertionError("Missing "+id);
             for (var context:List.of(ItemDisplayContext.GUI,ItemDisplayContext.FIRST_PERSON_RIGHT_HAND,ItemDisplayContext.THIRD_PERSON_RIGHT_HAND)) {
                 var state=new TrackingItemStackRenderState();
@@ -226,19 +285,19 @@ public final class ArmoryClientChecks {
     }
 
     private static final class CatalogPicture extends Screen {
-        CatalogPicture() { super(Component.literal("枪身目录")); }
+        CatalogPicture() { super(Component.literal("枪型一览")); }
         @Override public boolean isPauseScreen() { return false; }
         @Override public void extractRenderState(GuiGraphicsExtractor g,int mx,int my,float partial) {
             int page=Math.min(width-16,530), left=(width-page)/2;
             int header=29, gap=5, w=(page-gap)/2, h=(height-header-12-gap)/2;
             g.fill(0,0,width,height,0xff202927);
-            g.text(font,"加工工坊  /  枪身目录",left+1,10,0xfff3e9cf,false);
-            String version="BEATJAPGUN  0.3.0";
+            g.text(font,"加工工坊  /  枪型一览",left+1,10,0xfff3e9cf,false);
+            String version="BEATJAPGUN  0.4.0";
             g.text(font,version,left+page-font.width(version)-2,10,0xffb5c3af,false);
-            card(g,left,header,w,h,WeaponBody.C96,"中国  ·  1928 年采购记录","毛瑟 C96","2 槽");
-            card(g,left+w+gap,header,w,h,WeaponBody.TYPE_38,"日本  ·  1905 年采用","三八式步枪","1 槽");
-            card(g,left,header+h+gap,w,h,WeaponBody.BAYI_CARBINE,"中国  ·  1940 年定名","八一式马步枪","3 槽");
-            card(g,left+w+gap,header+h+gap,w,h,WeaponBody.TYPE_100,"日本  ·  1942 年首批交付","百式冲锋枪","4 槽");
+            card(g,left,header,w,h,WeaponBody.C96,"中国","毛瑟 C96","2 槽");
+            card(g,left+w+gap,header,w,h,WeaponBody.TYPE_38,"日本","三八式步枪","1 槽");
+            card(g,left,header+h+gap,w,h,WeaponBody.BAYI_CARBINE,"中国","八一式马步枪","3 槽");
+            card(g,left+w+gap,header+h+gap,w,h,WeaponBody.TYPE_100,"日本","百式冲锋枪","4 槽");
         }
         private void card(GuiGraphicsExtractor g,int x,int y,int w,int h,WeaponBody body,String origin,String name,String slots) {
             g.fill(x,y,x+w,y+h,0xffdbd6c5);

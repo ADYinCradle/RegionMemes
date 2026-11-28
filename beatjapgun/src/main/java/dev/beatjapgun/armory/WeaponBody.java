@@ -30,5 +30,4 @@ public enum WeaponBody {
 
     public String id() { return name().toLowerCase(Locale.ROOT); }
     public Component title() { return Component.translatable("item.beatjapgun." + id()); }
-    public Component dateNote() { return Component.translatable("history.beatjapgun." + id()); }
 }

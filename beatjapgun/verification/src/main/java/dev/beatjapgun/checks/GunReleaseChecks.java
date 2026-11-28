@@ -9,7 +9,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public final class GunReleaseChecks {
     public GunReleaseChecks(IEventBus bus) {
         var tests = DeferredRegister.create(Registries.TEST_FUNCTION, "beatjapgun_checks");
-        tests.register("armory_catalog", () -> ArmoryChecks::catalog);
+        tests.register("armory_assembly", () -> ArmoryChecks::assembly);
         tests.register("armory_fittings", () -> ArmoryChecks::fittings);
         tests.register("armory_cycle", () -> ArmoryChecks::cycle);
         tests.register("legacy_saves", () -> ArmoryChecks::legacySaves);
