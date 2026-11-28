@@ -21,10 +21,11 @@
     <path stroke="#83cb93" d="M180 96 L192 99 M162 130 L174 133 M358 49 L378 49"/>
     <path stroke="#e37275" d="M219 57 L230 63 M303 74 H319 M148 153 L163 156"/>
   </g>
-  <g id="extension" display="none">
-    <path stroke="#72d0d3" d="M255 115 L251 135 L287 140 L295 116 M257 132 L283 135"/>
-    <path stroke="#e7f5f2" d="M250 135 L287 142 L290 139"/>
-    <path stroke="#83cb93" d="M259 126 L275 128"/>
-    <path stroke="#ebcb81" d="M252 136 L269 138"/>
+  <g id="fittings" display="none" image-rendering="pixelated">
+    <image id="buddy_portrait" href="../textures/gui/fittings/buddy_portrait.png" x="146" y="132" width="46.67" height="53.33"/>
+    <image id="extended_magazine" href="../textures/gui/fittings/extended_magazine.png" x="250" y="111" width="40" height="40"/>
+    <image id="scope" href="../textures/gui/fittings/scope.png" x="223" y="10" width="83.33" height="26.67"/>
+    <image id="calibration_screw" href="../textures/gui/fittings/calibration_screw.png" x="447" y="36" width="43.33" height="20"/>
+    <image id="quick_release" href="../textures/gui/fittings/quick_release.png" x="300" y="73" width="43.33" height="26.67"/>
   </g>
 </svg>

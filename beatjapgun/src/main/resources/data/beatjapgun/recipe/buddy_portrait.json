@@ -2,16 +2,17 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "pattern": [
-    " P ",
-    "CGC"
+    "PY",
+    "GL"
   ],
   "key": {
     "P": "minecraft:paper",
-    "C": "#c:ingots/copper",
-    "G": "minecraft:spider_eye"
+    "Y": "minecraft:yellow_dye",
+    "G": "minecraft:green_dye",
+    "L": "minecraft:leather"
   },
   "result": {
-    "id": "beatjapgun:venom_rune",
+    "id": "beatjapgun:buddy_portrait",
     "count": 1
   }
 }

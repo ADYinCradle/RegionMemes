@@ -20,11 +20,11 @@
     <path stroke="#83cb93" d="M354 100 H392 M426 84 H450"/>
     <path stroke="#e37275" d="M260 77 H274 M344 69 H357 M228 100 H240"/>
   </g>
-  <g id="optic" display="none">
-    <path stroke="#e7f5f2" d="M232 35 L237 32 H246 L250 35 H286 L294 30 H305 L310 33 V40 L306 43 H295 L286 40 H250 L245 42 H236 L232 39 Z M240 34 V40 M300 32 V41"/>
-    <path stroke="#72d0d3" d="M253 41 V51 H258 V41 M280 41 V51 H285 V41 M250 53 H288 L292 58 H247 Z"/>
-    <path stroke="#e37275" d="M306 34 V39"/>
-    <path stroke="#83cb93" d="M241 33 V39"/>
-    <path stroke="#ebcb81" d="M257 54 H269"/>
+  <g id="fittings" display="none" image-rendering="pixelated">
+    <image id="buddy_portrait" href="../textures/gui/fittings/buddy_portrait.png" x="57" y="117" width="46.67" height="53.33"/>
+    <image id="extended_magazine" href="../textures/gui/fittings/extended_magazine.png" x="248" y="93" width="40" height="40"/>
+    <image id="scope" href="../textures/gui/fittings/scope.png" x="216" y="33" width="83.33" height="26.67"/>
+    <image id="calibration_screw" href="../textures/gui/fittings/calibration_screw.png" x="498" y="64" width="43.33" height="20"/>
+    <image id="quick_release" href="../textures/gui/fittings/quick_release.png" x="365" y="70" width="43.33" height="26.67"/>
   </g>
 </svg>

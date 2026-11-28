@@ -14,8 +14,10 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.effect.MobEffects;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerInput;
@@ -57,6 +59,11 @@ final class ArmoryChecks {
         test.assertTrue(craft(level,i,c,i,w,Items.CRAFTING_TABLE,w,w,a,w).is(Armory.WORKSHOP_ITEM.get()), "Workshop recipe");
         var rounds = craft(level,Items.IRON_NUGGET,Items.REDSTONE);
         test.assertTrue(rounds.is(Armory.AMMO.get()) && rounds.getCount()==12, "Round recipe");
+        var parts = List.of(craft(level,p,Items.DYE.yellow(),a,Items.DYE.green(),Items.LEATHER),
+                craft(level,c,i,a,a,Items.LEATHER), craft(level,Items.GLASS_PANE,c,a,a,Items.AMETHYST_SHARD),
+                craft(level,a,Items.IRON_NUGGET,a,c), craft(level,Items.STRING,Items.IRON_NUGGET,a,a,c));
+        for (var part : WorkshopModule.values())
+            test.assertTrue(parts.get(part.ordinal()).is(Armory.module(part)), "Recipe for " + part);
         var player = test.makeMockPlayer(GameType.SURVIVAL);
         var menu = open(test,player);
         for (var body : WeaponBody.values()) {
@@ -67,12 +74,14 @@ final class ArmoryChecks {
             menu.clicked(WorkshopMenu.HOTBAR_START,0,ContainerInput.QUICK_MOVE,player);
             test.assertTrue(menu.body()==body && menu.workpiece().getCount()==1 &&
                     player.getInventory().getItem(0).getCount()==1, "Shift-click stages one blank");
-            for (var socket : WorkshopModule.Socket.values()) {
-                var slot = menu.getSlot(WorkshopMenu.slotFor(socket));
-                test.assertTrue(slot.isActive()==body.sockets.contains(socket), "Visible sockets match " + body);
+            for (int index = 0; index < WorkshopMenu.MAX_SLOTS; index++) {
+                var slot = menu.getSlot(WorkshopMenu.slotFor(index));
+                test.assertTrue(slot.isActive() == (index < body.slotCount) && slot.y > menu.getSlot(0).y,
+                        "Generic fitting slots below the blank on " + body);
+                test.assertTrue(!slot.mayPlace(new ItemStack(Items.STICK)), "Only fittings accepted");
                 for (var part : WorkshopModule.values())
-                    test.assertTrue(slot.mayPlace(new ItemStack(Armory.module(part))) ==
-                            (body.sockets.contains(socket) && part.socket==socket), "Slot compatibility " + body + "/" + part);
+                    test.assertTrue(slot.mayPlace(new ItemStack(Armory.module(part))) == (index < body.slotCount),
+                            "Any fitting in every visible slot: " + body + "/" + part);
             }
             test.assertTrue(menu.clickMenuButton(player,WorkshopMenu.ASSEMBLE) &&
                     menu.getCarried().is(Armory.gun(body)) && menu.workpiece().isEmpty(), "Finished " + body);
@@ -112,7 +121,8 @@ final class ArmoryChecks {
             oldItems.add(Armory.gun(body));
             oldItems.add(Armory.blank(body));
         }
-        for (var part : WorkshopModule.values()) oldItems.add(Armory.module(part));
+        oldItems.add(Armory.module(WorkshopModule.SCOPE));
+        oldItems.add(Armory.module(WorkshopModule.EXTENDED_MAGAZINE));
         for (var item : oldItems) {
             var canonical = BuiltInRegistries.ITEM.getKey(item);
             var stored = new JsonObject();
@@ -123,17 +133,25 @@ final class ArmoryChecks {
 
         var loaded = ItemStack.CODEC.parse(saveOps, JsonParser.parseString("""
                 {"id":"beatjap:type_100","count":1,"components":{
-                "beatjap:loadout":{"rounds":21,"modules":["scope","extended_magazine"]},
+                "beatjap:loadout":{"rounds":21,"modules":["ember_rune","scope","echo_seal","extended_magazine"]},
                 "minecraft:damage":9,"minecraft:custom_model_data":{"flags":[true,true]}}}
                 """)).getOrThrow();
         var state = GunLoadout.of(loaded);
         test.assertTrue(loaded.is(Armory.gun(WeaponBody.TYPE_100)) && state.rounds()==21 &&
                 state.capacity(WeaponBody.TYPE_100)==24 && loaded.getDamageValue()==9 &&
-                state.installed(WorkshopModule.Socket.OPTIC)==WorkshopModule.SCOPE &&
+                state.installed(0)==WorkshopModule.SCOPE && state.installed(1)==WorkshopModule.EXTENDED_MAGAZINE && state.fittings().size()==2 &&
                 loaded.get(DataComponents.CUSTOM_MODEL_DATA).flags().equals(List.of(true,true)), "Loaded 0.3.0 equipment");
         var resaved = ItemStack.CODEC.encodeStart(saveOps,loaded).getOrThrow().getAsJsonObject();
         test.assertTrue(resaved.get("id").getAsString().equals("beatjapgun:type_100") &&
                 resaved.getAsJsonObject("components").has("beatjapgun:loadout"), "Canonical IDs on next save");
+        test.assertTrue(resaved.getAsJsonObject("components").getAsJsonObject("beatjapgun:loadout").has("slots"), "New indexed save");
+        for (String namespace : List.of("beatjap", "beatjapgun")) {
+            var retired = new JsonObject();
+            retired.addProperty("id", namespace + ":venom_rune");
+            retired.addProperty("count", 5);
+            var material = ItemStack.CODEC.parse(saveOps, retired).getOrThrow();
+            test.assertTrue(material.is(Items.SPIDER_EYE) && material.getCount()==5, "Retired loose fitting returns as material");
+        }
         var factory = level.palettedContainerFactory();
         var section = factory.createForBlockStates();
         section.set(2, 3, 4, Armory.WORKSHOP.get().defaultBlockState());
@@ -158,68 +176,63 @@ final class ArmoryChecks {
         var body = WeaponBody.TYPE_100;
         var scope = Armory.module(WorkshopModule.SCOPE);
         var extension = Armory.module(WorkshopModule.EXTENDED_MAGAZINE);
-        int optic = WorkshopMenu.slotFor(WorkshopModule.Socket.OPTIC);
-        int magazine = WorkshopMenu.slotFor(WorkshopModule.Socket.MAGAZINE);
-        int effect = WorkshopMenu.slotFor(WorkshopModule.Socket.AMMUNITION);
+        int first=WorkshopMenu.slotFor(0), second=WorkshopMenu.slotFor(1), third=WorkshopMenu.slotFor(2), fourth=WorkshopMenu.slotFor(3);
         inv.setItem(0,new ItemStack(Armory.blank(body)));
         inv.setItem(1,new ItemStack(scope,2));
-        inv.setItem(2,new ItemStack(extension));
-        inv.setItem(3,new ItemStack(Armory.module(WorkshopModule.EMBER_RUNE)));
-        inv.setItem(4,new ItemStack(Armory.module(WorkshopModule.VENOM_RUNE)));
+        inv.setItem(2,new ItemStack(extension,2));
+        inv.setItem(3,new ItemStack(Armory.module(WorkshopModule.BUDDY_PORTRAIT)));
+        inv.setItem(4,new ItemStack(Armory.module(WorkshopModule.CALIBRATION_SCREW)));
         menu.clicked(hotbar,0,ContainerInput.QUICK_MOVE,player);
         menu.clicked(hotbar+1,0,ContainerInput.PICKUP,player);
-        menu.clicked(effect,0,ContainerInput.PICKUP,player);
-        test.assertTrue(menu.getCarried().getCount()==2 && !menu.getSlot(effect).hasItem(),"Wrong type rejected");
-        menu.clicked(optic,0,ContainerInput.PICKUP,player);
+        menu.clicked(fourth,0,ContainerInput.PICKUP,player);
         test.assertTrue(menu.getCarried().getCount()==1 && !menu.clickMenuButton(player,WorkshopMenu.ASSEMBLE),
-                "One module per slot and occupied cursor protected");
+                "One item per slot and occupied cursor protected");
         menu.clicked(hotbar+1,0,ContainerInput.PICKUP,player);
         menu.clicked(hotbar+2,0,ContainerInput.QUICK_MOVE,player);
         menu.clicked(hotbar+3,0,ContainerInput.QUICK_MOVE,player);
         menu.clicked(hotbar+4,0,ContainerInput.QUICK_MOVE,player);
-        test.assertTrue(menu.fitting(WorkshopModule.Socket.AMMUNITION)==WorkshopModule.EMBER_RUNE &&
-                inv.countItem(Armory.module(WorkshopModule.VENOM_RUNE))==1, "Conflicting module stays in inventory");
-        test.assertTrue(menu.clickMenuButton(player,WorkshopMenu.ASSEMBLE), "Finalize staged fittings");
+        test.assertTrue(menu.fitting(0)==WorkshopModule.EXTENDED_MAGAZINE && menu.fitting(1)==WorkshopModule.EXTENDED_MAGAZINE
+                && menu.fitting(2)==WorkshopModule.BUDDY_PORTRAIT && menu.fitting(3)==WorkshopModule.SCOPE
+                && inv.getItem(4).getCount()==1,"Repeated modules, physical positions and full board");
+        test.assertTrue(menu.clickMenuButton(player,WorkshopMenu.ASSEMBLE), "Commit staged parts");
         var gun = menu.getCarried();
-        test.assertTrue(GunLoadout.of(gun).modules().size()==3 && GunLoadout.of(gun).capacity(body)==24 &&
-                inv.countItem(scope)==1 && inv.countItem(extension)==0,"Staged parts consumed once");
-        GunLoadout.of(gun).setRounds(gun,23);
+        test.assertTrue(GunLoadout.of(gun).capacity(body)==32 && inv.countItem(extension)==0, "Both expansions applied");
+        GunLoadout.of(gun).setRounds(gun,31);
         gun.setDamageValue(9);
         menu.clicked(0,0,ContainerInput.PICKUP,player);
         gun = menu.workpiece();
-        test.assertTrue(menu.getSlot(optic).getItem().is(scope), "Refit projects installed scope");
-        menu.clicked(magazine,0,ContainerInput.QUICK_MOVE,player);
-        menu.clicked(magazine,0,ContainerInput.QUICK_MOVE,player);
-        test.assertTrue(inv.countItem(extension)==1 && GunLoadout.of(gun).rounds()==16 &&
-                inv.countItem(Armory.AMMO.get())==7,"Removing expansion returns excess rounds exactly once");
+        menu.clicked(second,0,ContainerInput.QUICK_MOVE,player);
+        menu.clicked(second,0,ContainerInput.QUICK_MOVE,player);
+        test.assertTrue(inv.countItem(extension)==1 && GunLoadout.of(gun).rounds()==24 &&
+                inv.countItem(Armory.AMMO.get())==7 && menu.fitting(1)==null && menu.fitting(3)==WorkshopModule.SCOPE,
+                "Removing from the middle preserves its gap and refunds excess once");
         menu.clicked(hotbar+4,0,ContainerInput.PICKUP,player);
-        menu.clicked(effect,0,ContainerInput.PICKUP,player);
-        test.assertTrue(menu.getCarried().is(Armory.module(WorkshopModule.EMBER_RUNE)) &&
-                GunLoadout.of(gun).modules().contains(WorkshopModule.VENOM_RUNE), "Swap installed effect in place");
+        menu.clicked(third,0,ContainerInput.PICKUP,player);
+        test.assertTrue(menu.getCarried().is(Armory.module(WorkshopModule.BUDDY_PORTRAIT)) &&
+                GunLoadout.of(gun).installed(2)==WorkshopModule.CALIBRATION_SCREW, "Swap unlike parts in the same slot");
         menu.clicked(hotbar+4,0,ContainerInput.PICKUP,player);
         var ops = test.getLevel().registryAccess().createSerializationContext(NbtOps.INSTANCE);
         var restored = ItemStack.CODEC.parse(ops,ItemStack.CODEC.encodeStart(ops,gun).getOrThrow()).getOrThrow();
-        test.assertTrue(ItemStack.isSameItemSameComponents(gun,restored) && gun.getDamageValue()==9,"Refit preserves wear and save data");
+        test.assertTrue(ItemStack.isSameItemSameComponents(gun,restored) && gun.getDamageValue()==9,"Refit round trip");
         menu.removed(player);
-        test.assertTrue(inv.countItem(Armory.gun(body))==1 && inv.countItem(scope)==1, "Closing a refit returns only the fitted gun");
+        test.assertTrue(inv.countItem(Armory.gun(body))==1 && inv.countItem(scope)==1, "Closing refit returns only the gun");
 
         menu = open(test,player);
         menu.setCarried(new ItemStack(Armory.blank(body)));
         menu.clicked(0,0,ContainerInput.PICKUP,player);
         menu.clicked(hotbar+1,0,ContainerInput.QUICK_MOVE,player);
-        var oneSlot = WeaponBody.TYPE_38;
-        menu.setCarried(new ItemStack(Armory.blank(oneSlot)));
+        menu.setCarried(new ItemStack(Armory.blank(WeaponBody.TYPE_38)));
         menu.clicked(0,0,ContainerInput.PICKUP,player);
-        test.assertTrue(menu.body()==oneSlot && menu.getCarried().is(Armory.blank(body)) &&
-                !menu.getSlot(optic).hasItem() && inv.countItem(scope)==1,"Swapping blank refunds staged fittings");
+        test.assertTrue(menu.body()==WeaponBody.TYPE_38 && !menu.getSlot(first).hasItem() && inv.countItem(scope)==1,
+                "Changing workpieces refunds uncommitted fittings");
         menu.clicked(hotbar+5,0,ContainerInput.PICKUP,player);
         menu.clicked(hotbar+1,0,ContainerInput.QUICK_MOVE,player);
         menu.setCarried(new ItemStack(extension));
-        menu.clicked(magazine,0,ContainerInput.PICKUP,player);
-        test.assertTrue(menu.getCarried().is(extension) && !menu.getSlot(magazine).hasItem(),"Inactive socket rejects clicks");
+        menu.clicked(second,0,ContainerInput.PICKUP,player);
+        test.assertTrue(menu.getCarried().is(extension) && !menu.getSlot(second).hasItem(),"Inactive slot rejects clicks");
         menu.removed(player);
-        test.assertTrue(inv.countItem(Armory.blank(oneSlot))==1 && inv.countItem(scope)==1 &&
-                inv.countItem(extension)==2, "Closing an unfinished assembly returns loose items and held stack");
+        test.assertTrue(inv.countItem(Armory.blank(WeaponBody.TYPE_38))==1 && inv.countItem(scope)==1
+                && inv.countItem(extension)==2, "Cancelling returns all loose items");
         test.getLevel().getServer().getPlayerList().remove(player);
         test.succeed();
     }
@@ -234,7 +247,6 @@ final class ArmoryChecks {
         player.setNoGravity(true);
         player.setPos(test.absoluteVec(new Vec3(.5,2,.5)));
         var gun = new ItemStack(Armory.gun(WeaponBody.TYPE_100));
-        gun.set(Armory.LOADOUT.get(),new GunLoadout(0,List.of(WorkshopModule.VENOM_RUNE,WorkshopModule.ECHO_SEAL)));
         player.setItemInHand(HAND,gun);
         player.getInventory().add(new ItemStack(Armory.AMMO.get(),6));
         test.assertTrue(!gun.use(level,player,HAND).consumesAction(), "Empty gun fired");
@@ -265,21 +277,95 @@ final class ArmoryChecks {
         test.runAfterDelay(45,() -> {
             player.lookAt(EntityAnchorArgument.Anchor.EYES,target.getBoundingBox().getCenter());
             test.assertTrue(player.gameMode.useItem(player,level,gun,HAND).consumesAction(),"Begin held fire");
-            test.assertTrue(target.hasEffect(MobEffects.POISON) && target.hasEffect(MobEffects.GLOWING),
-                    "Game status effects from installed modules");
+            test.assertTrue(!HistoricGun.shootScoped(player), "Unscoped gun rejects attack packet");
         });
         test.runAfterDelay(50, () -> test.assertTrue(target.getHealth() <= health - 2 * WeaponBody.TYPE_100.damage,
                 "Two consecutive hits must each apply body damage"));
         test.runAfterDelay(65,() -> {
             test.assertTrue(GunLoadout.of(gun).rounds()==0 && gun.getDamageValue()==6 && !player.isUsingItem(),
                     "Holding once must empty the magazine and stop");
-            var emberGun = new ItemStack(Armory.gun(WeaponBody.C96));
-            emberGun.set(Armory.LOADOUT.get(),new GunLoadout(1,List.of(WorkshopModule.EMBER_RUNE)));
-            player.setItemInHand(HAND,emberGun);
-            var second=test.spawnWithNoFreeWill(EntityTypes.PIG,new BlockPos(2,2,0));
-            player.lookAt(EntityAnchorArgument.Anchor.EYES,second.getBoundingBox().getCenter());
-            player.gameMode.useItem(player,level,emberGun,HAND);
-            test.assertTrue(second.isOnFire(),"Ember hit did not apply the game fire effect");
+            var quick = new ItemStack(Armory.gun(WeaponBody.C96));
+            var load = GunLoadout.of(quick).changeModule(quick,WeaponBody.C96,0,WorkshopModule.QUICK_RELEASE);
+            load.setRounds(quick,1);
+            player.setItemInHand(HAND,quick);
+            player.getInventory().add(new ItemStack(Armory.AMMO.get(),2));
+            player.gameMode.useItem(player,level,quick,HAND);
+            test.assertTrue(player.isUsingItem() && GunLoadout.of(quick).rounds()==0 && load.reloadTicks(WeaponBody.C96)==15,
+                    "Hold past last round with quick release");
+        });
+        test.runAfterDelay(77,() -> test.assertTrue(player.getInventory().countItem(Armory.AMMO.get())==2,
+                "Auto reload takes time and reserves are charged on completion"));
+        test.runAfterDelay(88,() -> {
+            var quick = player.getMainHandItem();
+            test.assertTrue(GunLoadout.of(quick).rounds()==0 && quick.getDamageValue()==3 && player.isUsingItem()
+                    && player.getInventory().countItem(Armory.AMMO.get())==0,"Held fire resumes through automatic reload");
+            player.stopUsingItem();
+            level.getServer().getPlayerList().remove(player);
+            test.succeed();
+        });
+    }
+
+    @SuppressWarnings("removal")
+    static void scopedFittings(GameTestHelper test) {
+        var level = test.getLevel();
+        var player = test.makeMockServerPlayerInLevel();
+        GameType.SURVIVAL.updatePlayerAbilities(player.getAbilities());
+        test.onEachTick(player::doTick);
+        player.setNoGravity(true);
+        player.setPos(test.absoluteVec(new Vec3(.5,18,.5)));
+        var target = test.spawnWithNoFreeWill(EntityTypes.COW, new BlockPos(0,18,24));
+        target.setNoGravity(true);
+        target.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1);
+        float initialHealth = target.getHealth();
+        var body = WeaponBody.C96;
+        var gun = new ItemStack(Armory.gun(body));
+        var state = GunLoadout.of(gun).changeModule(gun,body,1,WorkshopModule.SCOPE);
+        state.setRounds(gun,2);
+        player.setItemInHand(HAND,gun);
+        player.lookAt(EntityAnchorArgument.Anchor.EYES,target.getBoundingBox().getCenter());
+        player.gameMode.useItem(player,level,gun,HAND);
+        test.assertTrue(player.isUsingItem() && GunLoadout.of(gun).rounds()==2,"Use alone aims without firing");
+        test.assertTrue(HistoricGun.shootScoped(player) && !HistoricGun.shootScoped(player)
+                && target.getHealth()==initialHealth,"Base range and cooldown are authoritative");
+        var calibrated = GunLoadout.of(gun).changeModule(gun,body,0,WorkshopModule.CALIBRATION_SCREW);
+        test.assertTrue(calibrated.range(body)==26.25, "Range gain keeps fractional blocks");
+        test.runAfterDelay(9,() -> {
+            player.lookAt(EntityAnchorArgument.Anchor.EYES,target.getBoundingBox().getCenter());
+            test.assertTrue(HistoricGun.shootScoped(player) && target.getHealth()==initialHealth-body.damage,
+                    "Calibration reaches the distant target");
+            test.assertTrue(player.isUsingItem() && !HistoricGun.shootScoped(player),"Empty aimed gun cannot fire");
+            var portrait = GunLoadout.of(gun).changeModule(gun,body,0,WorkshopModule.BUDDY_PORTRAIT);
+            test.assertTrue(portrait.damage(body,target)==body.damage, "Neutral mob receives ordinary damage");
+            var soldierType = BuiltInRegistries.ENTITY_TYPE.getOptional(Identifier.fromNamespaceAndPath("beatjap","japanese_soldier"));
+            test.assertTrue(soldierType.isPresent()==ModList.get().isLoaded("beatjap"), "Optional faction integration");
+            soldierType.ifPresent(type -> {
+                var soldier = type.create(level, EntitySpawnReason.COMMAND);
+                test.assertTrue(soldier != null && portrait.damage(body,soldier)==body.damage*1.25F, "Portrait boosts damage on the Beatjap faction");
+            });
+            var quick = GunLoadout.of(gun).changeModule(gun, body, 0, WorkshopModule.QUICK_RELEASE);
+            quick.setRounds(gun, 1);
+            player.getInventory().add(new ItemStack(Armory.AMMO.get(),2));
+        });
+        test.runAfterDelay(18,() -> {
+            test.assertTrue(player.isUsingItem() && HistoricGun.shootScoped(player), "Scoped and quick-release coexist");
+        });
+        test.runAfterDelay(36,() -> {
+            test.assertTrue(GunLoadout.of(gun).rounds()==2 && player.isUsingItem(), "Holding aim reloads without firing");
+            player.stopUsingItem();
+            GunLoadout.of(gun).changeModule(gun,body,0,WorkshopModule.BUDDY_PORTRAIT);
+            if (ModList.get().isLoaded("beatjap")) {
+                var type = BuiltInRegistries.ENTITY_TYPE.getOptional(Identifier.fromNamespaceAndPath("beatjap","japanese_soldier")).orElseThrow();
+                var soldier = (LivingEntity)type.create(level, EntitySpawnReason.COMMAND);
+                soldier.setPos(test.absoluteVec(new Vec3(.5,18,5.5)));
+                level.addFreshEntity(soldier);
+                float health = soldier.getHealth();
+                player.lookAt(EntityAnchorArgument.Anchor.EYES,soldier.getBoundingBox().getCenter());
+                test.assertTrue(HistoricGun.shootScoped(player) && soldier.getHealth()==health-1.25F*body.damage,
+                        "Hip-fired portrait bonus applies to an actual Beatjap soldier");
+                soldier.discard();
+            } else {
+                test.assertTrue(HistoricGun.shootScoped(player), "Attack also fires a scoped gun from the hip");
+            }
             level.getServer().getPlayerList().remove(player);
             test.succeed();
         });

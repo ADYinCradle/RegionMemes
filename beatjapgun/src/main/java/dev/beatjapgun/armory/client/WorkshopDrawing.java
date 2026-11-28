@@ -2,6 +2,8 @@ package dev.beatjapgun.armory.client;
 
 import dev.beatjapgun.armory.Armory;
 import dev.beatjapgun.armory.WeaponBody;
+import dev.beatjapgun.armory.WorkshopModule;
+import dev.beatjapgun.armory.GunLoadout.Fitting;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.RenderingHints;
@@ -11,7 +13,7 @@ import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
 import java.util.ArrayList;
 import java.util.EnumMap;
-import java.util.HashMap;
+import javax.imageio.ImageIO;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -26,11 +28,15 @@ import org.w3c.dom.Element;
 final class WorkshopDrawing {
     private static Map<WeaponBody, WorkshopDrawing> drawings = Map.of();
     private final List<Stroke> strokes = new ArrayList<>();
-    private final Map<Layout, List<Span>> layouts = new HashMap<>();
+    private final EnumMap<WorkshopModule, Decal> decals = new EnumMap<>(WorkshopModule.class);
+    private Layout lastLayout;
+    private List<Span> rows = List.of();
     private final float minX, minY, width, height;
 
-    private record Stroke(String layer, Color color, float weight, Path2D.Float path) {}
-    private record Layout(int width, int height, boolean optic, boolean extension) {}
+    private record Stroke(Color color, float weight, Path2D.Float path) {}
+    private record Decal(float x, float y, float width, float height, BufferedImage image) {}
+    record Point(int x, int y) {}
+    private record Layout(int width, int height, List<Fitting> fittings) {}
     record Span(int x, int y, int endX, int color) {}
 
     static void reload(ResourceManager resources) {
@@ -39,10 +45,19 @@ final class WorkshopDrawing {
             var factory = DocumentBuilderFactory.newDefaultInstance();
             factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
             var xml = factory.newDocumentBuilder();
+            var images = new EnumMap<WorkshopModule, BufferedImage>(WorkshopModule.class);
+            for (var part : WorkshopModule.values()) {
+                var id = Armory.id("textures/gui/fittings/" + part.getSerializedName() + ".png");
+                try (var input = resources.open(id)) {
+                    images.put(part, java.util.Objects.requireNonNull(ImageIO.read(input)));
+                } catch (Exception e) {
+                    throw new IllegalArgumentException("Could not read " + id, e);
+                }
+            }
             for (var body : WeaponBody.values()) {
                 var id = Armory.id("workshop/" + body.id() + ".svg");
                 try (var input = resources.open(id)) {
-                    loaded.put(body, new WorkshopDrawing(xml.parse(input).getDocumentElement()));
+                    loaded.put(body, new WorkshopDrawing(xml.parse(input).getDocumentElement(), images));
                 } catch (Exception e) {
                     throw new IllegalArgumentException("Could not read " + id, e);
                 }
@@ -53,7 +68,7 @@ final class WorkshopDrawing {
         drawings = Map.copyOf(loaded);
     }
 
-    private WorkshopDrawing(Element root) {
+    private WorkshopDrawing(Element root, Map<WorkshopModule, BufferedImage> images) {
         var box = root.getAttribute("viewBox").trim().split("[,\\s]+");
         minX = Float.parseFloat(box[0]);
         minY = Float.parseFloat(box[1]);
@@ -63,13 +78,35 @@ final class WorkshopDrawing {
         var paths = root.getElementsByTagName("path");
         for (int i = 0; i < paths.getLength(); i++) {
             var element = (Element)paths.item(i);
-            var layer = (Element)element.getParentNode();
             int rgb = Integer.parseInt(element.getAttribute("stroke").substring(1), 16);
             float opacity = element.hasAttribute("opacity") ? Float.parseFloat(element.getAttribute("opacity")) : 1;
             var color = new Color(Math.round(255 * opacity) << 24 | rgb, true);
             float weight = element.hasAttribute("stroke-width") ? Float.parseFloat(element.getAttribute("stroke-width")) : defaultWeight;
-            strokes.add(new Stroke(layer.getAttribute("id"), color, weight, path(element.getAttribute("d"))));
+            strokes.add(new Stroke(color, weight, path(element.getAttribute("d"))));
         }
+        var placements = root.getElementsByTagName("image");
+        for (int i = 0; i < placements.getLength(); i++) {
+            var e = (Element)placements.item(i);
+            var part = WorkshopModule.valueOf(e.getAttribute("id").toUpperCase(Locale.ROOT));
+            decals.put(part, new Decal(number(e,"x"), number(e,"y"), number(e,"width"), number(e,"height"), images.get(part)));
+        }
+        if (decals.size() != images.size()) throw new IllegalArgumentException("Missing fitting placement");
+    }
+
+    private static float number(Element e, String attr) { return Float.parseFloat(e.getAttribute(attr)); }
+
+    private Point origin(Decal d, int w, int h) {
+        float scale = Math.min(w/width, h/height);
+        return new Point(Math.round((w-width*scale)/2 + (d.x-minX)*scale),
+                Math.round((h-height*scale)/2 + (d.y-minY)*scale));
+    }
+
+    static Point anchor(WeaponBody body, WorkshopModule part, int w, int h) {
+        var drawing = drawings.get(body);
+        var decal = drawing.decals.get(part);
+        var p = drawing.origin(decal, w, h);
+        float scale = Math.min(w/drawing.width, h/drawing.height);
+        return new Point(p.x + Math.round(decal.width*scale/2), p.y + Math.round(decal.height*scale/2));
     }
 
     // The four editable SVGs use absolute moves, lines and Bézier curves.
@@ -104,10 +141,19 @@ final class WorkshopDrawing {
             fit.scale(scale, scale);
             fit.translate(-minX, -minY);
             for (var stroke : strokes) {
-                if (stroke.layer.equals("optic") && !layout.optic || stroke.layer.equals("extension") && !layout.extension) continue;
                 graphics.setColor(stroke.color);
                 graphics.setStroke(new BasicStroke(Math.max(1, Math.round(stroke.weight*scale)), BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER));
                 graphics.draw(fit.createTransformedShape(stroke.path));
+            }
+            graphics.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
+            var copies = new EnumMap<WorkshopModule, Integer>(WorkshopModule.class);
+            for (var fitting : layout.fittings) {
+                var d = decals.get(fitting.part());
+                int copy = copies.merge(fitting.part(), 1, Integer::sum) - 1;
+                var p = origin(d, layout.width, layout.height);
+                int w = Math.round(d.width*scale), h = Math.round(d.height*scale);
+                int x = Math.min(layout.width-w, p.x + 3*copy), y = Math.min(layout.height-h, p.y + 2*copy);
+                graphics.drawImage(d.image, x, y, w, h, null);
             }
         } finally {
             graphics.dispose();
@@ -127,12 +173,16 @@ final class WorkshopDrawing {
         return List.copyOf(rows);
     }
 
-    static void draw(GuiGraphicsExtractor g, WeaponBody body, boolean optic, boolean extension, int x, int y, int w, int h) {
+    static void draw(GuiGraphicsExtractor g, WeaponBody body, List<Fitting> fittings, int x, int y, int w, int h) {
         var drawing = drawings.get(body);
-        var rows = drawing.layouts.computeIfAbsent(new Layout(w,h,optic,extension), drawing::pixelRows);
+        var layout = new Layout(w, h, fittings);
+        if (!layout.equals(drawing.lastLayout)) {
+            drawing.rows = drawing.pixelRows(layout);
+            drawing.lastLayout = layout;
+        }
         var clip = g.peekScissorStack();
         var bounds = new ScreenRectangle(x,y,w,h).transformMaxBounds(g.pose());
         if (clip != null) bounds = bounds.intersection(clip);
-        if (bounds != null) g.submitGuiElementRenderState(new WorkshopLinework(rows, new Matrix3x2f(g.pose()).translate(x,y), clip, bounds));
+        if (bounds != null) g.submitGuiElementRenderState(new WorkshopLinework(drawing.rows, new Matrix3x2f(g.pose()).translate(x,y), clip, bounds));
     }
 }

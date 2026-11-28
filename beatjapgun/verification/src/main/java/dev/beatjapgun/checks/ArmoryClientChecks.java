@@ -8,6 +8,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
+import java.util.EnumMap;
 import java.util.UUID;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -38,12 +39,17 @@ import net.neoforged.neoforge.common.NeoForge;
 
 @EventBusSubscriber(modid = "beatjapgun_checks", value = Dist.CLIENT)
 public final class ArmoryClientChecks {
-    private enum Stage { TITLE, WORLD, OPEN, PREVIEW, FIT, BENCH_PICTURE, SCALED, TAKE, RETURN, LOAD, HOLD, HAND_PICTURE, SAVING }
+    private enum Stage { TITLE, WORLD, OPEN, PREVIEW, BARE, SINGLE, FIT, BENCH_PICTURE, SCALED, TAKE, RETURN, LOAD, AIM, HOLD, HAND_PICTURE, SAVING }
     private static Stage stage = Stage.TITLE;
     private static Path report;
     private static final List<WeaponBody> PREVIEWS = List.of(WeaponBody.C96, WeaponBody.BAYI_CARBINE, WeaponBody.TYPE_38);
     private static int ticks, frames, preview, previousScale, testScale;
-    private static byte[] fittedPixels;
+    private static byte[] fittedPixels, barePixels;
+    private static int partPreview;
+    private static final List<WorkshopModule> PARTS = List.of(WorkshopModule.BUDDY_PORTRAIT, WorkshopModule.EXTENDED_MAGAZINE,
+            WorkshopModule.SCOPE, WorkshopModule.CALIBRATION_SCREW, WorkshopModule.QUICK_RELEASE);
+    private static final int[] SOURCE = {3, 4, 1, 6, 5};
+    private static final EnumMap<WorkshopModule, byte[]> singlePixels = new EnumMap<>(WorkshopModule.class);
 
     private static void openWorkshop(Minecraft client) {
         var id = client.player.getUUID();
@@ -55,10 +61,10 @@ public final class ArmoryClientChecks {
             player.getInventory().setItem(0,new ItemStack(Armory.blank(WeaponBody.TYPE_100)));
             player.getInventory().setItem(1,new ItemStack(Armory.module(WorkshopModule.SCOPE)));
             player.getInventory().setItem(2,new ItemStack(Armory.AMMO.get(),4));
-            player.getInventory().setItem(3,new ItemStack(Armory.module(WorkshopModule.EMBER_RUNE)));
+            player.getInventory().setItem(3,new ItemStack(Armory.module(WorkshopModule.BUDDY_PORTRAIT)));
             player.getInventory().setItem(4,new ItemStack(Armory.module(WorkshopModule.EXTENDED_MAGAZINE)));
-            player.getInventory().setItem(5,new ItemStack(Armory.module(WorkshopModule.ECHO_SEAL)));
-            player.getInventory().setItem(6,new ItemStack(Armory.module(WorkshopModule.VENOM_RUNE)));
+            player.getInventory().setItem(5,new ItemStack(Armory.module(WorkshopModule.QUICK_RELEASE)));
+            player.getInventory().setItem(6,new ItemStack(Armory.module(WorkshopModule.CALIBRATION_SCREW)));
             for (int i=0; i<PREVIEWS.size(); i++)
                 player.getInventory().setItem(9+i,new ItemStack(Armory.blank(PREVIEWS.get(i))));
             var pos = player.blockPosition().offset(1,0,0);
@@ -72,7 +78,7 @@ public final class ArmoryClientChecks {
         var client=Minecraft.getInstance();
         if (!client.isGameLoadFinished()) return;
         // Recipe toasts from the fresh test world would cover the workshop title in its screenshots.
-        if (client.gui.screen() instanceof WorkshopScreen) client.gui.toastManager().clear();
+        if (client.player != null) client.gui.toastManager().clear();
         if (++ticks>2400) throw new AssertionError("Armory client timed out at " + stage);
         if (stage == Stage.SAVING) return;
         if (stage == Stage.TITLE && client.gui.overlay() == null) {
@@ -108,8 +114,8 @@ public final class ArmoryClientChecks {
                 var menu=(WorkshopMenu)player.containerMenu;
                 var body=PREVIEWS.get(preview);
                 if (menu.body()!=body || ++frames<6) return;
-                for (var socket : WorkshopModule.Socket.values())
-                    if (menu.getSlot(WorkshopMenu.slotFor(socket)).isActive()!=body.sockets.contains(socket))
+                for (int i = 0; i < WorkshopMenu.MAX_SLOTS; i++)
+                    if (menu.getSlot(WorkshopMenu.slotFor(i)).isActive() != (i < body.slotCount))
                         throw new AssertionError("Wrong socket shown for " + body);
                 stage=Stage.SAVING;
                 picture(client,"armory-workshop-"+body.id()+".png",() -> {
@@ -120,22 +126,49 @@ public final class ArmoryClientChecks {
                         stage=Stage.PREVIEW;
                     } else {
                         move(client,WorkshopMenu.HOTBAR_START,0);
-                        stage=Stage.FIT;
+                        frames=0;
+                        stage=Stage.BARE;
                     }
+                });
+            }
+            case BARE -> {
+                var menu = (WorkshopMenu)player.containerMenu;
+                if (menu.body()!=WeaponBody.TYPE_100 || ++frames<6) return;
+                stage=Stage.SAVING;
+                picture(client,"armory-workshop-type_100.png",() -> {
+                    move(client,WorkshopMenu.HOTBAR_START+SOURCE[0],WorkshopMenu.slotFor(3));
+                    frames=0;
+                    stage=Stage.SINGLE;
+                });
+            }
+            case SINGLE -> {
+                var menu = (WorkshopMenu)player.containerMenu;
+                var part = PARTS.get(partPreview);
+                if (menu.fitting(3)!=part || ++frames<5) return;
+                stage=Stage.SAVING;
+                picture(client,"armory-fitting-"+part.getSerializedName()+".png",() -> {
+                    move(client,WorkshopMenu.slotFor(3),WorkshopMenu.HOTBAR_START+SOURCE[partPreview]);
+                    if (++partPreview==PARTS.size()) stage=Stage.FIT;
+                    else {
+                        move(client,WorkshopMenu.HOTBAR_START+SOURCE[partPreview],WorkshopMenu.slotFor(3));
+                        stage=Stage.SINGLE;
+                    }
+                    frames=0;
                 });
             }
             case FIT -> {
                 var menu=(WorkshopMenu)player.containerMenu;
                 if (menu.body()!=WeaponBody.TYPE_100) return;
-                move(client,WorkshopMenu.HOTBAR_START+1,WorkshopMenu.slotFor(WorkshopModule.Socket.OPTIC));
-                move(client,WorkshopMenu.HOTBAR_START+3,WorkshopMenu.slotFor(WorkshopModule.Socket.AMMUNITION));
+                move(client,WorkshopMenu.HOTBAR_START+3,WorkshopMenu.slotFor(0));
+                move(client,WorkshopMenu.HOTBAR_START+1,WorkshopMenu.slotFor(1));
+                move(client,WorkshopMenu.HOTBAR_START+5,WorkshopMenu.slotFor(2));
+                move(client,WorkshopMenu.HOTBAR_START+4,WorkshopMenu.slotFor(3));
                 frames=0;
                 stage=Stage.BENCH_PICTURE;
             }
             case BENCH_PICTURE -> {
                 var menu=(WorkshopMenu)player.containerMenu;
-                if (menu.fitting(WorkshopModule.Socket.OPTIC)!=WorkshopModule.SCOPE ||
-                        menu.fitting(WorkshopModule.Socket.AMMUNITION)!=WorkshopModule.EMBER_RUNE || ++frames<8) return;
+                if (menu.fitting(1)!=WorkshopModule.SCOPE || menu.fittings().size()!=4 || ++frames<8) return;
                 stage=Stage.SAVING;
                 picture(client,"armory-workshop.png",() -> {
                     previousScale = client.options.guiScale().get();
@@ -158,7 +191,7 @@ public final class ArmoryClientChecks {
                 var menu=(WorkshopMenu)player.containerMenu;
                 var result=menu.getCarried();
                 if (!result.is(Armory.gun(WeaponBody.TYPE_100))) return;
-                if (menu.body()!=null || !GunLoadout.of(result).modules().containsAll(List.of(WorkshopModule.SCOPE,WorkshopModule.EMBER_RUNE)))
+                if (menu.body()!=null || GunLoadout.of(result).installed(1)!=WorkshopModule.SCOPE || GunLoadout.of(result).fittings().size()!=4)
                     throw new AssertionError("Server result must contain the chosen fittings and consume the blank");
                 client.gameMode.handleContainerInput(menu.containerId,WorkshopMenu.HOTBAR_START,0,ContainerInput.PICKUP,player);
                 player.closeContainer();
@@ -170,22 +203,35 @@ public final class ArmoryClientChecks {
                 if (reload == null || reload.getDefaultKey().getValue() != InputConstants.KEY_R)
                     throw new AssertionError("Default reload binding");
                 KeyMapping.click(reload.getKey());
-                client.options.keyShift.setDown(true);
                 stage=Stage.LOAD;
             }
             case LOAD -> {
                 if (GunLoadout.of(player.getMainHandItem()).rounds()!=4) return;
-                var fov = NeoForge.EVENT_BUS.post(new ComputeFovModifierEvent(player, 1, 1));
-                if (!player.isShiftKeyDown() || Math.abs(fov.getNewFovModifier() - .55F) > .001F)
-                    throw new AssertionError("Fitted scope must zoom when crouched");
-                client.options.keyShift.setDown(false);
-                player.setXRot(-70);
+                if (Math.abs(NeoForge.EVENT_BUS.post(new ComputeFovModifierEvent(player,1,1)).getNewFovModifier()-1)>.001F)
+                    throw new AssertionError("Unraised gun zoomed");
+                player.setXRot(3);
                 client.options.keyUse.setDown(true);
                 client.gameMode.useItem(player,InteractionHand.MAIN_HAND);
-                stage=Stage.HOLD;
+                frames=0;
+                stage=Stage.AIM;
+            }
+            case AIM -> {
+                if (!player.isUsingItem() || ++frames<12) return;
+                var fov = NeoForge.EVENT_BUS.post(new ComputeFovModifierEvent(player,1,1));
+                if (GunLoadout.of(player.getMainHandItem()).rounds()!=4 || Math.abs(fov.getNewFovModifier()-.55F)>.001F)
+                    throw new AssertionError("Right click must aim and retain rounds");
+                stage=Stage.SAVING;
+                picture(client,"armory-scope.png",() -> {
+                    var server = client.getSingleplayerServer();
+                    var id = player.getUUID();
+                    server.execute(() -> server.getPlayerList().getPlayer(id).getInventory().add(new ItemStack(Armory.AMMO.get(),2)));
+                    client.options.keyAttack.setDown(true);
+                    stage=Stage.HOLD;
+                });
             }
             case HOLD -> {
-                if (GunLoadout.of(player.getMainHandItem()).rounds()!=0 || player.getMainHandItem().getDamageValue()!=4) return;
+                if (GunLoadout.of(player.getMainHandItem()).rounds()!=0 || player.getMainHandItem().getDamageValue()!=6) return;
+                client.options.keyAttack.setDown(false);
                 client.options.keyUse.setDown(false);
                 player.setXRot(0);
                 if (player.getInventory().countItem(Armory.AMMO.get())!=0) throw new AssertionError("Unsynced reserves");
@@ -197,7 +243,7 @@ public final class ArmoryClientChecks {
                 stage=Stage.SAVING;
                 picture(client,"armory-first-person.png",() -> {
                     try {
-                        Files.writeString(report,"PASS: blank-driven workshop, four vector profiles, identical five-ink pixel grid at two GUI scales, all four socket layouts, four baked gun models, physical fitting slots, tooltip dates removed, scope zoom, reload key and sustained fire.\n");
+                        Files.writeString(report,"PASS: blank-driven workshop, four vector profiles, five individual removable decals and combined overlay at two GUI scales, four universal slot layouts, four baked gun models, date-free tooltips, reload binding, right-click scope view and held attack across an empty magazine and automatic reload.\n");
                     } catch (Exception e) { throw new IllegalStateException(e); }
                     client.stop();
                 });
@@ -260,7 +306,7 @@ public final class ArmoryClientChecks {
     }
 
     private static void verifyDrawing(NativeImage pixels, int left, int top, int scale, String name) {
-        int[] counts = new int[6];
+        int[] counts = new int[12];
         byte[] drawing = new byte[192*58];
         for (int y = 0; y < 58; y++) {
             for (int x = 0; x < 192; x++) {
@@ -272,6 +318,12 @@ public final class ArmoryClientChecks {
                     case 0xe37275 -> 3;
                     case 0xebcb81 -> 4;
                     case 0x83cb93 -> 5;
+                    case 0xfc4f52 -> 6;
+                    case 0x65e85e -> 7;
+                    case 0xffdd55 -> 8;
+                    case 0x3e91bb -> 9;
+                    case 0xfff5d9 -> 10;
+                    case 0x263d50 -> 11;
                     default -> 0;
                 };
                 if (ink == 0) continue;
@@ -287,7 +339,28 @@ public final class ArmoryClientChecks {
         if (counts[1]<100 || counts[2]<100 || counts[3]<4 || counts[4]<4 || counts[5]<4 ||
                 highlights*3>counts[1]+counts[2] || counts[1]+counts[2]+highlights>drawing.length/8)
             throw new AssertionError("Expected an open outline with all five inks in " + name);
-        if (name.equals("armory-workshop.png")) fittedPixels = drawing;
+        int accents = counts[6] + counts[7] + counts[8];
+        if (name.equals("armory-workshop-type_100.png")) {
+            if (accents != 0) throw new AssertionError("Bare drawing already has fitting ink");
+            barePixels = drawing;
+        }
+        if (name.startsWith("armory-fitting-")) {
+            var part = PARTS.get(partPreview);
+            if (counts[6]<2 || counts[7]<2 || counts[8]<2 || accents<25)
+                throw new AssertionError("Missing colored decal for " + part);
+            for (var seen : singlePixels.values()) if (Arrays.equals(seen,drawing))
+                throw new AssertionError("Two fittings have the same visible decal");
+            singlePixels.put(part, drawing);
+        }
+        if (name.equals("armory-workshop.png")) {
+            var expected = barePixels.clone();
+            for (var p : List.of(WorkshopModule.BUDDY_PORTRAIT, WorkshopModule.SCOPE, WorkshopModule.QUICK_RELEASE, WorkshopModule.EXTENDED_MAGAZINE)) {
+                var single = singlePixels.get(p);
+                for (int i=0;i<expected.length;i++) if (single[i]!=barePixels[i]) expected[i]=single[i];
+            }
+            if (!Arrays.equals(expected,drawing)) throw new AssertionError("Installed decals must follow their parts across slots");
+            fittedPixels = drawing;
+        }
         if (name.equals("armory-workshop-rescaled.png") && !Arrays.equals(fittedPixels,drawing))
             throw new AssertionError("Changing GUI scale changed the gun's logical pixels");
     }

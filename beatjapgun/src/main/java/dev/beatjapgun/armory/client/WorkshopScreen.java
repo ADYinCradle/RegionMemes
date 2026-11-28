@@ -1,7 +1,6 @@
 package dev.beatjapgun.armory.client;
 
 import dev.beatjapgun.armory.*;
-import dev.beatjapgun.armory.WorkshopModule.Socket;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -61,7 +60,7 @@ public final class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> 
             g.fill(x, 20, x+1, 131, (x-12)%32 == 0 ? GRID_MAJOR : GRID);
         for (int y = 25; y < 131; y += 8)
             g.fill(8, y, 296, y+1, (y-25)%32 == 0 ? GRID_MAJOR : GRID);
-        g.fill(55, 23, 56, 128, FRAME);
+        g.fill(69, 23, 70, 128, FRAME);
         g.pose().popMatrix();
     }
 
@@ -81,27 +80,30 @@ public final class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> 
             g.fill(split - 4, 7, split - 3, 15, 0xff888888);
             g.text(font, faction, split + 2, 6, VANILLA_TEXT, false);
         }
-        centered(g, label(menu.workpiece().getItem() instanceof HistoricGun ? "gun_input" : "workpiece"), 31, 48, MUTED);
+        centered(g, label(menu.workpiece().getItem() instanceof HistoricGun ? "gun_input" : "workpiece"), 39, 27, MUTED);
         socketFrame(g, menu.getSlot(0), true);
         if (menu.workpiece().isEmpty()) {
-            g.fill(27, 75, 29, 83, FRAME);
-            g.fill(24, 78, 32, 80, FRAME);
+            g.fill(38, 46, 40, 54, FRAME);
+            g.fill(35, 49, 43, 51, FRAME);
         }
         if (body == null) {
             centered(g, label("place_blank"), 176, 65, INK);
             centered(g, label("refit_hint"), 176, 82, MUTED);
         } else {
-            for (var socket : body.sockets) drawLeader(g, body, socket);
-            WorkshopDrawing.draw(g, body, menu.fitting(Socket.OPTIC) == WorkshopModule.SCOPE,
-                    menu.fitting(Socket.MAGAZINE) == WorkshopModule.EXTENDED_MAGAZINE,
-                    81, 47, 192, 58);
-            for (var socket : body.sockets) {
-                var slot = menu.getSlot(WorkshopMenu.slotFor(socket));
+            centered(g, label("fittings"), 39, 68, MUTED);
+            for (int i = 0; i < body.slotCount; i++) {
+                var slot = menu.getSlot(WorkshopMenu.slotFor(i));
                 socketFrame(g, slot, false);
-                int labelX = slot.x < 150 ? slot.x + 22 : slot.x - 6 - font.width(socket.title());
-                boardLabel(g, socket.title(), labelX, slot.y+4, slot.hasItem() ? GOLD : MUTED);
-                if (!slot.hasItem()) ghost(g, slot, socket);
+                if (slot == hoveredSlot && slot.hasItem()) {
+                    var p = WorkshopDrawing.anchor(body, menu.fitting(i), 192, 58);
+                    int x = slot.x+18, y = slot.y+8, endX = 81+p.x(), endY = 47+p.y();
+                    int elbow = 74 + 2*i;
+                    dashedAxis(g, x, y, elbow, y, FRAME);
+                    dashedAxis(g, elbow, y, elbow, endY, FRAME);
+                    dashedAxis(g, elbow, endY, endX, endY, FRAME);
+                }
             }
+            WorkshopDrawing.draw(g, body, menu.fittings(), 81, 47, 192, 58);
         }
     }
 
@@ -126,35 +128,6 @@ public final class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> 
         g.fill(x+19, y+15, x+20, y+20, color);
     }
 
-    private void drawLeader(GuiGraphicsExtractor g, WeaponBody body, Socket kind) {
-        var s = menu.getSlot(WorkshopMenu.slotFor(kind));
-        boolean top = s.y < 70, fitted = s.hasItem();
-        int x = s.x+8, y = top ? s.y+18 : s.y-2;
-        int endX = switch (kind) {
-            case CHARM -> 103;
-            case MAGAZINE -> body == WeaponBody.C96 ? 164 : (fitted ? 174 : 180);
-            case OPTIC -> body == WeaponBody.TYPE_100 ? 169 : 159;
-            case AMMUNITION -> body == WeaponBody.C96 ? 218 : (body == WeaponBody.BAYI_CARBINE ? 223 : 247);
-        };
-        int endY = switch (kind) {
-            case CHARM -> 74;
-            case MAGAZINE -> fitted ? 89 : 82;
-            case OPTIC -> fitted ? 57 : 65;
-            case AMMUNITION -> body == WeaponBody.C96 ? 62 : 71;
-        };
-        int elbowY = switch (kind) {
-            case CHARM -> 58;
-            case OPTIC -> 52;
-            case MAGAZINE -> 99;
-            case AMMUNITION -> 94;
-        };
-        int color = fitted ? 0xff89a8ad : 0xff557889;
-        dashedAxis(g, x, y, x, elbowY, color);
-        dashedAxis(g, x, elbowY, endX, elbowY, color);
-        dashedAxis(g, endX, elbowY, endX, endY, color);
-        g.fill(endX, endY, endX+1, endY+1, color);
-    }
-
     private static void dashedAxis(GuiGraphicsExtractor g, int x0, int y0, int x1, int y1, int color) {
         boolean vertical = x0 == x1;
         int low = vertical ? Math.min(y0,y1) : Math.min(x0,x1);
@@ -166,43 +139,11 @@ public final class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> 
         }
     }
 
-    private static void ghost(GuiGraphicsExtractor g, Slot slot, Socket kind) {
-        int x = slot.x+8, y = slot.y+8, color = 0xff7197bd;
-        switch (kind) {
-            case OPTIC -> {
-                g.outline(x-3, y-3, 6, 6, color);
-                g.fill(x-5, y, x+5, y+1, color);
-                g.fill(x, y-5, x+1, y+5, color);
-            }
-            case MAGAZINE -> {
-                g.outline(x-3, y-4, 6, 8, color);
-                g.fill(x-2, y-1, x+2, y, color);
-                g.fill(x-2, y+1, x+2, y+2, color);
-            }
-            case AMMUNITION, CHARM -> {
-                for (int i=-3; i<=3; i++) {
-                    int d = 3 - Math.abs(i);
-                    g.fill(x-d, y+i, x-d+1, y+i+1, color);
-                    g.fill(x+d, y+i, x+d+1, y+i+1, color);
-                }
-                if (kind == Socket.CHARM) g.fill(x-1, y-1, x+2, y+2, color);
-            }
-        }
-    }
-
     @Override protected void extractTooltip(GuiGraphicsExtractor g, int mx, int my) {
         super.extractTooltip(g, mx, my);
         if (hoveredSlot == null || hoveredSlot.hasItem() || !menu.getCarried().isEmpty()) return;
         if (hoveredSlot.index == 0) g.setTooltipForNextFrame(font, label("place_blank"), mx, my);
-        var body = menu.body();
-        if (body != null) for (var kind : body.sockets) {
-            if (hoveredSlot.index != WorkshopMenu.slotFor(kind)) continue;
-            var options = Component.empty();
-            for (var part : WorkshopModule.values()) if (part.socket == kind) {
-                if (!options.getSiblings().isEmpty()) options.append(" / ");
-                options.append(part.title());
-            }
-            g.setTooltipForNextFrame(font, options, mx, my);
-        }
+        if (hoveredSlot.index > 0 && hoveredSlot.index < WorkshopMenu.INVENTORY_START && hoveredSlot.isActive())
+            g.setTooltipForNextFrame(font, label("fitting_hint"), mx, my);
     }
 }

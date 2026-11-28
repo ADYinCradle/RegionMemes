@@ -12,6 +12,7 @@ public final class GunReleaseChecks {
         tests.register("armory_assembly", () -> ArmoryChecks::assembly);
         tests.register("armory_fittings", () -> ArmoryChecks::fittings);
         tests.register("armory_cycle", () -> ArmoryChecks::cycle);
+        tests.register("scoped_fittings", () -> ArmoryChecks::scopedFittings);
         tests.register("legacy_saves", () -> ArmoryChecks::legacySaves);
         tests.register(bus);
     }

@@ -1,6 +1,7 @@
 package dev.beatjapgun.armory;
 
-import dev.beatjapgun.armory.WorkshopModule.Socket;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -13,10 +14,11 @@ import net.minecraft.world.item.ItemStack;
 
 public final class WorkshopMenu extends AbstractContainerMenu {
     public static final int ASSEMBLE = 0;
-    public static final int INVENTORY_START = 1 + Socket.values().length;
+    public static final int MAX_SLOTS = 4;
+    public static final int INVENTORY_START = 1 + MAX_SLOTS;
     public static final int HOTBAR_START = INVENTORY_START + 27;
     private final SimpleContainer work = new SimpleContainer(1);
-    private final SimpleContainer loose = new SimpleContainer(Socket.values().length);
+    private final SimpleContainer loose = new SimpleContainer(MAX_SLOTS);
     private final ContainerLevelAccess access;
     private final Player owner;
 
@@ -26,44 +28,51 @@ public final class WorkshopMenu extends AbstractContainerMenu {
         super(Armory.MENU.get(), id);
         this.access = access;
         owner = inventory.player;
-        addSlot(new Slot(work, 0, 20, 71) {
+        addSlot(new Slot(work, 0, 31, 42) {
             @Override public boolean mayPlace(ItemStack stack) { return Armory.bodyOf(stack) != null; }
             @Override public int getMaxStackSize() { return 1; }
         });
-        for (var socket : Socket.values()) {
-            boolean left = socket == Socket.CHARM || socket == Socket.MAGAZINE;
-            boolean upper = socket == Socket.CHARM || socket == Socket.OPTIC;
-            addSlot(new FittingSlot(socket, left ? 76 : 264, upper ? 32 : 109));
+        for (int i = 0; i < MAX_SLOTS; i++) {
+            addSlot(new FittingSlot(i, 19 + 24 * (i % 2), 82 + 24 * (i / 2)));
         }
         addStandardInventorySlots(inventory, 72, 155);
     }
 
-    public static int slotFor(Socket socket) { return 1 + socket.ordinal(); }
+    public static int slotFor(int index) { return 1 + index; }
     public ItemStack workpiece() { return work.getItem(0); }
     public WeaponBody body() { return Armory.bodyOf(workpiece()); }
-    public WorkshopModule fitting(Socket socket) { return Armory.moduleOf(getSlot(slotFor(socket)).getItem()); }
+    public WorkshopModule fitting(int index) { return Armory.moduleOf(getSlot(slotFor(index)).getItem()); }
+    public List<GunLoadout.Fitting> fittings() {
+        var result = new ArrayList<GunLoadout.Fitting>();
+        var body = body();
+        if (body != null) for (int i = 0; i < body.slotCount; i++) {
+            var part = fitting(i);
+            if (part != null) result.add(new GunLoadout.Fitting(i, part));
+        }
+        return result;
+    }
 
     // On a blank these are real, uncommitted items. On an existing gun its saved loadout owns them.
     private final class FittingSlot extends Slot {
-        private final Socket socket;
-        FittingSlot(Socket socket, int x, int y) {
-            super(loose, socket.ordinal(), x, y);
-            this.socket = socket;
+        private final int position;
+        FittingSlot(int position, int x, int y) {
+            super(loose, position, x, y);
+            this.position = position;
         }
 
         @Override public int getMaxStackSize() { return 1; }
         @Override public boolean isActive() {
             var body = body();
-            return body != null && body.sockets.contains(socket);
+            return body != null && position < body.slotCount;
         }
         @Override public boolean mayPickup(Player player) { return isActive(); }
         @Override public boolean mayPlace(ItemStack stack) {
             var module = Armory.moduleOf(stack);
-            return isActive() && module != null && module.socket == socket;
+            return isActive() && module != null;
         }
         @Override public ItemStack getItem() {
             if (!(workpiece().getItem() instanceof HistoricGun)) return super.getItem();
-            var module = GunLoadout.of(workpiece()).installed(socket);
+            var module = GunLoadout.of(workpiece()).installed(position);
             return module == null ? ItemStack.EMPTY : new ItemStack(Armory.module(module));
         }
         @Override public ItemStack remove(int count) {
@@ -80,10 +89,11 @@ public final class WorkshopMenu extends AbstractContainerMenu {
                 super.set(stack);
                 return;
             }
+            if (!isActive()) return;
             var previous = GunLoadout.of(target);
             var next = Armory.moduleOf(stack);
-            if (previous.installed(socket) == next) return;
-            var changed = previous.changeModule(target, gun.body, socket, next);
+            if (previous.installed(position) == next) return;
+            var changed = previous.changeModule(target, gun.body, position, next);
             int refund = previous.rounds() - changed.rounds();
             if (refund > 0 && owner.level() instanceof ServerLevel)
                 WorkshopInventory.give(owner, new ItemStack(Armory.AMMO.get(), refund));
@@ -129,9 +139,9 @@ public final class WorkshopMenu extends AbstractContainerMenu {
         } else {
             var module = Armory.moduleOf(stack);
             if (module != null) {
-                int target = slotFor(module.socket);
-                if (!getSlot(target).mayPlace(stack) || getSlot(target).hasItem()) return ItemStack.EMPTY;
-                moved = moveItemStackTo(stack, target, target + 1, false);
+                var body = body();
+                if (body == null) return ItemStack.EMPTY;
+                moved = moveItemStackTo(stack, slotFor(0), slotFor(body.slotCount), false);
             } else if (index < HOTBAR_START) {
                 moved = moveItemStackTo(stack, HOTBAR_START, slots.size(), false);
             } else {
@@ -154,9 +164,9 @@ public final class WorkshopMenu extends AbstractContainerMenu {
         var result = source;
         if (!(source.getItem() instanceof HistoricGun)) {
             result = new ItemStack(Armory.gun(body));
-            for (var socket : body.sockets) {
-                var module = Armory.moduleOf(loose.removeItemNoUpdate(socket.ordinal()));
-                if (module != null) GunLoadout.of(result).changeModule(result, body, socket, module);
+            for (int i = 0; i < body.slotCount; i++) {
+                var module = Armory.moduleOf(loose.removeItemNoUpdate(i));
+                if (module != null) GunLoadout.of(result).changeModule(result, body, i, module);
             }
         }
         setCarried(result);

@@ -6,7 +6,7 @@
       "conditions": {
         "items": [
           {
-            "items": "minecraft:glow_ink_sac"
+            "items": "minecraft:paper"
           }
         ]
       }
@@ -14,7 +14,7 @@
   },
   "rewards": {
     "recipes": [
-      "beatjapgun:echo_seal"
+      "beatjapgun:buddy_portrait"
     ]
   }
 }

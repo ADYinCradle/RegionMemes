@@ -11,6 +11,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.MenuType;
@@ -46,6 +48,7 @@ public final class Armory {
     private static final EnumMap<WeaponBody,DeferredItem<HistoricGun>> GUNS = new EnumMap<>(WeaponBody.class);
     private static final EnumMap<WeaponBody,DeferredItem<Item>> BLANKS = new EnumMap<>(WeaponBody.class);
     private static final EnumMap<WorkshopModule,DeferredItem<Item>> MODULES = new EnumMap<>(WorkshopModule.class);
+    public static final TagKey<EntityType<?>> JAPANESE_FACTION = TagKey.create(Registries.ENTITY_TYPE, id("japanese_faction"));
     private Armory() {}
 
     public static Identifier id(String name) { return Identifier.fromNamespaceAndPath(BeatjapGun.MOD_ID, name); }
@@ -91,8 +94,14 @@ public final class Armory {
         // Register the old keys as aliases only. New worlds and resaved stacks use beatjapgun IDs.
         for (var item : items.getEntries()) {
             var key = item.getId();
-            items.addAlias(oldId(key.getPath()), key);
+            if (!key.getPath().equals("buddy_portrait") && !key.getPath().equals("quick_release")
+                    && !key.getPath().equals("calibration_screw")) items.addAlias(oldId(key.getPath()), key);
         }
+        Map.of("ember_rune", "blaze_powder", "venom_rune", "spider_eye", "echo_seal", "glow_ink_sac")
+                .forEach((removed, material) -> {
+                    items.addAlias(id(removed), Identifier.withDefaultNamespace(material));
+                    items.addAlias(oldId(removed), Identifier.withDefaultNamespace(material));
+                });
         BLOCKS.addAlias(oldId("workshop"), WORKSHOP.getId());
         MENUS.addAlias(oldId("workshop"), MENU.getId());
         COMPONENTS.addAlias(oldId("loadout"), LOADOUT.getId());
@@ -124,11 +133,12 @@ public final class Armory {
             var text = e.getToolTip();
             text.add(Component.translatable("faction.beatjapgun." + gun.body.faction).withStyle(ChatFormatting.GOLD));
             text.add(Component.translatable("armory.beatjapgun.ammo_count", state.rounds(), state.capacity(gun.body)).withStyle(ChatFormatting.AQUA));
-            text.add(Component.translatable("armory.beatjapgun.controls", Component.keybind(RELOAD_KEY)).withStyle(ChatFormatting.GRAY));
-            text.add(Component.translatable("armory.beatjapgun.stats", gun.body.damage, gun.body.interval, gun.body.range).withStyle(ChatFormatting.GRAY));
-            for (var slot : gun.body.sockets) {
+            text.add(Component.translatable(state.has(WorkshopModule.SCOPE) ? "armory.beatjapgun.scoped_controls" : "armory.beatjapgun.controls",
+                    Component.keybind(RELOAD_KEY), Component.keybind("key.use"), Component.keybind("key.attack")).withStyle(ChatFormatting.GRAY));
+            text.add(Component.translatable("armory.beatjapgun.stats", gun.body.damage, gun.body.interval, java.math.BigDecimal.valueOf(state.range(gun.body)).stripTrailingZeros().toPlainString()).withStyle(ChatFormatting.GRAY));
+            for (int slot = 0; slot < gun.body.slotCount; slot++) {
                 var mod = state.installed(slot);
-                text.add(Component.translatable("armory.beatjapgun.socket_row", slot.title(),
+                text.add(Component.translatable("armory.beatjapgun.socket_row", slot + 1,
                         mod == null ? Component.translatable("armory.beatjapgun.empty") : mod.title()).withStyle(ChatFormatting.DARK_AQUA));
             }
         } else {
@@ -142,8 +152,17 @@ public final class Armory {
         @Override public Type<ReloadRequest> type() { return TYPE; }
     }
 
+    public record ScopedShot() implements CustomPacketPayload {
+        public static final Type<ScopedShot> TYPE = new Type<>(id("scoped_shot"));
+        public static final ScopedShot INSTANCE = new ScopedShot();
+        @Override public Type<ScopedShot> type() { return TYPE; }
+    }
+
     private static void registerPackets(RegisterPayloadHandlersEvent event) {
-        event.registrar("1").playToServer(ReloadRequest.TYPE, StreamCodec.unit(ReloadRequest.INSTANCE), (packet, ctx) -> {
+        var registrar = event.registrar("2");
+        registrar.playToServer(ScopedShot.TYPE, StreamCodec.unit(ScopedShot.INSTANCE),
+                (packet, ctx) -> HistoricGun.shootScoped(ctx.player()));
+        registrar.playToServer(ReloadRequest.TYPE, StreamCodec.unit(ReloadRequest.INSTANCE), (packet, ctx) -> {
             var player = ctx.player();
             var hand = player.getMainHandItem().getItem() instanceof HistoricGun ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
             HistoricGun.startReload(player, hand);

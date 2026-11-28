@@ -6,7 +6,7 @@
       "conditions": {
         "items": [
           {
-            "items": "minecraft:blaze_powder"
+            "items": "minecraft:string"
           }
         ]
       }
@@ -14,7 +14,7 @@
   },
   "rewards": {
     "recipes": [
-      "beatjapgun:ember_rune"
+      "beatjapgun:quick_release"
     ]
   }
 }

@@ -1,4 +1,4 @@
-"""Build the 0.3.0 workshop's Minecraft cuboid models, pixel textures and recipes."""
+"""Build the workshop's Minecraft cuboid models, pixel textures and recipes."""
 import json
 import random
 from pathlib import Path
@@ -19,7 +19,70 @@ TILES = {
     "blue": ("3a6877", "paper"), "glass": ("75b4aa", "glass"),
 }
 BODIES = ("c96", "bayi_carbine", "type_38", "type_100")
-MODULES = ("extended_magazine", "ember_rune", "venom_rune", "scope", "echo_seal")
+# Each character is one Minecraft GUI pixel; rows are padded with transparency.
+FITTINGS = {
+    "buddy_portrait": (
+        "......rr......",
+        ".....r..r.....",
+        "......yy......",
+        ".yyyyyyyyyyyy.",
+        "ywwddddddddwry",
+        "ywdgggggggdwry",
+        "ywdgggrgggdwry",
+        "ywdddddddddwry",
+        "ywddwwywwddwry",
+        "ywdywdywdydwry",
+        "ywddywywyddwry",
+        "ywdddyyydddwry",
+        "ywdgggrgggdwry",
+        "ywdggryrggdwry",
+        ".yyyyyyyyyyyy.",
+        "..rr......rr..",
+    ),
+    "extended_magazine": (
+        "..yyyyyyyyy.",
+        "..ywgggggry.",
+        "...grbgbgr..",
+        "...grbgbgr..",
+        "...grbgbgr..",
+        "..ggrbggr...",
+        "..grbggr....",
+        ".ggrbggr....",
+        "yggrggr.....",
+        "yygggr......",
+        ".ryyy.......",
+        "..rr........",
+    ),
+    "scope": (
+        ".yyy.................ggg.",
+        "yrbby...yy..........gwbwg",
+        "yrbbyyyygryyyyyyyyyygwbbg",
+        "yrbbrbbbgrbbgbbbbbrrgwbbg",
+        "yrbbyyyygryyyyyyyyyygwbbg",
+        ".yyy..ggrr....ggrr...ggg.",
+        "......gr......gr.........",
+        ".....yyyy....yyyy........",
+    ),
+    "calibration_screw": (
+        "..gg.....gg..",
+        ".gwg....gyyg.",
+        "ggwgryrygyyyg",
+        ".gyyryrygrryg",
+        "..ggrgrgrryg.",
+        "....g...ggg..",
+    ),
+    "quick_release": (
+        "..yyy........",
+        ".yrwwyyyyyy..",
+        "yrbwrrrgggwy.",
+        "yrbwrrggbggy.",
+        ".yyrrggggrry.",
+        "..rgrr...rr..",
+        "..gggrr......",
+        "...ggg.......",
+    ),
+}
+INKS = {"r": "#fc4f52", "g": "#65e85e", "y": "#ffdd55", "b": "#3e91bb", "w": "#fff5d9", "d": "#263d50"}
 
 
 def put(path, data):
@@ -194,8 +257,7 @@ def write_body(name, elements):
     def accessory(index, suffix, geometry):
         models.append({"type":"minecraft:condition","property":"minecraft:custom_model_data","index":index,
                        "on_true":layer(suffix,geometry),"on_false":{"type":"minecraft:empty"}})
-    if name != "c96":
-        accessory(0,"_optic",[strip(4.3,4.95,10.88,12.08,.61,"steel"),strip(7,7.6,10.88,12.08,.61,"steel"),
+    accessory(0,"_optic",[strip(4.3,4.95,10.88,12.08,.61,"steel"),strip(7,7.6,10.88,12.08,.61,"steel"),
                               strip(2.8,8.65,11.7,12.85,1.18,"black"),strip(2.62,3.45,11.51,13.07,1.52,"blued"),
                               strip(2.56,2.65,11.69,12.91,1.22,"glass")])
     if name == "c96":
@@ -203,6 +265,8 @@ def write_body(name, elements):
     if name == "type_100":
         accessory(1,"_extension",[box([-6.98,9.04,1.61],[-4.7,10.49,3.54],"blued"),
                                   box([-7.42,8.98,1.8],[-6.85,10.55,3.65],"brass")])
+    if name in ("type_38", "bayi_carbine"):
+        accessory(1,"_extension",[strip(4.9,7.5,6.0,8.1,1.50,"inset"),strip(4.8,7.6,5.83,6.18,1.64,"brass")])
     put(ASSETS/f"items/{name}.json", {"model":{"type":"minecraft:composite","models":models}})
 
 
@@ -226,6 +290,20 @@ def bench():
     put(ROOT/"data/minecraft/tags/block/mineable/axe.json",{"replace":False,"values":["beatjapgun:workshop"]})
 
 
+def fitting_sprite(name):
+    rows = FITTINGS[name]
+    image = Image.new("RGBA", (max(map(len, rows)), len(rows)))
+    draw = ImageDraw.Draw(image)
+    for y, row in enumerate(rows):
+        for x, ink in enumerate(row):
+            if ink != ".":
+                draw.point((x, y), fill=INKS[ink])
+    path = ASSETS / f"textures/gui/fittings/{name}.png"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    image.save(path)
+    return image
+
+
 def sprite(name):
     image = Image.new("RGBA", (16,16))
     d = ImageDraw.Draw(image)
@@ -237,28 +315,13 @@ def sprite(name):
         d.line([(9,7),(10 if i==0 else 12,10 if i==0 else 8)],fill="#f4e5bd",width=2)
         d.line((3,11,5+i,11),fill="#e8ba6c")
         d.point((11,4),fill="#eee2c3")
-    elif name in ("venom_rune","ember_rune","echo_seal"):
-        palette={"venom_rune":("#4e844f","#a8e981"),"ember_rune":("#a25033","#ffb659"),"echo_seal":("#665487","#c9b3f8")}
-        base,glow=palette[name]
-        d.polygon([(7,1),(9,1),(14,6),(14,10),(9,15),(6,15),(1,10),(1,7)],fill="#39383c")
-        d.polygon([(2,7),(8,2),(13,7),(8,13),(6,13),(2,10)],fill=base,outline="#c1ab7b")
-        if name=="ember_rune": d.polygon([(5,10),(5,7),(7,8),(9,4),(11,8),(9,11),(7,12)],fill=glow)
-        elif name=="venom_rune": d.polygon([(8,4),(11,8),(10,10),(8,11),(6,10),(5,8)],fill=glow)
-        else:
-            d.arc((4,4,11,11),195,110,glow,width=2)
-            d.point((8,8),fill="#fff2d8")
-    elif name=="scope":
-        d.line((3,12,12,3),fill="#2c373d",width=5)
-        d.line((4,11,11,4),fill="#657578",width=3)
-        for x,y in ((2,11),(10,3)):
-            d.ellipse((x-1,y-1,x+4,y+4),fill="#364447",outline="#939e96")
-        d.ellipse((10,3,13,6),fill="#8ed4cf")
-        d.point((11,3),fill="#e9fff5")
-    elif name=="extended_magazine":
-        d.polygon([(5,2),(12,3),(13,9),(10,14),(4,15),(2,12),(5,8)],fill="#333e3c")
-        d.polygon([(6,3),(11,4),(11,9),(9,13),(5,13),(4,12),(6,8)],fill="#72857b")
-        for x in (7,9): d.line([(x,5),(x,9),(x-2,12)],fill="#485951")
-        d.line((5,2,12,3),fill="#e6bd75",width=2)
+    elif name in FITTINGS:
+        icon = fitting_sprite(name)
+        if name == "scope":
+            icon = icon.rotate(32, resample=Image.Resampling.NEAREST, expand=True)
+        k = min(15/icon.width, 15/icon.height)
+        icon = icon.resize((round(icon.width*k), round(icon.height*k)), Image.Resampling.NEAREST)
+        image.alpha_composite(icon, ((16-icon.width)//2, (16-icon.height)//2))
     else:
         for x,y in ((2,6),(6,2),(8,7)):
             d.polygon([(x,y+2),(x+2,y),(x+4,y+1),(x+4,y+6),(x+2,y+8),(x,y+7)],fill="#564635")
@@ -289,8 +352,9 @@ def recipes():
     recipe("arcade_round",["NR"],{"N":"minecraft:iron_nugget","R":"minecraft:redstone"},"minecraft:iron_nugget",12)
     recipe("extended_magazine",["CI"," L"],{"C":copper,"I":iron,"L":"minecraft:leather"},copper)
     recipe("scope",["GC"," A"],{"G":"minecraft:glass_pane","C":copper,"A":"minecraft:amethyst_shard"},"minecraft:glass_pane")
-    for name,gem in (("ember_rune","blaze_powder"),("venom_rune","spider_eye"),("echo_seal","glow_ink_sac")):
-        recipe(name,[" P ","CGC"],{"P":paper,"C":copper,"G":"minecraft:"+gem},"minecraft:"+gem)
+    recipe("buddy_portrait",["PY","GL"],{"P":paper,"Y":"minecraft:yellow_dye","G":"minecraft:green_dye","L":"minecraft:leather"},paper)
+    recipe("calibration_screw",[" N","C "],{"N":"minecraft:iron_nugget","C":copper},copper)
+    recipe("quick_release",["SN"," C"],{"S":"minecraft:string","N":"minecraft:iron_nugget","C":copper},"minecraft:string")
 
 
 if __name__ == "__main__":
@@ -298,7 +362,7 @@ if __name__ == "__main__":
     for body, geometry in build_models().items():
         write_body(body, geometry)
         sprite(body+"_blank")
-    for name in (*MODULES,"arcade_round"):
+    for name in (*FITTINGS,"arcade_round"):
         sprite(name)
     bench()
     recipes()
