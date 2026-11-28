@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " P ",
+    "CGC"
+  ],
+  "key": {
+    "P": "minecraft:paper",
+    "C": "#c:ingots/copper",
+    "G": "minecraft:spider_eye"
+  },
+  "result": {
+    "id": "beatjapgun:venom_rune",
+    "count": 1
+  }
+}

@@ -1,0 +1,18 @@
+package dev.beatjapgun.checks;
+
+import net.minecraft.core.registries.Registries;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+@Mod("beatjapgun_checks")
+public final class GunReleaseChecks {
+    public GunReleaseChecks(IEventBus bus) {
+        var tests = DeferredRegister.create(Registries.TEST_FUNCTION, "beatjapgun_checks");
+        tests.register("armory_catalog", () -> ArmoryChecks::catalog);
+        tests.register("armory_fittings", () -> ArmoryChecks::fittings);
+        tests.register("armory_cycle", () -> ArmoryChecks::cycle);
+        tests.register("legacy_saves", () -> ArmoryChecks::legacySaves);
+        tests.register(bus);
+    }
+}

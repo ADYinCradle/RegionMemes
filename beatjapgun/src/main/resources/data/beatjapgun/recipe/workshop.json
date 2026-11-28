@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ICI",
+    "WTW",
+    "W W"
+  ],
+  "key": {
+    "C": "#c:ingots/copper",
+    "I": "#c:ingots/iron",
+    "W": "#minecraft:planks",
+    "T": "minecraft:crafting_table"
+  },
+  "result": {
+    "id": "beatjapgun:workshop",
+    "count": 1
+  }
+}

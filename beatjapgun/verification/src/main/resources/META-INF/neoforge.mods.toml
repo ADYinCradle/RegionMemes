@@ -1,0 +1,6 @@
+license="MIT"
+
+[[mods]]
+modId="beatjapgun_checks"
+version="1.0"
+displayName="BeatjapGun release checks"

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "GC",
+    " A"
+  ],
+  "key": {
+    "G": "minecraft:glass_pane",
+    "C": "#c:ingots/copper",
+    "A": "minecraft:amethyst_shard"
+  },
+  "result": {
+    "id": "beatjapgun:scope",
+    "count": 1
+  }
+}

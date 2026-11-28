@@ -1,0 +1,304 @@
+"""Build the 0.3.0 workshop's Minecraft cuboid models, pixel textures and recipes."""
+import json
+import random
+from pathlib import Path
+from PIL import Image, ImageDraw
+
+ROOT = Path(__file__).resolve().parents[1] / "src/main/resources"
+ASSETS = ROOT / "assets/beatjapgun"
+DATA = ROOT / "data/beatjapgun"
+FACES = ("north", "south", "east", "west", "up", "down")
+TILES = {
+    "walnut": ("764c32", "wood"), "cherry": ("97593b", "wood"),
+    "honey": ("ac794e", "wood"), "umber": ("563829", "wood"),
+    "steel": ("646e72", "metal"), "blued": ("444e55", "metal"),
+    "edge": ("8a9798", "metal"), "black": ("343a3c", "metal"),
+    "brass": ("bc965e", "metal"), "grip": ("926544", "grooves"),
+    "vent": ("535f65", "vents"), "inset": ("4d575e", "panel"),
+    "enamel": ("426b66", "panel"), "paper": ("e0cda8", "paper"),
+    "blue": ("3a6877", "paper"), "glass": ("75b4aa", "glass"),
+}
+BODIES = ("c96", "bayi_carbine", "type_38", "type_100")
+MODULES = ("extended_magazine", "ember_rune", "venom_rune", "scope", "echo_seal")
+
+
+def put(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8", newline="\n") as f:
+        if "elements" in data:
+            # Keep each generated cuboid together for easier geometry review.
+            head = json.dumps({k: v for k, v in data.items() if k != "elements"}, indent=2)
+            f.write(head[:-2] + ',\n  "elements": [\n    ' +
+                    ',\n    '.join(json.dumps(box, separators=(',', ':')) for box in data["elements"]) + '\n  ]\n}\n')
+        else:
+            f.write(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
+
+
+def shade(rgb, amount):
+    return tuple(max(0, min(255, v + amount)) for v in rgb)
+
+
+def atlas():
+    image = Image.new("RGB", (64, 64))
+    rng = random.Random(71)
+    for i, (base, finish) in enumerate(TILES.values()):
+        x, y = i % 4 * 16, i // 4 * 16
+        rgb = tuple(bytes.fromhex(base))
+        for v in range(16):
+            grain = rng.randrange(-16, 19) if finish in ("wood", "grooves") else 0
+            for u in range(16):
+                n = grain + rng.randrange(-5, 7)
+                if v in (0, 1): n += 11
+                if v == 15: n -= 12
+                if finish == "grooves" and v % 4 == 2: n -= 27
+                if finish == "vents" and 2 <= v % 7 <= 4 and 2 <= u % 8 <= 5: n -= 49
+                if finish == "panel" and (u in (1, 14) or v in (1, 14)): n -= 15
+                if finish == "glass" and 7 <= u + v <= 12: n += 36
+                image.putpixel((x+u, y+v), shade(rgb, n))
+    for section, name in (("item", "armory_materials"), ("block", "workshop_materials")):
+        path = ASSETS / f"textures/{section}/{name}.png"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        image.save(path)
+
+
+def box(start, end, tile, rotation=None):
+    i = list(TILES).index(tile)
+    u, v = 4*(i % 4), 4*(i // 4)
+    face = {"uv": [u, v, u+4, v+4], "texture": "#atlas"}
+    out = {"from": start, "to": end, "faces": {side: face for side in FACES}}
+    if rotation: out["rotation"] = rotation
+    return out
+
+
+def strip(front, back, bottom, top, width, tile, x=8):
+    return box([x-width/2, bottom, front], [x+width/2, top, back], tile)
+
+
+def tilted_strip(front, back, bottom, top, width, tile, pivot, angle, x=8):
+    part = strip(front, back, bottom, top, width, tile, x)
+    part["rotation"] = {"origin": pivot, "axis": "x", "angle": angle}
+    return part
+
+
+def rounded_strip(front, back, bottom, top, width, tile):
+    bevel = (top-bottom) * .21
+    return [strip(front, back, bottom+bevel, top-bevel, width, tile),
+            strip(front, back, bottom, bottom+bevel, width*.73, tile),
+            strip(front, back, top-bevel, top, width*.73, tile)]
+
+
+def ring(z, y, width=1.6):
+    return [strip(z,z+.82,y,y+.22,width,"edge"), strip(z,z+.82,y+.93,y+1.15,width,"blued"),
+            strip(z,z+.82,y+.20,y+.96,.26,"blued",8-width/2+.13),
+            strip(z,z+.82,y+.20,y+.96,.26,"blued",8+width/2-.13)]
+
+
+def stock(start, end, bottom, top, wood):
+    length = end-start
+    # A tilted wrist blends into the raised comb. Narrow top and bottom faces soften the voxel edges.
+    pivot = [8,top-.05,start]
+    out = [tilted_strip(start-.7, start+length*.46, top-1.18, top+.51, 1.62, wood, pivot, 22.5)]
+    for front, back, width, low, high in [
+            (.24,.43,1.79,.43,.71),(.41,.58,2.06,.32,.87),(.56,.73,2.19,.2,.98),
+            (.71,.87,2.28,.09,1),(.85,1,2.34,0,1)]:
+        z0,z1 = start+front*length, start+back*length+.022
+        y0,y1 = bottom+low*(top-bottom), bottom+high*(top-bottom)+.42
+        out.extend([strip(z0,z1,y0+.18,y1-.18,width,wood),
+                    strip(z0,z1,y0,y0+.18,width-.34,wood),
+                    strip(z0,z1,y1-.18,y1,width-.32,wood)])
+    out.extend(rounded_strip(end-.12,end+.11,bottom-.03,top+.43,2.33,"blued"))
+    return out
+
+
+def guard(z, y, length):
+    return [strip(z,z+.35,y,y+1.45,.55,"blued"),strip(z,z+length,y-.15,y+.18,.6,"blued"),
+            strip(z+length-.3,z+length,y,y+1.45,.55,"blued")]
+
+
+def build_models():
+    c96 = [
+        *rounded_strip(-4.6,3.6,10.1,11.02,1.12,"blued"),
+        *rounded_strip(-4.7,-4.29,10.02,11.13,1.29,"steel"),
+        strip(-4.35,-3.78,11.0,11.56,.4,"black"), strip(2.5,4.75,9.91,11.12,1.62,"steel"),
+        strip(3.7,12.1,8.6,10.97,2.05,"blued"), strip(4.1,11.4,8.95,10.5,.12,"inset",6.94),
+        strip(4.1,11.4,8.95,10.5,.12,"inset",9.06), strip(3.9,7.65,6.5,8.7,1.83,"blued"),
+        strip(3.75,7.8,6.25,6.65,2.05,"steel"), strip(8.1,10.5,11.0,11.47,.58,"edge"),
+        *ring(11.22,10.65,1.15), *guard(7.78,7.0,2.45),
+        strip(10.0,12.25,7.65,8.75,1.7,"black"),
+    ]
+    pivot = [8,7.9,11.18]
+    c96.extend([
+        tilted_strip(10.08,12.05,3.05,8.12,1.70,"umber",pivot,-22.5),
+        tilted_strip(9.96,12.16,3.28,7.81,2.04,"grip",pivot,-22.5),
+        tilted_strip(9.83,12.26,3.36,4.52,2.12,"grip",pivot,-22.5),
+        tilted_strip(10.02,12.05,3.04,3.39,1.96,"umber",pivot,-22.5),
+        tilted_strip(10.99,11.31,5.55,5.88,.12,"steel",pivot,-22.5,6.97),
+        tilted_strip(10.99,11.31,5.55,5.88,.12,"steel",pivot,-22.5,9.03),
+        *ring(12.82,2.54,.82)])
+    bayi = [
+        *stock(10.2,19.1,5.65,9.05,"honey"),strip(-5.1,11.3,8.13,9.67,2.08,"walnut"),
+        strip(-5.4,2.4,9.48,10.50,1.60,"honey"),*rounded_strip(-8.0,-4.85,9.55,10.39,.96,"blued"),
+        strip(2.12,9.88,9.5,10.83,1.48,"steel"),strip(4.5,9.45,10.62,11.10,.88,"blued"),
+        strip(-5.42,-4.9,8.19,10.68,2.08,"blued"),strip(-.65,.03,8.03,10.63,2.16,"blued"),
+        strip(-7.3,-6.8,10.35,11.22,.53,"steel"),strip(.6,2.32,10.46,11,.70,"blued"),
+        strip(-5.12,1.85,7.68,8.02,.60,"edge",7.30),strip(-5.55,-4.6,7.66,8.15,.84,"steel",7.34),
+        strip(7.65,8.32,9.63,10.13,1.08,"steel",9.13),strip(7.72,8.47,9.05,9.72,.78,"blued",9.67),
+        *guard(7.8,6.98,2.39),strip(16.4,17.2,6.12,6.5,1.1,"brass"),
+    ]
+    type38 = [
+        *stock(11.75,22.7,5.25,9.24,"cherry"),strip(-9.3,13.0,8.23,9.79,1.92,"cherry"),
+        strip(-7.9,.48,9.72,10.53,1.54,"walnut"),*rounded_strip(-12.6,-7.8,9.68,10.4,.82,"blued"),
+        strip(-9.45,-8.75,8.2,10.65,2.07,"blued"),strip(-3.78,-3.1,8.13,10.65,2.02,"blued"),
+        strip(.28,8.93,9.66,10.7,1.42,"blued"),strip(5.04,10.06,10.15,11.09,1.5,"steel"),
+        strip(1.0,3.13,10.6,11.08,.64,"black"),strip(-11.72,-11.28,10.35,11.07,.48,"steel"),
+        strip(8.48,9.1,10.08,10.6,1.05,"edge",9.07),strip(8.61,9.29,9.61,10.31,.81,"blued",9.6),
+        strip(4.82,7.55,7.6,8.25,1.44,"inset"), *guard(8.13,6.98,2.78),
+        strip(18.15,18.78,5.83,6.19,1.10,"steel"),
+    ]
+    type100 = [
+        *stock(11.1,19.0,5.37,8.9,"walnut"),strip(-.5,12.0,7.9,9.5,2.20,"honey"),
+        *rounded_strip(-7.4,-.05,9.06,10.93,1.94,"vent"),*rounded_strip(-7.85,-7.31,9.24,10.72,1.68,"blued"),
+        strip(-.30,10.79,9.18,11.39,2.1,"blued"),strip(2.05,8.7,9.41,11.18,2.19,"inset"),
+        strip(8.68,10.5,9.23,11.45,2.25,"steel"),strip(-6.50,-6.01,10.90,11.47,.69,"blued"),
+        *ring(7.77,11.16,1.07), *guard(7.55,6.77,2.78),
+        box([5.4,9.22,-.72],[7.06,10.86,2.15],"steel"),
+        box([2.2,9.28,-.51],[5.5,10.63,1.96],"blued"),
+        box([-.68,9.23,-.18],[2.25,10.6,2.07],"inset"),
+        box([-3.42,9.18,.38],[-.63,10.56,2.61],"blued"),
+        box([-4.82,9.13,.99],[-3.34,10.54,3.00],"steel"),
+    ]
+    return dict(zip(BODIES, (c96, bayi, type38, type100)))
+
+
+def transform(rotation, translation, scale):
+    return {"rotation":rotation, "translation":translation, "scale":[scale]*3}
+
+
+def write_body(name, elements):
+    gui_scale = {"c96":.83, "bayi_carbine":.59, "type_38":.48, "type_100":.59}[name]
+    display = {
+        "gui":transform([18,67,-6],[0,0,0],gui_scale),
+        "fixed":transform([0,90,0],[0,0,0],gui_scale),
+        "ground":transform([0,68,0],[0,2,0],.46),
+        "firstperson_righthand":transform([1,8,0],[-1,1.1,0],.73),
+        "firstperson_lefthand":transform([1,-8,0],[-1,1.1,0],.73),
+        "thirdperson_righthand":transform([78,0,0],[0,1,1],.72),
+        "thirdperson_lefthand":transform([78,0,0],[0,1,1],.72),
+    }
+    textures = {"particle":"#atlas", "atlas":"beatjapgun:item/armory_materials"}
+    def layer(suffix, geometry):
+        path = name+suffix
+        put(ASSETS/f"models/item/{path}.json", {"textures":textures,"display":display,"elements":geometry})
+        return {"type":"minecraft:model","model":"beatjapgun:item/"+path}
+    models = [layer("", elements)]
+    def accessory(index, suffix, geometry):
+        models.append({"type":"minecraft:condition","property":"minecraft:custom_model_data","index":index,
+                       "on_true":layer(suffix,geometry),"on_false":{"type":"minecraft:empty"}})
+    if name != "c96":
+        accessory(0,"_optic",[strip(4.3,4.95,10.88,12.08,.61,"steel"),strip(7,7.6,10.88,12.08,.61,"steel"),
+                              strip(2.8,8.65,11.7,12.85,1.18,"black"),strip(2.62,3.45,11.51,13.07,1.52,"blued"),
+                              strip(2.56,2.65,11.69,12.91,1.22,"glass")])
+    if name == "c96":
+        accessory(1,"_extension",[strip(4.0,7.55,4.97,6.45,1.86,"inset"),strip(3.9,7.68,4.73,5.1,2.0,"brass")])
+    if name == "type_100":
+        accessory(1,"_extension",[box([-6.98,9.04,1.61],[-4.7,10.49,3.54],"blued"),
+                                  box([-7.42,8.98,1.8],[-6.85,10.55,3.65],"brass")])
+    put(ASSETS/f"items/{name}.json", {"model":{"type":"minecraft:composite","models":models}})
+
+
+def bench():
+    pieces = [box([0,11.7,0],[16,13.7,16],"walnut"),box([.35,13.7,.35],[15.65,14,15.65],"honey"),
+              box([1.6,3.1,1.5],[14.4,4.2,14.5],"umber"),box([8.7,4.3,2],[14.4,11.8,13.7],"enamel")]
+    for x in (1,13):
+        for z in (1,13):
+            pieces += [box([x,0,z],[x+2,11.8,z+2],"walnut"),box([x-.15,0,z-.15],[x+2.15,1.4,z+2.15],"blued")]
+    for y in (5,8.4):
+        pieces += [box([9,y,1.7],[13.9,y+2.6,2.1],"enamel"),box([10.5,y+1.1,1.49],[12.4,y+1.46,1.71],"brass")]
+    pieces += [box([2,14,2],[7.4,14.16,7.1],"blue"),box([3,14.16,3.1],[6.6,14.3,3.43],"paper"),
+               box([3,14.16,4.5],[5.3,14.3,4.8],"paper"),box([9.0,14,10.3],[14.3,14.7,13.3],"blued"),
+               box([9.5,14.6,10.5],[10.55,16,13.2],"enamel"),box([12.1,14.6,10.5],[13.4,16,13.2],"enamel")]
+    put(ASSETS/"models/block/workshop.json",{"parent":"minecraft:block/block",
+        "textures":{"particle":"#atlas","atlas":"beatjapgun:block/workshop_materials"},"elements":pieces})
+    put(ASSETS/"items/workshop.json",{"model":{"type":"minecraft:model","model":"beatjapgun:block/workshop"}})
+    put(ASSETS/"blockstates/workshop.json",{"variants":{"":{"model":"beatjapgun:block/workshop"}}})
+    put(DATA/"loot_table/blocks/workshop.json",{"type":"minecraft:block","pools":[{"rolls":1,"entries":[
+        {"type":"minecraft:item","name":"beatjapgun:workshop"}],"conditions":[{"condition":"minecraft:survives_explosion"}]}]})
+    put(ROOT/"data/minecraft/tags/block/mineable/axe.json",{"replace":False,"values":["beatjapgun:workshop"]})
+
+
+def sprite(name):
+    image = Image.new("RGBA", (16,16))
+    d = ImageDraw.Draw(image)
+    if name.endswith("_blank"):
+        d.polygon([(1,4),(3,2),(14,2),(14,12),(12,14),(1,14)],"#384849")
+        d.rectangle((2,4,12,12),fill="#69949a",outline="#a8c3bb")
+        i = BODIES.index(name[:-6])
+        d.line([(4,8),(11,6)], fill="#f4e5bd",width=2)
+        d.line([(9,7),(10 if i==0 else 12,10 if i==0 else 8)],fill="#f4e5bd",width=2)
+        d.line((3,11,5+i,11),fill="#e8ba6c")
+        d.point((11,4),fill="#eee2c3")
+    elif name in ("venom_rune","ember_rune","echo_seal"):
+        palette={"venom_rune":("#4e844f","#a8e981"),"ember_rune":("#a25033","#ffb659"),"echo_seal":("#665487","#c9b3f8")}
+        base,glow=palette[name]
+        d.polygon([(7,1),(9,1),(14,6),(14,10),(9,15),(6,15),(1,10),(1,7)],fill="#39383c")
+        d.polygon([(2,7),(8,2),(13,7),(8,13),(6,13),(2,10)],fill=base,outline="#c1ab7b")
+        if name=="ember_rune": d.polygon([(5,10),(5,7),(7,8),(9,4),(11,8),(9,11),(7,12)],fill=glow)
+        elif name=="venom_rune": d.polygon([(8,4),(11,8),(10,10),(8,11),(6,10),(5,8)],fill=glow)
+        else:
+            d.arc((4,4,11,11),195,110,glow,width=2)
+            d.point((8,8),fill="#fff2d8")
+    elif name=="scope":
+        d.line((3,12,12,3),fill="#2c373d",width=5)
+        d.line((4,11,11,4),fill="#657578",width=3)
+        for x,y in ((2,11),(10,3)):
+            d.ellipse((x-1,y-1,x+4,y+4),fill="#364447",outline="#939e96")
+        d.ellipse((10,3,13,6),fill="#8ed4cf")
+        d.point((11,3),fill="#e9fff5")
+    elif name=="extended_magazine":
+        d.polygon([(5,2),(12,3),(13,9),(10,14),(4,15),(2,12),(5,8)],fill="#333e3c")
+        d.polygon([(6,3),(11,4),(11,9),(9,13),(5,13),(4,12),(6,8)],fill="#72857b")
+        for x in (7,9): d.line([(x,5),(x,9),(x-2,12)],fill="#485951")
+        d.line((5,2,12,3),fill="#e6bd75",width=2)
+    else:
+        for x,y in ((2,6),(6,2),(8,7)):
+            d.polygon([(x,y+2),(x+2,y),(x+4,y+1),(x+4,y+6),(x+2,y+8),(x,y+7)],fill="#564635")
+            d.rectangle((x+1,y+2,x+3,y+5),fill="#c1945a")
+            d.line((x+1,y+2,x+1,y+5),fill="#f5d68f")
+    image.save(ASSETS/f"textures/item/{name}.png")
+    put(ASSETS/f"models/item/{name}.json",{"parent":"minecraft:item/generated","textures":{"layer0":"beatjapgun:item/"+name}})
+    put(ASSETS/f"items/{name}.json",{"model":{"type":"minecraft:model","model":"beatjapgun:item/"+name}})
+
+
+def recipe(name, pattern, keys, trigger, count=1):
+    put(DATA/f"recipe/{name}.json",{"type":"minecraft:crafting_shaped","category":"equipment","pattern":pattern,
+        "key":keys,"result":{"id":"beatjapgun:"+name,"count":count}})
+    put(DATA/f"advancement/recipes/{name}.json",{"parent":"minecraft:recipes/root",
+        "criteria":{"has_material":{"trigger":"minecraft:inventory_changed","conditions":{"items":[{"items":trigger}]}}},
+        "rewards":{"recipes":["beatjapgun:"+name]}})
+
+
+def recipes():
+    iron, copper, gold = ("#c:ingots/"+m for m in ("iron","copper","gold"))
+    paper, planks = "minecraft:paper", "#minecraft:planks"
+    # Four independent placeholder patterns, replaceable by data packs.
+    recipe("c96_blank",["CP","IC"],{"C":copper,"P":paper,"I":iron},copper)
+    recipe("bayi_carbine_blank",["WIW"," PC"],{"W":planks,"I":iron,"P":paper,"C":copper},iron)
+    recipe("type_38_blank",["IWI"," P "," W "],{"I":iron,"W":planks,"P":paper},iron)
+    recipe("type_100_blank",[" CP","IGI"," C "],{"I":iron,"C":copper,"G":gold,"P":paper},gold)
+    recipe("workshop",["ICI","WTW","W W"],{"C":copper,"I":iron,"W":planks,"T":"minecraft:crafting_table"},iron)
+    recipe("arcade_round",["NR"],{"N":"minecraft:iron_nugget","R":"minecraft:redstone"},"minecraft:iron_nugget",12)
+    recipe("extended_magazine",["CI"," L"],{"C":copper,"I":iron,"L":"minecraft:leather"},copper)
+    recipe("scope",["GC"," A"],{"G":"minecraft:glass_pane","C":copper,"A":"minecraft:amethyst_shard"},"minecraft:glass_pane")
+    for name,gem in (("ember_rune","blaze_powder"),("venom_rune","spider_eye"),("echo_seal","glow_ink_sac")):
+        recipe(name,[" P ","CGC"],{"P":paper,"C":copper,"G":"minecraft:"+gem},"minecraft:"+gem)
+
+
+if __name__ == "__main__":
+    atlas()
+    for body, geometry in build_models().items():
+        write_body(body, geometry)
+        sprite(body+"_blank")
+    for name in (*MODULES,"arcade_round"):
+        sprite(name)
+    bench()
+    recipes()
