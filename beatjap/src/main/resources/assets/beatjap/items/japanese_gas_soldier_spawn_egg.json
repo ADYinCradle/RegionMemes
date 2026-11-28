@@ -1,0 +1,7 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "beatjap:item/japanese_soldier_spawn_egg",
+    "tints": [{"type": "minecraft:constant", "value": -5963840}]
+  }
+}

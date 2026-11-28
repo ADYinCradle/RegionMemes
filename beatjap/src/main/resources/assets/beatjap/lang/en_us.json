@@ -1,4 +1,6 @@
 {
   "item.beatjap.japanese_soldier_spawn_egg": "Japanese Infantry Spawn Egg",
-  "entity.beatjap.japanese_soldier": "Japanese Infantry"
+  "entity.beatjap.japanese_soldier": "Japanese Infantry",
+  "item.beatjap.japanese_gas_soldier_spawn_egg": "Japanese Gas Soldier Spawn Egg",
+  "entity.beatjap.japanese_gas_soldier": "Japanese Gas Soldier"
 }

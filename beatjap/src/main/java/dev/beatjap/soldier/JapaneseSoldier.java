@@ -1,8 +1,8 @@
 package dev.beatjap.soldier;
 
+import dev.beatjap.Beatjap;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.animal.golem.IronGolem;
-import net.minecraft.world.entity.animal.turtle.Turtle;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
@@ -11,14 +11,17 @@ import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.SpearUseGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
-import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.animal.golem.IronGolem;
+import net.minecraft.world.entity.animal.turtle.Turtle;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
 public class JapaneseSoldier extends Monster {
+    protected static final double INFANTRY_FOLLOW_RANGE = 35.0;
+
     public JapaneseSoldier(EntityType<? extends JapaneseSoldier> type, Level level) {
         super(type, level);
         this.xpReward = 0;
@@ -28,7 +31,7 @@ public class JapaneseSoldier extends Monster {
         return createMonsterAttributes()
                 .add(Attributes.MAX_HEALTH, 20.0)
                 .add(Attributes.MOVEMENT_SPEED, 0.23)
-                .add(Attributes.FOLLOW_RANGE, 35.0)
+                .add(Attributes.FOLLOW_RANGE, INFANTRY_FOLLOW_RANGE)
                 .add(Attributes.ATTACK_DAMAGE, 3.0);
     }
 
@@ -48,12 +51,17 @@ public class JapaneseSoldier extends Monster {
     }
 
     protected void registerTargetGoals() {
-        this.targetSelector.addGoal(1, new HurtByTargetGoal(this).setAlertOthers());
+        this.targetSelector.addGoal(1, new FactionRetaliationGoal(this, Beatjap.JAPANESE_FACTION));
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
         this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, AbstractVillager.class, false));
         this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, IronGolem.class, true));
         this.targetSelector.addGoal(5,
                 new NearestAttackableTargetGoal<>(this, Turtle.class, 10, true, false, Turtle.BABY_ON_LAND_SELECTOR));
+    }
+
+    @Override
+    protected boolean considersEntityAsAlly(Entity other) {
+        return super.considersEntityAsAlly(other) || (this.is(Beatjap.JAPANESE_FACTION) && other.is(Beatjap.JAPANESE_FACTION));
     }
 
     @Override

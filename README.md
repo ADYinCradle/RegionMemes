@@ -5,7 +5,7 @@
 | 模组 | 内容 | 工程目录 |
 | --- | --- | --- |
 | [RegionMeme](region-meme/) | 知了猴、桌饺、熏干架、东北臭鱼和腊肉 | `region-meme/` |
-| [Beatjap](beatjap/README.md) | 日军士兵和刷怪蛋 | `beatjap/` |
+| [Beatjap](beatjap/README.md) | 日军步兵、日本毒气兵和刷怪蛋 | `beatjap/` |
 | [BeatjapMusic](beatjap-music/README.md) | 播音唱片和可选的抗战背景音乐 | `beatjap-music/` |
 
 ## 知了猴

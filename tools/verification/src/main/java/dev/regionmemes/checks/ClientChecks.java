@@ -22,8 +22,10 @@ import net.minecraft.client.resources.language.ClientLanguage;
 import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
@@ -39,18 +41,24 @@ import net.neoforged.neoforge.client.event.RenderLivingEvent;
 @EventBusSubscriber(modid = "regionmemes_checks", value = Dist.CLIENT)
 public final class ClientChecks {
     private static final Identifier UNIFORM = Identifier.fromNamespaceAndPath("beatjap", "textures/entity/japanese_soldier.png");
+    private static final Identifier GAS_MASK = Identifier.fromNamespaceAndPath("beatjap", "textures/entity/gas_mask.png");
     private static final String WORLD = "soldier-render-check";
-    private static boolean opening, spawned, rendered, capturing;
+    private static boolean opening, spawned, renderedInfantry, renderedGasSoldier, capturing;
     private static int ticks;
     private static String renderFailure;
 
     @SubscribeEvent
     public static void onRender(RenderLivingEvent.Post<?, ?, ?> event) {
         var state = event.getRenderState();
-        if (state.entityType != Beatjap.JAPANESE_SOLDIER.get()) return;
+        boolean gasSoldier = state.entityType == Beatjap.JAPANESE_GAS_SOLDIER.get();
+        if (!gasSoldier && state.entityType != Beatjap.JAPANESE_SOLDIER.get()) return;
         if (event.getRenderer() instanceof JapaneseSoldierRenderer renderer &&
                 state instanceof HumanoidRenderState humanoid && UNIFORM.equals(renderer.getTextureLocation(humanoid))) {
-            rendered = true;
+            if (gasSoldier) {
+                renderedGasSoldier = true;
+            } else {
+                renderedInfantry = true;
+            }
         } else {
             renderFailure = "Soldier drawn by " + event.getRenderer().getClass().getName();
         }
@@ -75,24 +83,21 @@ public final class ClientChecks {
             float yaw = client.player.getYRot();
             client.player.setXRot(0.0F);
             Vec3 at = client.player.position().add(Vec3.directionFromRotation(0, yaw).scale(3));
+            Vec3 side = Vec3.directionFromRotation(0, yaw + 90).scale(0.75);
             var server = client.getSingleplayerServer();
             server.execute(() -> {
                 var level = server.overworld();
-                var soldier = Beatjap.JAPANESE_SOLDIER.get().create(level, EntitySpawnReason.COMMAND);
-                soldier.snapTo(at.x, at.y, at.z, yaw + 180, 0);
-                soldier.setYHeadRot(yaw + 180);
-                soldier.setNoAi(true);
-                soldier.setNoGravity(true);
-                level.addFreshEntity(soldier);
+                placeSoldier(level, Beatjap.JAPANESE_SOLDIER.get().create(level, EntitySpawnReason.COMMAND), at.subtract(side), yaw + 180);
+                placeSoldier(level, Beatjap.JAPANESE_GAS_SOLDIER.get().create(level, EntitySpawnReason.COMMAND), at.add(side), yaw + 180);
             });
-        } else if (rendered && !capturing && client.gui.screen() == null) {
+        } else if (renderedInfantry && renderedGasSoldier && !capturing && client.gui.screen() == null) {
             capturing = true;
             Path report = Path.of(System.getProperty("regionmemes.checkReport"));
             Screenshot.takeScreenshot(client.gameRenderer.mainRenderTarget(), image -> {
                 try (image) {
                     image.writeToFile(report.resolveSibling("soldier-in-game.png"));
-                    Files.writeString(report, "PASS: in-world soldier used " + UNIFORM +
-                            "; Chinese names, item models, both food sprites and all five rack states loaded.\n");
+                    Files.writeString(report, "PASS: both in-world soldiers used " + UNIFORM +
+                            "; gas mask texture, spawn egg model, Chinese names, food sprites and all five rack states loaded.\n");
                 } catch (Exception problem) {
                     throw new IllegalStateException(problem);
                 } finally {
@@ -102,9 +107,20 @@ public final class ClientChecks {
         }
     }
 
+    private static void placeSoldier(ServerLevel level, Mob soldier, Vec3 at, float yaw) {
+        soldier.snapTo(at.x, at.y, at.z, yaw, 0);
+        soldier.setYHeadRot(yaw);
+        soldier.setNoAi(true);
+        soldier.setNoGravity(true);
+        level.addFreshEntity(soldier);
+    }
+
     private static void verifyAssets(Minecraft client) throws Exception {
         var zh = ClientLanguage.loadFrom(client.getResourceManager(), List.of("en_us", "zh_cn"), false);
         var models = client.getModelManager();
+        var egg = Identifier.fromNamespaceAndPath(Beatjap.MOD_ID, "japanese_gas_soldier_spawn_egg");
+        if (!"日本毒气兵刷怪蛋".equals(zh.getOrDefault("item.beatjap.japanese_gas_soldier_spawn_egg", "")) ||
+                models.getItemModel(egg) instanceof MissingItemModel) throw new AssertionError("Name/model: " + egg);
         for (String[] entry : new String[][]{
                 {"drying_rack", "block", "熏干架"}, {"stinky_fish", "item", "东北臭鱼"}, {"cured_meat", "item", "腊肉"}}) {
             String path = entry[0];
@@ -130,10 +146,15 @@ public final class ClientChecks {
                 throw new AssertionError("Missing rack geometry: " + state);
             }
         }
-        try (var input = client.getResourceManager().open(UNIFORM)) {
+        checkTexture(client, UNIFORM, 64, 64);
+        checkTexture(client, GAS_MASK, 32, 8);
+    }
+
+    private static void checkTexture(Minecraft client, Identifier texture, int width, int height) throws Exception {
+        try (var input = client.getResourceManager().open(texture)) {
             var image = ImageIO.read(input);
-            if (image == null || image.getWidth() != 64 || image.getHeight() != 64) {
-                throw new AssertionError("Soldier uniform PNG");
+            if (image == null || image.getWidth() != width || image.getHeight() != height) {
+                throw new AssertionError("Entity texture: " + texture);
             }
         }
     }
