@@ -17,8 +17,8 @@
       "description": "生存模式打橡树叶 5% 额外掉落知了猴，可作桌饺馅料",
       "paths": ["region-meme/**/cicada_nymph*"],
       "tasks": [
-        {"id": "drop", "title": "橡树叶 5% 掉落规则（排除腐烂/爆炸/创造）", "status": "done"},
-        {"id": "item", "title": "物品、贴图与语言文件", "status": "done"}
+        {"id": "drop", "title": "橡树叶 5% 掉落规则（排除腐烂/爆炸/创造）", "status": "done", "type": "gameplay"},
+        {"id": "item", "title": "物品、贴图与语言文件", "status": "done", "type": "feature"}
       ]
     },
     {
@@ -29,9 +29,9 @@
       "description": "三份小麦加任意食物合成，放在方块上右键吃，继承馅料效果",
       "paths": ["region-meme/**/dumpling/**", "region-meme/**/table_dumpling*"],
       "tasks": [
-        {"id": "recipe", "title": "动态合成配方", "status": "done"},
-        {"id": "place-eat", "title": "放置与右键食用", "status": "done"},
-        {"id": "filling", "title": "馅料效果继承、悬停提示与保存", "status": "done"}
+        {"id": "recipe", "title": "动态合成配方", "status": "done", "type": "feature"},
+        {"id": "place-eat", "title": "放置与右键食用", "status": "done", "type": "feature"},
+        {"id": "filling", "title": "馅料效果继承、悬停提示与保存", "status": "done", "type": "gameplay"}
       ]
     },
     {
@@ -42,9 +42,9 @@
       "description": "挂上鱼或肉等 10 秒，制成东北臭鱼或湖南腊肉",
       "paths": ["region-meme/**/drying/**", "region-meme/**/drying_rack*", "region-meme/**/hanging_*", "region-meme/**/tags/item/drying_*", "tools/rack_assets.py"],
       "tasks": [
-        {"id": "block", "title": "方块、合成与掉落", "status": "done"},
-        {"id": "process", "title": "挂取与加工流程", "status": "done"},
-        {"id": "particles", "title": "挂件粒子贴图与架内瞄准", "status": "done"}
+        {"id": "block", "title": "方块、合成与掉落", "status": "done", "type": "feature"},
+        {"id": "process", "title": "挂取与加工流程", "status": "done", "type": "gameplay"},
+        {"id": "particles", "title": "挂件粒子贴图与架内瞄准", "status": "done", "type": "texture"}
       ]
     },
     {
@@ -55,8 +55,8 @@
       "description": "熏干架产物",
       "paths": ["region-meme/**/stinky_fish*", "region-meme/**/cured_meat*"],
       "tasks": [
-        {"id": "stinky-fish", "title": "东北臭鱼", "status": "done"},
-        {"id": "cured-meat", "title": "湖南腊肉", "status": "done"}
+        {"id": "stinky-fish", "title": "东北臭鱼", "status": "done", "type": "feature"},
+        {"id": "cured-meat", "title": "湖南腊肉", "status": "done", "type": "feature"}
       ]
     },
     {
@@ -67,8 +67,8 @@
       "description": "按地区分类的创造模式标签页与中文清单",
       "paths": ["region-meme/**/tags/item/regions/**", "内容清单.md", "tools/content.mjs"],
       "tasks": [
-        {"id": "tabs", "title": "三个地区标签页", "status": "done"},
-        {"id": "manifest", "title": "中文内容清单自动生成", "status": "done"}
+        {"id": "tabs", "title": "三个地区标签页", "status": "done", "type": "feature"},
+        {"id": "manifest", "title": "中文内容清单自动生成", "status": "done", "type": "infra"}
       ]
     },
     {
@@ -79,9 +79,9 @@
       "description": "首次进世界选择阵营，服务端校验和保存，重进与重生时恢复",
       "paths": ["region-meme/**/faction/**"],
       "tasks": [
-        {"id": "screen", "title": "首次进入世界的阵营选择界面", "status": "todo"},
-        {"id": "server", "title": "服务端校验与按玩家存档", "status": "todo"},
-        {"id": "restore", "title": "重进世界与死亡重生时恢复", "status": "todo"}
+        {"id": "screen", "title": "首次进入世界的阵营选择界面", "status": "todo", "type": "feature"},
+        {"id": "server", "title": "服务端校验与按玩家存档", "status": "todo", "type": "feature"},
+        {"id": "restore", "title": "重进世界与死亡重生时恢复", "status": "todo", "type": "feature"}
       ]
     },
     {
@@ -92,9 +92,9 @@
       "description": "阵营 ID、显示名和内容配置分离，可扩展到全部省级行政区",
       "paths": ["region-meme/**/faction/registry/**", "region-meme/**/data/regional_memes/faction/**"],
       "tasks": [
-        {"id": "schema", "title": "阵营 ID / 显示名 / 内容配置分离", "status": "todo"},
-        {"id": "northeast-split", "title": "东北可展开为辽宁、吉林、黑龙江", "status": "todo"},
-        {"id": "triggers", "title": "公用掉落与阵营专属效果独立触发", "status": "todo"}
+        {"id": "schema", "title": "阵营 ID / 显示名 / 内容配置分离", "status": "todo", "type": "feature"},
+        {"id": "northeast-split", "title": "东北可展开为辽宁、吉林、黑龙江", "status": "todo", "type": "feature"},
+        {"id": "triggers", "title": "公用掉落与阵营专属效果独立触发", "status": "todo", "type": "gameplay"}
       ]
     },
     {
@@ -105,9 +105,9 @@
       "description": "山东特色物品、配方和玩法",
       "paths": ["region-meme/**/shandong/**"],
       "tasks": [
-        {"id": "ideas", "title": "特色内容策划", "status": "todo"},
-        {"id": "content", "title": "物品与配方实现", "status": "todo"},
-        {"id": "gameplay", "title": "玩法与平衡", "status": "todo"}
+        {"id": "ideas", "title": "特色内容策划", "status": "todo", "type": "copy"},
+        {"id": "content", "title": "物品与配方实现", "status": "todo", "type": "feature"},
+        {"id": "gameplay", "title": "玩法与平衡", "status": "todo", "type": "gameplay"}
       ]
     },
     {
@@ -118,9 +118,9 @@
       "description": "广东特色物品、配方和玩法",
       "paths": ["region-meme/**/guangdong/**"],
       "tasks": [
-        {"id": "ideas", "title": "特色内容策划", "status": "todo"},
-        {"id": "content", "title": "物品与配方实现", "status": "todo"},
-        {"id": "gameplay", "title": "玩法与平衡", "status": "todo"}
+        {"id": "ideas", "title": "特色内容策划", "status": "todo", "type": "copy"},
+        {"id": "content", "title": "物品与配方实现", "status": "todo", "type": "feature"},
+        {"id": "gameplay", "title": "玩法与平衡", "status": "todo", "type": "gameplay"}
       ]
     },
     {
@@ -131,9 +131,9 @@
       "description": "河南特色物品、配方和玩法",
       "paths": ["region-meme/**/henan/**"],
       "tasks": [
-        {"id": "ideas", "title": "特色内容策划", "status": "todo"},
-        {"id": "content", "title": "物品与配方实现", "status": "todo"},
-        {"id": "gameplay", "title": "玩法与平衡", "status": "todo"}
+        {"id": "ideas", "title": "特色内容策划", "status": "todo", "type": "copy"},
+        {"id": "content", "title": "物品与配方实现", "status": "todo", "type": "feature"},
+        {"id": "gameplay", "title": "玩法与平衡", "status": "todo", "type": "gameplay"}
       ]
     },
     {
@@ -144,9 +144,9 @@
       "description": "东北特色物品、配方和玩法，之后可拆分为辽吉黑",
       "paths": ["region-meme/**/northeast/**"],
       "tasks": [
-        {"id": "ideas", "title": "特色内容策划", "status": "todo"},
-        {"id": "content", "title": "物品与配方实现", "status": "todo"},
-        {"id": "gameplay", "title": "玩法与平衡", "status": "todo"}
+        {"id": "ideas", "title": "特色内容策划", "status": "todo", "type": "copy"},
+        {"id": "content", "title": "物品与配方实现", "status": "todo", "type": "feature"},
+        {"id": "gameplay", "title": "玩法与平衡", "status": "todo", "type": "gameplay"}
       ]
     },
     {
@@ -157,9 +157,9 @@
       "description": "日本阵营内容，与 Beatjap 联动",
       "paths": ["region-meme/**/japan/**"],
       "tasks": [
-        {"id": "ideas", "title": "特色内容策划", "status": "todo"},
-        {"id": "content", "title": "物品与配方实现", "status": "todo"},
-        {"id": "gameplay", "title": "玩法与平衡", "status": "todo"}
+        {"id": "ideas", "title": "特色内容策划", "status": "todo", "type": "copy"},
+        {"id": "content", "title": "物品与配方实现", "status": "todo", "type": "feature"},
+        {"id": "gameplay", "title": "玩法与平衡", "status": "todo", "type": "gameplay"}
       ]
     },
     {
@@ -170,10 +170,10 @@
       "description": "日军步兵实体、渲染、刷怪蛋与僵尸式索敌攻击",
       "paths": ["beatjap/*", "beatjap/src/main/java/dev/beatjap/Beatjap.java", "beatjap/**/JapaneseSoldier.java", "beatjap/**/JapaneseSoldierRenderer.java", "beatjap/**/japanese_soldier*", "beatjap/**/lang/*", "beatjap/**/mods.toml"],
       "tasks": [
-        {"id": "entity", "title": "实体与渲染器", "status": "done"},
-        {"id": "egg", "title": "刷怪蛋", "status": "done"},
-        {"id": "ai", "title": "僵尸式索敌和攻击逻辑", "status": "done"},
-        {"id": "uniform", "title": "游戏内军装验证", "status": "done"}
+        {"id": "entity", "title": "实体与渲染器", "status": "done", "type": "feature"},
+        {"id": "egg", "title": "刷怪蛋", "status": "done", "type": "feature"},
+        {"id": "ai", "title": "僵尸式索敌和攻击逻辑", "status": "done", "type": "gameplay", "priority": "P2"},
+        {"id": "uniform", "title": "游戏内军装验证", "status": "done", "type": "infra"}
       ]
     },
     {
@@ -184,11 +184,11 @@
       "description": "投掷滞留型剧毒药水的毒气兵，带防毒面具渲染层，死亡 20% 掉落剧毒药水。代码在 feat/beatjap-gas-soldier 分支，尚未合入 main",
       "paths": ["beatjap/**/JapaneseGasSoldier.java", "beatjap/**/GasMaskLayer.java", "beatjap/**/gas_mask*", "beatjap/**/japanese_gas_soldier*", "tools/verification/**/GasSoldierChecks.java", "tools/verification/**/gas_soldier*"],
       "tasks": [
-        {"id": "entity", "title": "毒气兵实体：投掷剧毒药水、20 生命、3 护甲、毒免疫", "status": "doing"},
-        {"id": "mask", "title": "防毒面具渲染层", "status": "doing"},
-        {"id": "egg-loot", "title": "刷怪蛋与 20% 剧毒药水掉落", "status": "doing"},
-        {"id": "checks", "title": "毒气兵服务端与客户端验证", "status": "doing"},
-        {"id": "merge", "title": "合入 main", "status": "todo"}
+        {"id": "entity", "title": "毒气兵实体：投掷剧毒药水、20 生命、3 护甲、毒免疫", "status": "doing", "type": "feature"},
+        {"id": "mask", "title": "防毒面具渲染层", "status": "doing", "type": "model"},
+        {"id": "egg-loot", "title": "刷怪蛋与 20% 剧毒药水掉落", "status": "doing", "type": "gameplay"},
+        {"id": "checks", "title": "毒气兵服务端与客户端验证", "status": "doing", "type": "infra"},
+        {"id": "merge", "title": "合入 main", "status": "todo", "type": "infra"}
       ]
     },
     {
@@ -199,9 +199,9 @@
       "description": "同阵营士兵受击时惊动附近尚未锁定目标的同伴；新兵种加入 beatjap:japanese_faction 标签即可复用。代码在 feat/beatjap-gas-soldier 分支",
       "paths": ["beatjap/**/FactionRetaliationGoal.java", "beatjap/**/tags/entity_type/japanese_faction.json", "tools/verification/**/gas_soldier_alerts.json"],
       "tasks": [
-        {"id": "goal", "title": "受击反击并惊动附近同阵营士兵", "status": "doing"},
-        {"id": "tag", "title": "japanese_faction 实体类型标签", "status": "doing"},
-        {"id": "checks", "title": "警报验证", "status": "doing"}
+        {"id": "goal", "title": "受击反击并惊动附近同阵营士兵", "status": "doing", "type": "gameplay"},
+        {"id": "tag", "title": "japanese_faction 实体类型标签", "status": "doing", "type": "feature"},
+        {"id": "checks", "title": "警报验证", "status": "doing", "type": "infra"}
       ]
     },
     {
@@ -212,10 +212,10 @@
       "description": "合成并放置的工坊方块；毛坯放入左上工件格，下方出现配件槽，已有枪也可拆装",
       "paths": ["beatjapgun/**/armory/Workshop*.java", "beatjapgun/**/armory/client/Workshop*.java", "beatjapgun/**/blockstates/workshop.json", "beatjapgun/**/models/block/workshop.json", "beatjapgun/**/items/workshop.json", "beatjapgun/**/recipe/workshop.json", "beatjapgun/**/loot_table/blocks/workshop.json", "beatjapgun/**/recipes/workshop.json", "beatjapgun/**/textures/block/*", "beatjapgun/**/assets/beatjapgun/workshop/*.svg", "beatjapgun/tools/armory_assets.py"],
       "tasks": [
-        {"id": "block", "title": "工坊方块、配方、掉落与菜单", "status": "done"},
-        {"id": "screen", "title": "按毛坯和枪型蓝图的工坊界面", "status": "done"},
-        {"id": "linework", "title": "矢量线稿枪图与配件落点预览", "status": "done"},
-        {"id": "refit", "title": "已有枪放入工件格拆装并保留磨损与余弹", "status": "done"}
+        {"id": "block", "title": "工坊方块、配方、掉落与菜单", "status": "done", "type": "feature"},
+        {"id": "screen", "title": "按毛坯和枪型蓝图的工坊界面", "status": "done", "type": "feature"},
+        {"id": "linework", "title": "矢量线稿枪图与配件落点预览", "status": "done", "type": "texture"},
+        {"id": "refit", "title": "已有枪放入工件格拆装并保留磨损与余弹", "status": "done", "type": "feature"}
       ]
     },
     {
@@ -226,11 +226,11 @@
       "description": "毛瑟 C96、八一式马步枪、三八式步枪、百式冲锋枪，及毛坯、工坊弹药、装弹与射击",
       "paths": ["beatjapgun/**/BeatjapGun.java", "beatjapgun/**/armory/Armory.java", "beatjapgun/**/armory/HistoricGun.java", "beatjapgun/**/armory/WeaponBody.java", "beatjapgun/**/armory/GunLoadout.java", "beatjapgun/**/armory/client/ArmoryClient.java", "beatjapgun/**/recipe/*_blank.json", "beatjapgun/**/recipe/arcade_round.json", "beatjapgun/**/recipes/*_blank.json", "beatjapgun/**/damage_type/*", "beatjapgun/**/data/minecraft/**", "beatjapgun/**/lang/*", "beatjapgun/**/mods.toml", "beatjapgun/README.md", "beatjapgun/build.gradle", "beatjapgun/gradle.properties", "beatjapgun/settings.gradle", "beatjapgun/.gitattributes"],
       "tasks": [
-        {"id": "bodies", "title": "四款枪身毛坯与成品", "status": "done"},
-        {"id": "ammo", "title": "工坊弹药与按 R 装弹", "status": "done"},
-        {"id": "fire", "title": "射击、连射与射程判定", "status": "done"},
-        {"id": "legacy", "title": "旧版枪械、配件与存档迁移", "status": "done"},
-        {"id": "balance", "title": "各枪型弹量与通用槽数平衡调整", "status": "todo"}
+        {"id": "bodies", "title": "四款枪身毛坯与成品", "status": "done", "type": "feature"},
+        {"id": "ammo", "title": "工坊弹药与按 R 装弹", "status": "done", "type": "feature"},
+        {"id": "fire", "title": "射击、连射与射程判定", "status": "done", "type": "gameplay"},
+        {"id": "legacy", "title": "旧版枪械、配件与存档迁移", "status": "done", "type": "infra"},
+        {"id": "balance", "title": "各枪型弹量与通用槽数平衡调整", "status": "todo", "type": "balance"}
       ]
     },
     {
@@ -241,12 +241,12 @@
       "description": "老兄弟大头照、扩充弹匣、瞄准镜、校准螺旋、易拆卸五种通用配件",
       "paths": ["beatjapgun/**/recipe/buddy_portrait.json", "beatjapgun/**/recipe/extended_magazine.json", "beatjapgun/**/recipe/scope.json", "beatjapgun/**/recipe/calibration_screw.json", "beatjapgun/**/recipe/quick_release.json", "beatjapgun/**/recipes/buddy_portrait.json", "beatjapgun/**/recipes/extended_magazine.json", "beatjapgun/**/recipes/scope.json", "beatjapgun/**/recipes/calibration_screw.json", "beatjapgun/**/recipes/quick_release.json", "beatjapgun/**/workshop/fittings/*.svg", "beatjapgun/**/tags/entity_type/japanese_faction.json"],
       "tasks": [
-        {"id": "buddy", "title": "老兄弟大头照：对日本阵营伤害 +25%", "status": "done"},
-        {"id": "magazine", "title": "扩充弹匣：弹量 +50%，拆下退还超额弹药", "status": "done"},
-        {"id": "scope", "title": "瞄准镜：右键开镜、左键射击", "status": "done"},
-        {"id": "screw", "title": "校准螺旋：射程 +25%", "status": "done"},
-        {"id": "quick", "title": "易拆卸：装弹耗时 ×0.75、自动装弹", "status": "done"},
-        {"id": "more", "title": "更多配件种类", "status": "todo"}
+        {"id": "buddy", "title": "老兄弟大头照：对日本阵营伤害 +25%", "status": "done", "type": "feature"},
+        {"id": "magazine", "title": "扩充弹匣：弹量 +50%，拆下退还超额弹药", "status": "done", "type": "feature"},
+        {"id": "scope", "title": "瞄准镜：右键开镜、左键射击", "status": "done", "type": "feature"},
+        {"id": "screw", "title": "校准螺旋：射程 +25%", "status": "done", "type": "feature"},
+        {"id": "quick", "title": "易拆卸：装弹耗时 ×0.75、自动装弹", "status": "done", "type": "feature"},
+        {"id": "more", "title": "更多配件种类", "status": "todo", "type": "feature"}
       ]
     },
     {
@@ -257,9 +257,9 @@
       "description": "枪械、毛坯、配件的立体物品模型与像素贴图",
       "paths": ["beatjapgun/**/models/item/*", "beatjapgun/**/assets/beatjapgun/items/*", "beatjapgun/**/textures/item/*"],
       "tasks": [
-        {"id": "guns", "title": "四款枪及毛坯的物品模型", "status": "done"},
-        {"id": "fittings", "title": "五种配件的立体模型与共用材质", "status": "done"},
-        {"id": "textures", "title": "工坊像素贴图与统一配色", "status": "done"}
+        {"id": "guns", "title": "四款枪及毛坯的物品模型", "status": "done", "type": "model"},
+        {"id": "fittings", "title": "五种配件的立体模型与共用材质", "status": "done", "type": "model"},
+        {"id": "textures", "title": "工坊像素贴图与统一配色", "status": "done", "type": "texture"}
       ]
     },
     {
@@ -270,8 +270,8 @@
       "description": "BeatjapGun 发布包的服务端玩法测试与客户端操作检查",
       "paths": ["beatjapgun/verification/**"],
       "tasks": [
-        {"id": "server", "title": "装配、配件与旧存档的服务端测试", "status": "done"},
-        {"id": "client", "title": "客户端操作检查", "status": "done"}
+        {"id": "server", "title": "装配、配件与旧存档的服务端测试", "status": "done", "type": "infra"},
+        {"id": "client", "title": "客户端操作检查", "status": "done", "type": "infra"}
       ]
     },
     {
@@ -282,8 +282,8 @@
       "description": "五卷播音唱片与唱片机曲目",
       "paths": ["beatjap-music/**/governance_records/**", "beatjap-music/**/GovernanceRecords.java", "beatjap-music/tools/*disc*", "beatjap-music/tools/*catalog*", "beatjap-music/tools/selected_tracks.json", "beatjap-music/src/main/generated/AUDIO-SOURCES.md"],
       "tasks": [
-        {"id": "catalog", "title": "曲目抓取与筛选", "status": "done"},
-        {"id": "assets", "title": "唱片资源生成", "status": "done"}
+        {"id": "catalog", "title": "曲目抓取与筛选", "status": "done", "type": "audio"},
+        {"id": "assets", "title": "唱片资源生成", "status": "done", "type": "audio"}
       ]
     },
     {
@@ -294,8 +294,8 @@
       "description": "可选的背景音乐播放",
       "paths": ["beatjap-music/**/governance_bgm/**", "beatjap-music/**/GovernanceBgm.java", "beatjap-music/tools/bgm/**", "beatjap-music/tools/build_bgm_assets.py", "beatjap-music/**/BGM-SOURCES.md", "beatjap-music/**/bgm_tracks.txt"],
       "tasks": [
-        {"id": "tracks", "title": "四首曲目与来源说明", "status": "done"},
-        {"id": "player", "title": "游戏内播放", "status": "done"}
+        {"id": "tracks", "title": "四首曲目与来源说明", "status": "done", "type": "audio"},
+        {"id": "player", "title": "游戏内播放", "status": "done", "type": "feature"}
       ]
     },
     {
@@ -306,9 +306,9 @@
       "description": "NeoForge 服务端玩法测试与客户端渲染检查",
       "paths": ["tools/verification/**", "dev.ps1", "gradle/**", "gradlew*"],
       "tasks": [
-        {"id": "server-tests", "title": "服务端玩法测试", "status": "done"},
-        {"id": "client-check", "title": "客户端渲染检查", "status": "done"},
-        {"id": "release-0-2-0", "title": "准备 modpack-0.2.0 的四个模组版本", "status": "done"}
+        {"id": "server-tests", "title": "服务端玩法测试", "status": "done", "type": "infra"},
+        {"id": "client-check", "title": "客户端渲染检查", "status": "done", "type": "infra"},
+        {"id": "release-0-2-0", "title": "准备 modpack-0.2.0 的四个模组版本", "status": "done", "type": "infra"}
       ]
     },
     {
@@ -319,9 +319,9 @@
       "description": "实时同步 GitHub 的多人 agent 开发控制台（独立仓库 phungvanganh4-jpg/JapanChinaOperaDeveloperConsole）",
       "paths": [],
       "tasks": [
-        {"id": "backend", "title": "Git/GitHub 同步引擎与接口", "status": "doing", "owner": "phungvanganh4-jpg", "agent": "claude"},
-        {"id": "frontend", "title": "VS Code 风格界面", "status": "doing", "owner": "phungvanganh4-jpg", "agent": "opus"},
-        {"id": "agents", "title": "astra / neon 调用封装", "status": "doing", "owner": "phungvanganh4-jpg", "agent": "opus"}
+        {"id": "backend", "title": "Git/GitHub 同步引擎与接口", "status": "doing", "type": "infra", "owner": "phungvanganh4-jpg", "agent": "claude"},
+        {"id": "frontend", "title": "VS Code 风格界面", "status": "doing", "type": "infra", "owner": "phungvanganh4-jpg", "agent": "opus"},
+        {"id": "agents", "title": "astra / neon 调用封装", "status": "doing", "type": "infra", "owner": "phungvanganh4-jpg", "agent": "opus"}
       ]
     }
   ]
