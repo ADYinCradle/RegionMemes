@@ -92,7 +92,7 @@ public final class ClientChecks {
                 try (image) {
                     image.writeToFile(report.resolveSibling("soldier-in-game.png"));
                     Files.writeString(report, "PASS: in-world soldier used " + UNIFORM +
-                            "; Chinese names, item models, both food sprites and all five rack states loaded.\n");
+                            "; Chinese names, item models, food and condiment sprites, rack and barrel states loaded.\n");
                 } catch (Exception problem) {
                     throw new IllegalStateException(problem);
                 } finally {
@@ -106,13 +106,16 @@ public final class ClientChecks {
         var zh = ClientLanguage.loadFrom(client.getResourceManager(), List.of("en_us", "zh_cn"), false);
         var models = client.getModelManager();
         for (String[] entry : new String[][]{
-                {"drying_rack", "block", "熏干架"}, {"stinky_fish", "item", "东北臭鱼"}, {"cured_meat", "item", "腊肉"}}) {
+                {"drying_rack", "block", "熏干架"}, {"brewing_barrel", "block", "酿造桶"},
+                {"stinky_fish", "item", "东北臭鱼", "stinky_fish"}, {"cured_meat", "item", "腊肉", "cured_meat"},
+                {"soybean", "item", "大豆", "guangdong/soybean"}, {"soy_sauce", "item", "酱油", "guangdong/soy_sauce"},
+                {"vinegar", "item", "醋", "guangdong/vinegar"}}) {
             String path = entry[0];
             var id = Identifier.fromNamespaceAndPath("regional_memes", path);
             if (!entry[2].equals(zh.getOrDefault(entry[1] + ".regional_memes." + path, "")) ||
                     models.getItemModel(id) instanceof MissingItemModel) throw new AssertionError("Name/model: " + id);
             if (entry[1].equals("item")) {
-                var texture = id.withPrefix("item/");
+                var texture = id.withPath("item/" + entry[3]);
                 var sprite = client.getAtlasManager().get(new SpriteId(TextureAtlas.LOCATION_ITEMS, texture)).contents();
                 if (!sprite.name().equals(texture) || sprite.width() != 16 || sprite.height() != 16) {
                     throw new AssertionError("Item sprite: " + id);
@@ -120,14 +123,16 @@ public final class ClientChecks {
             }
         }
         var blockModels = models.getBlockStateModelSet();
-        for (var state : RegionalMemes.DRYING_RACK.get().getStateDefinition().getPossibleStates()) {
-            var parts = new ArrayList<BlockStateModelPart>();
-            blockModels.get(state).collectParts(BlockAndTintGetter.EMPTY, BlockPos.ZERO, state, RandomSource.create(0), parts);
-            int expected = state.getValue(DryingRackBlock.LOAD) == DryingRackBlock.Load.EMPTY ? 1 : 2;
-            boolean missingTexture = parts.stream().anyMatch(part -> part.particleMaterial().sprite().contents().name()
-                    .equals(MissingTextureAtlasSprite.getLocation()));
-            if (parts.size() != expected || parts.contains(models.getMissingModels().blockPart()) || missingTexture) {
-                throw new AssertionError("Missing rack geometry: " + state);
+        for (var block : List.of(RegionalMemes.DRYING_RACK.get(), RegionalMemes.BREWING_BARREL.get())) {
+            for (var state : block.getStateDefinition().getPossibleStates()) {
+                var parts = new ArrayList<BlockStateModelPart>();
+                blockModels.get(state).collectParts(BlockAndTintGetter.EMPTY, BlockPos.ZERO, state, RandomSource.create(0), parts);
+                boolean loadedRack = state.hasProperty(DryingRackBlock.LOAD) && state.getValue(DryingRackBlock.LOAD) != DryingRackBlock.Load.EMPTY;
+                boolean missingTexture = parts.stream().anyMatch(part -> part.particleMaterial().sprite().contents().name()
+                        .equals(MissingTextureAtlasSprite.getLocation()));
+                if (parts.size() != (loadedRack ? 2 : 1) || parts.contains(models.getMissingModels().blockPart()) || missingTexture) {
+                    throw new AssertionError("Missing block geometry: " + state);
+                }
             }
         }
         try (var input = client.getResourceManager().open(UNIFORM)) {

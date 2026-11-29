@@ -1,0 +1,5 @@
+{
+  "type": "regional_memes:barrel_brewing",
+  "ingredient": "minecraft:wheat",
+  "result": { "id": "regional_memes:vinegar" }
+}
