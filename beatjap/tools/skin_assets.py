@@ -1,7 +1,8 @@
-"""Generate Beatjap's classic 64×64 soldier skins with Pillow.
+"""Generate Beatjap soldier skins with Pillow.
 
 Run from the worktree: python -I beatjap/tools/skin_assets.py --preview
 Use --camp to build one spec file independently, or --unit to select one row.
+Use --scale 2 or 4 for HD output under _compare, or --pilot for the comparison.
 Each camp's SKINS maps unit IDs to keyword arguments for Uniform (one row per unit).
 """
 
@@ -10,6 +11,7 @@ import random
 import re
 import runpy
 from dataclasses import dataclass
+from functools import cache
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from typing import Optional
@@ -21,6 +23,13 @@ TOOLS = Path(__file__).resolve().parent
 OUTPUT = TOOLS.parent / "src/main/resources/assets/beatjap/textures/entity/soldier"
 PREVIEW = TOOLS.parents[1] / "_preview/skins.png"
 RI_PREVIEW = PREVIEW.with_name("skins_ri.png")
+COMPARE = TOOLS.parents[1] / "_compare"
+SKIN_SCALES = (1, 2, 4)
+PILOT = {
+    ("ri", "ri_private"): ("Japanese Army", "Infantry private"),
+    ("guo", "central_soldier"): ("Central Army", "Infantry private"),
+    ("gong", "balu_captain"): ("Eighth Route Army", "Company commander"),
+}
 CAMPS = ("gong", "guo", "ri", "wei")
 SIDES = ("right", "front", "left", "back")
 TONE = {"right": -10, "front": 3, "left": -5, "back": -7, "top": 12, "bottom": -18}
@@ -1269,7 +1278,25 @@ RI_KITS = ("rifleman", "sergeant", "police", "sword", "colonel", "general",
            "machine_gunner", "respirator", "foliage", "trench_coat", "dog_lead")
 
 
-def build_skin(camp, unit, spec):
+def build_skin(camp, unit, spec, scale=1):
+    if scale not in SKIN_SCALES:
+        raise ValueError(f"skin scale must be 1, 2 or 4, got {scale!r}")
+    if scale == 1:
+        return build_classic_skin(camp, unit, spec)
+    painter = load_hd_painter()
+    rank = painter["rank_style"](camp, unit, spec)
+    image = build_classic_skin(camp, unit, spec, draw_tabs=rank is None)
+    return painter["refine_skin"](image, camp, unit, spec, scale, UV, TONE,
+                                  pilot=(camp, unit) in PILOT, rank=rank)
+
+
+@cache
+def load_hd_painter():
+    # Keep the script entry point usable with Python's isolated mode (-I).
+    return runpy.run_path(str(TOOLS / "skin_hd.py"))
+
+
+def build_classic_skin(camp, unit, spec, draw_tabs=True):
     rng = random.Random(f"beatjap/soldier/v1/{camp}/{unit}")
     image = Image.new("RGBA", (64, 64))
     parts = {part: {side: image.crop(box) for side, box in faces.items()}
@@ -1326,7 +1353,7 @@ def build_skin(camp, unit, spec):
         JACKETS[spec.jacket](parts, spec, rng)
     if spec.belt:
         draw_belt(body, spec.belt)
-    if spec.collar_rank:
+    if draw_tabs and spec.collar_rank:
         draw_collar_rank(body["front"], camp, spec.collar_rank)
     if spec.armband:
         draw_armband(parts["left_sleeve"], spec.armband, spec.armband_ink)
@@ -1344,7 +1371,7 @@ def build_skin(camp, unit, spec):
         draw_field_pack(body)
     elif spec.back_gear == "dadao":
         draw_dadao(body)
-    if spec.collar_1936:
+    if draw_tabs and spec.collar_1936:
         draw_1936_tabs(body["front"], spec.collar_1936)
     if spec.patchwork:
         draw_patchwork(parts)
@@ -1359,29 +1386,41 @@ def build_skin(camp, unit, spec):
     return image
 
 
-def render_flat(image, side, scale=8):
-    view = Image.new("RGBA", (16, 32))
-    view.paste(image.crop(UV["head"][side]), (4, 0))
-    view.alpha_composite(image.crop(UV["hat"][side]), (4, 0))
-    view.paste(image.crop(UV["body"][side]), (4, 8))
-    view.alpha_composite(image.crop(UV["jacket"][side]), (4, 8))
+def render_flat(image, side, scale=8, resample=Image.Resampling.NEAREST):
+    texture_scale = image.width // 64
+    view = Image.new("RGBA", (16 * texture_scale, 32 * texture_scale))
+
+    def place(part, x, y, overlay=False):
+        face = image.crop(tuple(value * texture_scale for value in UV[part][side]))
+        position = (x * texture_scale, y * texture_scale)
+        if overlay:
+            view.alpha_composite(face, position)
+        else:
+            view.paste(face, position)
+
+    place("head", 4, 0)
+    place("hat", 4, 0, overlay=True)
+    place("body", 4, 8)
+    place("jacket", 4, 8, overlay=True)
     for limb, arm_x, leg_x in (("right", 0, 4), ("left", 12, 8)):
         if side == "back":
             arm_x, leg_x = 12 - arm_x, 12 - leg_x
-        view.paste(image.crop(UV[f"{limb}_arm"][side]), (arm_x, 8))
-        view.paste(image.crop(UV[f"{limb}_leg"][side]), (leg_x, 20))
-        view.alpha_composite(image.crop(UV[f"{limb}_trouser"][side]), (leg_x, 20))
+        place(f"{limb}_arm", arm_x, 8)
+        place(f"{limb}_leg", leg_x, 20)
+        place(f"{limb}_trouser", leg_x, 20, overlay=True)
         if limb == "left":
-            view.alpha_composite(image.crop(UV["left_sleeve"][side]), (arm_x, 8))
-    return view.resize((view.width * scale, view.height * scale), Image.Resampling.NEAREST)
+            place("left_sleeve", arm_x, 8, overlay=True)
+    return view.resize((16 * scale, 32 * scale), resample)
 
 
 def render_patch(image, scale=8):
-    patch = Image.new("RGBA", (12, PATCH_HEIGHT))
+    texture_scale = image.width // 64
+    patch = Image.new("RGBA", (12 * texture_scale, PATCH_HEIGHT * texture_scale))
     for index, side in enumerate(PATCH_SIDES):
         u, v, _, _ = UV["left_sleeve"][side]
-        patch.paste(image.crop((u, v + PATCH_Y, u + 4, v + PATCH_Y + PATCH_HEIGHT)), (index * 4, 0))
-    return patch.resize((patch.width * scale, patch.height * scale), Image.Resampling.NEAREST)
+        box = (u, v + PATCH_Y, u + 4, v + PATCH_Y + PATCH_HEIGHT)
+        patch.paste(image.crop(tuple(value * texture_scale for value in box)), (index * 4 * texture_scale, 0))
+    return patch.resize((12 * scale, PATCH_HEIGHT * scale), Image.Resampling.NEAREST)
 
 
 def preview_sheet(skins, scale=8, columns=3):
@@ -1396,7 +1435,8 @@ def preview_sheet(skins, scale=8, columns=3):
     label = ImageFont.load_default(size=11)
     ink, muted = "#e4e2d6", "#b2bdb7"
     draw.text((gap + 4, 17), "BEATJAP SOLDIER SKINS", fill=ink, font=title)
-    draw.text((gap + 4, 44), f"64 x 64 textures  /  {scale}x front and back", fill=muted, font=label)
+    size = skins[0][2].width
+    draw.text((gap + 4, 44), f"{size} x {size} textures  /  {scale}x front and back", fill=muted, font=label)
     for index, (camp, unit, image, has_patch) in enumerate(skins):
         x = gap + index % columns * (card_w + gap)
         y = header + index // columns * (card_h + gap)
@@ -1497,27 +1537,96 @@ def save_png(image, path):
         Path(temp.name).unlink(missing_ok=True)
 
 
+def hd_output(scale):
+    return COMPARE / "skin_hd" / str(64 * scale)
+
+
+def pilot_sheet(rows, far=False):
+    # 1.875 blocks at 10 blocks, viewed through a 70-degree vertical FOV at
+    # 480 px viewport height, projects to roughly 64 px on the image plane.
+    view_scale = 2 if far else 8
+    view_w, view_h = 16 * view_scale, 32 * view_scale
+    left, top, gap = 184, 107, 12
+    card_w, card_h = max(110, 2 * view_w + 36), view_h + 38
+    sheet = Image.new("RGB", (left + 3 * card_w + 3 * gap, top + 3 * (card_h + gap)), "#1b2424")
+    draw = ImageDraw.Draw(sheet)
+    title = ImageFont.load_default(size=25)
+    body = ImageFont.load_default(size=15)
+    small = ImageFont.load_default(size=12)
+    ink, muted = "#ede9d9", "#b9c7bc"
+    draw.text((16, 13), "BEATJAP / SOLDIER SKINS", font=title, fill=ink)
+    subtitle = ("10-block estimate  /  64 px character height  /  480 px viewport, 70 deg vertical FOV"
+                if far else "Front and back at equal size  /  256 px character height")
+    draw.text((17, 47), subtitle, font=small, fill=muted)
+    draw.line((16, 72, sheet.width - 13, 72), fill="#53605a")
+    for column, scale in enumerate(SKIN_SCALES):
+        x = left + column * (card_w + gap)
+        size = 64 * scale
+        draw.text((x + card_w // 2, 84), f"{size} x {size}", font=body, fill=ink, anchor="mt")
+
+    for row, (name, role, skins) in enumerate(rows):
+        y = top + row * (card_h + gap)
+        draw.text((17, y + 14), name, font=body, fill=ink)
+        draw.text((17, y + 38), role, font=small, fill=muted)
+        for column, skin in enumerate(skins):
+            x = left + column * (card_w + gap)
+            draw.rectangle((x, y, x + card_w - 1, y + card_h - 1), fill="#45524d")
+            for side, center in (("front", x + card_w // 4), ("back", x + 3 * card_w // 4)):
+                resample = Image.Resampling.BOX if far else Image.Resampling.NEAREST
+                view = render_flat(skin, side, view_scale, resample)
+                sheet.paste(view, (center - view_w // 2, y + 8), view)
+                draw.text((center, y + view_h + 17), side.upper(), font=small, fill="#e2e5d8", anchor="mt")
+    return sheet
+
+
+def build_pilot():
+    rows = []
+    for (camp, unit), (name, role) in PILOT.items():
+        spec = dict(load_specs(camp))[unit]
+        skins = []
+        for scale in SKIN_SCALES:
+            image = build_skin(camp, unit, spec, scale)
+            save_png(image, hd_output(scale) / camp / f"{unit}.png")
+            skins.append(image)
+        rows.append((name, role, skins))
+    save_png(pilot_sheet(rows), COMPARE / "skin_hd_pilot.png")
+    save_png(pilot_sheet(rows, far=True), COMPARE / "skin_hd_far.png")
+    print("Generated 9 pilot skins and 2 comparison sheets in _compare.")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--camp", choices=CAMPS, help="load only this camp's spec")
     parser.add_argument("--unit", help="generate only this unit ID")
+    parser.add_argument("--scale", type=int, choices=SKIN_SCALES, default=1,
+                        help="scale 1 uses the classic output; 2 and 4 write to _compare/skin_hd")
+    parser.add_argument("--pilot", action="store_true",
+                        help="write the three pilots at all three sizes and both comparison sheets")
     parser.add_argument("--preview", action="store_true",
                         help="write _preview/skins.png (skins_guo.png / skins_ri.png for --camp guo / ri)")
     args = parser.parse_args()
+    if args.pilot:
+        if args.camp or args.unit or args.preview or args.scale != 1:
+            parser.error("--pilot already selects the units, all scales and comparison sheets")
+        build_pilot()
+        return
     camps = (args.camp,) if args.camp else CAMPS
     selected = [(camp, unit, spec) for camp in camps for unit, spec in load_specs(camp)
                 if args.unit is None or args.unit == unit]
     if args.unit and not selected:
         parser.error(f"unknown unit: {args.unit}")
 
+    output = OUTPUT if args.scale == 1 else hd_output(args.scale)
     previews = []
     for camp, unit, spec in selected:
-        image = build_skin(camp, unit, spec)
-        save_png(image, OUTPUT / camp / f"{unit}.png")
+        image = build_skin(camp, unit, spec, args.scale)
+        save_png(image, output / camp / f"{unit}.png")
         if args.preview:
             previews.append((camp, unit, image, bool(spec.armband)))
     if previews:
-        if args.camp == "guo":
+        if args.scale != 1:
+            save_png(preview_sheet(previews, scale=6), output / "preview.png")
+        elif args.camp == "guo":
             save_png(guo_preview_sheet(previews), PREVIEW.with_name("skins_guo.png"))
         elif args.camp == "ri" and args.unit is None:
             with Image.open(OUTPUT.parent / "japanese_soldier.png") as legacy:
