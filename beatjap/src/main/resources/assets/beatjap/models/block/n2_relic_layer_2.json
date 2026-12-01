@@ -1,0 +1,175 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "#atlas",
+    "atlas": "beatjap:block/n2_relic_layer_2"
+  },
+  "elements": [
+    {
+      "from": [
+        9,
+        0.25,
+        1
+      ],
+      "to": [
+        15,
+        0.25,
+        9
+      ],
+      "faces": {
+        "up": {
+          "texture": "#atlas",
+          "uv": [
+            9,
+            1,
+            15,
+            9
+          ]
+        },
+        "down": {
+          "texture": "#atlas",
+          "uv": [
+            9,
+            9,
+            15,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        0.5,
+        8
+      ],
+      "to": [
+        8,
+        0.5,
+        13
+      ],
+      "faces": {
+        "up": {
+          "texture": "#atlas",
+          "uv": [
+            1,
+            8,
+            8,
+            13
+          ]
+        },
+        "down": {
+          "texture": "#atlas",
+          "uv": [
+            1,
+            13,
+            8,
+            8
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        1.25,
+        2
+      ],
+      "to": [
+        7,
+        1.25,
+        7
+      ],
+      "faces": {
+        "up": {
+          "texture": "#atlas",
+          "uv": [
+            1,
+            2,
+            7,
+            7
+          ]
+        },
+        "down": {
+          "texture": "#atlas",
+          "uv": [
+            1,
+            7,
+            7,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        0,
+        3
+      ],
+      "to": [
+        6,
+        1.125,
+        6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#atlas",
+          "uv": [
+            2,
+            6,
+            6,
+            7
+          ]
+        },
+        "east": {
+          "texture": "#atlas",
+          "uv": [
+            2,
+            6,
+            6,
+            7
+          ]
+        },
+        "south": {
+          "texture": "#atlas",
+          "uv": [
+            2,
+            6,
+            6,
+            7
+          ]
+        },
+        "west": {
+          "texture": "#atlas",
+          "uv": [
+            2,
+            6,
+            6,
+            7
+          ]
+        },
+        "up": {
+          "texture": "#atlas",
+          "uv": [
+            2,
+            6,
+            6,
+            7
+          ]
+        },
+        "down": {
+          "texture": "#atlas",
+          "uv": [
+            2,
+            6,
+            6,
+            7
+          ],
+          "cullface": "down"
+        }
+      }
+    }
+  ],
+  "ambientocclusion": false
+}
