@@ -1,0 +1,145 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "#shaft",
+    "shaft": "beatjap:block/c6_bamboo_pole_shaft",
+    "end": "beatjap:block/c6_bamboo_pole_end",
+    "shirt": "beatjap:block/c6_bamboo_clothes_pole_hung_shirt",
+    "trousers": "beatjap:block/c6_bamboo_clothes_pole_hung_trousers"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        11.4,
+        7.35
+      ],
+      "to": [
+        16,
+        12.7,
+        8.65
+      ],
+      "faces": {
+        "north": {
+          "texture": "#shaft",
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#shaft",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#end",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#end",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#shaft",
+          "uv": [
+            0,
+            0,
+            16,
+            5
+          ]
+        },
+        "down": {
+          "texture": "#shaft",
+          "uv": [
+            0,
+            11,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0.75,
+        4.15,
+        8.6
+      ],
+      "to": [
+        8.6,
+        12.35,
+        8.6
+      ],
+      "faces": {
+        "south": {
+          "texture": "#shirt",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "north": {
+          "texture": "#shirt",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        9.45,
+        3.0,
+        8.9
+      ],
+      "to": [
+        15.25,
+        12.35,
+        8.9
+      ],
+      "faces": {
+        "south": {
+          "texture": "#trousers",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "north": {
+          "texture": "#trousers",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}
