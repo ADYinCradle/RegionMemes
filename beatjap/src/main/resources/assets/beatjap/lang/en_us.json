@@ -295,5 +295,13 @@
   "block.beatjap.t7_horse_head_gable": "Horse-head gable step",
   "block.beatjap.t7_dark_tile_coping": "Dark tile coping slab",
   "block.beatjap.t7_ice_crackle_window": "Ice-crackle lattice window",
-  "block.beatjap.t7_ground_set_chimney": "Ground-set chimney"
+  "block.beatjap.t7_ground_set_chimney": "Ground-set chimney",
+  "block.beatjap.c6_shop_window_dark_redwood": "Shop window · dark red wood",
+  "block.beatjap.c6_shop_window_walnut": "Shop window · walnut",
+  "block.beatjap.c6_glazed_wood_door": "Glazed wooden door",
+  "block.beatjap.c6_coal_briquette_stove": "Coal briquette stove",
+  "block.beatjap.c6_rickshaw_open": "Open rickshaw",
+  "block.beatjap.c6_rickshaw_half_hood": "Half-hood rickshaw",
+  "block.beatjap.c6_bamboo_clothes_pole_empty": "Bamboo clothes pole · bare",
+  "block.beatjap.c6_bamboo_clothes_pole_hung": "Bamboo clothes pole · laundry"
 }

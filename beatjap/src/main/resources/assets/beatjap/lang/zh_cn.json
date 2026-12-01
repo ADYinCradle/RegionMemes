@@ -295,5 +295,13 @@
   "block.beatjap.t7_horse_head_gable": "江南马头墙阶梯墙头",
   "block.beatjap.t7_dark_tile_coping": "江南马头墙黛瓦压顶",
   "block.beatjap.t7_ice_crackle_window": "江南冰裂纹窗",
-  "block.beatjap.t7_ground_set_chimney": "东北落地烟囱"
+  "block.beatjap.t7_ground_set_chimney": "东北落地烟囱",
+  "block.beatjap.c6_shop_window_dark_redwood": "商铺橱窗（深红木）",
+  "block.beatjap.c6_shop_window_walnut": "商铺橱窗（胡桃木）",
+  "block.beatjap.c6_glazed_wood_door": "玻璃木门",
+  "block.beatjap.c6_coal_briquette_stove": "煤球炉",
+  "block.beatjap.c6_rickshaw_open": "黄包车静态摆件（敞篷）",
+  "block.beatjap.c6_rickshaw_half_hood": "黄包车静态摆件（半篷）",
+  "block.beatjap.c6_bamboo_clothes_pole_empty": "晾衣竹竿（空）",
+  "block.beatjap.c6_bamboo_clothes_pole_hung": "晾衣竹竿（挂衣）"
 }
