@@ -145,5 +145,15 @@
   "block.beatjap.city_road_cast_iron_grate": "铸铁雨水篦子",
   "block.beatjap.city_road_asphalt_tram_straight": "电车轨道（嵌柏油直）",
   "block.beatjap.city_road_asphalt_tram_corner": "电车轨道（嵌柏油弯）",
-  "block.beatjap.city_road_granite_tram_straight": "电车轨道（嵌弹格直）"
+  "block.beatjap.city_road_granite_tram_straight": "电车轨道（嵌弹格直）",
+  "block.beatjap.f1_concrete": "现浇混凝土",
+  "block.beatjap.f1_mossy_concrete": "现浇混凝土（青苔）",
+  "block.beatjap.f1_scorched_concrete": "现浇混凝土（焦黑弹痕）",
+  "block.beatjap.f1_concrete_stairs": "现浇混凝土楼梯",
+  "block.beatjap.f1_concrete_slab": "现浇混凝土台阶",
+  "block.beatjap.f1_concrete_wall": "现浇混凝土墙",
+  "block.beatjap.f1_concrete_machine_gun_slit": "混凝土横条机枪口",
+  "block.beatjap.f1_concrete_rifle_slit": "混凝土竖条步枪口",
+  "block.beatjap.f1_blue_brick_machine_gun_slit": "青砖横条机枪口",
+  "block.beatjap.f1_blue_brick_rifle_slit": "青砖竖条步枪口"
 }

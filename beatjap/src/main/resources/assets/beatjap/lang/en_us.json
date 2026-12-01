@@ -145,5 +145,15 @@
   "block.beatjap.city_road_cast_iron_grate": "Cast-iron Drain Grate",
   "block.beatjap.city_road_asphalt_tram_straight": "Asphalt Tram Track",
   "block.beatjap.city_road_asphalt_tram_corner": "Asphalt Tram Curve",
-  "block.beatjap.city_road_granite_tram_straight": "Granite Sett Tram Track"
+  "block.beatjap.city_road_granite_tram_straight": "Granite Sett Tram Track",
+  "block.beatjap.f1_concrete": "Cast Concrete",
+  "block.beatjap.f1_mossy_concrete": "Mossy Cast Concrete",
+  "block.beatjap.f1_scorched_concrete": "Scorched Cast Concrete",
+  "block.beatjap.f1_concrete_stairs": "Cast Concrete Stairs",
+  "block.beatjap.f1_concrete_slab": "Cast Concrete Slab",
+  "block.beatjap.f1_concrete_wall": "Cast Concrete Wall",
+  "block.beatjap.f1_concrete_machine_gun_slit": "Concrete Machine-Gun Slit",
+  "block.beatjap.f1_concrete_rifle_slit": "Concrete Rifle Slit",
+  "block.beatjap.f1_blue_brick_machine_gun_slit": "Blue-Brick Machine-Gun Slit",
+  "block.beatjap.f1_blue_brick_rifle_slit": "Blue-Brick Rifle Slit"
 }
