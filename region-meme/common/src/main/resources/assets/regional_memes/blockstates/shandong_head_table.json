@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "regional_memes:block/shandong_head_table"
+    },
+    "facing=east": {
+      "model": "regional_memes:block/shandong_head_table",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "regional_memes:block/shandong_head_table",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "regional_memes:block/shandong_head_table",
+      "y": 270
+    }
+  }
+}
