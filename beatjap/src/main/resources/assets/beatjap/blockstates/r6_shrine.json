@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "beatjap:block/r6_shrine"
+    },
+    "facing=west": {
+      "model": "beatjap:block/r6_shrine",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "beatjap:block/r6_shrine",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "beatjap:block/r6_shrine",
+      "y": 270
+    }
+  }
+}

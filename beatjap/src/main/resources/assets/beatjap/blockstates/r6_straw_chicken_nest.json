@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "beatjap:block/r6_straw_chicken_nest"
+    },
+    "facing=west": {
+      "model": "beatjap:block/r6_straw_chicken_nest",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "beatjap:block/r6_straw_chicken_nest",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "beatjap:block/r6_straw_chicken_nest",
+      "y": 270
+    }
+  }
+}

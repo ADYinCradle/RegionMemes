@@ -1,0 +1,57 @@
+{
+  "variants": {
+    "facing=south": [
+      {
+        "model": "beatjap:block/r6_kang_edge"
+      },
+      {
+        "model": "beatjap:block/r6_kang_edge_v2"
+      },
+      {
+        "model": "beatjap:block/r6_kang_edge_v3"
+      }
+    ],
+    "facing=west": [
+      {
+        "model": "beatjap:block/r6_kang_edge",
+        "y": 90
+      },
+      {
+        "model": "beatjap:block/r6_kang_edge_v2",
+        "y": 90
+      },
+      {
+        "model": "beatjap:block/r6_kang_edge_v3",
+        "y": 90
+      }
+    ],
+    "facing=north": [
+      {
+        "model": "beatjap:block/r6_kang_edge",
+        "y": 180
+      },
+      {
+        "model": "beatjap:block/r6_kang_edge_v2",
+        "y": 180
+      },
+      {
+        "model": "beatjap:block/r6_kang_edge_v3",
+        "y": 180
+      }
+    ],
+    "facing=east": [
+      {
+        "model": "beatjap:block/r6_kang_edge",
+        "y": 270
+      },
+      {
+        "model": "beatjap:block/r6_kang_edge_v2",
+        "y": 270
+      },
+      {
+        "model": "beatjap:block/r6_kang_edge_v3",
+        "y": 270
+      }
+    ]
+  }
+}
