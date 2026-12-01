@@ -222,5 +222,10 @@
   "block.beatjap.r4_yard_straw_pile": "Loose Straw Pile",
   "block.beatjap.r4_yard_firewood_stack": "Firewood Stack",
   "block.beatjap.r4_yard_corn_pile": "Corn Pile",
-  "block.beatjap.r4_yard_burlap_sack_pile": "Burlap Sack Pile"
+  "block.beatjap.r4_yard_burlap_sack_pile": "Burlap Sack Pile",
+  "block.beatjap.yard_stone_well": "Stone Well",
+  "block.beatjap.yard_stone_roller": "Stone Roller Mill",
+  "block.beatjap.yard_stone_mill": "Hand Quern",
+  "block.beatjap.yard_earthen_stove": "Earthen Stove",
+  "block.beatjap.yard_reed_granary": "Reed-Mat Granary"
 }

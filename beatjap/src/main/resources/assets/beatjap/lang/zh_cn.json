@@ -222,5 +222,10 @@
   "block.beatjap.r4_yard_straw_pile": "草垛",
   "block.beatjap.r4_yard_firewood_stack": "柴垛",
   "block.beatjap.r4_yard_corn_pile": "玉米垛",
-  "block.beatjap.r4_yard_burlap_sack_pile": "麻袋堆"
+  "block.beatjap.r4_yard_burlap_sack_pile": "麻袋堆",
+  "block.beatjap.yard_stone_well": "石井",
+  "block.beatjap.yard_stone_roller": "石碾",
+  "block.beatjap.yard_stone_mill": "石磨",
+  "block.beatjap.yard_earthen_stove": "土灶台",
+  "block.beatjap.yard_reed_granary": "苇席粮囤"
 }
