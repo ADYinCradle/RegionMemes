@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "beatjap:block/e1_shikkui_white"
+      },
+      {
+        "model": "beatjap:block/e1_shikkui_white_2"
+      },
+      {
+        "model": "beatjap:block/e1_shikkui_white_3"
+      }
+    ]
+  }
+}
