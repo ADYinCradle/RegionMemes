@@ -42,7 +42,7 @@
 }
 ```
 
-`regions` 和 `tiers` 筛选村落，`origins` 和 `other_origins` 筛选主说话者和另一位村民的籍贯，`professions` 筛选主说话者的职业 ID。空或省略表示不限。`range` 默认 8 格，上限 48。`cooldown` 以 tick 计，`scope` 可设为 `village`、`player`（默认）、`villager` 或无顺序的 `pair`。`once` 取同样的作用域，首次符合条件后保存标记。调整有状态步骤时保留其数组位置，以继续使用之前的首次标记和每日记录。
+`regions` 和 `tiers` 筛选村落，`origins` 和 `other_origins` 筛选主说话者和另一位村民的籍贯，`professions` 筛选主说话者的职业 ID。空或省略表示不限。`range` 默认 8 格，一般允许 1–48 格，近村采样和自然生成检查允许 0–50 格。`cooldown` 以 tick 计，`scope` 可设为 `village`、`player`（默认）、`villager` 或无顺序的 `pair`。`once` 取同样的作用域，首次符合条件后保存标记。调整有状态步骤时保留其数组位置，以继续使用之前的首次标记和每日记录。
 
 `adult: true` 将主说话者限定为成年村民。`enter_village` 步骤可加 `inside: true`，让事件在穿过实际村庄边界时触发。
 
@@ -53,7 +53,9 @@
 | `interact` | 玩家主手右键村民，未交易的村民也可响应 |
 | `trade_open` / `trade_complete` | 准备打开交易 / 原版扣除付款并确认一次成交 |
 | `trade_result` / `restock` | 交易结果槽组装 / 村民补货检查。适用于可重复求值的结果、补货规则 |
-| `sprint_past` | 疾跑或骑马经过村民 |
+| `sprint_past` | 疾跑的生物或骑马的玩家经过村民，同一对实体持续接近期间只检查一次 |
+| `entity_near_village` | 指定 `entities` 实体类型 ID，每秒采样一次，`range` 是离村庄水平边界的距离，允许 0–50 格 |
+| `natural_spawn` | 指定 `entities` 实体类型 ID，在同样的水平距离内检查自然生成。区块初次生成的生物在服务器开始处理实体后检查 |
 | `daily` / `snow` | 玩家在村附近时每个世界日检查一次 / 村中心降雪时每场检查一次 |
 | `village_tick` | 玩家在村附近时，每秒在装饰器执行后检查一次村庄 |
 | `break_block` | 村内玩家确实挖走方块后检查 |
@@ -67,6 +69,7 @@
 | `chance` | `chance` 为 0 到 1 |
 | `armor` | `items` 可混用物品 ID 和 `#标签`，`pieces` 缺省为 4 |
 | `held_item` | `items`，`hand` 可设 `main`、`off`、`either` |
+| `survival_player` | 触发者是存活的玩家，且处于生存或冒险模式 |
 | `holding_item` | 触发玩家主手有物品 |
 | `profession` | `ids`，匹配村民当前的原版职业 ID |
 | `day_cycle` | 以世界首日为第 0 日。日数除以 `period` 的余数为 `offset` 时匹配 |
@@ -89,6 +92,7 @@
 | `add_offer` | `trade_open` 给当前会话追加固定价报价。设 `cost` 付款物品、`price` 数量、`item` 产物、`uses` 会话库存，可用 `name` 设置产物名称语言键 |
 | `deny_trade` / `no_restock` | 拒绝交易可在 `trade_open` 加 `results` 筛选禁售产物，或用 `ticks` 对触发玩家限时拒绝。停补货使用 `restock` |
 | `replace_result` | `trade_result` 时设 `item`、`count`、`chance`。替换显示在结果槽，当前报价与使用次数的抽签结果保持稳定 |
+| `deny_spawn` | 用在 `natural_spawn` 步骤，阻止本次自然生成 |
 | `give_item` / `take_item` / `take_emeralds` | 数量 `count`，给出用 `item`，收取物品用 `items` |
 | `lock_door` | 在 `radius` 内找最近的门，关闭并阻止玩家、AI 和红石在 `ticks` 内开门 |
 | `set_block` / `remove_block` | 在触发位置加 `x`、`y`、`z` 偏移，放置用 `block` |
@@ -105,11 +109,13 @@
 
 处理 `interact` 的特殊效果可以调用 `Context.consumeInteraction()`，使这次右键在效果处理结束后停止。
 
+`Context.actor()` 也提供疾跑、近村采样和生成检查中的非玩家实体。这些触发可用 `entities` 按实体类型筛选，`scope: "player"` 按触发者 UUID 记录状态。近村采样和生成检查没有关联村民，发现村庄时只读取已加载区块。
+
 ### 交易挂钩
 
 26.3 的 `Villager.updateTrades` 根据职业和等级读取 `villager_trade`，为村民生成原版报价。`Villager.startTrading` 先定价再开界面，框架在入口判定拒绝或排队播对话，在开界面时将原版报价包装成当前玩家的 `MerchantMenu` 报价。原版折扣、付款验证、库存使用次数、经验和交易统计沿用原版处理。补货或职业升级刷新时，`Villager.updateSpecialPrices` 的报价数据包使用同一份会话报价。停补货拦在 `shouldRestock`、`restock` 和离线需求补算 `catchUpDemand`。
 
-`MerchantContainer.updateSellItem` 在组装结果槽时应用概率替换，因此普通点击和 Shift 点击领取同一份结果。`MerchantResultSlot.onTake` 成功付款后调用 `Merchant.notifyTrade`，以此触发成交效果。上海禁售只过滤当前玩家会话中的报价，村民存档仍保留原报价。
+`MerchantContainer.updateSellItem` 在组装结果槽时应用概率替换，因此普通点击和 Shift 点击领取同一份结果。`MerchantResultSlot.onTake` 成功付款后调用 `Merchant.notifyTrade`，以此触发成交效果。上海禁售只过滤当前玩家会话中的报价，村民存档仍保留原报价。广东老火汤的追加报价在换日时失效，已售数量按村民和世界日保存。
 
 ## 村庄装饰器
 

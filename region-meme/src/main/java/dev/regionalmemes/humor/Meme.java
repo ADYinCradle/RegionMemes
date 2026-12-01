@@ -17,6 +17,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -32,7 +33,8 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class Meme {
     enum Trigger {
         ENTER_VILLAGE, NEAR, LOOK, INTERACT, TRADE_OPEN, TRADE_COMPLETE, TRADE_RESULT, RESTOCK,
-        SPRINT_PAST, DAILY, SNOW, BREAK_BLOCK, VILLAGER_PAIR, VILLAGE_TICK, VILLAGER_TICK, JOB_SITE
+        SPRINT_PAST, DAILY, SNOW, BREAK_BLOCK, VILLAGER_PAIR, VILLAGE_TICK, VILLAGER_TICK, JOB_SITE,
+        ENTITY_NEAR_VILLAGE, NATURAL_SPAWN
     }
 
     enum Scope { VILLAGE, PLAYER, VILLAGER, PAIR }
@@ -41,7 +43,8 @@ public final class Meme {
     record Step(Trigger trigger, List<Identifier> villages, List<Region.Tier> tiers,
                 List<Identifier> origins, List<Identifier> otherOrigins, List<Identifier> professions,
                 boolean adult, boolean inside, double range, int lookTicks,
-                int cooldown, Scope scope, Scope once, Predicate<Context> condition, List<Consumer<Context>> effects) {
+                int cooldown, Scope scope, Scope once, Predicate<Context> condition, List<Consumer<Context>> effects,
+                List<Identifier> entities) {
         boolean place(Village village) {
             return (villages.isEmpty() || villages.contains(village.region())) && (tiers.isEmpty() || tiers.contains(village.tier()));
         }
@@ -60,6 +63,8 @@ public final class Meme {
                     && villager.getVillagerData().profession().unwrapKey().filter(key -> professions.contains(key.identifier())).isPresent());
         }
 
+        boolean matchesEntity(Identifier type) { return entities.isEmpty() || entities.contains(type); }
+
         static Step read(RuleJson json) {
             var trigger = Trigger.valueOf(json.string("trigger").toUpperCase(java.util.Locale.ROOT));
             var once = json.has("once") ? json.choice("once", "", Scope.class) : null;
@@ -70,19 +75,27 @@ public final class Meme {
             }
             var effects = json.objects("effects").stream().map(effect -> effect(effect, trigger)).toList();
             if (effects.isEmpty()) throw new IllegalArgumentException("Missing effects");
+            var entities = json.ids("entities");
+            boolean proximity = trigger == Trigger.ENTITY_NEAR_VILLAGE || trigger == Trigger.NATURAL_SPAWN;
+            if (proximity && entities.isEmpty()) throw new IllegalArgumentException(trigger + " requires entities");
             return new Step(trigger, json.ids("regions"), json.list("tiers", element ->
                     Region.Tier.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, element).getOrThrow()),
                     json.ids("origins"), json.ids("other_origins"), json.ids("professions"), json.flag("adult"), json.flag("inside"),
-                    json.number("range", 8, 1, 48),
+                    json.number("range", 8, proximity ? 0 : 1, proximity ? 50 : 48),
                     json.integer("look_ticks", 40, 1, 1200), cooldown,
                     json.choice("scope", "player", Scope.class), once,
-                    json.has("when") ? Meme.condition(json.child("when")) : context -> true, effects);
+                    json.has("when") ? Meme.condition(json.child("when")) : context -> true, effects, entities);
         }
     }
 
     public record Context(Identifier rule, ServerLevel level, Village village, ServerPlayer player,
                           Villager speaker, Villager other, BlockPos pos, BlockState block, MerchantOffer offer,
-                          HumorTrades.Policy trade) {
+                          HumorTrades.Policy trade, Entity actor) {
+        public Context(Identifier rule, ServerLevel level, Village village, ServerPlayer player,
+                Villager speaker, Villager other, BlockPos pos, BlockState block, MerchantOffer offer, HumorTrades.Policy trade) {
+            this(rule, level, village, player, speaker, other, pos, block, offer, trade, player);
+        }
+
         List<Villager> targets(Target target) {
             var first = java.util.stream.Stream.ofNullable(speaker);
             var second = java.util.stream.Stream.ofNullable(other);
@@ -96,7 +109,7 @@ public final class Meme {
         String scope(Scope scope) {
             return switch (scope) {
                 case VILLAGE -> "village";
-                case PLAYER -> player == null ? null : player.getStringUUID();
+                case PLAYER -> actor == null ? null : actor.getStringUUID();
                 case VILLAGER -> speaker == null ? null : speaker.getStringUUID();
                 case PAIR -> speaker == null || other == null ? null : MemeEvents.pairKey(speaker, other);
             };
@@ -150,6 +163,8 @@ public final class Meme {
             return test;
         }
         return switch (json.string("type")) {
+            case "survival_player" -> context -> context.player != null && context.player.isAlive()
+                    && !context.player.isCreative() && !context.player.isSpectator();
             case "all" -> {
                 var checks = json.objects("conditions").stream().map(Meme::condition).toList();
                 yield context -> checks.stream().allMatch(check -> check.test(context));
@@ -259,6 +274,10 @@ public final class Meme {
         }
         var target = json.choice("target", "speaker", Target.class);
         return switch (type) {
+            case "deny_spawn" -> {
+                require(trigger, Trigger.NATURAL_SPAWN, type);
+                yield context -> context.trade.denied = true;
+            }
             case "say", "say_sequence", "private_message", "trade_dialogue" -> {
                 var lines = json.list("lines", JsonElement::getAsString);
                 if (lines.isEmpty() || lines.stream().anyMatch(String::isBlank)) throw new IllegalArgumentException("Missing lines");
@@ -310,7 +329,7 @@ public final class Meme {
                 yield context -> {
                     var stack = new ItemStack(item);
                     if (name != null) stack.set(net.minecraft.core.component.DataComponents.ITEM_NAME, name);
-                    context.trade.extraOffers.add(new MerchantOffer(new net.minecraft.world.item.trading.ItemCost(cost, price),
+                    context.trade.addOffer(new MerchantOffer(new net.minecraft.world.item.trading.ItemCost(cost, price),
                             stack, uses, 0, 0));
                 };
             }

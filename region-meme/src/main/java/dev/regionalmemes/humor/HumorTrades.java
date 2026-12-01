@@ -28,7 +28,7 @@ public final class HumorTrades {
         boolean denied;
         final List<Predicate<ItemStack>> deniedItems = new ArrayList<>();
         final List<Line> lines = new ArrayList<>();
-        final MerchantOffers extraOffers = new MerchantOffers();
+        final List<AdditionalOffer> additions = new ArrayList<>();
         ItemStack replacement = ItemStack.EMPTY;
         ItemStack completedResult = ItemStack.EMPTY;
         long seed;
@@ -42,6 +42,10 @@ public final class HumorTrades {
             lines.add(new Line(rule, text, ticks));
         }
 
+        void addOffer(MerchantOffer offer) {
+            additions.add(new AdditionalOffer(offer, 0, null));
+        }
+
         boolean chance(Meme.Context context, double chance) {
             return RandomSource.create(seed ^ context.rule().hashCode() * 0x9E3779B97F4A7C15L ^ roll++).nextDouble() < chance;
         }
@@ -53,6 +57,9 @@ public final class HumorTrades {
     }
 
     record Line(Identifier rule, Component text, int ticks) {}
+    record AdditionalOffer(MerchantOffer offer, long day, Runnable saveUses) {
+        boolean available(long currentDay) { return saveUses == null || day == currentDay; }
+    }
     private record Pending(UUID villager, Policy policy, int next, long at) {}
     private static final Map<ServerLevel, Map<UUID, Pending>> DIALOGUES = new WeakHashMap<>();
 
@@ -87,7 +94,7 @@ public final class HumorTrades {
         if (dialogues.values().stream().anyMatch(pending -> pending.villager.equals(villager.getUUID()))) return null;
         dialogues.remove(player.getUUID());
         var policy = MemeEvents.run(Meme.Trigger.TRADE_OPEN, level, village, player, villager, null);
-        if (policy.denied || policy.extraOffers.isEmpty() && villager.getOffers().stream().allMatch(offer -> denied(policy, offer))) {
+        if (policy.denied || policy.additions.isEmpty() && villager.getOffers().stream().allMatch(offer -> denied(policy, offer))) {
             player.sendSystemMessage(Component.translatable("meme.regional_memes.trade_refused"));
             return null;
         }
@@ -219,7 +226,16 @@ public final class HumorTrades {
                 original.put(copy, offer);
                 offers.add(copy);
             }
-            if (enabled) offers.addAll(policy.extraOffers);
+            if (enabled) for (var addition : policy.additions) {
+                if (!addition.available(MemeEvents.day(level))) continue;
+                if (addition.saveUses == null) {
+                    offers.add(addition.offer);
+                } else {
+                    var copy = addition.offer.copy();
+                    original.put(copy, addition.offer);
+                    offers.add(copy);
+                }
+            }
         }
 
         ItemStack result(MerchantOffer offer) {
@@ -247,12 +263,15 @@ public final class HumorTrades {
         @Override
         public void notifyTrade(MerchantOffer offer) {
             var source = original.get(offer);
+            var traded = source == null ? offer : source;
+            var addition = policy.additions.stream().filter(extra -> extra.offer == traded).findFirst().orElse(null);
+            if (source == null && addition == null) return;
             var result = assembledOffer == offer ? assembledResult : offer.getResult();
             if (source != null) villager.notifyTrade(source);
-            else if (!policy.extraOffers.contains(offer)) return;
             offer.increaseUses();
+            if (addition != null && addition.saveUses != null) addition.saveUses.run();
             MemeEvents.run(Meme.Trigger.TRADE_COMPLETE, level, HumorTrades.village(level, villager), player, villager,
-                    source == null ? offer : source, level.getRandom().nextLong(), result);
+                    traded, level.getRandom().nextLong(), result);
         }
 
         @Override public void notifyTradeUpdated(ItemStack stack) { villager.notifyTradeUpdated(stack); }
@@ -264,6 +283,7 @@ public final class HumorTrades {
         @Override public boolean isClientSide() { return false; }
         @Override public boolean stillValid(Player player) {
             return Humor.enabled() && HumorData.memes == rules && Humor.disabledIds().equals(disabled)
+                    && policy.additions.stream().allMatch(offer -> offer.available(MemeEvents.day(level)))
                     && !Humor.banned(villager, this.player, level.getGameTime()) && villager.stillValid(player);
         }
     }

@@ -87,6 +87,12 @@ public final class Village {
                 pos.getX() + margin, pos.getZ() + margin);
     }
 
+    double horizontalDistanceSqr(BlockPos pos) {
+        double dx = pos.getX() - Math.clamp(pos.getX(), bounds.minX(), bounds.maxX());
+        double dz = pos.getZ() - Math.clamp(pos.getZ(), bounds.minZ(), bounds.maxZ());
+        return dx * dx + dz * dz;
+    }
+
     Optional<Region> definition(ServerLevel level) {
         return Humor.region(level.registryAccess(), region);
     }

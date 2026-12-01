@@ -67,6 +67,7 @@ public final class ReleaseChecks {
         tests.register("shandong_head_table", () -> ReleaseChecks::shandongHeadTable);
         tests.register("fake_pass", () -> FakePassCheck::run);
         tests.register("humor_core", () -> HumorCoreCheck::run);
+        tests.register("ransom_chest", () -> RansomChestCheck::run);
         tests.register("humor_trade", () -> HumorTradeCheck::run);
         tests.register("humor_talk", () -> HumorTalkCheck::run);
         tests.register(bus);
@@ -318,7 +319,7 @@ public final class ReleaseChecks {
         checkTab(test, parameters, "shandong", List.of("cicada_nymph", "shandong_head_table", "shrimp_platter"));
         checkTab(test, parameters, "northeast", List.of("table_dumpling", "stinky_fish", "drying_rack"));
         checkTab(test, parameters, "hunan", List.of("cured_meat", "drying_rack"));
-        checkTab(test, parameters, "guangdong", List.of("rat"));
+        checkTab(test, parameters, "guangdong", List.of("rat", "laohuo_soup"));
         checkTab(test, parameters, "henan", List.of("manhole_shield", "goods_crate", "scam_note"));
         checkTab(test, parameters, "sichuan", List.of("chengdu_double_bedroll"));
         checkTab(test, parameters, "fujian", List.of("putian_boots"));
