@@ -6,6 +6,7 @@ import com.mojang.serialization.JsonOps;
 import dev.beatjapgun.armory.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -54,8 +55,10 @@ final class ArmoryChecks {
     static void assembly(GameTestHelper test) {
         var level = test.getLevel();
         Item i=Items.IRON_INGOT, c=Items.COPPER_INGOT, w=Items.OAK_PLANKS, p=Items.PAPER, a=Items.AIR;
-        var blanks = List.of(craft(level,c,p,a,i,c),craft(level,w,i,w,a,p,c),
-                craft(level,i,w,i,a,p,a,a,w),craft(level,a,c,p,i,Items.GOLD_INGOT,i,a,c));
+        var craftedBlanks = Map.of(WeaponBody.C96,craft(level,c,p,a,i,c),
+                WeaponBody.BAYI_CARBINE,craft(level,w,i,w,a,p,c),
+                WeaponBody.TYPE_38,craft(level,i,w,i,a,p,a,a,w),
+                WeaponBody.TYPE_100,craft(level,a,c,p,i,Items.GOLD_INGOT,i,a,c));
         test.assertTrue(craft(level,i,c,i,w,Items.CRAFTING_TABLE,w,w,a,w).is(Armory.WORKSHOP_ITEM.get()), "Workshop recipe");
         var rounds = craft(level,Items.IRON_NUGGET,Items.REDSTONE);
         test.assertTrue(rounds.is(Armory.AMMO.get()) && rounds.getCount()==12, "Round recipe");
@@ -67,8 +70,9 @@ final class ArmoryChecks {
         var player = test.makeMockPlayer(GameType.SURVIVAL);
         var menu = open(test,player);
         for (var body : WeaponBody.values()) {
-            var blank = blanks.get(body.ordinal());
-            test.assertTrue(blank.is(Armory.blank(body)), "Unique blank recipe for " + body);
+            var blank = craftedBlanks.get(body);
+            if (blank == null) blank = new ItemStack(Armory.blank(body));
+            else test.assertTrue(blank.is(Armory.blank(body)), "Unique blank recipe for " + body);
             player.getInventory().setItem(0,blank.copyWithCount(2));
             test.assertTrue(!menu.clickMenuButton(player,WorkshopMenu.ASSEMBLE), "Blank only in pack cannot make a gun");
             menu.clicked(WorkshopMenu.HOTBAR_START,0,ContainerInput.QUICK_MOVE,player);
@@ -117,7 +121,7 @@ final class ArmoryChecks {
         test.assertTrue(oldPart.is(Items.GOLD_INGOT) && oldPart.getCount()==3, "Old parts return as ingots");
 
         var oldItems = new ArrayList<Item>(List.of(Armory.AMMO.get(), Armory.WORKSHOP_ITEM.get()));
-        for (var body : WeaponBody.values()) {
+        for (var body : List.of(WeaponBody.C96, WeaponBody.BAYI_CARBINE, WeaponBody.TYPE_38, WeaponBody.TYPE_100)) {
             oldItems.add(Armory.gun(body));
             oldItems.add(Armory.blank(body));
         }
@@ -129,6 +133,11 @@ final class ArmoryChecks {
             stored.addProperty("id", "beatjap:" + canonical.getPath());
             var decoded = ItemStack.CODEC.parse(saveOps, stored).getOrThrow();
             test.assertTrue(decoded.is(item) && canonical.getNamespace().equals("beatjapgun"), "Moved item " + canonical);
+        }
+        for (String path : List.of("bergmann_mp18", "bergmann_mp18_blank", "maxim_type24", "bayonet")) {
+            var stored = new JsonObject();
+            stored.addProperty("id", "beatjap:" + path);
+            test.assertTrue(ItemStack.CODEC.parse(saveOps, stored).error().isPresent(), "No old alias for " + path);
         }
 
         var loaded = ItemStack.CODEC.parse(saveOps, JsonParser.parseString("""

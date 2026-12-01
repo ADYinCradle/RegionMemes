@@ -1,7 +1,7 @@
 """Exterior game model and workshop line art for the .45 ACP Thompson M1928."""
 
 SPEC = {
-    "registered": False,
+    "registered": True,
     "gui_scale": .63,
     "blank_mark": 5,
 }

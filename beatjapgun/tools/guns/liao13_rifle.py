@@ -8,7 +8,7 @@ from pathlib import Path
 from runpy import run_path
 
 
-SPEC = {"registered": False, "gui_scale": .48, "blank_mark": 5}
+SPEC = {"registered": True, "gui_scale": .48, "blank_mark": 5}
 
 # Use the same model scale as Zhongzheng and Type 38. The overall length and
 # raised-front cover are documented at https://armsofchina.com/firearm/type13/.

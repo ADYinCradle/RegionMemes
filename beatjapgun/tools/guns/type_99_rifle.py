@@ -1,7 +1,7 @@
 """Early Type 99 short rifle with its sight wings and wire monopod open."""
 
 SPEC = {
-    "registered": False,
+    "registered": True,
     "gui_scale": .48,
     "blank_mark": 5,
 }

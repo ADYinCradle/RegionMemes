@@ -4,7 +4,7 @@ from pathlib import Path
 from runpy import run_path
 
 
-SPEC = {"registered": False, "gui_scale": .48, "blank_mark": 5}
+SPEC = {"registered": True, "gui_scale": .48, "blank_mark": 5}
 
 # Use the same scale as Zhongzheng and Type 38. Te Papa DM000453 is 1246 mm long.
 UNITS_PER_MM = 35.41 / 1275

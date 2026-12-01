@@ -4,7 +4,7 @@ from pathlib import Path
 from runpy import run_path
 
 
-SPEC = {"registered": False, "gui_scale": .64, "blank_mark": 5}
+SPEC = {"registered": True, "gui_scale": .64, "blank_mark": 5}
 
 # The MP28/II's 32-inch overall length at the Type 38 / Zhongzheng scale.
 UNITS_PER_MM = 35.41 / 1275

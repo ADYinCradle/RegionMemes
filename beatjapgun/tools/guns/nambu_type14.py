@@ -1,6 +1,6 @@
 """Late Type 14 Nambu (8×22 mm Nambu) with the enlarged trigger guard."""
 
-SPEC = {"registered": False, "gui_scale": .83, "blank_mark": 1}
+SPEC = {"registered": True, "gui_scale": .83, "blank_mark": 1}
 
 MUZZLE = 4.75
 CAP_END = 11.054
