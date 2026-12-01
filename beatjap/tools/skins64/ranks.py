@@ -1,14 +1,17 @@
-"""Generate the 16 four-tier soldier skins, language fragment and comparison.
+"""Generate the 16 four-tier soldier skins and both comparison sheets.
 
 Run from the worktree with: python -I beatjap/tools/skins64/ranks.py
+Add --baseline-ref c072565 to render the v1/v2 comparison.
 All grids are painted at 1:1 in the classic (four-texel arm) player UV.
 """
 
+import argparse
 from dataclasses import dataclass
 from functools import lru_cache
-import json
+from io import BytesIO
 from pathlib import Path
 from runpy import run_path
+from subprocess import check_output
 
 from PIL import Image, ImageDraw
 
@@ -24,26 +27,26 @@ WEI = run_path(HERE / "wei.py")
 ROOT = PILOT["ROOT"]
 OUTPUT = ROOT / PILOT["OLD_SKINS"]
 PREVIEW = ROOT / "_preview/skins_4tier_overview.png"
-LANG = ROOT / "_lang_fragment.json"
+FAR_COMPARE = PREVIEW.with_name("skins_4tier_far_compare.png")
 Skin, palette = PILOT["Skin"], PILOT["palette"]
-WALLS = PILOT["WALLS"]
 
 RANKS = ("soldier", "squad_leader", "captain", "division_commander")
+# The squad bandolier supplies the ammunition on the skin itself.
 EQUIPMENT = {
     ("gong", "soldier"): ["ammo_pouch_cn"],
-    ("gong", "squad_leader"): ["ammo_pouch_cn", "canteen"],
+    ("gong", "squad_leader"): ["canteen"],
     ("gong", "captain"): [],
     ("gong", "division_commander"): [],
     ("guo", "soldier"): ["m35_helmet", "backpack_guo", "ammo_pouch_cn"],
-    ("guo", "squad_leader"): ["ammo_pouch_cn", "canteen"],
+    ("guo", "squad_leader"): ["canteen"],
     ("guo", "captain"): [],
     ("guo", "division_commander"): [],
     ("ri", "soldier"): ["type90_helmet", "backpack_ri", "ammo_pouch_ri"],
-    ("ri", "squad_leader"): ["ammo_pouch_ri", "canteen"],
+    ("ri", "squad_leader"): ["canteen"],
     ("ri", "captain"): [],
     ("ri", "division_commander"): [],
     ("wei", "soldier"): ["ammo_pouch_cn"],
-    ("wei", "squad_leader"): ["ammo_pouch_cn", "canteen"],
+    ("wei", "squad_leader"): ["canteen"],
     ("wei", "captain"): [],
     ("wei", "division_commander"): [],
 }
@@ -53,7 +56,6 @@ EQUIPMENT = {
 class Camp:
     cn: str
     en: str
-    infantry: tuple[str, str]
     design: str
     accent: str
     panel: str
@@ -63,41 +65,41 @@ class Camp:
     facing: str
     boots: str
     bandolier: str
-    officer_wraps: str
+    breeches: str
 
 
 CAMPS = {
     "gong": Camp(
-        "八路军", "Eighth Route Army", ("战士", "Rifleman"), "balu", "#657985", "#E4E8E6",
+        "八路军", "Eighth Route Army", "balu", "#657985", "#E4E8E6",
         ("323A3E 4B575C 68757B 829097 99A8AA",
          "2C343A 414F55 596B73 75848C 92A2A6",
          "222A30 303B43 43525C 596A74 75848A"),
         "313D44 536573 758693", "27292B 34373B 4A4E52 686B6B",
-        "494135 95805A C3AA73 DEC88D", "7F8477 6C7368 48524D 596259",
+        "665744 CCBC91 F2E4BE FFF2D2", "253239 343F46 4A565C 5A6769 708184",
     ),
     "guo": Camp(
-        "国军", "National Revolutionary Army", ("士兵", "Soldier"), "central", "#62724D", "#E7E9DF",
+        "国军", "National Revolutionary Army", "central", "#62724D", "#E7E9DF",
         ("343A28 4F593A 68744A 828F59 9BA76C",
          "2D3729 435038 5A6949 748461 8D9A72",
          "252E25 334034 455644 5A6C54 768668"),
         "313F30 56684D 7D8E6B", "282A24 35372A 4E4C37 6E674B",
-        "3C3928 8C7546 BCA25F D5BD7F", "888065 777154 51503E 645F47",
+        "605039 C5AC7D EEDBB1 FDF0C9", "2A3025 373F2C 4B5339 5C6545 727952",
     ),
     "ri": Camp(
-        "日军", "Imperial Japanese Army", ("步兵", "Infantryman"), "japan", "#967239", "#EEE6D7",
+        "日军", "Imperial Japanese Army", "japan", "#967239", "#EEE6D7",
         ("423420 64502D 8E703D B39151 C9A96A",
          "42331F 634D2C 886838 A1814D BB9C62",
          "38291F 4F3928 684C30 86633D A18051"),
         "4C3426 8F6C44 B18B55", "282320 3C3027 544032 765A46",
-        "473323 91673C C19259 E1B778", "A18358 8D704D 5F4D35 775F42",
+        "694A31 C6A372 F0D5A6 FFE9C4", "342A21 473826 614A31 745A37 8D7047",
     ),
     "wei": Camp(
-        "皇协军", "Collaborationist Army", ("士兵", "Soldier"), "central", "#9A865A", "#EBE8DC",
+        "皇协军", "Collaborationist Army", "central", "#9A865A", "#EBE8DC",
         ("4A4330 6D6042 92815B B3A072 C9B789",
          "3D3C2E 58543D 777151 948961 ADA677",
          "302B23 453E2E 5B503B 75684A 8E815C"),
         "403628 77684C A09065", "282421 3B3229 574538 75634D",
-        "403126 9A784F C2A071 E5CB8D", "9A8C6C 817960 575541 6B6751",
+        "65503A C3AA82 EDDBB1 FFF1CC", "332F26 483F30 5D523C 706344 887856",
     ),
 }
 
@@ -123,23 +125,22 @@ FIELD_SLING = {
     "back": "......Rb .....br. ....Rb.. ...br... ..Rb.... .br..... Rb......",
 }
 AMMO_BAND = {
-    "top": ".....xCz .....xCz .....xCz .....xCz",
-    "front": ".....xCz ....xCzy ...xCzy. ..xCzy.. .xCzy... xCzy.... Czy..... zy...... yx......",
-    "back": "zCx..... yzCx.... .yzCx... ..yzCx.. ...yzCx. ....yzCx .....yzC ......yz",
+    "top": ".....xCC .....xCC .....xCC .....xCC",
+    "front": ".....xCC ....xCCy ...xCC.. ..xCCy.. .xCC.... xCCy.... CCy..... Cz...... y.......",
+    "back": "CCx..... yCCx.... .CCx.... .yCCx... ...CCx.. ...yCCx. .....CCx ......Cz",
 }
+AMMO_BAND_HIP = "zzyC xyyx"
 OFFICER_BELT = {
-    "top": "Rb...... Rb...... Rb...... Rb......",
-    "front": "Rb...... Rb...... .Rb..... ..Rb.... ...Rb... ....Rb.. .....Rb. ......Rb",
-    "back": "......Rb .....Rb. ....Rb.. ...Rb... ..Rb.... .Rb..... Rb...... b.......",
+    "top": "pP...... pP...... pP...... pP......",
+    "front": "pP...... pPP..... .pPP.... ..pPP... ...pPP.. ....pPP. .....pPP ......pP",
+    "back": "......Pp .....PPp ....PPp. ...PPp.. ..PPp... .PPp.... PPp..... Pp......",
 }
-BINOCULARS = """
-    ..d..d..
-    ..d..d..
-    ..D..D..
-    .dFddFd.
-    .DFDDFD.
-    .cd..dc.
-"""
+SAM_BROWNE_WAIST = {
+    "front": "PPPPPPPP pppgpppp pppppppp",
+    "back": "PPPPPPPP pppppppp pppppppp",
+    "right": "PPPP pppp pppp",
+    "left": "PPPP pppp pppp",
+}
 HOLSTER = {
     "front": "..a ..m .bc mmb bbc bcc",
     "left": "a... bm.. mmb. mbc. bbc. cc..",
@@ -242,8 +243,7 @@ def rank_base(camp, rank):
             "front": "HHHHHHhh HhHHHhHH HLLLLllH IHKLlKhI iEKLLEKi iLLLLLli iLLMMllI IiiLLiIi",
         })
 
-    skin.colors |= (KIT | BADGE | palette("01234", cloth) | palette("kJK", spec.facing)
-                    | palette("xyzC", spec.bandolier))
+    skin.colors |= KIT | BADGE | palette("01234", cloth) | palette("kJK", spec.facing)
     erase(skin, "hat")
     erase(skin, "jacket")
     for hand in ("left", "right"):
@@ -251,15 +251,12 @@ def rank_base(camp, rank):
             erase(skin, f"{hand}_{suffix}")
     skin.panel("body", PILOT["TORSO_PANELS"] | {"front": PILOT["TUNIC_FRONTS"][spec.design]})
     PILOT["draw_soldier_arms"](skin, "japan")
-    if camp == "wei":
-        skin.colors |= palette("01234", "414339 565947 6E7059 898A6D A2A080")
     if rank == "captain":
-        skin.colors |= palette("NnQq", spec.officer_wraps)
-        PILOT["draw_soldier_legs"](skin, "wei")
-    else:
-        PILOT["draw_soldier_legs"](skin, spec.design)
-    if camp == "wei":
-        skin.colors |= palette("01234", cloth)
+        skin.colors |= palette("01234", spec.breeches)
+    elif camp == "wei":
+        skin.colors |= palette("01234", "414339 565947 6E7059 898A6D A2A080")
+    PILOT["draw_soldier_legs"](skin, spec.design)
+    skin.colors |= palette("01234", cloth)
     if camp == "gong":
         GONG["paint_armband"](skin)
     return skin
@@ -288,84 +285,77 @@ def paint_cap(skin, camp, rank):
             skin.paint("hat", "front", WEI["NORTH_CHINA_BADGE"], (3, 0))
         return
 
-    commander = rank == "division_commander"
-    if camp == "gong" and not commander:
-        skin.panel("hat", PILOT["HAT_SIDES"] | {
-            "top": PILOT["HAT_TOP"],
-            "front": "23344331 234BW321 333BB221 .dddddc.",
-            "left": "23333221 33332221 12222211 d1100000",
-            "right": "12333321 23333221 22222211 0000001c",
-        })
-        return
+    paint_officer_cap(skin, camp, rank == "division_commander")
 
-    skin.colors |= palette("eot", "43392E 715841 9A7C57")
-    if camp == "ri":
-        skin.colors |= palette("eot", "5E302B 883D35 B95D46")
-    elif camp == "wei":
-        skin.colors |= palette("eot", "49352B 755044 9F7059")
-    elif camp == "gong":
-        skin.colors |= palette("eot", "222A30 394953 617682")
-    band = "ttoootee" if camp in {"ri", "wei"} else "ooeeeeee"
+
+def paint_officer_cap(skin, camp, commander):
+    # Use the inflated hat layer for the angular crown and hard peak.
+    crown, band = {
+        "gong": ("202A32 303C46 455660 566975 6F8490", "2B3942 415462 627985"),
+        "guo": ("252C21 384332 526047 6D7B55 879466", "303026 494A33 646648"),
+        "ri": ("3E2D1C 63502F 8F713F B19457 C7A969", "652C27 A14936 CB6850"),
+        "wei": ("322C23 483D2D 65563B 84724E A18C64", "482D29 72483C 9F6853"),
+    }[camp]
+    if commander and camp != "gong":
+        band = "795831 B68945 DFB867"
+    uniform = skin.colors
+    skin.colors = uniform | palette("01234", crown) | palette("eot", band)
+    skin.colors |= palette("pPg", "232426 373633 575348")
     skin.panel("hat", {
-        "top": GUO["PEAKED"]["top"],
-        "front": f"23344332 34444332 {band} .dDDdcc.",
-        "right": "12333321 23333221 eeoooooo ......dc",
-        "left": "23333221 33332221 ooooeeee dc......",
-        "back": "12333221 23322221 eoooooee .111111.",
+        "top": "12333321 23444432 34444332 34433221 33333221 33332221 23222211 12222110",
+        "front": "13444431 34433332 ttttoooe pPPgPPpp",
+        "right": "12333210 23333321 eeoooott ......pP",
+        "left": "23322210 33322221 toooooee Pp......",
+        "back": "12332210 23322221 eoooooee .000000.",
     })
-    if camp in {"gong", "guo"}:
-        skin.paint("hat", "front", "BW BB", (3, 1))
+    if camp == "guo" or (camp == "gong" and commander):
+        skin.paint("hat", "front", "BW BB", (3, 0))
     elif camp == "ri":
-        skin.paint("hat", "front", "A.A .A.", (2, 1))
-        if commander:
-            skin.paint("hat", "front", "a.....a.", (0, 2))
-    else:
+        skin.paint("hat", "front", "A.A .A.", (2, 0))
+    elif camp == "wei":
         skin.colors |= WEI["BADGE"]
         skin.paint("hat", "front", WEI["NORTH_CHINA_BADGE"], (3, 0))
+    skin.colors = uniform
 
 
 def paint_squad(skin, camp):
     skin.panel("jacket", POCKETS)
-    collar = {
-        "gong": ".310013. ..32.2.. ....1...",
-        "guo": ".LL00LL. .MZ..ZM. ..Z..Z..",
-        "ri": "ZZ1001ZZ ZAA..AAZ .YY..YY.",
-        "wei": ".LL00LL. .LM..ML. ..M..M..",
-    }
-    skin.colors |= palette("LMZY", {
-        "gong": "7A6353 864D41 713E35 52312B",
-        "guo": "B45441 8C362D D48061 76382F",
-        "ri": "BC5944 8B3B31 A64337 782E2B",
-        "wei": "896992 633F65 A88599 553B51",
-    }[camp])
-    skin.paint("jacket", "front", collar[camp])
+    if camp == "gong":
+        skin.paint("jacket", "front", ".310013. ..32.2.. ....1...")
+        skin.paint("left_sleeve", "front", ".WWW .WWU .WUU .WWU .WWW", (0, 2))
+        skin.paint("left_sleeve", "left", "WWWW UUWW UUUW UUWW WWWW", (0, 2))
+    else:
+        skin.colors |= palette("LMZ", {
+            "guo": "CB5345 832F2E F28068",
+            "ri": "C6483B 802C29 F1785B",
+            "wei": "BD667B 69364D E795A0",
+        }[camp])
+        skin.paint("jacket", "front", "MLL00LLM LZZ..ZZL .M....M.")
     for side, grid in FIELD_BELT.items():
         skin.paint("jacket", side, grid, (0, 7))
+    skin.colors |= palette("xyzC", CAMPS[camp].bandolier)
     skin.panel("jacket", AMMO_BAND)
-    # Whistle cord and a stick grenade through the belt. Keep the bandolier
-    # continuous above them and bring the grenade onto the visible hip face.
-    skin.paint("jacket", "front", ".N...... .N...... .n...... ..N..... ..A.....", (0, 1))
+    skin.paint("jacket", "right", AMMO_BAND_HIP, (0, 7))
     skin.paint("jacket", "front", "......Fd ......Dd .......m .......c .......m", (0, 6))
     skin.paint("jacket", "left", "FD.. dD.. m... c... m...", (0, 6))
 
 
 def paint_captain(skin, camp):
     skin.panel("jacket", POCKETS)
+    RI["tall_boots"](skin, CAMPS[camp].boots)
     if camp != "gong":
         skin.colors |= palette("XY", {
             "guo": "803A32 B96249", "ri": "77322C B85C45", "wei": "664536 A47253",
         }[camp])
         skin.paint("jacket", "front", ".YX..XY. ..X..X..")
-    for side, grid in FIELD_BELT.items():
-        skin.paint("jacket", side, " ".join(grid.split()[:2]), (0, 7))
-    skin.panel("jacket", OFFICER_BELT)
-    skin.paint("jacket", "front", BINOCULARS, (0, 1))
     skin.paint("jacket", "front", HOLSTER["front"], (5, 6))
     skin.paint("jacket", "left", HOLSTER["left"], (0, 6))
     skin.paint("left_trouser", "left", "bc.. cc..", (0, 0))
     skin.paint("left_trouser", "front", "..bc ...c", (0, 0))
-    if camp == "wei":
-        skin.paint("jacket", "back", ".RR..... ..b.....", (0, 2))
+    skin.colors |= palette("pPg", "2B231E 493327 A78A59")
+    skin.panel("jacket", OFFICER_BELT)
+    for side, grid in SAM_BROWNE_WAIST.items():
+        skin.paint("jacket", side, grid, (0, 8))
 
 
 def paint_coat_hem(skin):
@@ -387,6 +377,7 @@ def paint_commander(skin, camp):
     skin.panel("jacket", COAT)
     if camp == "gong":
         # Unbadged coat and the same unit patch as the other three tiers.
+        skin.colors |= palette("xy", "494135 95805A")
         skin.paint("jacket", "front", "333a2221 33232221 332a2221 33232221 332a2221 33232221 332a2221", (0, 5))
         skin.paint("jacket", "front", ".....xyy .....yxy .....yyx .....xxx", (0, 8))
         skin.paint("jacket", "left", "yxx. yyx. yxx. xxx.", (0, 8))
@@ -405,10 +396,10 @@ def paint_commander(skin, camp):
     for hand, inner in (("right", "left"), ("left", "right")):
         arm, sleeve = f"{hand}_arm", f"{hand}_sleeve"
         for side in ("front", "back", hand, inner):
-            skin.paint(arm, side, "2211 OOOO wssv ssvv", (0, 8))
+            skin.paint(arm, side, "OOOO wssv wwsv ssvv", (0, 8))
             skin.clear(sleeve, side, (0, 8, 4, 12))
             skin.paint(sleeve, side, "2211")
-            skin.paint(sleeve, side, "21k1 OOOO", (0, 8))
+            skin.paint(sleeve, side, "21k1", (0, 8))
         skin.paint(arm, "bottom", "ssvv svvv svvv vvvv")
 
     RI["tall_boots"](skin, CAMPS[camp].boots)
@@ -444,26 +435,29 @@ def preview_faces(image, parts):
         yield from mounted_part(part)
 
 
-def rank_names():
-    fragment = {"zh_cn": {}, "en_us": {}}
-    for camp, spec in CAMPS.items():
-        names = (spec.infantry, *RANK_LABELS[1:])
-        for rank, (cn, en) in zip(RANKS, names, strict=True):
-            key = f"entity.beatjap.{camp}_{rank}"
-            if camp == "ri":
-                cn = {"班长": "分队长", "连长": "中队长", "师长": "师团长"}.get(cn, cn)
-            fragment["zh_cn"][key] = spec.cn + cn
-            fragment["en_us"][key] = f"{spec.en} {en.title()}"
-    return fragment
+def far_sprite(faces):
+    return PILOT["render"](faces, (44, 44), PILOT["Camera"](27, 7, 1.1, (22, 40)))
 
 
-def save_preview(skins):
+def baseline_far_sprites(ref):
+    sprites = {}
+    for (camp, rank), parts in EQUIPMENT.items():
+        path = OUTPUT / camp / f"rank_{rank}.png"
+        blob = check_output(["git", "show", f"{ref}:{path.relative_to(ROOT).as_posix()}"], cwd=ROOT)
+        if rank == "squad_leader":
+            pouch = "ammo_pouch_ri" if camp == "ri" else "ammo_pouch_cn"
+            parts = (pouch, "canteen")
+        with Image.open(BytesIO(blob)) as image:
+            sprites[camp, rank] = far_sprite(preview_faces(image.convert("RGBA"), parts))
+    return sprites
+
+
+def save_preview(faces, far):
     paper, ink, muted, rule = "#F5F2E9", "#252C2A", "#53605A", "#D5D6C9"
     sheet = Image.new("RGB", (1264, 1136), paper)
     draw = ImageDraw.Draw(sheet)
     label = PILOT["label"]
     camera, render = PILOT["Camera"], PILOT["render"]
-    faces = {key: tuple(preview_faces(skin, EQUIPMENT[key])) for key, skin in skins.items()}
 
     label(draw, (38, 26), "REGIONMEMES  /  BEATJAP", "REGIONMEMES  /  BEATJAP", 15, True, muted)
     label(draw, (35, 50), "四阵营 · 士兵职级", "Soldier ranks by faction", 43, True, ink)
@@ -503,23 +497,55 @@ def save_preview(skins):
         label(draw, (x + width // 2, 991), spec.cn, spec.en, 15, True, ink, "mt")
         for column, (rank, (cn, en)) in enumerate(zip(RANKS, RANK_LABELS, strict=True)):
             center = x + 36 + column * 61
-            sprite = render(faces[camp, rank], (44, 44), camera(27, 7, 1.1, (22, 40)))
+            sprite = far[camp, rank]
             sheet.paste(sprite, (center - 22, 1015), sprite)
             label(draw, (center, 1068), cn, en, 13, False, muted, "mt")
 
-    PREVIEW.parent.mkdir(parents=True, exist_ok=True)
     PILOT["save_texture"](sheet, PREVIEW)
 
 
+def save_far_compare(old, new):
+    paper, ink, muted = "#F5F2E9", "#252C2A", "#53605A"
+    sheet = Image.new("RGB", (1264, 228), paper)
+    draw = ImageDraw.Draw(sheet)
+    label = PILOT["label"]
+    label(draw, (35, 23), "10 格外 · 四职级对比", "10 blocks away", 29, True, ink)
+    label(draw, (1227, 37), "角色高约 36 px", "Approx. 36 px tall", 15, False, muted, "ra")
+    draw.line((36, 65, 1228, 65), fill=ink, width=2)
+    label(draw, (37, 123), "旧版", "Before", 19, True, muted)
+    label(draw, (37, 181), "新版", "After", 19, True, ink)
+    for group, (camp, spec) in enumerate(CAMPS.items()):
+        x = 176 + group * 266
+        draw.rounded_rectangle((x, 79, x + 254, 214), radius=8, fill=spec.panel)
+        label(draw, (x + 127, 89), spec.cn, spec.en, 15, True, ink, "mt")
+        draw.line((x + 14, 157, x + 240, 157), fill=paper)
+        for column, rank in enumerate(RANKS):
+            left = x + 14 + column * 61
+            for top, sprites in ((107, old), (165, new)):
+                sprite = sprites[camp, rank]
+                sheet.paste(sprite, (left, top), sprite)
+    PILOT["save_texture"](sheet, FAR_COMPARE)
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--baseline-ref", help="Git revision of the original four-tier skins")
+    args = parser.parse_args()
+    old = baseline_far_sprites(args.baseline_ref) if args.baseline_ref else None
+
     skins = {(camp, rank): make_skin(camp, rank) for camp in CAMPS for rank in RANKS}
     for (camp, rank), skin in skins.items():
         target = OUTPUT / camp / f"rank_{rank}.png"
         target.parent.mkdir(parents=True, exist_ok=True)
         PILOT["save_texture"](skin, target)
-    LANG.write_text(json.dumps(rank_names(), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    save_preview(skins)
-    print(f"Generated {len(skins)} skins, {LANG.name}, and {PREVIEW.relative_to(ROOT)}")
+    faces = {key: tuple(preview_faces(skin, EQUIPMENT[key])) for key, skin in skins.items()}
+    far = {key: far_sprite(model) for key, model in faces.items()}
+    PREVIEW.parent.mkdir(parents=True, exist_ok=True)
+    save_preview(faces, far)
+    print(f"Generated {len(skins)} skins and {PREVIEW.relative_to(ROOT)}")
+    if old is not None:
+        save_far_compare(old, far)
+        print(f"Generated {FAR_COMPARE.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":
