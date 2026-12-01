@@ -1,0 +1,113 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "top": "beatjap:block/farm_roof_gray_tile_cover",
+    "bottom": "#side",
+    "side": "beatjap:block/farm_roof_gray_tile_side",
+    "end": "beatjap:block/farm_roof_gray_tile_end",
+    "particle": "#side",
+    "drips": "beatjap:block/farm_roof_gray_tile_drips"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        3,
+        0
+      ],
+      "to": [
+        16,
+        8,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#top",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#bottom",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#end",
+          "uv": [
+            0,
+            8,
+            16,
+            13
+          ]
+        },
+        "east": {
+          "texture": "#end",
+          "uv": [
+            16,
+            8,
+            0,
+            13
+          ]
+        },
+        "north": {
+          "texture": "#side",
+          "uv": [
+            0,
+            8,
+            16,
+            13
+          ]
+        },
+        "south": {
+          "texture": "#side",
+          "uv": [
+            0,
+            8,
+            16,
+            13
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        0,
+        3,
+        16
+      ],
+      "faces": {
+        "west": {
+          "texture": "#drips",
+          "uv": [
+            0,
+            13,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#drips",
+          "uv": [
+            16,
+            13,
+            0,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}
