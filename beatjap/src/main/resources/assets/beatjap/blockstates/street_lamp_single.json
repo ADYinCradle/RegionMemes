@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "part=base": {
+      "model": "beatjap:block/street_lamp_base"
+    },
+    "part=shaft": {
+      "model": "beatjap:block/street_lamp_shaft"
+    },
+    "part=head": {
+      "model": "beatjap:block/street_lamp_single"
+    }
+  }
+}

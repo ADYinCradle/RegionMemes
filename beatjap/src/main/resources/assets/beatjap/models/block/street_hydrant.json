@@ -1,0 +1,622 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "#hydrant_red",
+    "hydrant_bonnet": "beatjap:block/street_hydrant_bonnet",
+    "hydrant_red": "beatjap:block/street_hydrant_red"
+  },
+  "elements": [
+    {
+      "from": [
+        4,
+        0,
+        4
+      ],
+      "to": [
+        12,
+        1,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hydrant_bonnet",
+          "uv": [
+            4.0,
+            15,
+            12.0,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#hydrant_bonnet",
+          "uv": [
+            4.0,
+            15,
+            12.0,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#hydrant_bonnet",
+          "uv": [
+            4.0,
+            15,
+            12.0,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#hydrant_bonnet",
+          "uv": [
+            4.0,
+            15,
+            12.0,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#hydrant_bonnet",
+          "uv": [
+            4.0,
+            4.0,
+            12.0,
+            12.0
+          ]
+        },
+        "down": {
+          "texture": "#hydrant_bonnet",
+          "uv": [
+            4.0,
+            4.0,
+            12.0,
+            12.0
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        1,
+        5
+      ],
+      "to": [
+        11,
+        8,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hydrant_red",
+          "uv": [
+            5.0,
+            8,
+            11.0,
+            15
+          ]
+        },
+        "south": {
+          "texture": "#hydrant_red",
+          "uv": [
+            5.0,
+            8,
+            11.0,
+            15
+          ]
+        },
+        "west": {
+          "texture": "#hydrant_red",
+          "uv": [
+            5.0,
+            8,
+            11.0,
+            15
+          ]
+        },
+        "east": {
+          "texture": "#hydrant_red",
+          "uv": [
+            5.0,
+            8,
+            11.0,
+            15
+          ]
+        },
+        "up": {
+          "texture": "#hydrant_red",
+          "uv": [
+            5.0,
+            5.0,
+            11.0,
+            11.0
+          ]
+        },
+        "down": {
+          "texture": "#hydrant_red",
+          "uv": [
+            5.0,
+            5.0,
+            11.0,
+            11.0
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        4.5,
+        8,
+        4.5
+      ],
+      "to": [
+        11.5,
+        9,
+        11.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hydrant_red",
+          "uv": [
+            4.5,
+            7,
+            11.5,
+            8
+          ]
+        },
+        "south": {
+          "texture": "#hydrant_red",
+          "uv": [
+            4.5,
+            7,
+            11.5,
+            8
+          ]
+        },
+        "west": {
+          "texture": "#hydrant_red",
+          "uv": [
+            4.5,
+            7,
+            11.5,
+            8
+          ]
+        },
+        "east": {
+          "texture": "#hydrant_red",
+          "uv": [
+            4.5,
+            7,
+            11.5,
+            8
+          ]
+        },
+        "up": {
+          "texture": "#hydrant_red",
+          "uv": [
+            4.5,
+            4.5,
+            11.5,
+            11.5
+          ]
+        },
+        "down": {
+          "texture": "#hydrant_red",
+          "uv": [
+            4.5,
+            4.5,
+            11.5,
+            11.5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        5.25,
+        9,
+        5.25
+      ],
+      "to": [
+        10.75,
+        10.5,
+        10.75
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hydrant_bonnet",
+          "uv": [
+            5.25,
+            5.5,
+            10.75,
+            7
+          ]
+        },
+        "south": {
+          "texture": "#hydrant_bonnet",
+          "uv": [
+            5.25,
+            5.5,
+            10.75,
+            7
+          ]
+        },
+        "west": {
+          "texture": "#hydrant_bonnet",
+          "uv": [
+            5.25,
+            5.5,
+            10.75,
+            7
+          ]
+        },
+        "east": {
+          "texture": "#hydrant_bonnet",
+          "uv": [
+            5.25,
+            5.5,
+            10.75,
+            7
+          ]
+        },
+        "up": {
+          "texture": "#hydrant_bonnet",
+          "uv": [
+            5.25,
+            5.25,
+            10.75,
+            10.75
+          ]
+        },
+        "down": {
+          "texture": "#hydrant_bonnet",
+          "uv": [
+            5.25,
+            5.25,
+            10.75,
+            10.75
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        10.5,
+        7
+      ],
+      "to": [
+        9,
+        11.5,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hydrant_red",
+          "uv": [
+            7.0,
+            4.5,
+            9.0,
+            5.5
+          ]
+        },
+        "south": {
+          "texture": "#hydrant_red",
+          "uv": [
+            7.0,
+            4.5,
+            9.0,
+            5.5
+          ]
+        },
+        "west": {
+          "texture": "#hydrant_red",
+          "uv": [
+            7.0,
+            4.5,
+            9.0,
+            5.5
+          ]
+        },
+        "east": {
+          "texture": "#hydrant_red",
+          "uv": [
+            7.0,
+            4.5,
+            9.0,
+            5.5
+          ]
+        },
+        "up": {
+          "texture": "#hydrant_red",
+          "uv": [
+            7.0,
+            7.0,
+            9.0,
+            9.0
+          ]
+        },
+        "down": {
+          "texture": "#hydrant_red",
+          "uv": [
+            7.0,
+            7.0,
+            9.0,
+            9.0
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        4.5,
+        6.5
+      ],
+      "to": [
+        5,
+        7.5,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hydrant_bonnet",
+          "uv": [
+            7.0,
+            8.5,
+            9.0,
+            11.5
+          ]
+        },
+        "south": {
+          "texture": "#hydrant_bonnet",
+          "uv": [
+            7.0,
+            8.5,
+            9.0,
+            11.5
+          ]
+        },
+        "west": {
+          "texture": "#hydrant_bonnet",
+          "uv": [
+            6.5,
+            8.5,
+            9.5,
+            11.5
+          ]
+        },
+        "east": {
+          "texture": "#hydrant_bonnet",
+          "uv": [
+            6.5,
+            8.5,
+            9.5,
+            11.5
+          ]
+        },
+        "up": {
+          "texture": "#hydrant_bonnet",
+          "uv": [
+            7.0,
+            6.5,
+            9.0,
+            9.5
+          ]
+        },
+        "down": {
+          "texture": "#hydrant_bonnet",
+          "uv": [
+            7.0,
+            6.5,
+            9.0,
+            9.5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        11,
+        4.5,
+        6.5
+      ],
+      "to": [
+        13,
+        7.5,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hydrant_bonnet",
+          "uv": [
+            7.0,
+            8.5,
+            9.0,
+            11.5
+          ]
+        },
+        "south": {
+          "texture": "#hydrant_bonnet",
+          "uv": [
+            7.0,
+            8.5,
+            9.0,
+            11.5
+          ]
+        },
+        "west": {
+          "texture": "#hydrant_bonnet",
+          "uv": [
+            6.5,
+            8.5,
+            9.5,
+            11.5
+          ]
+        },
+        "east": {
+          "texture": "#hydrant_bonnet",
+          "uv": [
+            6.5,
+            8.5,
+            9.5,
+            11.5
+          ]
+        },
+        "up": {
+          "texture": "#hydrant_bonnet",
+          "uv": [
+            7.0,
+            6.5,
+            9.0,
+            9.5
+          ]
+        },
+        "down": {
+          "texture": "#hydrant_bonnet",
+          "uv": [
+            7.0,
+            6.5,
+            9.0,
+            9.5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        4,
+        3
+      ],
+      "to": [
+        10,
+        8,
+        5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hydrant_bonnet",
+          "uv": [
+            6.0,
+            8,
+            10.0,
+            12
+          ]
+        },
+        "south": {
+          "texture": "#hydrant_bonnet",
+          "uv": [
+            6.0,
+            8,
+            10.0,
+            12
+          ]
+        },
+        "west": {
+          "texture": "#hydrant_bonnet",
+          "uv": [
+            7.0,
+            8,
+            9.0,
+            12
+          ]
+        },
+        "east": {
+          "texture": "#hydrant_bonnet",
+          "uv": [
+            7.0,
+            8,
+            9.0,
+            12
+          ]
+        },
+        "up": {
+          "texture": "#hydrant_bonnet",
+          "uv": [
+            6.0,
+            7.0,
+            10.0,
+            9.0
+          ]
+        },
+        "down": {
+          "texture": "#hydrant_bonnet",
+          "uv": [
+            6.0,
+            7.0,
+            10.0,
+            9.0
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        5,
+        2.25
+      ],
+      "to": [
+        9,
+        7,
+        3
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hydrant_red",
+          "uv": [
+            7.0,
+            9,
+            9.0,
+            11
+          ]
+        },
+        "south": {
+          "texture": "#hydrant_red",
+          "uv": [
+            7.0,
+            9,
+            9.0,
+            11
+          ]
+        },
+        "west": {
+          "texture": "#hydrant_red",
+          "uv": [
+            7.625,
+            9,
+            8.375,
+            11
+          ]
+        },
+        "east": {
+          "texture": "#hydrant_red",
+          "uv": [
+            7.625,
+            9,
+            8.375,
+            11
+          ]
+        },
+        "up": {
+          "texture": "#hydrant_red",
+          "uv": [
+            7.0,
+            7.625,
+            9.0,
+            8.375
+          ]
+        },
+        "down": {
+          "texture": "#hydrant_red",
+          "uv": [
+            7.0,
+            7.625,
+            9.0,
+            8.375
+          ]
+        }
+      }
+    }
+  ]
+}
