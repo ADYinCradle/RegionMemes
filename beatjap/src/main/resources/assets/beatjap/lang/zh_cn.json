@@ -84,5 +84,7 @@
   "item.beatjap.type90_helmet": "九〇式铁帽",
   "item.beatjap.douli_hat": "斗笠",
   "item.beatjap.dogfur_hat": "狗皮帽",
-  "item.beatjap.gm30_gas_mask": "防毒面具"
+  "item.beatjap.gm30_gas_mask": "防毒面具",
+  "block.beatjap.field_telephone": "野战电话机",
+  "block.beatjap.field_telegraph_set": "野战电报机"
 }

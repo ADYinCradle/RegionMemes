@@ -84,5 +84,7 @@
   "item.beatjap.type90_helmet": "Type 90 Steel Helmet",
   "item.beatjap.douli_hat": "Bamboo Rain Hat",
   "item.beatjap.dogfur_hat": "Dog-Fur Hat",
-  "item.beatjap.gm30_gas_mask": "GM30 Gas Mask"
+  "item.beatjap.gm30_gas_mask": "GM30 Gas Mask",
+  "block.beatjap.field_telephone": "Field Telephone",
+  "block.beatjap.field_telegraph_set": "Field Telegraph Set"
 }
