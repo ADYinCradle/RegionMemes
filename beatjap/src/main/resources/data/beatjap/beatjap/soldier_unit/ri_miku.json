@@ -2,5 +2,6 @@
   "faction": "ri",
   "tier": "private",
   "texture": "beatjap:textures/entity/soldier/ri/ri_miku.png",
-  "weight": 1
+  "weight": 1,
+  "slim": true
 }

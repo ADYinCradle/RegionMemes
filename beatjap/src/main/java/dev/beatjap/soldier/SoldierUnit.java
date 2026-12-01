@@ -16,7 +16,8 @@ import net.minecraft.util.RandomSource;
 import net.neoforged.neoforge.registries.NewDatapackRegistryEvent;
 import org.jspecify.annotations.Nullable;
 
-public record SoldierUnit(SoldierFaction faction, SoldierTier tier, Identifier texture, int weight, List<Identifier> aliases) {
+public record SoldierUnit(SoldierFaction faction, SoldierTier tier, Identifier texture, int weight, List<Identifier> aliases,
+        boolean slim, List<Identifier> parts) {
     public static final ResourceKey<Registry<SoldierUnit>> REGISTRY =
             ResourceKey.createRegistryKey(Identifier.fromNamespaceAndPath(Beatjap.MOD_ID, "soldier_unit"));
     private static final Codec<SoldierUnit> CODEC = RecordCodecBuilder.create(instance -> instance.group(
@@ -24,7 +25,9 @@ public record SoldierUnit(SoldierFaction faction, SoldierTier tier, Identifier t
             SoldierTier.CODEC.fieldOf("tier").forGetter(SoldierUnit::tier),
             Identifier.CODEC.fieldOf("texture").forGetter(SoldierUnit::texture),
             ExtraCodecs.NON_NEGATIVE_INT.fieldOf("weight").forGetter(SoldierUnit::weight),
-            Identifier.CODEC.listOf().optionalFieldOf("aliases", List.of()).forGetter(SoldierUnit::aliases)
+            Identifier.CODEC.listOf().optionalFieldOf("aliases", List.of()).forGetter(SoldierUnit::aliases),
+            Codec.BOOL.optionalFieldOf("slim", false).forGetter(SoldierUnit::slim),
+            Identifier.CODEC.listOf().optionalFieldOf("parts", List.of()).forGetter(SoldierUnit::parts)
     ).apply(instance, SoldierUnit::new));
 
     public static void register(NewDatapackRegistryEvent event) {

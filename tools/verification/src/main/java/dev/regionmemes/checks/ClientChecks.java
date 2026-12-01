@@ -22,6 +22,7 @@ import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -41,8 +42,9 @@ import net.neoforged.neoforge.client.event.RenderLivingEvent;
 @EventBusSubscriber(modid = "regionmemes_checks", value = Dist.CLIENT)
 public final class ClientChecks {
     private static final Identifier UNIFORM = Identifier.fromNamespaceAndPath("beatjap", "textures/entity/soldier/ri/ri_sergeant.png");
+    private static final Identifier SLIM_UNIFORM = Identifier.fromNamespaceAndPath("beatjap", "textures/entity/soldier/ri/ri_miku.png");
     private static final String WORLD = "soldier-render-check";
-    private static boolean opening, spawned, rendered, capturing;
+    private static boolean opening, spawned, rendered, slimRendered, capturing;
     private static int ticks;
     private static String renderFailure;
 
@@ -50,19 +52,26 @@ public final class ClientChecks {
     public static void onRender(RenderLivingEvent.Post<?, ?, ?> event) {
         var state = event.getRenderState();
         if (state.entityType != Beatjap.JAPANESE_SOLDIER.get()) return;
-        if (event.getRenderer() instanceof FactionSoldierRenderer renderer &&
-                state instanceof FactionSoldierRenderer.State soldier && UNIFORM.equals(renderer.getTextureLocation(soldier))) {
-            rendered = true;
-        } else {
+        if (!(event.getRenderer() instanceof FactionSoldierRenderer renderer) ||
+                !(state instanceof FactionSoldierRenderer.State soldier)) {
             renderFailure = "Soldier drawn by " + event.getRenderer().getClass().getName();
+            return;
         }
+        var texture = renderer.getTextureLocation(soldier);
+        boolean slim = SLIM_UNIFORM.equals(texture);
+        if (slim ? slimRendered : rendered || !UNIFORM.equals(texture)) return;
+        var arm = renderer.getModel().rightArm.getRandomCube(RandomSource.create(0));
+        float width = arm.maxX - arm.minX;
+        if (width != (slim ? 3 : 4)) renderFailure = "Unexpected arm width for " + texture + ": " + width;
+        else if (slim) slimRendered = true;
+        else rendered = true;
     }
 
     @SubscribeEvent
     public static void onTick(ClientTickEvent.Post event) throws Exception {
         var client = Minecraft.getInstance();
         if (!client.isGameLoadFinished()) return;
-        if (++ticks > 2400) throw new AssertionError("Timed out waiting for an in-world soldier frame");
+        if (++ticks > 2400) throw new AssertionError("Timed out waiting for both in-world soldier models");
         if (renderFailure != null) throw new AssertionError(renderFailure);
         if (!opening && client.gui.overlay() == null) {
             opening = true;
@@ -75,29 +84,23 @@ public final class ClientChecks {
         } else if (!spawned && client.player != null && client.level != null && client.gui.screen() == null) {
             spawned = true;
             float yaw = client.player.getYRot();
-            client.player.setXRot(0.0F);
+            client.player.setXRot(8.0F);
             Vec3 at = client.player.position().add(Vec3.directionFromRotation(0, yaw).scale(3));
+            Vec3 side = Vec3.directionFromRotation(0, yaw + 90).scale(0.65);
             var server = client.getSingleplayerServer();
             server.execute(() -> {
                 var level = server.overworld();
-                var soldier = Beatjap.JAPANESE_SOLDIER.get().create(level, EntitySpawnReason.COMMAND);
-                var data = new CompoundTag();
-                data.putString("unit", "beatjap:ri_squad");
-                soldier.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), data));
-                soldier.snapTo(at.x, at.y, at.z, yaw + 180, 0);
-                soldier.setYHeadRot(yaw + 180);
-                soldier.setNoAi(true);
-                soldier.setNoGravity(true);
-                level.addFreshEntity(soldier);
+                spawnSoldier(level, "regionmemes_checks:test_parts", at.add(side), yaw + 55);
+                spawnSoldier(level, "beatjap:ri_miku", at.subtract(side), yaw + 175);
             });
-        } else if (rendered && !capturing && client.gui.screen() == null) {
+        } else if (rendered && slimRendered && !capturing && client.gui.screen() == null) {
             capturing = true;
             Path report = Path.of(System.getProperty("regionmemes.checkReport"));
             Screenshot.takeScreenshot(client.gameRenderer.mainRenderTarget(), image -> {
                 try (image) {
                     image.writeToFile(report.resolveSibling("soldier-in-game.png"));
-                    Files.writeString(report, "PASS: in-world soldier used " + UNIFORM +
-                            "; Chinese names, item models, both food sprites and all five rack states loaded.\n");
+                    Files.writeString(report, "PASS: test_parts used wide arms and ri_miku used slim arms in-world. " +
+                            "Chinese names, item models, both food sprites and all five rack states loaded.\n");
                 } catch (Exception problem) {
                     throw new IllegalStateException(problem);
                 } finally {
@@ -105,6 +108,19 @@ public final class ClientChecks {
                 }
             });
         }
+    }
+
+    private static void spawnSoldier(ServerLevel level, String unit, Vec3 at, float yaw) {
+        var soldier = Beatjap.JAPANESE_SOLDIER.get().create(level, EntitySpawnReason.COMMAND);
+        var data = new CompoundTag();
+        data.putString("unit", unit);
+        soldier.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), data));
+        soldier.snapTo(at.x, at.y, at.z, yaw, 0);
+        soldier.setYBodyRot(yaw);
+        soldier.setYHeadRot(yaw);
+        soldier.setNoAi(true);
+        soldier.setNoGravity(true);
+        level.addFreshEntity(soldier);
     }
 
     private static void verifyAssets(Minecraft client) throws Exception {
