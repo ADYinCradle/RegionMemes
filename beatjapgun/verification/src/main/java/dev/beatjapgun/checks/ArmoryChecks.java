@@ -4,6 +4,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
 import dev.beatjapgun.armory.*;
+import dev.beatjapgun.industry.MaterialTier;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -150,17 +151,24 @@ final class ArmoryChecks {
         test.assertTrue(loaded.is(Armory.gun(WeaponBody.TYPE_100)) && state.rounds()==21 &&
                 state.capacity(WeaponBody.TYPE_100)==45 && loaded.getDamageValue()==9 &&
                 state.installed(0)==WorkshopModule.SCOPE && state.installed(1)==WorkshopModule.EXTENDED_MAGAZINE && state.fittings().size()==2 &&
+                state.fittings().stream().allMatch(fitting -> fitting.tier() == MaterialTier.FACTORY) &&
                 loaded.get(DataComponents.CUSTOM_MODEL_DATA).flags().equals(List.of(true,true)), "Loaded 0.3.0 equipment");
         var resaved = ItemStack.CODEC.encodeStart(saveOps,loaded).getOrThrow().getAsJsonObject();
         test.assertTrue(resaved.get("id").getAsString().equals("beatjapgun:type_100") &&
                 resaved.getAsJsonObject("components").has("beatjapgun:loadout"), "Canonical IDs on next save");
         test.assertTrue(resaved.getAsJsonObject("components").getAsJsonObject("beatjapgun:loadout").has("slots"), "New indexed save");
         var bayi = ItemStack.CODEC.parse(saveOps, JsonParser.parseString("""
-                {"id":"beatjapgun:bayi_carbine","count":1,"components":{"beatjapgun:loadout":{"rounds":6,"slots":[]}}}
+                {"id":"beatjapgun:bayi_carbine","count":1,"components":{
+                "beatjapgun:loadout":{"rounds":6,"slots":[{"slot":1,"part":"scope"}]}}}
                 """)).getOrThrow();
+        test.assertTrue(GunLoadout.of(bayi).fittings().equals(List.of(new GunLoadout.Fitting(1, WorkshopModule.SCOPE, MaterialTier.FACTORY))),
+                "Indexed loadout without a tier keeps the factory fitting in its original slot");
         int reserve = player.getInventory().countItem(Armory.AMMO.get());
         bayi.getItem().inventoryTick(bayi, level, player, null);
         bayi.getItem().inventoryTick(bayi, level, player, null);
+        var model = bayi.get(DataComponents.CUSTOM_MODEL_DATA);
+        test.assertTrue(model.flags().equals(List.of(true, false)) && model.strings().get(1 + WorkshopModule.SCOPE.ordinal()).equals("factory"),
+                "Legacy fitted gun refreshes its model data");
         test.assertTrue(GunLoadout.of(bayi).rounds()==5 && player.getInventory().countItem(Armory.AMMO.get())==reserve+1,
                 "Bayi capacity migration refunds exactly one existing round");
         var thompson = new ItemStack(Armory.gun(WeaponBody.THOMPSON_M1928));

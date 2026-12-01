@@ -130,8 +130,9 @@ public final class ArmoryClient {
 
     private static void recoil(Player player, Armory.ShotRecoil shot) {
         float before = player.getXRot();
-        float yaw = (2 * player.getRandom().nextFloat() - 1) * shot.yawLimit();
-        player.setXRot(Mth.clamp(before - shot.pitch(), -90, 90));
+        float sway = scoped(player) ? GunLoadout.of(player.getUseItem()).scopeSwayMultiplier() : 1;
+        float yaw = (2 * player.getRandom().nextFloat() - 1) * shot.yawLimit() * sway;
+        player.setXRot(Mth.clamp(before - shot.pitch() * sway, -90, 90));
         player.setYRot(player.getYRot() + yaw);
         RECOIL.addLast(new Recovery((before - player.getXRot()) * .7F / RECOIL_RECOVERY_TICKS,
                 -yaw * .7F / RECOIL_RECOVERY_TICKS, RECOIL_RECOVERY_TICKS));
@@ -152,8 +153,18 @@ public final class ArmoryClient {
     }
 
     @SubscribeEvent public static void zoom(ComputeFovModifierEvent e) {
-        if (HistoricGun.isAiming(e.getPlayer()))
-            e.setNewFovModifier(e.getNewFovModifier() / (scoped(e.getPlayer()) ? 4F : 1.2F));
+        var player = e.getPlayer();
+        if (!HistoricGun.isAiming(player)) return;
+        var load = GunLoadout.of(player.getUseItem());
+        float base = e.getNewFovModifier();
+        float target = base / (load.has(WorkshopModule.SCOPE) ? 4F : 1.2F);
+        double time = load.aimTimeMultiplier();
+        if (time < 1) {
+            // The camera halves the remaining FOV gap each tick. Adjust its target for the faster curve.
+            double step = Math.pow(.5, 1 / time);
+            target += (float)((base - target) * (2 * step - 1) * Math.pow(step, player.getTicksUsingItem()));
+        }
+        e.setNewFovModifier(target);
     }
     @SubscribeEvent public static void scopedHands(RenderHandEvent event) {
         if (scoped(Minecraft.getInstance().player)) event.setCanceled(true);

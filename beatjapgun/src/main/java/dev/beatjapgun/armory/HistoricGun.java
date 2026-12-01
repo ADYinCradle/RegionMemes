@@ -45,13 +45,15 @@ public final class HistoricGun extends Item {
     }
 
     HistoricGun(Properties properties, WeaponBody body) {
-        super(properties.durability(body.durability).setNoCombineRepair());
+        super(properties.durability(body.durability).setNoCombineRepair()
+                .component(DataComponents.CUSTOM_MODEL_DATA, GunLoadout.FACTORY_MODEL));
         this.body = body;
     }
 
     @Override
     public void inventoryTick(ItemStack stack, ServerLevel level, Entity owner, @Nullable EquipmentSlot slot) {
-        if (owner instanceof Player player) refundOverflow(player, stack);
+        var state = owner instanceof Player player ? refundOverflow(player, stack) : GunLoadout.of(stack);
+        state.syncModelData(stack);
         var legacy = stack.get(Armory.PROTOTYPE_PARTS.get());
         if (legacy == null) return;
         stack.remove(Armory.PROTOTYPE_PARTS.get());
