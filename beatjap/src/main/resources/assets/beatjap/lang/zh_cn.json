@@ -539,5 +539,12 @@
   "block.beatjap.e5_gantry_truss": "龙门吊钢桁架",
   "block.beatjap.e5_log_door_frame": "防空壕圆木门框",
   "block.beatjap.e5_earth_cover_stairs": "覆土坡",
-  "block.beatjap.e5_earth_cover_slab": "覆土坡台阶"
+  "block.beatjap.e5_earth_cover_slab": "覆土坡台阶",
+  "entity.beatjap.p5_male_student_a": "男学生",
+  "entity.beatjap.p5_male_student_b": "男学生",
+  "entity.beatjap.p5_female_student_a": "女学生",
+  "entity.beatjap.p5_female_student_b": "女学生",
+  "entity.beatjap.p5_dockworker": "码头苦力",
+  "entity.beatjap.p5_textile_worker": "纱厂工人",
+  "entity.beatjap.p5_newsboy": "报童"
 }

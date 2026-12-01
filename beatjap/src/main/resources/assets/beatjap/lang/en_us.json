@@ -539,5 +539,12 @@
   "block.beatjap.e5_gantry_truss": "Steel Gantry Truss",
   "block.beatjap.e5_log_door_frame": "Log Shelter Door Frame",
   "block.beatjap.e5_earth_cover_stairs": "Earth-Covered Slope",
-  "block.beatjap.e5_earth_cover_slab": "Earth-Covered Slab"
+  "block.beatjap.e5_earth_cover_slab": "Earth-Covered Slab",
+  "entity.beatjap.p5_male_student_a": "Male Student",
+  "entity.beatjap.p5_male_student_b": "Male Student",
+  "entity.beatjap.p5_female_student_a": "Female Student",
+  "entity.beatjap.p5_female_student_b": "Female Student",
+  "entity.beatjap.p5_dockworker": "Dock Porter",
+  "entity.beatjap.p5_textile_worker": "Textile Mill Worker",
+  "entity.beatjap.p5_newsboy": "Newsboy"
 }
