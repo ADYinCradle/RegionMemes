@@ -615,5 +615,13 @@
   "painting.beatjap.g1_sino_japanese_friendship.title": "中日親善",
   "painting.beatjap.g1_sino_japanese_friendship.author": "RegionMemes 美術組",
   "block.beatjap.g1_red_cloth_banner": "紅底白字布橫幅",
-  "block.beatjap.g1_white_cloth_banner": "白底黑字布橫幅"
+  "block.beatjap.g1_white_cloth_banner": "白底黑字布橫幅",
+  "block.beatjap.g4_peace_maintenance": "治安維持會",
+  "block.beatjap.g4_gendarmerie_detachment": "憲兵分隊",
+  "block.beatjap.g4_guard_unit": "警備隊",
+  "block.beatjap.g4_new_peoples_society": "新民會",
+  "block.beatjap.g4_no_entry": "立入禁止",
+  "block.beatjap.g4_checkpoint": "檢問所",
+  "block.beatjap.g4_military_area": "軍事重地",
+  "block.beatjap.g4_army_land": "陸軍用地"
 }

@@ -615,5 +615,13 @@
   "painting.beatjap.g1_sino_japanese_friendship.title": "Sino-Japanese Friendship",
   "painting.beatjap.g1_sino_japanese_friendship.author": "RegionMemes Art Team",
   "block.beatjap.g1_red_cloth_banner": "Red Cloth Banner",
-  "block.beatjap.g1_white_cloth_banner": "White Cloth Banner"
+  "block.beatjap.g1_white_cloth_banner": "White Cloth Banner",
+  "block.beatjap.g4_peace_maintenance": "Peace Maintenance Association",
+  "block.beatjap.g4_gendarmerie_detachment": "Gendarmerie Detachment",
+  "block.beatjap.g4_guard_unit": "Guard Unit",
+  "block.beatjap.g4_new_peoples_society": "New People's Society",
+  "block.beatjap.g4_no_entry": "No Entry",
+  "block.beatjap.g4_checkpoint": "Checkpoint",
+  "block.beatjap.g4_military_area": "Restricted Military Area",
+  "block.beatjap.g4_army_land": "Army Land"
 }
