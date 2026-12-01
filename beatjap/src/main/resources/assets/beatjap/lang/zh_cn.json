@@ -556,5 +556,14 @@
   "entity.beatjap.p8_monpe_woman": "穿劳动裤（もんぺ）的妇女",
   "entity.beatjap.p8_defense_association": "国防妇人会",
   "entity.beatjap.p8_factory_apprentice": "工厂学徒",
-  "entity.beatjap.p8_fisherman": "渔民"
+  "entity.beatjap.p8_fisherman": "渔民",
+  "item.beatjap.o2_nationalist_canteen": "國軍水壺",
+  "item.beatjap.o2_japanese_canteen": "日軍水筒",
+  "item.beatjap.o2_nationalist_first_aid_packet": "國軍急救包",
+  "item.beatjap.o2_japanese_first_aid_packet": "日軍急救包",
+  "item.beatjap.o2_sulfa_powder": "磺胺粉",
+  "item.beatjap.o2_liangmin_certificate": "良民證",
+  "item.beatjap.o2_special_pass": "特別通行證",
+  "item.beatjap.o2_nationalist_officer_id": "國軍軍官證",
+  "item.beatjap.o2_japanese_officer_id": "日軍軍官證"
 }

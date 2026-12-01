@@ -556,5 +556,14 @@
   "entity.beatjap.p8_monpe_woman": "Woman in Monpe Trousers",
   "entity.beatjap.p8_defense_association": "National Defense Women's Association Member",
   "entity.beatjap.p8_factory_apprentice": "Factory Apprentice",
-  "entity.beatjap.p8_fisherman": "Fisherman"
+  "entity.beatjap.p8_fisherman": "Fisherman",
+  "item.beatjap.o2_nationalist_canteen": "Nationalist Army Canteen",
+  "item.beatjap.o2_japanese_canteen": "Japanese Army Water Bottle",
+  "item.beatjap.o2_nationalist_first_aid_packet": "Nationalist Army First Aid Packet",
+  "item.beatjap.o2_japanese_first_aid_packet": "Japanese Army First Aid Packet",
+  "item.beatjap.o2_sulfa_powder": "Sulfanilamide Powder",
+  "item.beatjap.o2_liangmin_certificate": "Civilian Identity Certificate",
+  "item.beatjap.o2_special_pass": "Special Travel Pass",
+  "item.beatjap.o2_nationalist_officer_id": "Nationalist Army Officer ID",
+  "item.beatjap.o2_japanese_officer_id": "Japanese Army Officer ID"
 }
