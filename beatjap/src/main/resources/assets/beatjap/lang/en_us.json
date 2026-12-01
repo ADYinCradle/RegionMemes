@@ -280,5 +280,13 @@
   "block.beatjap.g3_plaque_pawnshop": "Pawnshop Plaque",
   "block.beatjap.g3_notice_government": "Government Notice Board",
   "block.beatjap.g3_notice_wanted": "Wanted Notice Board",
-  "block.beatjap.g3_notice_donations": "Anti-Japanese Resistance Donation Board"
+  "block.beatjap.g3_notice_donations": "Anti-Japanese Resistance Donation Board",
+  "item.beatjap.o1_wotou": "Wotou",
+  "item.beatjap.o1_millet_rice_bowl": "Millet Rice Bowl",
+  "item.beatjap.o1_roasted_sweet_potato": "Roasted Sweet Potato",
+  "item.beatjap.o1_sorghum_flatbread": "Sorghum Flatbread",
+  "item.beatjap.o1_yamato_ni_beef_can": "Japanese Yamato-ni Beef Can",
+  "item.beatjap.o1_kanmenpo": "Kanmenpo (Hardtack)",
+  "item.beatjap.o1_umeboshi_rice_ball": "Umeboshi Rice Ball",
+  "item.beatjap.o1_nationalist_ration_bag": "Nationalist Army Ration Bag"
 }

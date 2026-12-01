@@ -280,5 +280,13 @@
   "block.beatjap.g3_plaque_pawnshop": "當鋪匾額",
   "block.beatjap.g3_notice_government": "政府告示布告欄",
   "block.beatjap.g3_notice_wanted": "通緝令布告欄",
-  "block.beatjap.g3_notice_donations": "抗日募捐榜布告欄"
+  "block.beatjap.g3_notice_donations": "抗日募捐榜布告欄",
+  "item.beatjap.o1_wotou": "窩窩頭",
+  "item.beatjap.o1_millet_rice_bowl": "小米飯碗",
+  "item.beatjap.o1_roasted_sweet_potato": "烤紅薯",
+  "item.beatjap.o1_sorghum_flatbread": "高粱餅",
+  "item.beatjap.o1_yamato_ni_beef_can": "日軍牛肉大和煮罐頭",
+  "item.beatjap.o1_kanmenpo": "乾麺麭（壓縮餅乾）",
+  "item.beatjap.o1_umeboshi_rice_ball": "梅乾飯糰",
+  "item.beatjap.o1_nationalist_ration_bag": "國軍乾糧袋"
 }
