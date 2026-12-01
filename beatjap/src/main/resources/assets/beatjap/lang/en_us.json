@@ -161,5 +161,19 @@
   "commands.beatjap.squad.unavailable": "Squad spawning requires a living, non-spectating player in the Overworld on a non-Peaceful difficulty with squads enabled.",
   "commands.beatjap.squad.invalid_size": "Squad size must be between %s and %s.",
   "commands.beatjap.squad.no_spawn": "Could not spawn a squad within the terrain and population limits.",
-  "commands.beatjap.squad.spawned": "Spawned a Japanese squad with %s members."
+  "commands.beatjap.squad.spawned": "Spawned a Japanese squad with %s members.",
+  "battle.beatjap.place": "%2$s",
+  "battle.beatjap.name.skirmish": "%s Skirmish",
+  "battle.beatjap.name.battle": "%s Battle",
+  "battle.beatjap.name.grand_battle": "%s Grand Battle",
+  "battle.beatjap.repeat": "%1$s (Attack %2$s)",
+  "battle.beatjap.start": "Japanese assault: %s",
+  "battle.beatjap.remaining": "%1$s · Enemies remaining: %2$s/%3$s",
+  "battle.beatjap.defended": "%s: The defenders held.",
+  "battle.beatjap.retreat": "%s: Japanese troops have withdrawn.",
+  "commands.beatjap.battle.unavailable": "A living, non-spectating player in the Overworld can start an assault when battles are enabled and the difficulty is above Peaceful.",
+  "commands.beatjap.battle.no_start": "Could not start an assault. There may be an assault nearby or no suitable ground for the first wave.",
+  "commands.beatjap.battle.started": "Started %1$s with a total force of %2$s.",
+  "commands.beatjap.battle.no_battle": "No Japanese assault is active within 96 blocks.",
+  "commands.beatjap.battle.stopped": "Ended %s."
 }

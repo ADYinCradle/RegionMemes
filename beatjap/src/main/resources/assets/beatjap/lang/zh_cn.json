@@ -161,5 +161,19 @@
   "commands.beatjap.squad.unavailable": "请启用小队，并由主世界中存活的非旁观玩家在非和平难度下执行。",
   "commands.beatjap.squad.invalid_size": "小队人数须在 %s 至 %s 人之间。",
   "commands.beatjap.squad.no_spawn": "受地形或小队数量限制，未能刷出小队。",
-  "commands.beatjap.squad.spawned": "已刷出一支 %s 人的日军小队。"
+  "commands.beatjap.squad.spawned": "已刷出一支 %s 人的日军小队。",
+  "battle.beatjap.place": "%1$s",
+  "battle.beatjap.name.skirmish": "%s战斗",
+  "battle.beatjap.name.battle": "%s战役",
+  "battle.beatjap.name.grand_battle": "%s会战",
+  "battle.beatjap.repeat": "第%3$s次%1$s",
+  "battle.beatjap.start": "日军进攻：%s",
+  "battle.beatjap.remaining": "%1$s · 敌军剩余 %2$s/%3$s",
+  "battle.beatjap.defended": "守住了%s。",
+  "battle.beatjap.retreat": "%s结束，日军已撤退。",
+  "commands.beatjap.battle.unavailable": "请在进攻已启用的非和平主世界中，由存活的非旁观玩家发起进攻。",
+  "commands.beatjap.battle.no_start": "未能发起进攻。附近可能已有进攻，或缺少可用的刷兵地点。",
+  "commands.beatjap.battle.started": "已发起%1$s，日军总兵力 %2$s 人。",
+  "commands.beatjap.battle.no_battle": "96 格内没有进行中的日军进攻。",
+  "commands.beatjap.battle.stopped": "已结束%s。"
 }

@@ -2,8 +2,10 @@ package dev.beatjap.soldier;
 
 import com.mojang.serialization.Codec;
 import dev.beatjap.Beatjap;
+import dev.beatjap.battle.JapaneseBattles;
 import java.util.List;
 import java.util.UUID;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -43,6 +45,8 @@ public class FactionSoldier extends PathfinderMob {
     private static final Codec<List<UUID>> SQUAD_ROSTER = UUIDUtil.CODEC.listOf();
     private final SoldierFaction faction;
     private List<UUID> squadRoster = List.of();
+    private @Nullable UUID battleId;
+    private @Nullable BlockPos battleTarget;
 
     public FactionSoldier(EntityType<? extends FactionSoldier> type, Level level, SoldierFaction faction) {
         super(type, level);
@@ -93,6 +97,19 @@ public class FactionSoldier extends PathfinderMob {
         squadRoster = roster;
     }
 
+    public @Nullable UUID getBattleId() {
+        return battleId;
+    }
+
+    @Nullable BlockPos getBattleTarget() {
+        return battleTarget;
+    }
+
+    public void joinBattle(UUID id, BlockPos target) {
+        battleId = id;
+        battleTarget = target.immutable();
+    }
+
     void setSpawnUnit(Identifier unit) {
         entityData.set(UNIT, unit.toString());
     }
@@ -130,6 +147,10 @@ public class FactionSoldier extends PathfinderMob {
         if (isSquadMember()) {
             output.store("squad_roster", SQUAD_ROSTER, squadRoster);
         }
+        if (battleId != null && battleTarget != null) {
+            output.store("battle_id", UUIDUtil.CODEC, battleId);
+            output.store("battle_target", BlockPos.CODEC, battleTarget);
+        }
     }
 
     @Override
@@ -137,6 +158,8 @@ public class FactionSoldier extends PathfinderMob {
         super.readAdditionalSaveData(input);
         setUnitOrRandom(input.getStringOr("unit", ""));
         squadRoster = input.read("squad_roster", SQUAD_ROSTER).filter(roster -> roster.contains(getUUID())).orElse(List.of());
+        battleId = input.read("battle_id", UUIDUtil.CODEC).orElse(null);
+        battleTarget = input.read("battle_target", BlockPos.CODEC).orElse(null);
     }
 
     private void setUnitOrRandom(String value) {
@@ -204,12 +227,20 @@ public class FactionSoldier extends PathfinderMob {
 
     @Override
     public void checkDespawn() {
-        if (isSquadMember() && !hasCustomName() && level() instanceof ServerLevel level
-                && (level.getGameTime() + getId()) % 20 == 0 && !SoldierSquads.hasPlayerNearby(level, position())) {
-            discard();
-            return;
+        if (isSquadMember() && level() instanceof ServerLevel level && (level.getGameTime() + getId()) % 20 == 0) {
+            boolean despawn = battleId != null ? !JapaneseBattles.isActiveMember(level, this)
+                    : !hasCustomName() && !SoldierSquads.hasPlayerNearby(level, position());
+            if (despawn) {
+                discard();
+                return;
+            }
         }
         super.checkDespawn();
+    }
+
+    @Override
+    public boolean canUsePortal(boolean allowPassengers) {
+        return battleId == null && super.canUsePortal(allowPassengers);
     }
 
     @Override

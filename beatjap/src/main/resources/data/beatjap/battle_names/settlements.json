@@ -1,0 +1,26 @@
+{
+  "prefixes": [
+    {"zh": "李家", "en": "Lijia"},
+    {"zh": "王家", "en": "Wangjia"},
+    {"zh": "张家", "en": "Zhangjia"},
+    {"zh": "赵家", "en": "Zhaojia"},
+    {"zh": "刘家", "en": "Liujia"},
+    {"zh": "杨家", "en": "Yangjia"},
+    {"zh": "陈家", "en": "Chenjia"},
+    {"zh": "周家", "en": "Zhoujia"},
+    {"zh": "许家", "en": "Xujia"},
+    {"zh": "马家", "en": "Majia"},
+    {"zh": "高家", "en": "Gaojia"},
+    {"zh": "孙家", "en": "Sunjia"}
+  ],
+  "suffixes": [
+    {"zh": "庄", "en": "zhuang"},
+    {"zh": "集", "en": "ji"},
+    {"zh": "铺", "en": "pu"},
+    {"zh": "屯", "en": "tun"},
+    {"zh": "店", "en": "dian"},
+    {"zh": "桥", "en": "qiao"},
+    {"zh": "口", "en": "kou"},
+    {"zh": "湾", "en": "wan"}
+  ]
+}
