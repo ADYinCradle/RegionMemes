@@ -140,5 +140,11 @@
   "material_tier.beatjapgun.gold": "Gold",
   "material_tier.beatjapgun.diamond": "Diamond",
   "material_tier.beatjapgun.netherite": "Netherite",
-  "material_tier.beatjapgun.star": "Nether Star"
+  "material_tier.beatjapgun.star": "Nether Star",
+  "ammo_press.beatjapgun.cases": "Cases",
+  "ammo_press.beatjapgun.powder": "Powder",
+  "ammo_press.beatjapgun.metal": "Metal",
+  "ammo_press.beatjapgun.output": "Output",
+  "ammo_press.beatjapgun.press": "Press",
+  "ammo_press.beatjapgun.materials": "16 cases, 3 gunpowder, and 1 lead ingot or 2 iron nuggets"
 }

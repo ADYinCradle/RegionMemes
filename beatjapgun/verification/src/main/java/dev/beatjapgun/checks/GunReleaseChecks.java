@@ -19,6 +19,8 @@ public final class GunReleaseChecks {
         tests.register("gun_tiers", () -> GunTierChecks::tiers);
         tests.register("steel_furnace_smelts", () -> SteelFurnaceChecks::smelts);
         tests.register("steel_furnace_no_zinc", () -> SteelFurnaceChecks::noZinc);
+        tests.register("ammo_press_redstone", () -> AmmoPressChecks::redstone);
+        tests.register("ammo_press_iron_fallback", () -> AmmoPressChecks::ironFallback);
         tests.register(bus);
     }
 }

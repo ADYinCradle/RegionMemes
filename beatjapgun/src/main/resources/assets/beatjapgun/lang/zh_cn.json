@@ -140,5 +140,11 @@
   "material_tier.beatjapgun.gold": "金",
   "material_tier.beatjapgun.diamond": "钻石",
   "material_tier.beatjapgun.netherite": "下界合金",
-  "material_tier.beatjapgun.star": "下界之星"
+  "material_tier.beatjapgun.star": "下界之星",
+  "ammo_press.beatjapgun.cases": "弹壳",
+  "ammo_press.beatjapgun.powder": "火药",
+  "ammo_press.beatjapgun.metal": "铅／铁粒",
+  "ammo_press.beatjapgun.output": "产出",
+  "ammo_press.beatjapgun.press": "压制",
+  "ammo_press.beatjapgun.materials": "16 枚弹壳、3 份火药，以及 1 枚铅锭或 2 枚铁粒"
 }
