@@ -1,0 +1,22 @@
+{
+  "parent": "beatjapgun:block/type92_hmg",
+  "display": {
+    "gui": {
+      "rotation": [
+        25,
+        136,
+        0
+      ],
+      "translation": [
+        1.828,
+        -0.376,
+        0
+      ],
+      "scale": [
+        0.596,
+        0.596,
+        0.596
+      ]
+    }
+  }
+}

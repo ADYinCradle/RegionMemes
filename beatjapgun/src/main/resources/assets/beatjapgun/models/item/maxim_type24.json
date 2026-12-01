@@ -1,0 +1,22 @@
+{
+  "parent": "beatjapgun:block/maxim_type24",
+  "display": {
+    "gui": {
+      "rotation": [
+        25,
+        136,
+        0
+      ],
+      "translation": [
+        2.017,
+        -0.503,
+        0
+      ],
+      "scale": [
+        0.581,
+        0.581,
+        0.581
+      ]
+    }
+  }
+}

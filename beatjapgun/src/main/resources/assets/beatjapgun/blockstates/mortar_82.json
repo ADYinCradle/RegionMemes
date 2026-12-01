@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "beatjapgun:block/mortar_82"
+    },
+    "facing=east": {
+      "model": "beatjapgun:block/mortar_82",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "beatjapgun:block/mortar_82",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "beatjapgun:block/mortar_82",
+      "y": 270
+    }
+  }
+}
