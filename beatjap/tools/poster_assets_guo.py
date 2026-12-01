@@ -1,6 +1,7 @@
 """Build the three Nationalist-retreat posters with Python 3.10+ and Pillow 12.
 
 Run from the worktree: python -I beatjap/tools/poster_assets_guo.py
+Use --textures-only to refresh the paintings without variant or language files.
 Use --prepare-scenes to refresh the scene plates from _art_drafts/ first.
 The bundled typefaces are static Noto Sans SC and Noto Serif SC subsets
 containing the characters used below.
@@ -148,6 +149,57 @@ def prepare_scene(poster):
     plate.save(SOURCES / f"{poster.name}.png", optimize=True)
 
 
+def draw_nanjing_steamer(scene):
+    # Patch the old steamer and its wake with adjacent river texture.
+    water_box = (50, 9, 111, 23)
+    river = scene.crop((55, 21, 116, 32)).resize((61, 14), Image.Resampling.NEAREST)
+    mask = Image.new("1", scene.size)
+    ImageDraw.Draw(mask).polygon(
+        ((50, 19), (61, 17), (82, 14), (95, 12), (96, 9), (104, 9),
+         (107, 11), (110, 12), (110, 17), (99, 18), (84, 19), (65, 21), (50, 22)),
+        fill=1,
+    )
+    scene.paste(river, water_box[:2], mask.crop(water_box))
+
+    draw = ImageDraw.Draw(scene)
+    hull = "#122c35"
+    shadow = "#304a4b"
+    canvas = "#d6b779"
+    light = "#f4dda7"
+    ochre = "#ab935b"
+
+    # Broken strokes follow the river's printed ripples behind the stern.
+    draw.line(((53, 25), (58, 25), (64, 24)), fill="#325e6a")
+    draw.line((62, 25, 68, 24), fill="#678278")
+    draw.line(((71, 24), (76, 24), (85, 22)), fill="#788578")
+    draw.line(((73, 26), (79, 25), (87, 24)), fill="#47686a")
+    draw.line((81, 24, 89, 23), fill=ochre)
+    draw.line((92, 25, 99, 25), fill="#5a776e")
+    draw.line((100, 24, 103, 23), fill="#788578")
+
+    # Smoke curls aft above a pale funnel, then breaks into the river tones.
+    draw.polygon(((83, 12), (86, 11), (89, 11), (91, 12), (93, 12),
+                  (96, 14), (94, 15), (91, 14), (89, 13), (86, 13)), fill="#182f36")
+    draw.line(((83, 12), (86, 12), (87, 13)), fill=shadow)
+    draw.line(((90, 12), (93, 13), (95, 14)), fill="#0e242c")
+    draw.rectangle((94, 15, 95, 18), fill=light)
+    draw.line((95, 16, 95, 18), fill=ochre)
+    draw.point((96, 15), fill=canvas)
+
+    # A low deckhouse and raked bow keep the hull legible at 128 px.
+    draw.polygon(((87, 21), (88, 19), (90, 17), (93, 17), (94, 19),
+                  (99, 19), (100, 21)), fill=canvas)
+    draw.line((90, 17, 93, 17), fill=shadow)
+    draw.point(((90, 18), (94, 19)), fill=light)
+    draw.point(((90, 19), (92, 19), (97, 20)), fill=hull)
+    draw.line((85, 21, 101, 21), fill=ochre)
+    draw.polygon(((83, 21), (88, 22), (99, 21), (104, 20), (102, 23),
+                  (98, 24), (87, 24), (84, 23)), fill=hull)
+    draw.line(((86, 22), (95, 22), (101, 21), (103, 21)), fill=ochre)
+    draw.line((87, 22, 90, 22), fill=canvas)
+    draw.line((89, 24, 96, 24), fill=shadow)
+
+
 def render(poster):
     rng = Random(poster.seed)
     paper = ImageColor.getrgb(poster.paper)
@@ -164,6 +216,8 @@ def render(poster):
         scene = source.resize(poster.art_size, Image.Resampling.LANCZOS)
     scene = scene.filter(ImageFilter.UnsharpMask(radius=0.65, percent=85, threshold=3))
     scene = scene.quantize(colors=poster.colors).convert("RGB")
+    if poster.name == "nanjing_last_boat_poster":
+        draw_nanjing_steamer(scene)
     image.paste(scene, (left, top))
     poster.typeset(draw, poster)
     return image
@@ -219,6 +273,7 @@ def save_preview(images):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--prepare-scenes", action="store_true")
+    parser.add_argument("--textures-only", action="store_true")
     args = parser.parse_args()
     texture_dir = RESOURCES / "assets/beatjap/textures/painting"
     variant_dir = RESOURCES / "data/beatjap/painting_variant"
@@ -228,9 +283,20 @@ def main():
         if args.prepare_scenes:
             prepare_scene(poster)
         image = render(poster)
-        image.save(texture_dir / f"{poster.name}.png")
+        path = texture_dir / f"{poster.name}.png"
+        unchanged = False
+        if path.is_file():
+            with Image.open(path) as existing:
+                unchanged = (existing.mode == image.mode and existing.size == image.size
+                             and existing.tobytes() == image.tobytes())
+        if not unchanged:
+            image.save(path)
+        if args.textures_only:
+            continue
         write_json(variant_dir / f"{poster.name}.json", variant(poster))
         images.append(image)
+    if args.textures_only:
+        return
     write_json(WORKTREE / "_lang_fragment.json", language_fragment())
     save_preview(images)
 
