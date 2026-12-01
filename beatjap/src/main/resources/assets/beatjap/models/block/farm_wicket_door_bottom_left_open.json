@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/door_bottom_left_open",
+  "textures": {
+    "bottom": "beatjap:block/farm_wicket_door_bottom",
+    "top": "beatjap:block/farm_wicket_door_top"
+  }
+}
