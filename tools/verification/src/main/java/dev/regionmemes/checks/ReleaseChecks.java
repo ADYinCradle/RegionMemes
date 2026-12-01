@@ -28,9 +28,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.AABB;
@@ -51,6 +53,7 @@ public final class ReleaseChecks {
         tests.register("creative_and_recipe", () -> ReleaseChecks::creativeAndRecipe);
         tests.register("infantry_combat", () -> ReleaseChecks::infantryCombat);
         tests.register("soldier_unit_persistence", () -> ReleaseChecks::soldierUnitPersistence);
+        tests.register("shandong_head_table", () -> ReleaseChecks::shandongHeadTable);
         tests.register(bus);
     }
 
@@ -254,6 +257,74 @@ public final class ReleaseChecks {
             test.assertTrue(stack.has(DataComponents.FOOD) && stack.has(DataComponents.CONSUMABLE), "Inedible " + food);
         }
         test.succeed();
+    }
+
+    private static void shandongHeadTable(GameTestHelper test) {
+        var level = test.getLevel();
+        var block = BuiltInRegistries.BLOCK.getOptional(
+                Identifier.fromNamespaceAndPath(RegionalMemes.MOD_ID, "shandong_head_table")).orElseThrow();
+        var part = block.getStateDefinition().getProperty("part");
+        var facing = BlockStateProperties.HORIZONTAL_FACING;
+        var tablePos = new BlockPos(2, 1, 1);
+        var table = test.absolutePos(tablePos);
+        var chair = table.west();
+        test.setBlock(tablePos.below(), Blocks.STONE);
+        level.setBlockAndUpdate(table, Blocks.AIR.defaultBlockState());
+        level.setBlockAndUpdate(chair, Blocks.AIR.defaultBlockState());
+
+        var player = test.makeMockServerPlayerInLevel();
+        try {
+            player.setGameMode(GameType.SURVIVAL);
+            player.setPos(test.absoluteVec(new Vec3(.5, 3, .5)));
+            player.setYRot(90);
+            var held = new ItemStack(block, 2);
+            player.setItemInHand(InteractionHand.MAIN_HAND, held);
+            var hit = new BlockHitResult(Vec3.atBottomCenterOf(table), Direction.UP, table.below(), false);
+            var placement = new UseOnContext(player, InteractionHand.MAIN_HAND, hit);
+            var placed = held.useOn(placement);
+            test.assertTrue(placed.consumesAction() && held.getCount() == 1,
+                    "Table placement returned " + placed + " with " + held.getCount() + " items left");
+
+            var tableState = level.getBlockState(table);
+            var chairState = level.getBlockState(chair);
+            test.assertTrue(tableState.is(block) && tableState.getValue(part).equals(part.getValue("table").orElseThrow())
+                    && chairState.is(block) && chairState.getValue(part).equals(part.getValue("chair").orElseThrow())
+                    && tableState.getValue(facing) == Direction.EAST && chairState.getValue(facing) == Direction.EAST,
+                    "Placement did not create a matching table and chair");
+
+            test.assertTrue(player.gameMode.destroyBlock(chair), "Could not break the chair");
+            test.assertTrue(level.getBlockState(table).isAir() && level.getBlockState(chair).isAir(),
+                    "Breaking the chair left part of the table");
+            test.assertItemEntityCountIs(block.asItem(), tablePos, 2, 1);
+
+            level.setBlockAndUpdate(chair, Blocks.STONE.defaultBlockState());
+            test.assertTrue(!held.useOn(placement).consumesAction() && held.getCount() == 1
+                    && level.getBlockState(table).isAir() && level.getBlockState(chair).is(Blocks.STONE),
+                    "Placement with a blocked chair changed the world or used the item");
+
+            level.removeBlock(chair, false);
+            player.setGameMode(GameType.CREATIVE);
+            test.assertTrue(held.useOn(placement).consumesAction(), "Creative player could not place the table");
+            player.gameMode.destroyBlock(chair);
+            test.assertTrue(level.getBlockState(table).isAir() && level.getBlockState(chair).isAir(),
+                    "Creative break left part of the table");
+            test.assertItemEntityCountIs(block.asItem(), tablePos, 2, 1);
+
+            test.despawnItem(tablePos, 2);
+            test.assertTrue(held.useOn(placement).consumesAction(), "Could not replace the table for the piston");
+        } finally {
+            level.getServer().getPlayerList().remove(player);
+        }
+
+        var pistonPos = tablePos.west(2);
+        test.setBlock(pistonPos, Blocks.PISTON.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.EAST));
+        test.setBlock(pistonPos.below(), Blocks.REDSTONE_BLOCK);
+        test.runAfterDelay(4, () -> {
+            test.assertTrue(level.getBlockState(table).isAir() && !level.getBlockState(chair).is(block),
+                    "Piston left part of the table");
+            test.assertItemEntityCountIs(block.asItem(), tablePos, 2, 1);
+            test.succeed();
+        });
     }
 
     private static void checkTab(GameTestHelper test, CreativeModeTab.ItemDisplayParameters parameters, String region, List<String> ids) {
