@@ -1,18 +1,33 @@
 {
   "variants": {
-    "facing=north": {
+    "facing=north,part=table": {
       "model": "regional_memes:block/shandong_head_table"
     },
-    "facing=east": {
+    "facing=north,part=chair": {
+      "model": "regional_memes:block/shandong_head_table_chair"
+    },
+    "facing=east,part=table": {
       "model": "regional_memes:block/shandong_head_table",
       "y": 90
     },
-    "facing=south": {
+    "facing=east,part=chair": {
+      "model": "regional_memes:block/shandong_head_table_chair",
+      "y": 90
+    },
+    "facing=south,part=table": {
       "model": "regional_memes:block/shandong_head_table",
       "y": 180
     },
-    "facing=west": {
+    "facing=south,part=chair": {
+      "model": "regional_memes:block/shandong_head_table_chair",
+      "y": 180
+    },
+    "facing=west,part=table": {
       "model": "regional_memes:block/shandong_head_table",
+      "y": 270
+    },
+    "facing=west,part=chair": {
+      "model": "regional_memes:block/shandong_head_table_chair",
       "y": 270
     }
   }

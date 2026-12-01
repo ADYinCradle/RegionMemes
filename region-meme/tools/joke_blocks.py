@@ -15,34 +15,36 @@ ASSETS = TOOLS.parent / "common/src/main/resources/assets/regional_memes"
 
 def shandong_head_table():
     g = PixelBlock("regional_memes", ASSETS, "shandong_head_table", "wood", [38, 142, 0])
-    wood = ("#53351f", "#684228", "#835632", "#9b6b40", "#b58151")
+    wood = ("#493020", "#67452d", "#825936", "#986d44", "#ac8054")
     g.tiles["wood"] = plank_tile(wood)
     g.tiles["main"] = g.tiles["wood"].copy()
     draw = ImageDraw.Draw(g.tiles["main"])
-    draw.line((0, 0, 10, 0, 10, 10), fill=wood[1])
-    draw.line((0, 0, 0, 10, 10, 10), fill=wood[4])
+    draw.rectangle((0, 0, 14, 14), outline=wood[1])
+    draw.line((0, 14, 0, 0, 14, 0), fill=wood[4])
 
     shadow, dark, body, light, highlight = wood
     post = Image.new("RGB", (16, 16), body)
     draw = ImageDraw.Draw(post)
-    draw.line((2, 0, 2, 15), fill=light)
-    draw.line((3, 0, 3, 15), fill=dark)
-    draw.line((2, 5, 2, 9), fill=body)
-    draw.rectangle((5, 0, 8, 5), fill=dark)
-    draw.line((5, 0, 8, 0), fill=highlight)
-    draw.line((6, 2, 7, 2, 7, 4, 8, 4), fill=light)
-    draw.line((5, 5, 8, 5), fill=shadow)
+    draw.line((0, 0, 0, 15), fill=light)
+    draw.line((1, 0, 1, 15), fill=dark)
+    draw.line((0, 5, 0, 10), fill=body)
+    draw.rectangle((4, 0, 12, 6), fill=dark)
+    draw.rectangle((5, 1, 11, 5), fill=body, outline=light)
+    draw.line((6, 1, 10, 1), fill=highlight)
+    draw.line((4, 6, 12, 6), fill=shadow)
+    draw.line((6, 3, 7, 3, 8, 4, 9, 3, 10, 3), fill=dark)
     g.tiles["post"] = post
 
     ceramic = ("#484b43", "#627762", "#a0ac82", "#c7bf96", "#e5ddbd")
     dishes = Image.new("RGB", (16, 16), ceramic[1])
     draw = ImageDraw.Draw(dishes)
-    draw.rectangle((0, 0, 4, 0), fill=ceramic[3])
+    draw.line((0, 0, 3, 0), fill=ceramic[3])
     for x, filling, glint in ((0, "#627841", "#8d9c57"),
                               (5, "#aa5832", "#cd7e43"),
                               (10, "#8d6748", "#bd945d")):
         draw.rectangle((x, 2, x + 3, 4), fill=ceramic[4])
-        draw.point((x, 4), fill=ceramic[2])
+        draw.line((x, 4, x + 3, 4), fill=ceramic[3])
+        draw.point([(x, 2), (x + 3, 4)], fill=ceramic[2])
         draw.line((x + 1, 3, x + 2, 3), fill=filling)
         draw.point((x + 2, 3), fill=glint)
     draw.rectangle((0, 6, 2, 8), fill=ceramic[4])
@@ -51,36 +53,42 @@ def shandong_head_table():
     g.tiles["dishes"] = dishes
 
     b = g.box
-    apron = dict.fromkeys(("north", "south", "east", "west"), ("wood", [0, 1, 11, 3]))
-    b((5, 7, 0), (16, 9, 11), "wood", faces={**apron, "up": ("main", [0, 0, 11, 11])})
-    posts = dict.fromkeys(("north", "south", "east", "west"), ("post", [2, 0, 4, 8]))
-    for x, z in product((5.5, 14), (.5, 9)):
-        b((x, 0, z), (x + 1.5, 7, z + 1.5), "wood", faces=posts)
-    for x, z, u in ((6, 2, 0), (11, 1, 5), (9, 7, 10)):
-        rim = dict.fromkeys(("north", "south", "east", "west"), ("dishes", [0, 0, 4, 1]))
-        b((x, 9, z), (x + 4, 9.5, z + 3), "wood",
+    sides = ("north", "south", "east", "west")
+    edge = dict.fromkeys(sides, ("wood", [0, 0, 15, 1]))
+    apron = dict.fromkeys(sides, ("wood", [0, 1, 13, 3]))
+    b((.5, 12, .5), (15.5, 13, 15.5), "wood",
+      faces={**edge, "up": ("main", [0, 0, 15, 15])})
+    b((1.5, 10.5, 1.5), (14.5, 12, 14.5), "wood", faces=apron)
+    posts = dict.fromkeys(sides, ("post", [0, 0, 2, 11]))
+    for x, z in product((1.75, 12.5), repeat=2):
+        b((x, 0, z), (x + 1.75, 10.5, z + 1.75), "wood", faces=posts)
+    rim = dict.fromkeys(sides, ("dishes", [0, 0, 4, 1]))
+    for x, z, u in ((2.75, 3, 0), (9.25, 4.5, 5), (5.75, 9.5, 10)):
+        b((x, 13, z), (x + 4, 13.5, z + 3), "dishes",
           faces={**rim, "up": ("dishes", [u, 2, u + 4, 5])})
 
-    # The armchair shares the square table's axis, with its crest above the tabletop.
-    seat_edge = dict.fromkeys(("north", "south", "east", "west"), ("wood", [0, 3, 6, 4]))
-    b((6, 3, 11.25), (12.5, 4, 16), "wood",
-      faces={**seat_edge, "up": ("wood", [0, 0, 6, 5])})
-    for x in (6.25, 11.25):
-        b((x, 0, 11.5), (x + 1, 6, 12.5), "wood", faces=posts)
-        b((x, 0, 14.75), (x + 1, 13.5, 15.75), "wood", faces=posts)
-        arm_edge = dict.fromkeys(("east", "west"), ("wood", [0, 2, 4, 3]))
-        b((x - .125, 6, 11.25), (x + 1.125, 7, 14.75), "wood",
-          faces={**arm_edge, "up": ("post", [2, 0, 3, 4])})
-    crest = ("post", [5, 0, 9, 6])
-    b((7.25, 8, 14.75), (11.25, 13.5, 15.75), "wood",
-      faces={"north": crest, "south": crest})
+    # The second cell holds the armchair, stool and small bowl.
+    seat_edge = dict.fromkeys(sides, ("wood", [0, 0, 9, 1]))
+    b((6.5, 7, 19.5), (15.25, 8, 29.75), "wood",
+      faces={**seat_edge, "up": ("wood", [1, 0, 10, 10])})
+    for x in (6.75, 13.75):
+        b((x, 0, 20), (x + 1.25, 10, 21.25), "wood", faces=posts)
+        b((x, 0, 28.5), (x + 1.25, 15.5, 29.75), "wood", faces=posts)
+        arm = ("wood", [0, 0, 10, 1])
+        b((x - .25, 10, 19.5), (x + 1.5, 11, 29.75), "wood",
+          faces={"east": arm, "west": arm, "up": ("wood", [0, 0, 2, 10])})
+    panel = ("post", [4, 0, 13, 7])
+    b((7.75, 9, 28.75), (14, 15, 29.5), "wood", faces={"north": panel, "south": panel})
+    b((6.5, 15, 28.25), (15.25, 16, 30), "wood", faces=seat_edge)
 
-    b((0, 2, 1), (4, 3, 5), "wood", faces={**seat_edge, "up": ("wood", [0, 0, 4, 4])})
-    for x in (0.25, 2.75):
-        b((x, 0, 1.5), (x + 1, 2, 4.5), "wood", faces=posts)
-    bowl_rim = dict.fromkeys(("north", "south", "east", "west"), ("dishes", [0, 0, 3, 2]))
-    b((1, 0, 7), (3.5, 1, 9.5), "wood",
-      faces={**bowl_rim, "up": ("dishes", [0, 6, 3, 9])})
+    stool_edge = dict.fromkeys(sides, ("wood", [0, 0, 5, 1]))
+    b((.75, 3, 24.5), (5.5, 4, 29.5), "wood",
+      faces={**stool_edge, "up": ("wood", [0, 0, 5, 5])})
+    for x in (1, 4.25):
+        b((x, 0, 25), (x + 1, 3, 29), "wood", faces={"east": ("post", [0, 0, 4, 3]),
+                                                     "west": ("post", [0, 0, 4, 3])})
+    b((1.5, 0, 20), (4.25, 1.25, 22.75), "dishes",
+      faces={**rim, "up": ("dishes", [0, 6, 3, 9])})
     return g
 
 
@@ -144,8 +152,8 @@ LANG = (
 
 
 def main():
-    for block in (shandong_head_table(), chengdu_double_bedroll()):
-        block.bake()
+    shandong_head_table().bake(adjacent_parts=("table", "chair"))
+    chengdu_double_bedroll().bake()
 
 
 if __name__ == "__main__":

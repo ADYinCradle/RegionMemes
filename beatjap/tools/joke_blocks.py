@@ -1,7 +1,7 @@
 """Generate BeatJap's Gyokuon radio and Generalissimo telegraph models."""
 
 from argparse import ArgumentParser
-from math import cos, radians, sin
+from math import sqrt
 from pathlib import Path
 from runpy import run_path
 
@@ -10,7 +10,7 @@ from PIL import Image, ImageDraw
 
 TOOLS = Path(__file__).resolve().parent
 COMMON = run_path(str(TOOLS.parents[1] / "region-meme/tools/joke_block_common.py"))
-Block, PixelBlock, grain = COMMON["Block"], COMMON["PixelBlock"], COMMON["grain"]
+PixelBlock = COMMON["PixelBlock"]
 ASSETS = TOOLS.parent / "src/main/resources/assets/beatjap"
 
 
@@ -77,116 +77,90 @@ def gyokuon_radio():
     return g
 
 
-def telegraph_textures(g):
-    g.materials(
-        enamel=("#4d5851", "metal"), lid=("#69766b", "metal"),
-        edge=("#36413b", "metal"), iron=("#303732", "metal"),
-        shaft=("#777b6a", "metal"), brass=("#a38448", "metal"),
-        brass_rim=("#c0a262", "metal"), bakelite=("#47362f", "matte"),
-        wood=("#7f563a", "wood"), wood_dark=("#513629", "wood"),
-        paper=("#dfd2aa", "matte"), paper_edges=("#b6a37a", "matte"),
-    )
-
-    tape = grain("telegraph tape", "#e3d7b0", "matte", (12, 24))
-    draw = ImageDraw.Draw(tape)
-    for x in (0, 11):
-        draw.line((x, 0, x, 23), fill="#bba980")
-    for y in (4, 11, 18):
-        draw.line((3, y, 5, y), fill="#8c8064")
-        draw.point((8, y), fill="#8c8064")
-    g.tiles["tape"] = tape
-
-    sheet = grain("sealed order", "#daceaa", "matte", (24, 28))
-    draw = ImageDraw.Draw(sheet)
-    draw.line((0, 27, 23, 27), fill="#bea880")
-    draw.rectangle((12, 14, 20, 22), outline="#a64a3a")
-    draw.line([(14, 20), (14, 16), (18, 16), (18, 20), (16, 20), (16, 18)], fill="#b25543")
-    draw.point((18, 19), fill="#b25543")
-    g.tiles["seal"] = sheet
-
-    windings = grain("paper spool", "#c7b58a", "wood", (24, 12))
-    draw = ImageDraw.Draw(windings)
-    for y in (2, 5, 9):
-        draw.line((0, y, 23, y), fill="#a89672")
-    g.tiles["windings"] = windings
-
-
-def paper_spool(g, x0, x1, y, z, radius, material):
-    for low, high, width in ((-1, -.60, .64), (-.60, .60, 1), (.60, 1, .64)):
-        g.box((x0, y + radius * low, z - radius * width), (x1, y + radius * high, z + radius * width), material)
-
-
-def outgoing_tape(g):
-    # Feed from the print slot onto the table in two bends, with matched endpoints.
-    y, z = 3.56, 5.16
-    g.box((8.05, y, z), (9.76, y + .065, 5.92), "paper_edges", faces={"up": "tape"})
-    for length, angle in ((3.18, -45), (2.36, -22.5)):
-        g.box((8.05, y, z - length), (9.76, y + .065, z), "paper_edges", faces={"up": "tape"},
-              rotation=((8.9, y, z), "x", angle))
-        y += length * sin(radians(angle))
-        z -= length * cos(radians(angle))
-    g.box((8.05, y, .30), (9.76, y + .065, z), "paper_edges", faces={"up": "tape"})
-
-
-def dispatches(g):
-    for x, z, angle, count in ((2.20, 6.83, 22.5, 4), (2.21, 11.3, -22.5, 3)):
-        for i in range(count):
-            dx = (i % 3 - 1) * .18
-            y = i * .115
-            g.box((x - 1.34 + dx, y, z - 1.93 + i * .06),
-                  (x + 1.34 + dx, y + .13, z + 1.93 + i * .06), "paper_edges",
-                  faces={"up": "seal" if i in (0, count - 1) else "paper"},
-                  rotation=((x, 0, z), "y", angle))
-    g.box((.94, .04, 2.19), (3.54, .15, 4.89), "paper_edges", faces={"up": "seal"},
-          rotation=((2.24, .04, 3.54), "y", -22.5))
-
-
 def generalissimo_telegraph():
-    g = Block("beatjap", ASSETS, "generalissimo_telegraph", "enamel", [34, 144, 0])
-    telegraph_textures(g)
+    g = PixelBlock("beatjap", ASSETS, "generalissimo_telegraph", "case", [34, 144, 0])
+    iron, shadow, enamel, light, brass = ("#252d2b", "#394440", "#4f5d54", "#67756a", "#af9256")
+    ink, edge, paper, lit = ("#992e29", "#ad9871", "#d9c8a0", "#f1e3ba")
+
+    case = Image.new("RGB", (16, 16), enamel)
+    draw = ImageDraw.Draw(case)
+    draw.line((0, 0, 15, 0), fill=light)
+    draw.line((0, 4, 15, 4), fill=shadow)
+    draw.line((0, 5, 15, 5), fill=iron)
+    for x in (2, 4, 6):
+        draw.line((x, 2, x, 3), fill=shadow)
+    draw.point([(1, 1), (8, 1)], fill=brass)
+    g.tiles["case"] = case
+
+    front = Image.new("RGB", (16, 16), enamel)
+    draw = ImageDraw.Draw(front)
+    draw.line((0, 0, 9, 0), fill=light)
+    draw.line((0, 5, 9, 5), fill=shadow)
+    draw.rectangle((3, 1, 7, 3), fill=iron)
+    draw.line((4, 1, 6, 1), fill=brass)
+    draw.line((4, 3, 6, 3), fill=shadow)
+    draw.point((1, 2), fill=brass)
+    draw.point((8, 4), fill=iron)
+    g.tiles["main"] = front
+
+    lid = Image.new("RGB", (16, 16), light)
+    draw = ImageDraw.Draw(lid)
+    draw.rectangle((0, 0, 8, 5), outline=shadow)
+    draw.line((0, 0, 8, 0), fill="#849187")
+    draw.rectangle((1, 2, 3, 4), fill=paper)
+    draw.line((1, 2, 3, 2), fill=lit)
+    draw.line((1, 4, 3, 4), fill=edge)
+    for x in (5, 7):
+        draw.line((x, 2, x, 4), fill=shadow)
+    g.tiles["lid"] = lid
+
+    wood = Image.new("RGB", (16, 16), "#795433")
+    draw = ImageDraw.Draw(wood)
+    draw.line((0, 0, 15, 0), fill="#a47a4b")
+    draw.line((0, 1, 15, 1), fill="#553b2b")
+    draw.rectangle((2, 5, 10, 6), fill="#89623e")
+    draw.line((5, 10, 12, 10), fill="#68462e")
+    g.tiles["base"] = wood
+
+    slip = Image.new("RGB", (16, 16), paper)
+    draw = ImageDraw.Draw(slip)
+    draw.line((0, 0, 0, 6), fill=lit)
+    draw.line((2, 0, 2, 6), fill=edge)
+    draw.point((1, 1), fill="#b7a681")
+    draw.rectangle((5, 0, 8, 4), fill=lit)
+    draw.line((5, 4, 8, 4), fill=edge)
+    draw.rectangle((6, 1, 7, 2), fill=ink)
+    draw.point((7, 2), fill="#bd5546")
+    draw.line((5, 6, 9, 6), fill=edge)
+    draw.line((5, 7, 9, 7), fill=lit)
+    draw.line((5, 8, 9, 8), fill=edge)
+    g.tiles["slip"] = slip
+
     b = g.box
-    b((4.35, 0, 3.52), (15.68, .39, 13.94), "wood_dark")
-    b((4.56, .39, 3.66), (15.47, .96, 13.73), "wood")
-    b((4.78, .96, 3.88), (15.25, 1.09, 13.52), "wood")
-    b((5.24, 1.09, 5.17), (14.85, 1.64, 12.97), "iron")
-    b((5.48, 1.64, 5.51), (14.61, 4.61, 12.66), "enamel")
-    b((5.35, 4.61, 5.38), (14.73, 4.88, 12.78), "edge")
+    sides = ("north", "south", "east", "west")
+    plinth_edge = dict.fromkeys(sides, ("base", [0, 0, 11, 2]))
+    b((4.75, 0, 4.5), (16, 1, 15.25), "base", faces=plinth_edge)
+    side = dict.fromkeys(sides, ("case", [0, 0, 10, 6]))
+    b((5.375, 1, 5.5), (15.5, 6, 14.5), "case",
+      faces={**side, "north": ("main", [0, 0, 10, 6]), "up": ("case", [0, 0, 10, 9])})
+    b((6, 6, 7.25), (15, 7.5, 13.25), "case",
+      faces={"up": ("lid", [0, 0, 9, 6]), **dict.fromkeys(sides, ("case", [0, 4, 9, 6]))})
 
-    # Dark mouth of the print assembly, with a pale strip coming through it.
-    b((7.11, 3.18, 5.12), (10.72, 4.44, 5.54), "iron")
-    b((7.32, 3.42, 5.07), (10.51, 4.11, 5.12), "bakelite")
-    b((7.26, 4.08, 4.94), (10.57, 4.36, 5.16), "brass")
-    for x in (6.79, 10.81):
-        b((x, 3.32, 5.09), (x + .29, 4.44, 5.57), "shaft")
+    # One diagonal fold leads out from the feed slot to the flat end on the ground.
+    slot_y, slot_z = 3.6, 5.52
+    length = 4.5
+    reach = length / sqrt(2)
+    fold_z, fold_y = slot_z - reach, slot_y - reach
+    tape = ("slip", [0, 2, 3, 7])
+    b((9.5, slot_y, slot_z - length), (12.25, slot_y + .10, slot_z), "slip",
+      faces={"up": tape}, rotation=((9.5, slot_y, slot_z), "x", -45))
+    b((9.5, 0, .5), (12.25, fold_y, fold_z), "slip",
+      faces={"up": ("slip", [0, 0, 3, 2]), **dict.fromkeys(sides, ("slip", [5, 6, 8, 7]))})
 
-    # Recorder cover, flywheel and the exposed blank-paper spool.
-    b((7.75, 4.88, 6.41), (14.06, 6.16, 11.95), "enamel")
-    b((8.02, 6.16, 6.69), (13.82, 6.46, 11.68), "lid")
-    b((8.49, 6.46, 7.04), (13.39, 6.61, 11.3), "enamel")
-    for z in (7.29, 7.67, 8.05, 8.43, 8.81):
-        b((11.02, 6.61, z), (13.09, 6.68, z + .13), "edge")
-    b((4.9, 4.68, 7.21), (5.53, 5.81, 12.68), "edge")
-    for z in (7.37, 12.22):
-        b((4.98, 5.46, z), (5.46, 6.23, z + .34), "brass")
-    paper_spool(g, 4.60, 4.93, 6.11, 9.98, .64, "brass_rim")
-    paper_spool(g, 4.93, 5.24, 6.11, 9.98, 1.78, "edge")
-    paper_spool(g, 5.24, 5.44, 6.11, 9.98, 1.67, "brass")
-    paper_spool(g, 5.44, 7.33, 6.11, 9.98, 1.43, "windings")
-    paper_spool(g, 7.33, 7.55, 6.11, 9.98, 1.74, "brass")
-    b((7.54, 5.88, 9.67), (7.85, 6.34, 10.29), "shaft")
-
-    b((11.82, 1.08, 3.03), (14.57, 1.22, 5.44), "wood_dark")
-    b((12.08, 1.22, 3.22), (14.38, 1.47, 5.48), "bakelite")
-    b((13.04, 1.47, 4.65), (13.53, 2.02, 5.19), "brass")
-    b((13.08, 1.9, 3.69), (13.49, 2.12, 5.26), "brass",
-      rotation=((13.28, 1.9, 4.86), "x", -22.5))
-    b((12.75, 1.53, 3.51), (13.81, 1.85, 4.07), "bakelite")
-    for x in (5.65, 14.28):
-        for z in (5.68, 12.31):
-            b((x - .13, 4.88, z - .13), (x + .13, 4.99, z + .13), "shaft")
-
-    outgoing_tape(g)
-    dispatches(g)
+    layers = dict.fromkeys(sides, ("slip", [5, 6, 10, 9]))
+    b((.5, 0, 4.5), (4.5, .65, 9.5), "slip", faces=layers)
+    b((.75, .65, 4.25), (4.75, .95, 9.25), "slip",
+      faces={**layers, "up": ("slip", [5, 0, 9, 5])})
     return g
 
 
