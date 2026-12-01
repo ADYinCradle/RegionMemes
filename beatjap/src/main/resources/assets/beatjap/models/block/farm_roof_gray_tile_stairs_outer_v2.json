@@ -1,0 +1,6 @@
+{
+  "parent": "beatjap:block/farm_roof_gray_tile_stairs_outer",
+  "textures": {
+    "top": "beatjap:block/farm_roof_gray_tile_outer_2"
+  }
+}

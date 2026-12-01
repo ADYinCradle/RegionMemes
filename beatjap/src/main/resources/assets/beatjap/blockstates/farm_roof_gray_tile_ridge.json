@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "beatjap:block/farm_roof_gray_tile_ridge",
+      "y": 270
+    },
+    "facing=east": {
+      "model": "beatjap:block/farm_roof_gray_tile_ridge"
+    },
+    "facing=south": {
+      "model": "beatjap:block/farm_roof_gray_tile_ridge",
+      "y": 90
+    },
+    "facing=west": {
+      "model": "beatjap:block/farm_roof_gray_tile_ridge",
+      "y": 180
+    }
+  }
+}

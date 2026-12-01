@@ -1,0 +1,6 @@
+{
+  "parent": "beatjap:block/farm_roof_aged_thatch_slab_top",
+  "textures": {
+    "top": "beatjap:block/farm_roof_aged_thatch_cover_3"
+  }
+}
