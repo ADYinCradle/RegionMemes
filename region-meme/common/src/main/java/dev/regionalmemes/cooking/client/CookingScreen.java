@@ -1,9 +1,9 @@
-package dev.regionalmemes.guangdong.client;
+package dev.regionalmemes.cooking.client;
 
 import dev.regionalmemes.RegionalMemes;
-import dev.regionalmemes.guangdong.CookingMenu;
-import dev.regionalmemes.guangdong.CookingRecipe.Technique;
-import dev.regionalmemes.guangdong.GuangdongCooking;
+import dev.regionalmemes.cooking.CookingMenu;
+import dev.regionalmemes.cooking.CookingRecipe.Technique;
+import dev.regionalmemes.cooking.Kitchen;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
@@ -35,7 +35,7 @@ public final class CookingScreen extends AbstractContainerScreen<CookingMenu> {
 
     @SubscribeEvent
     public static void register(RegisterMenuScreensEvent event) {
-        event.register(GuangdongCooking.MENU.get(), CookingScreen::new);
+        event.register(Kitchen.MENU.get(), CookingScreen::new);
     }
 
     @Override
@@ -71,7 +71,8 @@ public final class CookingScreen extends AbstractContainerScreen<CookingMenu> {
     }
 
     private Component actionLabel() {
-        String key = menu.currentTab().method() == Technique.MIX ? "mix" : "plate";
+        if (menu.needsHeat()) return label("needs_heat");
+        String key = menu.action() == Technique.PLATE ? "plate" : menu.action().getSerializedName();
         return label(menu.working() ? key + "_working" : key);
     }
 
@@ -127,11 +128,13 @@ public final class CookingScreen extends AbstractContainerScreen<CookingMenu> {
     @Override
     protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         super.extractLabels(graphics, mouseX, mouseY);
-        boolean bowl = menu.currentTab().method() == Technique.MIX;
-        slotLabel(graphics, bowl ? "base" : "ingredient", 0);
-        slotLabel(graphics, bowl ? "extra" : "sauce", 1);
-        slotLabel(graphics, bowl ? "sauce" : "dish", CookingMenu.RESULT_SLOT);
-        graphics.text(font, "+", 57, 37, TEXT_COLOR, false);
+        var method = menu.action();
+        slotLabel(graphics, method.primaryLabel, 0);
+        if (menu.getSlot(1).isActive()) {
+            slotLabel(graphics, method.secondaryLabel, 1);
+            graphics.text(font, "+", 57, 37, TEXT_COLOR, false);
+        }
+        slotLabel(graphics, method.resultLabel, CookingMenu.RESULT_SLOT);
         if (menu.getSlot(CookingMenu.RETURN_SLOT).isActive()) {
             graphics.text(font, label("returns"), 48, 67, TEXT_COLOR, false);
         }

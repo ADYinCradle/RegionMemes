@@ -5,10 +5,10 @@ import dev.beatjap.Beatjap;
 import dev.beatjap.soldier.client.JapaneseSoldierRenderer;
 import dev.regionalmemes.RegionalMemes;
 import dev.regionalmemes.drying.DryingRackBlock;
-import dev.regionalmemes.guangdong.CookingMenu;
-import dev.regionalmemes.guangdong.CookingRecipe.Technique;
-import dev.regionalmemes.guangdong.GuangdongCooking;
-import dev.regionalmemes.guangdong.client.CookingScreen;
+import dev.regionalmemes.cooking.CookingMenu;
+import dev.regionalmemes.cooking.CookingRecipe.Technique;
+import dev.regionalmemes.cooking.Kitchen;
+import dev.regionalmemes.cooking.client.CookingScreen;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -58,10 +58,11 @@ public final class ClientChecks {
     private static final Identifier UNIFORM = Identifier.fromNamespaceAndPath("beatjap", "textures/entity/japanese_soldier.png");
     private static final String WORLD = "soldier-render-check";
     private static boolean opening, spawned, rendered, capturing;
-    private enum Step { MIX, PICK_UP, SWITCH, PLACE_SAUCE, PLATE, COLLECT, EXTEND, DISCONNECT, CLOSED }
+    private enum Step { MIX, PICK_UP, SWITCH, PLACE_SAUCE, PLATE, COLLECT, EXTEND, RACK_TAB, DRY, BARREL_TAB, FERMENT, WOK_TAB, FRY, FRIED, DISCONNECT, CLOSED }
     private static Step step = Step.MIX;
     private static boolean bowlCaptured;
     private static int dishFrames;
+    private static int friedFrames;
     private static int ticks;
     private static String renderFailure;
 
@@ -122,7 +123,7 @@ public final class ClientChecks {
         } else if (step == Step.CLOSED && client.player != null && client.player.containerMenu == client.player.inventoryMenu) {
             Files.writeString(Path.of(System.getProperty("regionmemes.checkReport")),
                     "PASS: soldier renderer, rack models, Chinese names, utensil models and food sprites.\n" +
-                    "PASS: mixed sauce, carried it between screens, plated flavored San Zhi, updated tabs and disconnected a remote board.\n");
+                    "PASS: mixed sauce, carried it between screens, plated flavored San Zhi, started drying and fermentation, fried a cicada in a heated wok, then disconnected the remote board.\n");
             client.stop();
         }
     }
@@ -134,9 +135,9 @@ public final class ClientChecks {
             var player = server.getPlayerList().getPlayer(id);
             var level = player.level();
             var pos = player.blockPosition().east();
-            for (int i = 0; i <= 9; i++) level.setBlockAndUpdate(pos.east(i).below(), GuangdongCooking.COUNTER.get().defaultBlockState());
-            level.setBlockAndUpdate(pos, GuangdongCooking.BOWL.get().defaultBlockState());
-            level.setBlockAndUpdate(pos.east(9), GuangdongCooking.BOARD.get().defaultBlockState());
+            for (int i = 0; i <= 9; i++) level.setBlockAndUpdate(pos.east(i).below(), Kitchen.COUNTER.get().defaultBlockState());
+            level.setBlockAndUpdate(pos, Kitchen.BOWL.get().defaultBlockState());
+            level.setBlockAndUpdate(pos.east(9), Kitchen.BOARD.get().defaultBlockState());
             level.getBlockState(pos).useWithoutItem(level, player, new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
             var menu = (CookingMenu) player.containerMenu;
             menu.getSlot(0).set(new ItemStack(Items.HONEY_BOTTLE, 2));
@@ -161,13 +162,13 @@ public final class ClientChecks {
                     bowlCaptured = true;
                     screenshot(client, "kitchen-seasoning-bowl.png");
                 }
-                if (out.is(GuangdongCooking.SAUCE.get())) {
+                if (out.is(RegionalMemes.DIPPING_SAUCE.get())) {
                     mode.handleContainerInput(menu.containerId, CookingMenu.RESULT_SLOT, 0, ContainerInput.PICKUP, player);
                     step = Step.SWITCH;
                 }
             }
             case SWITCH -> {
-                if (!menu.getCarried().is(GuangdongCooking.SAUCE.get())) return;
+                if (!menu.getCarried().is(RegionalMemes.DIPPING_SAUCE.get())) return;
                 if (menu.tabs().size() != 2) throw new AssertionError("Connected tabs " + menu.tabs());
                 var tab = menu.tabs().get(1);
                 var p = tab.pos();
@@ -185,18 +186,65 @@ public final class ClientChecks {
                 if (menu.canStart() && click(screen, Component.translatable("gui.regional_memes.cooking.plate"))) step = Step.COLLECT;
             }
             case COLLECT -> {
-                if (!out.is(GuangdongCooking.SAN_ZHI.get()) || ++dishFrames < 4) return;
+                if (!out.is(RegionalMemes.SAN_ZHI.get()) || ++dishFrames < 4) return;
                 if (!out.has(DataComponents.POTION_CONTENTS) || !bowlCaptured) throw new AssertionError("Missing flavor or bowl progress");
                 screenshot(client, "kitchen-cutting-board.png");
                 step = Step.EXTEND;
             }
             case EXTEND -> {
-                server.execute(() -> server.overworld().setBlockAndUpdate(anchor.south(), GuangdongCooking.BOWL.get().defaultBlockState()));
-                step = Step.DISCONNECT;
+                var uuid = player.getUUID();
+                server.execute(() -> {
+                    var cook = server.getPlayerList().getPlayer(uuid);
+                    var level = server.overworld();
+                    var rack = anchor.south();
+                    var barrel = rack.east();
+                    var wok = rack.south();
+                    level.setBlockAndUpdate(rack, RegionalMemes.DRYING_RACK.get().defaultBlockState());
+                    level.setBlockAndUpdate(barrel, RegionalMemes.BREWING_BARREL.get().defaultBlockState());
+                    level.setBlockAndUpdate(wok.below(), Blocks.CAMPFIRE.defaultBlockState());
+                    level.setBlockAndUpdate(wok, Kitchen.WOK.get().defaultBlockState());
+                    for (var pos : List.of(rack, barrel, wok)) {
+                        var station = (CookingMenu) level.getBlockState(pos).getMenuProvider(level, pos).createMenu(0, cook.getInventory(), cook);
+                        if (pos.equals(rack)) station.getSlot(0).set(new ItemStack(Items.COD));
+                        if (pos.equals(barrel)) {
+                            station.getSlot(0).set(RegionalMemes.SOYBEAN.toStack(4));
+                            station.getSlot(1).set(new ItemStack(Items.WATER_BUCKET));
+                        }
+                        if (pos.equals(wok)) {
+                            station.getSlot(0).set(new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse("regional_memes:cicada_nymph"))));
+                            station.getSlot(1).set(RegionalMemes.SEED_OIL.toStack());
+                        }
+                    }
+                });
+                step = Step.RACK_TAB;
+            }
+            case RACK_TAB -> {
+                if (menu.tabs().size() == 5 && selectStation(screen, Technique.DRY)) step = Step.DRY;
+            }
+            case DRY -> {
+                if (menu.currentTab().method() == Technique.DRY && menu.canStart() && clickAction(screen, "dry")) step = Step.BARREL_TAB;
+            }
+            case BARREL_TAB -> {
+                if (menu.working() && selectStation(screen, Technique.FERMENT)) step = Step.FERMENT;
+            }
+            case FERMENT -> {
+                if (menu.currentTab().method() == Technique.FERMENT && menu.canStart() && clickAction(screen, "ferment")) step = Step.WOK_TAB;
+            }
+            case WOK_TAB -> {
+                if (menu.working() && selectStation(screen, Technique.FRY)) step = Step.FRY;
+            }
+            case FRY -> {
+                if (menu.currentTab().method() == Technique.FRY && menu.canStart() && clickAction(screen, "fry")) step = Step.FRIED;
+            }
+            case FRIED -> {
+                if (!out.is(RegionalMemes.FRIED_CICADA.get()) || !menu.getSlot(3).getItem().is(Items.GLASS_BOTTLE)) return;
+                if (++friedFrames < 4) return;
+                screenshot(client, "regional-kitchen-wok.png");
+                if (selectStation(screen, Technique.PLATE)) step = Step.DISCONNECT;
             }
             case DISCONNECT -> {
-                if (menu.tabs().size() != 3) return;
-                if (menu.currentTab().method() != Technique.PLATE || !out.is(GuangdongCooking.SAN_ZHI.get())) {
+                if (menu.tabs().size() != 5 || menu.currentTab().method() != Technique.PLATE) return;
+                if (menu.currentTab().method() != Technique.PLATE || !out.is(RegionalMemes.SAN_ZHI.get())) {
                     throw new AssertionError("Changing kitchen layout lost the current utensil");
                 }
                 server.execute(() -> server.overworld().setBlockAndUpdate(anchor.east(4).below(), Blocks.AIR.defaultBlockState()));
@@ -204,6 +252,20 @@ public final class ClientChecks {
             }
             case CLOSED -> { }
         }
+    }
+
+    private static boolean selectStation(CookingScreen screen, Technique method) {
+        for (var tab : screen.getMenu().tabs()) {
+            if (tab.method() == method) {
+                var p = tab.pos();
+                return click(screen, Component.translatable("gui.regional_memes.cooking.tab", tab.block().getName(), p.getX(), p.getY(), p.getZ()));
+            }
+        }
+        return false;
+    }
+
+    private static boolean clickAction(CookingScreen screen, String action) {
+        return click(screen, Component.translatable("gui.regional_memes.cooking." + action));
     }
 
     private static boolean click(CookingScreen screen, Component name) {
@@ -234,7 +296,9 @@ public final class ClientChecks {
         var zh = ClientLanguage.loadFrom(client.getResourceManager(), List.of("en_us", "zh_cn"), false);
         var models = client.getModelManager();
         for (String[] entry : new String[][]{
-                {"brewing_barrel", "block", "酿造桶"}, {"soybean", "item", "大豆"}, {"soy_sauce", "item", "酱油"}, {"vinegar", "item", "醋"},
+                {"wok", "block", "炒锅"}, {"fried_cicada", "item", "炸知了猴"}, {"soybean_paste", "item", "大酱"},
+                {"seed_oil", "item", "南瓜籽油"}, {"rat", "item", "老鼠"}, {"table_dumpling", "block", "桌饺"},
+                {"cicada_nymph", "item", "知了猴"}, {"brewing_barrel", "block", "酿造桶"}, {"soybean", "item", "大豆"}, {"soy_sauce", "item", "酱油"}, {"vinegar", "item", "醋"},
                 {"drying_rack", "block", "熏干架"}, {"stinky_fish", "item", "东北臭鱼"}, {"cured_meat", "item", "腊肉"},
                 {"cooking_table", "block", "厨房台面"}, {"seasoning_bowl", "block", "调味钵"}, {"cutting_board", "block", "案板"},
                 {"dipping_sauce", "item", "蘸汁"}, {"san_zhi", "item", "三吱"}}) {
@@ -242,8 +306,8 @@ public final class ClientChecks {
             var id = Identifier.fromNamespaceAndPath("regional_memes", path);
             if (!entry[2].equals(zh.getOrDefault(entry[1] + ".regional_memes." + path, "")) ||
                     models.getItemModel(id) instanceof MissingItemModel) throw new AssertionError("Name/model: " + id);
-            if (entry[1].equals("item")) {
-                var texture = id.withPrefix(List.of("san_zhi", "dipping_sauce", "soybean", "soy_sauce", "vinegar").contains(path) ? "item/guangdong/" : "item/");
+            if (entry[1].equals("item") && !path.equals("seed_oil")) {
+                var texture = id.withPrefix(List.of("rat", "san_zhi", "dipping_sauce", "soybean", "soy_sauce", "vinegar").contains(path) ? "item/guangdong/" : "item/");
                 var sprite = client.getAtlasManager().get(new SpriteId(TextureAtlas.LOCATION_ITEMS, texture)).contents();
                 if (!sprite.name().equals(texture) || sprite.width() != 16 || sprite.height() != 16) {
                     throw new AssertionError("Item sprite: " + id);
@@ -251,7 +315,8 @@ public final class ClientChecks {
             }
         }
         var blockModels = models.getBlockStateModelSet();
-        for (var block : List.of(RegionalMemes.DRYING_RACK.get(), RegionalMemes.BREWING_BARREL.get())) {
+        for (var block : List.of(RegionalMemes.DRYING_RACK.get(), RegionalMemes.BREWING_BARREL.get(), Kitchen.WOK.get(),
+                Kitchen.COUNTER.get(), Kitchen.BOWL.get(), Kitchen.BOARD.get(), RegionalMemes.TABLE_DUMPLING_BLOCK.get())) {
             for (var state : block.getStateDefinition().getPossibleStates()) {
                 var parts = new ArrayList<BlockStateModelPart>();
                 blockModels.get(state).collectParts(BlockAndTintGetter.EMPTY, BlockPos.ZERO, state, RandomSource.create(0), parts);

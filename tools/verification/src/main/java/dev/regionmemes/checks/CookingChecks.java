@@ -1,8 +1,9 @@
 package dev.regionmemes.checks;
 
+import dev.regionalmemes.RegionalMemes;
 import com.mojang.authlib.GameProfile;
-import dev.regionalmemes.guangdong.CookingMenu;
-import dev.regionalmemes.guangdong.GuangdongCooking;
+import dev.regionalmemes.cooking.CookingMenu;
+import dev.regionalmemes.cooking.Kitchen;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -38,11 +39,11 @@ final class CookingChecks {
         var cook = player(level);
         var other = player(level);
         var isolated = BOWL.east(3);
-        test.setBlock(BOWL, GuangdongCooking.BOWL.get());
-        test.setBlock(BRIDGE, GuangdongCooking.COUNTER.get());
-        test.setBlock(BOARD, GuangdongCooking.BOARD.get());
-        test.setBlock(SECOND_BOWL, GuangdongCooking.BOWL.get());
-        test.setBlock(isolated, GuangdongCooking.BOWL.get());
+        test.setBlock(BOWL, Kitchen.BOWL.get());
+        test.setBlock(BRIDGE, Kitchen.COUNTER.get());
+        test.setBlock(BOARD, Kitchen.BOARD.get());
+        test.setBlock(SECOND_BOWL, Kitchen.BOWL.get());
+        test.setBlock(isolated, Kitchen.BOWL.get());
         cook.setPos(Vec3.atCenterOf(test.absolutePos(BOWL).above()));
         other.setPos(cook.position());
         var bowl = open(test, BOWL, cook);
@@ -57,9 +58,9 @@ final class CookingChecks {
         test.assertTrue(boardTab >= 0 && !bowl.clickMenuButton(cook, CookingMenu.tabButton(boardTab)),
                 "A stale tab opened a disconnected utensil");
         cook.containerMenu = cook.inventoryMenu;
-        test.setBlock(BRIDGE, GuangdongCooking.COUNTER.get());
+        test.setBlock(BRIDGE, Kitchen.COUNTER.get());
         test.assertTrue(bowl.getSlot(0).mayPlace(new ItemStack(Items.HONEY_BOTTLE))
-                && !board.getSlot(1).mayPlace(new ItemStack(Items.HONEY_BOTTLE))
+                && board.getSlot(1).mayPlace(new ItemStack(Items.HONEY_BOTTLE))
                 && !bowl.getSlot(1).mayPlace(new ItemStack(Items.STONE))
                 && !bowl.getSlot(CookingMenu.RESULT_SLOT).mayPlace(new ItemStack(Items.STONE)), "Wrong slot filters");
         bowl.getSlot(CookingMenu.UTENSIL_SLOTS).set(new ItemStack(Items.HONEY_BOTTLE, 2));
@@ -78,7 +79,7 @@ final class CookingChecks {
         var fixture = open(test, SECOND_BOWL, cook);
         fixture.getSlot(0).set(new ItemStack(Items.HONEY_BOTTLE));
         fixture.getSlot(1).set(new ItemStack(Items.SUGAR));
-        fixture.getSlot(CookingMenu.RESULT_SLOT).set(GuangdongCooking.SAUCE.toStack(63));
+        fixture.getSlot(CookingMenu.RESULT_SLOT).set(RegionalMemes.DIPPING_SAUCE.toStack(63));
         test.assertTrue(!start(fixture, cook), "Started a double-yield recipe with room for one");
         fixture.getSlot(CookingMenu.RESULT_SLOT).set(ItemStack.EMPTY);
         test.assertTrue(start(fixture, cook), "Data-pack recipe rejected");
@@ -90,7 +91,7 @@ final class CookingChecks {
         test.assertTrue(!dismantled.stillValid(cook), "Removed utensil remains usable");
         test.assertItemEntityCountIs(Items.HONEY_BOTTLE, isolated, 1, 1);
         test.assertItemEntityCountIs(Items.GLOW_BERRIES, isolated, 1, 1);
-        test.assertItemEntityNotPresent(GuangdongCooking.SAUCE.get(), isolated, 1);
+        test.assertItemEntityNotPresent(RegionalMemes.DIPPING_SAUCE.get(), isolated, 1);
         checkGift(test, cook);
 
         test.runAfterDelay(15, () -> {
@@ -101,7 +102,7 @@ final class CookingChecks {
         test.runAfterDelay(63, () -> {
             var restored = open(test, BOWL, cook);
             var sauce = restored.getSlot(CookingMenu.RESULT_SLOT);
-            test.assertTrue(sauce.getItem().is(GuangdongCooking.SAUCE.get()) && sauce.getItem().has(DataComponents.POTION_CONTENTS)
+            test.assertTrue(sauce.getItem().is(RegionalMemes.DIPPING_SAUCE.get()) && sauce.getItem().has(DataComponents.POTION_CONTENTS)
                     && restored.getSlot(CookingMenu.RETURN_SLOT).getItem().is(Items.GLASS_BOTTLE), "Lost seasoning or honey bottle");
             test.assertTrue(!start(restored, cook), "Plain and flavored sauces stacked together");
             board.getSlot(0).set(new ItemStack(RAT, 2));
@@ -113,20 +114,20 @@ final class CookingChecks {
         test.runAfterDelay(126, () -> {
             var restored = open(test, BOWL, cook);
             var sauce = restored.getSlot(CookingMenu.RESULT_SLOT).remove(1);
-            test.assertTrue(sauce.is(GuangdongCooking.SAUCE.get()) && !sauce.has(DataComponents.POTION_CONTENTS)
+            test.assertTrue(sauce.is(RegionalMemes.DIPPING_SAUCE.get()) && !sauce.has(DataComponents.POTION_CONTENTS)
                     && restored.getSlot(CookingMenu.RETURN_SLOT).getItem().getCount() == 2, "Plain sauce or bottle yield wrong");
             var dish = board.getSlot(CookingMenu.RESULT_SLOT).remove(1);
-            test.assertTrue(dish.is(GuangdongCooking.SAN_ZHI.get()), "Wrong plated dish");
+            test.assertTrue(dish.is(RegionalMemes.SAN_ZHI.get()), "Wrong plated dish");
             checkFirstTaste(test, cook, dish);
             board.getSlot(1).set(sauce);
             test.assertTrue(start(board, cook), "Could not plate the plain dish");
         });
         test.runAfterDelay(170, () -> {
             var dish = board.getSlot(CookingMenu.RESULT_SLOT).getItem();
-            test.assertTrue(dish.is(GuangdongCooking.SAN_ZHI.get()) && !dish.has(DataComponents.POTION_CONTENTS), "Plain plating");
+            test.assertTrue(dish.is(RegionalMemes.SAN_ZHI.get()) && !dish.has(DataComponents.POTION_CONTENTS), "Plain plating");
             board.quickMoveStack(cook, CookingMenu.RESULT_SLOT);
             test.assertTrue(board.getSlot(CookingMenu.RESULT_SLOT).getItem().isEmpty()
-                    && cook.getInventory().countItem(GuangdongCooking.SAN_ZHI.get()) == 1, "Output quick move lost the dish");
+                    && cook.getInventory().countItem(RegionalMemes.SAN_ZHI.get()) == 1, "Output quick move lost the dish");
             test.succeed();
         });
     }
@@ -156,7 +157,7 @@ final class CookingChecks {
     private static void checkFirstTaste(GameTestHelper test, FakePlayer player, ItemStack flavored) {
         var level = test.getLevel();
         float baseHealth = player.getMaxHealth();
-        GuangdongCooking.SAN_ZHI.toStack().finishUsingItem(level, player);
+        RegionalMemes.SAN_ZHI.toStack().finishUsingItem(level, player);
         test.assertTrue(player.getMaxHealth() == baseHealth + 2 && !player.hasEffect(MobEffects.NIGHT_VISION), "Plain first taste");
         for (int i = 0; i < 2; i++) {
             flavored.copy().finishUsingItem(level, player);

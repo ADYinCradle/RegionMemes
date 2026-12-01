@@ -2,10 +2,10 @@ package dev.regionmemes.checks;
 
 import dev.beatjap.Beatjap;
 import dev.regionalmemes.RegionalMemes;
-import dev.regionalmemes.drying.DryingRackBlock;
+import dev.regionalmemes.cooking.BrewingBarrelBlock.Stage;
+import dev.regionalmemes.cooking.BrewingBarrelBlock;
 import dev.regionalmemes.drying.DryingRackBlock.Load;
-import dev.regionalmemes.guangdong.BrewingBarrelBlock;
-import dev.regionalmemes.guangdong.BrewingBarrelBlock.Stage;
+import dev.regionalmemes.drying.DryingRackBlock;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -50,6 +50,7 @@ public final class ReleaseChecks {
         tests.register("ingredients_and_drops", () -> ReleaseChecks::ingredients);
         tests.register("creative_and_recipe", () -> ReleaseChecks::creativeAndRecipe);
         tests.register("guangdong_cooking", () -> CookingChecks::cook);
+        tests.register("regional_kitchen", () -> RegionalKitchenChecks::run);
         tests.register("barrel_brewing", () -> ReleaseChecks::barrelBrewing);
         tests.register("infantry_combat", () -> ReleaseChecks::infantryCombat);
         tests.register(bus);
@@ -184,10 +185,11 @@ public final class ReleaseChecks {
     private static void creativeAndRecipe(GameTestHelper test) {
         var level = test.getLevel();
         var parameters = new CreativeModeTab.ItemDisplayParameters(level.enabledFeatures(), false, level.registryAccess());
-        checkTab(test, parameters, "shandong", List.of("cicada_nymph"));
-        checkTab(test, parameters, "northeast", List.of("table_dumpling", "stinky_fish", "drying_rack"));
-        checkTab(test, parameters, "hunan", List.of("cured_meat", "drying_rack"));
-        checkTab(test, parameters, "guangdong", List.of("rat", "cooking_table", "seasoning_bowl", "cutting_board", "dipping_sauce", "san_zhi"));
+        checkTab(test, parameters, "shandong", List.of("cicada_nymph", "fried_cicada"));
+        checkTab(test, parameters, "northeast", List.of("table_dumpling", "stinky_fish", "soybean_paste"));
+        checkTab(test, parameters, "hunan", List.of("cured_meat"));
+        checkTab(test, parameters, "guangdong", List.of("rat", "dipping_sauce", "san_zhi", "soybean", "soy_sauce", "vinegar"));
+        checkTab(test, parameters, "kitchenware", List.of("cooking_table", "cutting_board", "seasoning_bowl", "drying_rack", "wok", "brewing_barrel"));
         var ingredients = BuiltInRegistries.CREATIVE_MODE_TAB.getValueOrThrow(CreativeModeTabs.INGREDIENTS);
         ingredients.buildContents(parameters);
         for (var item : List.of(RegionalMemes.SOYBEAN, RegionalMemes.SOY_SAUCE, RegionalMemes.VINEGAR)) {

@@ -17,8 +17,11 @@ const categories = new Map(readdirSync(new URL(regionDir, root)).sort().map(file
     return [name, json(regionDir + file).values];
 }));
 const generalTabs = data + "/tags/item/creative_tabs/";
+categories.set(lang["itemGroup.regional_memes.kitchenware"], json(generalTabs + "kitchenware.json").values);
 categories.set("原材料", json(generalTabs + "ingredients.json").values);
-categories.set("功能方块", json(generalTabs + "functional_blocks.json").values);
+const functional = json(generalTabs + "functional_blocks.json").values.flatMap(id =>
+    id.startsWith("#regional_memes:") ? json(data + "/tags/item/" + id.slice("#regional_memes:".length) + ".json").values : [id]);
+categories.set("功能方块", functional);
 const lines = ["# RegionMeme 内容清单", "", "| 物品 | 创造物品栏分类 | 获取命令 |", "| --- | --- | --- |"];
 for (const id of itemIds) {
     if (!label(id)) throw new Error("物品缺少中文名称 " + id);

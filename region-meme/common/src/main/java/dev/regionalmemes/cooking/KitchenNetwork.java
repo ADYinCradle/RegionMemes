@@ -1,4 +1,4 @@
-package dev.regionalmemes.guangdong;
+package dev.regionalmemes.cooking;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -14,7 +14,7 @@ import net.minecraft.world.level.block.Block;
 
 /** A snapshot of the loaded, face-connected kitchen starting at the utensil the player opened. */
 final class KitchenNetwork {
-    private static final TagKey<Block> CONNECTORS = TagKey.create(Registries.BLOCK, GuangdongCooking.id("kitchen_connectors"));
+    private static final TagKey<Block> CONNECTORS = TagKey.create(Registries.BLOCK, Kitchen.id("kitchen_connectors"));
     final List<CookingMenu.Tab> tabs;
     private final Map<BlockPos, BlockPos> previous;
 
@@ -38,7 +38,7 @@ final class KitchenNetwork {
         while (!queue.isEmpty()) {
             var pos = queue.remove();
             if (level.getBlockEntity(pos) instanceof KitchenUtensilEntity utensil) {
-                tabs.add(new CookingMenu.Tab(pos, utensil.method()));
+                tabs.add(new CookingMenu.Tab(pos, utensil.getBlockState().getBlock()));
             }
             for (var face : Direction.values()) {
                 var next = pos.relative(face);

@@ -1,0 +1,9 @@
+{
+  "type": "regional_memes:cooking",
+  "technique": "dry",
+  "ingredient": "#regional_memes:drying_meat",
+  "duration": 200,
+  "result": {
+    "id": "regional_memes:cured_meat"
+  }
+}

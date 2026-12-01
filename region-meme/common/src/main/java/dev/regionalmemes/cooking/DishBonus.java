@@ -1,4 +1,4 @@
-package dev.regionalmemes.guangdong;
+package dev.regionalmemes.cooking;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
@@ -31,7 +31,7 @@ public record DishBonus(Holder<Attribute> attribute, double amount) implements C
 
     @Override
     public Type<DishBonus> getType() {
-        return GuangdongCooking.DISH_BONUS.get();
+        return Kitchen.DISH_BONUS.get();
     }
 
     @Override
@@ -40,7 +40,7 @@ public record DishBonus(Holder<Attribute> attribute, double amount) implements C
             return false;
         }
         Identifier food = BuiltInRegistries.ITEM.getKey(stack.getItem());
-        Identifier id = GuangdongCooking.id(PREFIX + food.getNamespace() + "/" + food.getPath());
+        Identifier id = Kitchen.id(PREFIX + food.getNamespace() + "/" + food.getPath());
         var target = player.getAttribute(attribute);
         if (target == null || target.hasModifier(id)) {
             return false;

@@ -1,0 +1,10 @@
+{
+  "type": "regional_memes:cooking",
+  "technique": "wrap",
+  "ingredient": "minecraft:wheat",
+  "ingredient_count": 3,
+  "duration": 60,
+  "result": {
+    "id": "regional_memes:table_dumpling"
+  }
+}

@@ -1,8 +1,9 @@
-package dev.regionalmemes.guangdong;
+package dev.regionalmemes.cooking;
 
-import io.netty.buffer.ByteBuf;
 import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -22,6 +23,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipePropertySet;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 
 public final class CookingMenu extends AbstractContainerMenu {
     public static final int RESULT_SLOT = 2;
@@ -30,15 +32,12 @@ public final class CookingMenu extends AbstractContainerMenu {
     public static final int START = 0;
     private static final int HOTBAR_START = UTENSIL_SLOTS + 27;
 
-    public record Tab(BlockPos pos, CookingRecipe.Technique method) {
-        static final StreamCodec<ByteBuf, List<Tab>> LIST_CODEC = StreamCodec.composite(
-                BlockPos.STREAM_CODEC, Tab::pos,
-                ByteBufCodecs.idMapper(i -> CookingRecipe.Technique.values()[i], CookingRecipe.Technique::ordinal), Tab::method,
+    public record Tab(BlockPos pos, Block block) {
+        static final StreamCodec<RegistryFriendlyByteBuf, List<Tab>> LIST_CODEC = StreamCodec.composite(
+                BlockPos.STREAM_CODEC, Tab::pos, ByteBufCodecs.registry(Registries.BLOCK), Tab::block,
                 Tab::new).apply(ByteBufCodecs.list());
 
-        public KitchenUtensilBlock block() {
-            return method == CookingRecipe.Technique.MIX ? GuangdongCooking.BOWL.get() : GuangdongCooking.BOARD.get();
-        }
+        public CookingRecipe.Technique method() { return ((KitchenUtensilBlock) block).method; }
     }
 
     private final List<Tab> tabs;
@@ -49,6 +48,8 @@ public final class CookingMenu extends AbstractContainerMenu {
     private final KitchenUtensilEntity station;
     private List<BlockPos> route = List.of();
     private long nextScan;
+    private final DataSlot action = DataSlot.standalone();
+    private final DataSlot cold = DataSlot.standalone();
     private final DataSlot available = DataSlot.standalone();
     private final DataSlot remaining = DataSlot.standalone();
     private final DataSlot duration = DataSlot.standalone();
@@ -63,12 +64,12 @@ public final class CookingMenu extends AbstractContainerMenu {
     }
 
     private CookingMenu(int id, Inventory inventory, KitchenUtensilEntity anchor, KitchenUtensilEntity station, KitchenNetwork network) {
-        this(id, inventory, anchor, station, network.tabs, network.tabs.indexOf(new Tab(station.getBlockPos(), station.method())));
+        this(id, inventory, anchor, station, network.tabs, network.tabs.indexOf(new Tab(station.getBlockPos(), station.getBlockState().getBlock())));
         route = network.pathTo(station.getBlockPos());
     }
 
     private CookingMenu(int id, Inventory inventory, KitchenUtensilEntity anchor, KitchenUtensilEntity station, List<Tab> tabs, int selected) {
-        super(GuangdongCooking.MENU.get(), id);
+        super(Kitchen.MENU.get(), id);
         this.tabs = List.copyOf(tabs);
         this.selected = selected;
         this.anchor = anchor;
@@ -83,6 +84,9 @@ public final class CookingMenu extends AbstractContainerMenu {
         addOutput(storage, RESULT_SLOT, 137, 33);
         addOutput(storage, RETURN_SLOT, 26, 63);
         addStandardInventorySlots(inventory, 8, 101);
+        action.set(method.ordinal());
+        addDataSlot(action);
+        addDataSlot(cold);
         addDataSlot(available);
         addDataSlot(remaining);
         addDataSlot(duration);
@@ -97,7 +101,9 @@ public final class CookingMenu extends AbstractContainerMenu {
         addSlot(new Slot(storage, slot, x, 33) {
             @Override
             public boolean mayPlace(ItemStack stack) {
-                return !working() && level.recipeAccess().propertySet(accepted).test(stack);
+                if (working()) return false;
+                return level.recipeAccess().propertySet(accepted).test(stack)
+                        || (slot == 1 && currentTab().method() == CookingRecipe.Technique.PLATE && stack.has(DataComponents.FOOD));
             }
             @Override
             public boolean mayPickup(Player player) { return !working(); }
@@ -111,7 +117,10 @@ public final class CookingMenu extends AbstractContainerMenu {
 
             @Override
             public boolean isActive() {
-                return slot != RETURN_SLOT || currentTab().method() == CookingRecipe.Technique.MIX || hasItem();
+                return slot != RETURN_SLOT || hasItem() || switch (currentTab().method()) {
+                    case MIX, FRY, FERMENT -> true;
+                    default -> false;
+                };
             }
         });
     }
@@ -119,6 +128,8 @@ public final class CookingMenu extends AbstractContainerMenu {
     public List<Tab> tabs() { return tabs; }
     public Tab currentTab() { return tabs.get(selected); }
     public static int tabButton(int index) { return index + 1; }
+    public CookingRecipe.Technique action() { return CookingRecipe.Technique.values()[action.get()]; }
+    public boolean needsHeat() { return cold.get() != 0; }
     public boolean canStart() { return available.get() != 0; }
     public boolean working() { return station == null ? duration.get() > 0 : station.busy(); }
     public int progress(int width) {
@@ -128,7 +139,14 @@ public final class CookingMenu extends AbstractContainerMenu {
     @Override
     public void broadcastChanges() {
         if (station != null && level instanceof ServerLevel server) {
-            available.set(station.canStart(server) ? 1 : 0);
+            var recipe = station.preview(server);
+            boolean needsHeat = station.needsHeat();
+            cold.set(needsHeat ? 1 : 0);
+            available.set(recipe != null && !needsHeat ? 1 : 0);
+            var method = station.activeMethod();
+            if (recipe != null) method = recipe.value().technique();
+            else if (!station.busy()) method = CookingRecipe.suggestTechnique(station.method(), getSlot(0).getItem(), level);
+            action.set(method.ordinal());
             remaining.set(station.remaining());
             duration.set(station.duration());
             if (owner instanceof ServerPlayer player && player.containerMenu == this && level.getGameTime() >= nextScan) {
