@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "beatjap:block/r4_yard_burlap_sack_pile"
+      },
+      {
+        "model": "beatjap:block/r4_yard_burlap_sack_pile",
+        "y": 90
+      },
+      {
+        "model": "beatjap:block/r4_yard_burlap_sack_pile",
+        "y": 180
+      },
+      {
+        "model": "beatjap:block/r4_yard_burlap_sack_pile",
+        "y": 270
+      }
+    ]
+  }
+}

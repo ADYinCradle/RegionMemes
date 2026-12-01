@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/template_cube_bottom_top_indented",
+  "textures": {
+    "top": "beatjap:block/r4_yard_packed_dirt_path_top",
+    "side": "beatjap:block/r4_yard_packed_dirt_path_side",
+    "bottom": "minecraft:block/dirt"
+  }
+}
