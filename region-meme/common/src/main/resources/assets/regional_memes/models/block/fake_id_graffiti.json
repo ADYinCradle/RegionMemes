@@ -1,0 +1,19 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "gui_light": "front",
+  "textures": {
+    "left": "regional_memes:block/fake_id_graffiti_left",
+    "right": "regional_memes:block/fake_id_graffiti_right",
+    "digits": "regional_memes:block/fake_id_graffiti_digits",
+    "xs": "regional_memes:block/fake_id_graffiti_xs",
+    "particle": "minecraft:block/stone_bricks"
+  },
+  "elements": [
+    {"from": [0, 4.5, 15.9375], "to": [16, 15.5, 16], "shade": false, "faces": {"north": {"texture": "#left", "uv": [0, 0, 16, 11]}}},
+    {"from": [-16, 4.5, 15.9375], "to": [0, 15.5, 16], "shade": false, "faces": {"north": {"texture": "#right", "uv": [0, 0, 16, 11]}}},
+    {"from": [3.75, 0.75, 15.9375], "to": [14.5, 4.5, 16], "shade": false, "faces": {"north": {"texture": "#digits", "uv": [0, 0, 16, 5]}}},
+    {"from": [-7.0, 0.75, 15.9375], "to": [3.75, 4.5, 16], "shade": false, "faces": {"north": {"texture": "#xs", "uv": [0, 0, 16, 5]}}},
+    {"from": [-15.0625, 0.75, 15.9375], "to": [-7, 4.5, 16], "shade": false, "faces": {"north": {"texture": "#xs", "uv": [0, 0, 12, 5]}}}
+  ]
+}

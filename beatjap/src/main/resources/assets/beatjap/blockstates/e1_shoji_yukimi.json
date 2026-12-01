@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "beatjap:block/e1_shoji_yukimi"
+    },
+    "facing=east": {
+      "model": "beatjap:block/e1_shoji_yukimi",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "beatjap:block/e1_shoji_yukimi",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "beatjap:block/e1_shoji_yukimi",
+      "y": 270
+    }
+  }
+}

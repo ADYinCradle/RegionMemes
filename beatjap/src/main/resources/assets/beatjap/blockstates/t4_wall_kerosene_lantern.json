@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "beatjap:block/t4_wall_kerosene_lantern"
+    },
+    "facing=west": {
+      "model": "beatjap:block/t4_wall_kerosene_lantern",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "beatjap:block/t4_wall_kerosene_lantern",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "beatjap:block/t4_wall_kerosene_lantern",
+      "y": 270
+    }
+  }
+}

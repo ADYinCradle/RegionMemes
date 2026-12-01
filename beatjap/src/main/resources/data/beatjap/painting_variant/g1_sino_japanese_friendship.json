@@ -1,0 +1,13 @@
+{
+  "asset_id": "beatjap:g1_sino_japanese_friendship",
+  "author": {
+    "color": "gray",
+    "translate": "painting.beatjap.g1_sino_japanese_friendship.author"
+  },
+  "height": 1,
+  "title": {
+    "color": "yellow",
+    "translate": "painting.beatjap.g1_sino_japanese_friendship.title"
+  },
+  "width": 4
+}

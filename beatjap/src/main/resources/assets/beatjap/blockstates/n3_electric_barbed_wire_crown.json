@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "beatjap:block/n3_electric_barbed_wire_crown"
+    },
+    "facing=west": {
+      "model": "beatjap:block/n3_electric_barbed_wire_crown",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "beatjap:block/n3_electric_barbed_wire_crown",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "beatjap:block/n3_electric_barbed_wire_crown",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "beatjap:block/n2_bone_soil_charred"
+      },
+      {
+        "model": "beatjap:block/n2_bone_soil_charred",
+        "y": 90
+      },
+      {
+        "model": "beatjap:block/n2_bone_soil_charred",
+        "y": 180
+      },
+      {
+        "model": "beatjap:block/n2_bone_soil_charred",
+        "y": 270
+      },
+      {
+        "model": "beatjap:block/n2_bone_soil_charred_2"
+      },
+      {
+        "model": "beatjap:block/n2_bone_soil_charred_2",
+        "y": 90
+      },
+      {
+        "model": "beatjap:block/n2_bone_soil_charred_2",
+        "y": 180
+      },
+      {
+        "model": "beatjap:block/n2_bone_soil_charred_2",
+        "y": 270
+      },
+      {
+        "model": "beatjap:block/n2_bone_soil_charred_3"
+      },
+      {
+        "model": "beatjap:block/n2_bone_soil_charred_3",
+        "y": 90
+      },
+      {
+        "model": "beatjap:block/n2_bone_soil_charred_3",
+        "y": 180
+      },
+      {
+        "model": "beatjap:block/n2_bone_soil_charred_3",
+        "y": 270
+      }
+    ]
+  }
+}

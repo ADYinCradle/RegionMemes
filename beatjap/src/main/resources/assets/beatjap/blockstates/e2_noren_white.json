@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "beatjap:block/e2_noren_white"
+    },
+    "facing=west": {
+      "model": "beatjap:block/e2_noren_white",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "beatjap:block/e2_noren_white",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "beatjap:block/e2_noren_white",
+      "y": 270
+    }
+  }
+}

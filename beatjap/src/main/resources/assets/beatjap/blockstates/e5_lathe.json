@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "beatjap:block/e5_lathe",
+      "y": 270
+    },
+    "facing=north": {
+      "model": "beatjap:block/e5_lathe",
+      "y": 180
+    },
+    "facing=south": {
+      "model": "beatjap:block/e5_lathe"
+    },
+    "facing=west": {
+      "model": "beatjap:block/e5_lathe",
+      "y": 90
+    }
+  }
+}

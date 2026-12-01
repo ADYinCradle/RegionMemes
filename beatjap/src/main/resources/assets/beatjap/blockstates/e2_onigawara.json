@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "beatjap:block/e2_onigawara"
+    },
+    "facing=west": {
+      "model": "beatjap:block/e2_onigawara",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "beatjap:block/e2_onigawara",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "beatjap:block/e2_onigawara",
+      "y": 270
+    }
+  }
+}

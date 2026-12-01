@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "beatjap:block/e4_ship_deck_side",
+    "up": "beatjap:block/e4_ship_deck"
+  }
+}

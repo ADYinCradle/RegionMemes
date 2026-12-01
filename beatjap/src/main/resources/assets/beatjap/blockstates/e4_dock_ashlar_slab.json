@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "beatjap:block/e4_dock_ashlar_slab"
+    },
+    "type=double": {
+      "model": "beatjap:block/e4_dock_ashlar"
+    },
+    "type=top": {
+      "model": "beatjap:block/e4_dock_ashlar_slab_top"
+    }
+  }
+}

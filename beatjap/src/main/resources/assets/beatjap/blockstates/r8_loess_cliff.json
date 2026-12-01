@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "beatjap:block/r8_loess_cliff"
+      },
+      {
+        "model": "beatjap:block/r8_loess_cliff_2"
+      },
+      {
+        "model": "beatjap:block/r8_loess_cliff_3"
+      },
+      {
+        "model": "beatjap:block/r8_loess_cliff_4"
+      }
+    ]
+  }
+}

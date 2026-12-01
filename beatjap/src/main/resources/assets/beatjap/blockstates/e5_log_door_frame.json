@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "beatjap:block/e5_log_door_frame",
+      "y": 270
+    },
+    "facing=north": {
+      "model": "beatjap:block/e5_log_door_frame",
+      "y": 180
+    },
+    "facing=south": {
+      "model": "beatjap:block/e5_log_door_frame"
+    },
+    "facing=west": {
+      "model": "beatjap:block/e5_log_door_frame",
+      "y": 90
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "beatjap:block/e4_smoke_blackened_brick"
+      },
+      {
+        "model": "beatjap:block/e4_smoke_blackened_brick_2"
+      },
+      {
+        "model": "beatjap:block/e4_smoke_blackened_brick_3"
+      }
+    ]
+  }
+}

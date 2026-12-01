@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "beatjap:block/t4_wood_sign_tea"
+    },
+    "facing=west": {
+      "model": "beatjap:block/t4_wood_sign_tea",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "beatjap:block/t4_wood_sign_tea",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "beatjap:block/t4_wood_sign_tea",
+      "y": 270
+    }
+  }
+}

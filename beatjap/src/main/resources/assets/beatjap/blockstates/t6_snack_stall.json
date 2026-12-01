@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "beatjap:block/t6_snack_stall"
+    },
+    "facing=west": {
+      "model": "beatjap:block/t6_snack_stall",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "beatjap:block/t6_snack_stall",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "beatjap:block/t6_snack_stall",
+      "y": 270
+    }
+  }
+}

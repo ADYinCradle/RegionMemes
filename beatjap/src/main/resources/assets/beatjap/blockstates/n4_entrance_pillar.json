@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "part=base": {
+      "model": "beatjap:block/n4_entrance_pillar_base"
+    },
+    "part=shaft": {
+      "model": "beatjap:block/n4_entrance_pillar_shaft"
+    },
+    "part=cap": {
+      "model": "beatjap:block/n4_entrance_pillar_cap"
+    }
+  }
+}

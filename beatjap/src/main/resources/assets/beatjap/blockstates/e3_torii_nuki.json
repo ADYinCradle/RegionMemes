@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "facing=south,part=center": {
+      "model": "beatjap:block/e3_torii_nuki"
+    },
+    "facing=west,part=center": {
+      "model": "beatjap:block/e3_torii_nuki",
+      "y": 90
+    },
+    "facing=north,part=center": {
+      "model": "beatjap:block/e3_torii_nuki",
+      "y": 180
+    },
+    "facing=east,part=center": {
+      "model": "beatjap:block/e3_torii_nuki",
+      "y": 270
+    },
+    "facing=south,part=left": {
+      "model": "beatjap:block/e3_torii_nuki_left"
+    },
+    "facing=west,part=left": {
+      "model": "beatjap:block/e3_torii_nuki_left",
+      "y": 90
+    },
+    "facing=north,part=left": {
+      "model": "beatjap:block/e3_torii_nuki_left",
+      "y": 180
+    },
+    "facing=east,part=left": {
+      "model": "beatjap:block/e3_torii_nuki_left",
+      "y": 270
+    },
+    "facing=south,part=right": {
+      "model": "beatjap:block/e3_torii_nuki_right"
+    },
+    "facing=west,part=right": {
+      "model": "beatjap:block/e3_torii_nuki_right",
+      "y": 90
+    },
+    "facing=north,part=right": {
+      "model": "beatjap:block/e3_torii_nuki_right",
+      "y": 180
+    },
+    "facing=east,part=right": {
+      "model": "beatjap:block/e3_torii_nuki_right",
+      "y": 270
+    },
+    "facing=south,part=post": {
+      "model": "beatjap:block/e3_torii_nuki_post"
+    },
+    "facing=west,part=post": {
+      "model": "beatjap:block/e3_torii_nuki_post",
+      "y": 90
+    },
+    "facing=north,part=post": {
+      "model": "beatjap:block/e3_torii_nuki_post",
+      "y": 180
+    },
+    "facing=east,part=post": {
+      "model": "beatjap:block/e3_torii_nuki_post",
+      "y": 270
+    }
+  }
+}

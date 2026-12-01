@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "age=0,half=lower": {
+      "model": "beatjap:block/r7_sorghum_stage0_lower"
+    },
+    "age=0,half=upper": {
+      "model": "beatjap:block/r7_sorghum_upper_empty"
+    },
+    "age=1,half=lower": {
+      "model": "beatjap:block/r7_sorghum_stage1_lower"
+    },
+    "age=1,half=upper": {
+      "model": "beatjap:block/r7_sorghum_upper_empty"
+    },
+    "age=2,half=lower": {
+      "model": "beatjap:block/r7_sorghum_stage2_lower"
+    },
+    "age=2,half=upper": {
+      "model": "beatjap:block/r7_sorghum_stage2_upper"
+    },
+    "age=3,half=lower": {
+      "model": "beatjap:block/r7_sorghum_stage3_lower"
+    },
+    "age=3,half=upper": {
+      "model": "beatjap:block/r7_sorghum_stage3_upper"
+    }
+  }
+}

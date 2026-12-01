@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "beatjap:block/t5_cloud_relief"
+    },
+    "facing=west": {
+      "model": "beatjap:block/t5_cloud_relief",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "beatjap:block/t5_cloud_relief",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "beatjap:block/t5_cloud_relief",
+      "y": 270
+    }
+  }
+}

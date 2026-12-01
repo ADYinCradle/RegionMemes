@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "beatjap:block/o5_concrete_milepost",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "beatjap:block/o5_concrete_milepost",
+      "y": 270
+    },
+    "facing=south": {
+      "model": "beatjap:block/o5_concrete_milepost"
+    },
+    "facing=west": {
+      "model": "beatjap:block/o5_concrete_milepost",
+      "y": 90
+    }
+  }
+}

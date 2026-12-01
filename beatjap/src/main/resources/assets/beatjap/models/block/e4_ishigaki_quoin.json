@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "beatjap:block/e4_ishigaki",
+    "south": "beatjap:block/e4_ishigaki_quoin",
+    "east": "beatjap:block/e4_ishigaki_quoin_east"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "beatjap:block/t5_bluestone_base"
+      },
+      {
+        "model": "beatjap:block/t5_bluestone_base_v2"
+      },
+      {
+        "model": "beatjap:block/t5_bluestone_base_v3"
+      }
+    ]
+  }
+}

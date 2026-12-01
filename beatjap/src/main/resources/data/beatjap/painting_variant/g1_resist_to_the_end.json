@@ -1,0 +1,13 @@
+{
+  "asset_id": "beatjap:g1_resist_to_the_end",
+  "author": {
+    "color": "gray",
+    "translate": "painting.beatjap.g1_resist_to_the_end.author"
+  },
+  "height": 1,
+  "title": {
+    "color": "yellow",
+    "translate": "painting.beatjap.g1_resist_to_the_end.title"
+  },
+  "width": 4
+}

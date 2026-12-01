@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "minecraft:block/stone_bricks",
+    "side": "regional_memes:block/cracked_stone_brick_wall_block"
+  }
+}

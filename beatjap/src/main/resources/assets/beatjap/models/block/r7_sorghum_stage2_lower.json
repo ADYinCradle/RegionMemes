@@ -1,0 +1,6 @@
+{
+  "parent": "beatjap:block/r7_farmland_cross",
+  "textures": {
+    "cross": "beatjap:block/r7_sorghum_stage2_lower"
+  }
+}

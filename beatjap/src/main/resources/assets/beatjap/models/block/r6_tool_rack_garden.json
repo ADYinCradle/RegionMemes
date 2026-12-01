@@ -1,0 +1,110 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "#main",
+    "main": "beatjap:block/r6_tool_rack_garden"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        8,
+        0
+      ],
+      "to": [
+        15,
+        12,
+        2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#main",
+          "uv": [
+            1,
+            4,
+            15,
+            8
+          ]
+        },
+        "south": {
+          "texture": "#main",
+          "uv": [
+            1,
+            4,
+            15,
+            8
+          ]
+        },
+        "west": {
+          "texture": "#main",
+          "uv": [
+            1,
+            4,
+            15,
+            8
+          ]
+        },
+        "east": {
+          "texture": "#main",
+          "uv": [
+            1,
+            4,
+            15,
+            8
+          ]
+        },
+        "up": {
+          "texture": "#main",
+          "uv": [
+            1,
+            4,
+            15,
+            5
+          ]
+        },
+        "down": {
+          "texture": "#main",
+          "uv": [
+            1,
+            7,
+            15,
+            8
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        2.25
+      ],
+      "to": [
+        16,
+        16,
+        2.25
+      ],
+      "faces": {
+        "north": {
+          "texture": "#main",
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#main",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    }
+  ],
+  "ambientocclusion": false
+}

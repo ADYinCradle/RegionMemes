@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "beatjap:block/n3_interrogation_table"
+    },
+    "facing=west": {
+      "model": "beatjap:block/n3_interrogation_table",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "beatjap:block/n3_interrogation_table",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "beatjap:block/n3_interrogation_table",
+      "y": 270
+    }
+  }
+}

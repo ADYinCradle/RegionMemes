@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "beatjap:block/e3_offering_box"
+    },
+    "facing=west": {
+      "model": "beatjap:block/e3_offering_box",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "beatjap:block/e3_offering_box",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "beatjap:block/e3_offering_box",
+      "y": 270
+    }
+  }
+}

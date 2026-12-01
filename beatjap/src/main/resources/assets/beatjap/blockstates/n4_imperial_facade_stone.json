@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "beatjap:block/n4_imperial_facade_stone",
+        "weight": 2
+      },
+      {
+        "model": "beatjap:block/n4_imperial_facade_stone_2",
+        "weight": 1
+      },
+      {
+        "model": "beatjap:block/n4_imperial_facade_stone_3",
+        "weight": 1
+      }
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "beatjap:block/t4_paper_lantern_marked"
+    },
+    "facing=west": {
+      "model": "beatjap:block/t4_paper_lantern_marked",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "beatjap:block/t4_paper_lantern_marked",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "beatjap:block/t4_paper_lantern_marked",
+      "y": 270
+    }
+  }
+}

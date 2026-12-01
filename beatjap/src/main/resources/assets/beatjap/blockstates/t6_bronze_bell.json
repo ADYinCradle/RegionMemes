@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "beatjap:block/t6_bronze_bell"
+    },
+    "facing=west": {
+      "model": "beatjap:block/t6_bronze_bell",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "beatjap:block/t6_bronze_bell",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "beatjap:block/t6_bronze_bell",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "#cloth",
+    "cloth": "beatjap:block/f4_olive_canvas_2",
+    "edge": "beatjap:block/f4_olive_canvas_roof_2"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        7
+      ],
+      "to": [
+        16,
+        16,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cloth",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#cloth",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#edge",
+          "uv": [
+            7,
+            0,
+            9,
+            16
+          ],
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#edge",
+          "uv": [
+            7,
+            0,
+            9,
+            16
+          ],
+          "cullface": "east"
+        },
+        "up": {
+          "texture": "#edge",
+          "uv": [
+            0,
+            7,
+            16,
+            9
+          ],
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#edge",
+          "uv": [
+            0,
+            7,
+            16,
+            9
+          ],
+          "cullface": "down"
+        }
+      }
+    }
+  ]
+}
