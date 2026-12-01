@@ -26,7 +26,7 @@ git config devconsole.owner <你的GitHub账号>
 
 ## 提交 PR 前
 
-- 构建你改动过的每个模组：`./gradlew -p <目录> build`。Windows 上 `.\dev.ps1 build` 只覆盖 region-meme 和 beatjap（及其验证）；beatjap-music 和 beatjapgun 请用 `.\gradlew.bat -p <目录> build`。
+- 构建你改动过的每个模组：`./gradlew -p <目录> build`。Windows 上 `.\dev.ps1 build` 只覆盖 region-meme 和 beatjap（及其验证）；beatjap-music、beatjapgun 和 beatjap-world 请用 `.\gradlew.bat -p <目录> build`。
 - PR 必须通过 CI 的 `build` 检查。
 - 构建环境：Minecraft 26.3、NeoForge 26.3.0.118、Java 25。
 

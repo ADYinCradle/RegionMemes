@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 80,
+    "separation": 16,
+    "salt": 52273102
+  },
+  "structures": [
+    {
+      "structure": "beatjap_world:city",
+      "weight": 1
+    }
+  ]
+}

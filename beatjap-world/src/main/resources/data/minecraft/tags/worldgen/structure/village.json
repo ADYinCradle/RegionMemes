@@ -1,0 +1,8 @@
+{
+  "replace": true,
+  "values": [
+    "beatjap_world:rural_village",
+    "beatjap_world:county_town",
+    "beatjap_world:city"
+  ]
+}
