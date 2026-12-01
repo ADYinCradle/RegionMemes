@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "SSS",
+    "ICI",
+    "DDD"
+  ],
+  "key": {
+    "S": "#c:ingots/steel",
+    "I": "#c:ingots/iron",
+    "C": "minecraft:stonecutter",
+    "D": "minecraft:deepslate_bricks"
+  },
+  "result": {
+    "id": "beatjapgun:machine_lathe",
+    "count": 1
+  }
+}
