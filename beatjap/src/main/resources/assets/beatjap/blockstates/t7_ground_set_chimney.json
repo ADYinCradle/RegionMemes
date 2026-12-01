@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "section=base": {
+      "model": "beatjap:block/t7_ground_set_chimney_base"
+    },
+    "section=shaft": [
+      {
+        "model": "beatjap:block/t7_ground_set_chimney"
+      },
+      {
+        "model": "beatjap:block/t7_ground_set_chimney_alt"
+      }
+    ],
+    "section=cap": {
+      "model": "beatjap:block/t7_ground_set_chimney_cap"
+    }
+  }
+}

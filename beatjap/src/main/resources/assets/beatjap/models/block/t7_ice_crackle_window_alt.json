@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "#lattice",
+    "lattice": "beatjap:block/t7_ice_crackle_window_lattice_alt",
+    "edge": "beatjap:block/t7_ice_crackle_window_edge"
+  },
+  "ambientocclusion": false,
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        7
+      ],
+      "to": [
+        16,
+        16,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#lattice"
+        },
+        "east": {
+          "texture": "#edge"
+        },
+        "south": {
+          "texture": "#lattice"
+        },
+        "west": {
+          "texture": "#edge"
+        },
+        "up": {
+          "texture": "#edge"
+        },
+        "down": {
+          "texture": "#edge"
+        }
+      }
+    }
+  ]
+}

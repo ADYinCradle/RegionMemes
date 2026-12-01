@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "beatjap:block/t7_dark_tile_coping"
+    },
+    "type=double": {
+      "model": "beatjap:block/t7_dark_tile_coping_double"
+    },
+    "type=top": {
+      "model": "beatjap:block/t7_dark_tile_coping_top"
+    }
+  }
+}
