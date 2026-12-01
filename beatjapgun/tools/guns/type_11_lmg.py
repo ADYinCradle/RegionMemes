@@ -11,6 +11,22 @@ MUZZLE = -9.8
 BUTT = round(MUZZLE + 1104 * UNITS_PER_MM, 3)
 
 
+def bipod(g):
+    parts = []
+    for side in (-1, 1):
+        x = 8 + side * .82
+        hinge = {"origin": [x, 8.19, -5.80], "axis": "z", "angle": side * 22.5}
+        parts.extend([
+            g.box([x - .24, 1.92, -6.06], [x + .24, 8.24, -5.52], "blued", hinge),
+            g.box([x - .27, 3.88, -6.09], [x + .27, 7.40, -5.47], "steel", hinge),
+            g.box([x - .39, 1.80, -6.43], [x + .39, 2.24, -5.16], "black", hinge),
+        ])
+    return parts
+
+
+SPEC["bipod"] = bipod
+
+
 def build(g):
     body = [
         # Narrow muzzle, ribbed barrel and the tube below it.
@@ -70,14 +86,7 @@ def build(g):
 
     # Splayed legs sit on a shared collar under the barrel.
     body.append(g.strip(-6.14, -5.49, 7.94, 8.52, 2.25, "steel"))
-    for side in (-1, 1):
-        x = 8 + side * .82
-        hinge = {"origin": [x, 8.19, -5.80], "axis": "z", "angle": side * 22.5}
-        body.extend([
-            g.box([x - .24, 1.92, -6.06], [x + .24, 8.24, -5.52], "blued", hinge),
-            g.box([x - .27, 3.88, -6.09], [x + .27, 7.40, -5.47], "steel", hinge),
-            g.box([x - .39, 1.80, -6.43], [x + .39, 2.24, -5.16], "black", hinge),
-        ])
+    body.extend(bipod(g))
 
     extension = [
         g.box([4.63, 11.72, 3.06], [6.69, 12.08, 7.76], "inset"),

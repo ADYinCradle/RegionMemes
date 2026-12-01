@@ -12,6 +12,22 @@ MUZZLE = -8.2
 BUTT = round(MUZZLE + 1165 * UNITS_PER_MM, 3)
 
 
+def bipod(g):
+    parts = []
+    for x in (6.95, 9.05):
+        # Both legs are stowed aft. Raised cuffs mark the feet and hinge.
+        parts.extend([
+            g.strip(-4.66, -3.81, 7.46, 8.50, .56, "steel", x),
+            g.strip(-4.11, -.78, 7.15, 7.70, .36, "blued", x),
+            g.strip(-1.04, 1.46, 7.18, 7.64, .49, "steel", x),
+            g.strip(1.33, 1.96, 7.04, 7.75, .63, "blued", x),
+        ])
+    return parts
+
+
+SPEC["bipod"] = bipod
+
+
 def build(g):
     body = [
         # Stepped flare, recessed muzzle face, and barrel.
@@ -70,14 +86,7 @@ def build(g):
         front = round(-3.71 + index * .45, 2)
         body.extend(g.rounded_strip(front, round(front + .19, 2), 9.17, 10.77, 1.57, "steel"))
 
-    for x in (6.95, 9.05):
-        # Both bipod legs are stowed aft. Raised cuffs mark the feet and hinge.
-        body.extend([
-            g.strip(-4.66, -3.81, 7.46, 8.50, .56, "steel", x),
-            g.strip(-4.11, -.78, 7.15, 7.70, .36, "blued", x),
-            g.strip(-1.04, 1.46, 7.18, 7.64, .49, "steel", x),
-            g.strip(1.33, 1.96, 7.04, 7.75, .63, "blued", x),
-        ])
+    body.extend(bipod(g))
 
     for side in (-1, 1):
         x = 8 + side * .64
