@@ -565,5 +565,14 @@
   "item.beatjap.o2_liangmin_certificate": "良民證",
   "item.beatjap.o2_special_pass": "特別通行證",
   "item.beatjap.o2_nationalist_officer_id": "國軍軍官證",
-  "item.beatjap.o2_japanese_officer_id": "日軍軍官證"
+  "item.beatjap.o2_japanese_officer_id": "日軍軍官證",
+  "item.beatjap.o3_fabi": "法幣",
+  "item.beatjap.o3_border_region_currency": "邊區幣",
+  "item.beatjap.o3_yuan_shikai_silver_dollar": "銀元（袁大頭）",
+  "item.beatjap.o3_japanese_military_yen": "日本軍票",
+  "item.beatjap.o3_federal_reserve_note": "聯銀券",
+  "item.beatjap.o3_central_reserve_note": "中儲券",
+  "item.beatjap.o3_wax_sealed_letter": "蠟封密信",
+  "item.beatjap.o3_hand_drawn_defense_map": "手繪布防圖",
+  "item.beatjap.o3_field_compass": "指北針"
 }

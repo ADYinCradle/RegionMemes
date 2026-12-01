@@ -565,5 +565,14 @@
   "item.beatjap.o2_liangmin_certificate": "Civilian Identity Certificate",
   "item.beatjap.o2_special_pass": "Special Travel Pass",
   "item.beatjap.o2_nationalist_officer_id": "Nationalist Army Officer ID",
-  "item.beatjap.o2_japanese_officer_id": "Japanese Army Officer ID"
+  "item.beatjap.o2_japanese_officer_id": "Japanese Army Officer ID",
+  "item.beatjap.o3_fabi": "Fabi Banknote",
+  "item.beatjap.o3_border_region_currency": "Border Region Coupon",
+  "item.beatjap.o3_yuan_shikai_silver_dollar": "Yuan Shikai Silver Dollar",
+  "item.beatjap.o3_japanese_military_yen": "Japanese Military Yen Note",
+  "item.beatjap.o3_federal_reserve_note": "Federal Reserve Bank of China Note",
+  "item.beatjap.o3_central_reserve_note": "Central Reserve Bank of China Note",
+  "item.beatjap.o3_wax_sealed_letter": "Wax-Sealed Letter",
+  "item.beatjap.o3_hand_drawn_defense_map": "Hand-Drawn Defense Map",
+  "item.beatjap.o3_field_compass": "Field Compass"
 }
