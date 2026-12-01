@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "beatjap:block/e2_ibushi_slab"
+    },
+    "type=double": {
+      "model": "beatjap:block/e2_ibushi_tiles"
+    },
+    "type=top": {
+      "model": "beatjap:block/e2_ibushi_slab_top"
+    }
+  }
+}

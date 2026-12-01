@@ -1,0 +1,318 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "#ridge",
+    "ridge": "beatjap:block/e2_ridge",
+    "base": "beatjap:block/e2_tile_bottom",
+    "crest": "beatjap:block/e2_onigawara"
+  },
+  "elements": [
+    {
+      "from": [
+        3,
+        0,
+        0
+      ],
+      "to": [
+        13,
+        2,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#base",
+          "uv": [
+            3,
+            14,
+            13,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#base",
+          "uv": [
+            3,
+            14,
+            13,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#base",
+          "uv": [
+            0,
+            14,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#base",
+          "uv": [
+            0,
+            14,
+            16,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#base",
+          "uv": [
+            0,
+            0,
+            16,
+            10
+          ],
+          "rotation": 90
+        },
+        "down": {
+          "texture": "#base",
+          "uv": [
+            3,
+            0,
+            13,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        2,
+        0
+      ],
+      "to": [
+        12,
+        6,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#ridge",
+          "uv": [
+            4,
+            10,
+            12,
+            14
+          ]
+        },
+        "south": {
+          "texture": "#ridge",
+          "uv": [
+            4,
+            10,
+            12,
+            14
+          ]
+        },
+        "west": {
+          "texture": "#ridge",
+          "uv": [
+            0,
+            10,
+            16,
+            14
+          ]
+        },
+        "east": {
+          "texture": "#ridge",
+          "uv": [
+            0,
+            10,
+            16,
+            14
+          ]
+        },
+        "up": {
+          "texture": "#ridge",
+          "uv": [
+            0,
+            0,
+            16,
+            8
+          ],
+          "rotation": 90
+        },
+        "down": {
+          "texture": "#ridge",
+          "uv": [
+            4,
+            0,
+            12,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        6,
+        0
+      ],
+      "to": [
+        11,
+        8,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#ridge",
+          "uv": [
+            5,
+            8,
+            11,
+            10
+          ]
+        },
+        "south": {
+          "texture": "#ridge",
+          "uv": [
+            5,
+            8,
+            11,
+            10
+          ]
+        },
+        "west": {
+          "texture": "#ridge",
+          "uv": [
+            0,
+            8,
+            16,
+            10
+          ]
+        },
+        "east": {
+          "texture": "#ridge",
+          "uv": [
+            0,
+            8,
+            16,
+            10
+          ]
+        },
+        "up": {
+          "texture": "#ridge",
+          "uv": [
+            0,
+            0,
+            16,
+            6
+          ],
+          "rotation": 90
+        },
+        "down": {
+          "texture": "#ridge",
+          "uv": [
+            5,
+            0,
+            11,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        4,
+        13
+      ],
+      "to": [
+        12,
+        10,
+        15.96
+      ],
+      "faces": {
+        "north": {
+          "texture": "#ridge",
+          "uv": [
+            4,
+            6,
+            12,
+            12
+          ]
+        },
+        "south": {
+          "texture": "#ridge",
+          "uv": [
+            4,
+            6,
+            12,
+            12
+          ]
+        },
+        "west": {
+          "texture": "#ridge",
+          "uv": [
+            13,
+            6,
+            15.96,
+            12
+          ]
+        },
+        "east": {
+          "texture": "#ridge",
+          "uv": [
+            0.03999999999999915,
+            6,
+            3,
+            12
+          ]
+        },
+        "up": {
+          "texture": "#ridge",
+          "uv": [
+            4,
+            13,
+            12,
+            15.96
+          ]
+        },
+        "down": {
+          "texture": "#ridge",
+          "uv": [
+            4,
+            0.03999999999999915,
+            12,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        15.97
+      ],
+      "to": [
+        16,
+        16,
+        15.97
+      ],
+      "faces": {
+        "south": {
+          "texture": "#crest",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "north": {
+          "texture": "#crest",
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}
