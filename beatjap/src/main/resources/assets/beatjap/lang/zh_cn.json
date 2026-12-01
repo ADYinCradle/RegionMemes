@@ -343,5 +343,21 @@
   "entity.beatjap.p3_qipao_blue": "旗袍女士",
   "entity.beatjap.p3_qipao_red": "旗袍女士",
   "entity.beatjap.p3_qipao_green": "旗袍女士",
-  "entity.beatjap.p3_rickshaw_puller": "黄包车夫"
+  "entity.beatjap.p3_rickshaw_puller": "黄包车夫",
+  "block.beatjap.e4_smoke_blackened_brick": "军工厂烟熏红砖",
+  "block.beatjap.e4_smoke_blackened_brick_chipped": "军工厂烟熏红砖（破损）",
+  "block.beatjap.e4_iron_frame_window": "黑铁框大窗",
+  "block.beatjap.e4_sawtooth_skylight": "锯齿天窗",
+  "block.beatjap.e4_mooring_bollard": "系缆桩",
+  "block.beatjap.e4_naval_grey_steel": "海军灰钢板（标准）",
+  "block.beatjap.e4_naval_grey_steel_rusted": "海军灰钢板（锈）",
+  "block.beatjap.e4_ship_deck": "舰甲板",
+  "block.beatjap.e4_dock_ashlar": "码头条石（干）",
+  "block.beatjap.e4_dock_ashlar_wet": "码头条石（湿）",
+  "block.beatjap.e4_ishigaki": "石垣（平砌）",
+  "block.beatjap.e4_ishigaki_quoin": "石垣（角石）",
+  "block.beatjap.e4_ishigaki_mossy": "石垣（长苔）",
+  "block.beatjap.e4_smoke_blackened_brick_stairs": "军工厂烟熏红砖楼梯",
+  "block.beatjap.e4_dock_ashlar_slab": "码头条石台阶",
+  "block.beatjap.e4_ishigaki_wall": "石垣墙"
 }

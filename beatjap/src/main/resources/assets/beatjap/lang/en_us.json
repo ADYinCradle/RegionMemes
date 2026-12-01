@@ -343,5 +343,21 @@
   "entity.beatjap.p3_qipao_blue": "Woman in Qipao",
   "entity.beatjap.p3_qipao_red": "Woman in Qipao",
   "entity.beatjap.p3_qipao_green": "Woman in Qipao",
-  "entity.beatjap.p3_rickshaw_puller": "Rickshaw Puller"
+  "entity.beatjap.p3_rickshaw_puller": "Rickshaw Puller",
+  "block.beatjap.e4_smoke_blackened_brick": "Smoke-Blackened Factory Brick",
+  "block.beatjap.e4_smoke_blackened_brick_chipped": "Chipped Factory Brick",
+  "block.beatjap.e4_iron_frame_window": "Black Iron-Framed Window",
+  "block.beatjap.e4_sawtooth_skylight": "Sawtooth Skylight",
+  "block.beatjap.e4_mooring_bollard": "Mooring Bollard",
+  "block.beatjap.e4_naval_grey_steel": "Naval Grey Steel Plate",
+  "block.beatjap.e4_naval_grey_steel_rusted": "Rusted Naval Grey Steel Plate",
+  "block.beatjap.e4_ship_deck": "Ship Deck",
+  "block.beatjap.e4_dock_ashlar": "Dry Quay Ashlar",
+  "block.beatjap.e4_dock_ashlar_wet": "Wet Quay Ashlar",
+  "block.beatjap.e4_ishigaki": "Coursed Ishigaki",
+  "block.beatjap.e4_ishigaki_quoin": "Ishigaki Quoin",
+  "block.beatjap.e4_ishigaki_mossy": "Mossy Ishigaki",
+  "block.beatjap.e4_smoke_blackened_brick_stairs": "Factory Brick Stairs",
+  "block.beatjap.e4_dock_ashlar_slab": "Quay Ashlar Slab",
+  "block.beatjap.e4_ishigaki_wall": "Ishigaki Wall"
 }
