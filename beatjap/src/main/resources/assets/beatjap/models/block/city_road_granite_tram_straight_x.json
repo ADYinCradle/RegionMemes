@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "beatjap:block/city_road_granite_tram_straight_x",
+    "side": "beatjap:block/city_road_granite_setts_side",
+    "bottom": "beatjap:block/city_road_granite_setts_side"
+  }
+}

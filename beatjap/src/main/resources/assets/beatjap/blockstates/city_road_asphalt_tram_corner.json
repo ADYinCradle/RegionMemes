@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "beatjap:block/city_road_asphalt_tram_corner"
+    },
+    "facing=west": {
+      "model": "beatjap:block/city_road_asphalt_tram_corner_sw"
+    },
+    "facing=north": {
+      "model": "beatjap:block/city_road_asphalt_tram_corner_nw"
+    },
+    "facing=east": {
+      "model": "beatjap:block/city_road_asphalt_tram_corner_ne"
+    }
+  }
+}
