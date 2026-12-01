@@ -1,6 +1,9 @@
 package dev.regionalmemes.humor.mixin;
 
 import dev.regionalmemes.humor.HumorTrades;
+import dev.regionalmemes.humor.MemeEvents;
+import dev.regionalmemes.humor.NanningProject;
+import dev.regionalmemes.humor.TianjinIncident;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -26,6 +29,13 @@ abstract class VillagerTradeMixin implements HumorTrades.Access {
 
     @Invoker("startTrading")
     abstract void regionalMemes$startTrading(Player player);
+
+    @Inject(method = "customServerAiStep", at = @At("HEAD"), cancellable = true)
+    private void regionalMemes$behavior(ServerLevel level, CallbackInfo info) {
+        var villager = (Villager) (Object) this;
+        if (TianjinIncident.controlsAi(villager, level) || NanningProject.controlsAi(villager, level)
+                || MemeEvents.fighting(villager, level)) info.cancel();
+    }
 
     @Override
     public void regionalMemes$resume(ServerPlayer player, HumorTrades.Policy policy) {

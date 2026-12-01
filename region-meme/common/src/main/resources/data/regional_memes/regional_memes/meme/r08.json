@@ -1,0 +1,16 @@
+{
+  "steps": [
+    {
+      "regions": ["regional_memes:tianjin"],
+      "trigger": "sprint_past",
+      "range": 3,
+      "when": {"type": "chance", "chance": 0.3},
+      "effects": [{"special": "regional_memes:tianjin_fall"}]
+    },
+    {
+      "regions": ["regional_memes:tianjin"],
+      "trigger": "interact",
+      "effects": [{"special": "regional_memes:tianjin_payment"}]
+    }
+  ]
+}

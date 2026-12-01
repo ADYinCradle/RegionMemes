@@ -34,6 +34,7 @@ import net.minecraft.world.level.saveddata.SavedDataType;
 public final class Villages extends SavedData {
     private static final TagKey<Structure> VILLAGE = TagKey.create(Registries.STRUCTURE, Identifier.withDefaultNamespace("village"));
     static final int NEAR = 20;
+    static final int MAX_PROXIMITY = 50;
     private static final Comparator<Village.Id> ID_ORDER = Comparator.comparing(Village.Id::structure)
             .thenComparingInt(id -> id.start().x()).thenComparingInt(id -> id.start().z());
     private static final SavedDataType<Villages> TYPE = new SavedDataType<>(Humor.id("villages"),
@@ -51,22 +52,31 @@ public final class Villages extends SavedData {
     }
 
     Optional<Village> at(BlockPos pos, int margin) {
+        return at(pos, margin, village -> true);
+    }
+
+    Optional<Village> at(BlockPos pos, int margin, java.util.function.Predicate<Village> filter) {
         return byChunk.getOrDefault(ChunkPos.containing(pos).pack(), List.of()).stream()
-                .filter(village -> village.contains(pos, margin))
+                .filter(village -> village.contains(pos, margin) && filter.test(village))
                 .min(Comparator.comparingDouble((Village v) -> v.center().distSqr(pos)).thenComparing(Village::id, ID_ORDER));
     }
 
     private void add(Village village) {
         villages.put(village.id(), village);
         village.onChange(this::setDirty);
-        village.bounds().inflatedBy(NEAR, 0, NEAR).intersectingChunks().forEach(chunk ->
+        village.bounds().inflatedBy(MAX_PROXIMITY, 0, MAX_PROXIMITY).intersectingChunks().forEach(chunk ->
                 byChunk.computeIfAbsent(chunk.pack(), key -> new ArrayList<>()).add(village));
     }
 
     Optional<Village> discover(ServerLevel level, BlockPos pos) {
+        return discover(level, pos, NEAR);
+    }
+
+    Optional<Village> discover(ServerLevel level, BlockPos pos, int margin) {
         // Structure references point to actual starts. Both the reference and start chunk must be loaded.
         Set<Village.Id> seen = new HashSet<>();
-        ChunkPos.rangeClosed(ChunkPos.containing(pos), 2).forEach(chunk -> {
+        int radius = margin > NEAR ? (margin + 15) / 16 : 2;
+        ChunkPos.rangeClosed(ChunkPos.containing(pos), radius).forEach(chunk -> {
             var loaded = level.getChunkSource().getChunkNow(chunk.x(), chunk.z());
             if (loaded == null) return;
             loaded.getAllReferences().forEach((structure, starts) -> structureId(level, structure).ifPresent(id -> {
@@ -76,18 +86,18 @@ public final class Villages extends SavedData {
                     var origin = level.getChunkSource().getChunkNow(start.x(), start.z());
                     if (origin == null) continue;
                     var entry = origin.getStartForStructure(structure);
-                    if (entry != null && entry.isValid() && near(entry.getBoundingBox(), pos)) register(level, entry);
+                    if (entry != null && entry.isValid() && near(entry.getBoundingBox(), pos, margin)) register(level, entry);
                 }
             }));
             loaded.getAllStarts().values().forEach(entry -> {
-                if (entry.isValid() && near(entry.getBoundingBox(), pos)) register(level, entry);
+                if (entry.isValid() && near(entry.getBoundingBox(), pos, margin)) register(level, entry);
             });
         });
-        return at(pos, NEAR);
+        return at(pos, margin);
     }
 
-    private static boolean near(BoundingBox box, BlockPos pos) {
-        return box.intersects(pos.getX() - NEAR, pos.getZ() - NEAR, pos.getX() + NEAR, pos.getZ() + NEAR);
+    private static boolean near(BoundingBox box, BlockPos pos, int margin) {
+        return box.intersects(pos.getX() - margin, pos.getZ() - margin, pos.getX() + margin, pos.getZ() + margin);
     }
 
     private Optional<Village> register(ServerLevel level, StructureStart start) {

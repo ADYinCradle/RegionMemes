@@ -50,7 +50,9 @@
 | `interact` | 玩家主手右键村民，未交易的村民也可响应 |
 | `trade_open` / `trade_complete` | 准备打开交易 / 原版扣除付款并确认一次成交 |
 | `trade_result` / `restock` | 交易结果槽组装 / 村民补货检查。适用于可重复求值的结果、补货规则 |
-| `sprint_past` | 疾跑或骑马经过村民 |
+| `sprint_past` | 疾跑的生物或骑马的玩家经过村民，同一对实体持续接近期间只检查一次 |
+| `entity_near_village` | 指定 `entities` 实体类型 ID，每秒采样一次，`range` 是离村庄水平边界的距离，允许 0–50 格 |
+| `natural_spawn` | 指定 `entities` 实体类型 ID，在同样的水平距离内检查自然生成。区块初次生成的生物在服务器开始处理实体后检查 |
 | `daily` / `snow` | 玩家在村附近时每个世界日检查一次 / 村中心降雪时每场检查一次 |
 | `break_block` | 村内玩家确实挖走方块后检查 |
 | `villager_pair` | 村内两名村民进入彼此的 `range`。规则可保存配对供后续右键访问 |
@@ -61,6 +63,7 @@
 | `chance` | `chance` 为 0 到 1 |
 | `armor` | `items` 可混用物品 ID 和 `#标签`，`pieces` 缺省为 4 |
 | `held_item` | `items`，`hand` 可设 `main`、`off`、`either` |
+| `survival_player` | 触发者是存活的玩家，且处于生存或冒险模式 |
 | `residence` | `days`。重生点须在本村，且玩家累计在本村待够每日 24000 tick |
 | `broken_block` / `trade_result` | `blocks` 或 `items`，分别匹配挖掉的方块或原报价的产物 |
 | `remembered` / `active_pair` | 读取指定 `key` 和 `scope` 的记忆 / 正在与另一人配对 |
@@ -73,6 +76,7 @@
 | `price` | `trade_open` 时用 `multiplier` 乘第一格付款的原版实际价格，向上取整并受堆叠上限约束 |
 | `deny_trade` / `no_restock` | 拒绝交易可在 `trade_open` 加 `results` 筛选禁售产物，或用 `ticks` 对触发玩家限时拒绝。停补货使用 `restock` |
 | `replace_result` | `trade_result` 时设 `item`、`count`、`chance`。替换显示在结果槽，当前报价与使用次数的抽签结果保持稳定 |
+| `deny_spawn` | 用在 `natural_spawn` 步骤，阻止本次自然生成 |
 | `give_item` / `take_item` / `take_emeralds` | 数量 `count`，给出用 `item`，收取物品用 `items` |
 | `lock_door` | 在 `radius` 内找最近的门，关闭并阻止玩家、AI 和红石在 `ticks` 内开门 |
 | `set_block` / `remove_block` | 在触发位置加 `x`、`y`、`z` 偏移，放置用 `block` |
@@ -82,6 +86,8 @@
 | `remember` | 保存 `key` 和 `scope`，设 `clear: true` 可清除 |
 
 有村民目标的效果可以填 `target` 为 `speaker`（默认）、`other` 或 `both`。特殊效果写 `{"special":"regional_memes:example"}`，再从 Java 调用 `Meme.registerSpecial(Identifier, Consumer<Meme.Context>)` 注册。上下文包含服务器世界、村庄、玩家、两名村民、位置、挖开的方块和原报价。根据触发类型，实体、方块或报价可能为空。村庄自定义状态可通过 `Village.state(Identifier)` 读取副本并调用 `Village.setState(Identifier, CompoundTag)` 保存。建议特殊效果用独立键，规则引擎用文件 ID 存放自己的状态。
+
+`Context.actor()` 也提供疾跑、近村采样和生成检查中的非玩家实体。这些触发可用 `entities` 按实体类型筛选，`scope: "player"` 按触发者 UUID 记录状态。近村采样和生成检查没有关联村民，发现村庄时只读取已加载区块。
 
 ### 交易挂钩
 

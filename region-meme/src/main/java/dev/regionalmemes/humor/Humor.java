@@ -156,6 +156,8 @@ public final class Humor {
 
     static boolean enabled(Identifier id) { return enabled() && !disabledIds().contains(id.toString()); }
 
+    static boolean active(Identifier id) { return HumorData.memes.containsKey(id) && enabled(id); }
+
     private static void registerRegistry(NewDatapackRegistryEvent event) {
         event.<Region>worldRegistry(builder -> builder.key(Region.KEY).codec(Region.CODEC).networkCodec(Region.CODEC));
     }
@@ -164,13 +166,25 @@ public final class Humor {
         ATTACHMENTS.register(bus);
         bus.addListener(Humor::registerRegistry);
         HumorSpeech.register(bus);
+        ZhumadianChest.register();
+        TianjinIncident.register();
+        GuangdongPets.register();
+        NanningProject.register(bus);
         container.registerConfig(ModConfig.Type.SYNCED, SERVER_SPEC, "regional_memes-memes-server.toml");
         container.registerConfig(ModConfig.Type.CLIENT, CLIENT_SPEC, "regional_memes-memes-client.toml");
         NeoForge.EVENT_BUS.addListener(HumorData::reload);
         NeoForge.EVENT_BUS.addListener(MemeEvents::tick);
         NeoForge.EVENT_BUS.addListener(MemeEvents::villagerTick);
+        NeoForge.EVENT_BUS.addListener(MemeEvents::spatialTick);
+        NeoForge.EVENT_BUS.addListener(MemeEvents::naturalSpawn);
         NeoForge.EVENT_BUS.addListener(MemeEvents::blockBreak);
+        NeoForge.EVENT_BUS.addListener(TianjinIncident::hit);
+        NeoForge.EVENT_BUS.addListener(NanningProject::interact);
         NeoForge.EVENT_BUS.addListener(MemeEvents::door);
+        NeoForge.EVENT_BUS.addListener(NanningProject::joined);
+        NeoForge.EVENT_BUS.addListener(NanningProject::left);
+        NeoForge.EVENT_BUS.addListener(NanningProject::respawned);
+        NeoForge.EVENT_BUS.addListener(NanningProject::changedDimension);
         NeoForge.EVENT_BUS.addListener(HumorCommands::register);
     }
 
