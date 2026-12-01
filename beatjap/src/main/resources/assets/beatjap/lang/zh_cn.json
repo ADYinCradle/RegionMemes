@@ -380,5 +380,16 @@
   "block.beatjap.t6_snack_stall": "小吃摊",
   "block.beatjap.t6_bronze_bell": "铜钟",
   "block.beatjap.t6_box_bellows": "木风箱",
-  "block.beatjap.t6_smithing_anvil": "铁砧"
+  "block.beatjap.t6_smithing_anvil": "铁砧",
+  "block.beatjap.r8_lattice_window_left": "窑脸半圆大木格窗（左）",
+  "block.beatjap.r8_lattice_window_center": "窑脸半圆大木格窗（中）",
+  "block.beatjap.r8_lattice_window_right": "窑脸半圆大木格窗（右）",
+  "block.beatjap.r8_roof_chimney": "窑顶烟囱口",
+  "block.beatjap.r8_yaodong_wall_stone": "石箍窑石（墙石）",
+  "block.beatjap.r8_yaodong_arch_stone": "石箍窑石（拱券石）",
+  "block.beatjap.r8_loess_cliff": "黄土崖面",
+  "block.beatjap.r8_yaodong_wall_stone_damaged": "石箍窑石（墙石，破损）",
+  "block.beatjap.r8_yaodong_arch_stone_stairs": "石箍窑石（拱券石楼梯）",
+  "block.beatjap.r8_yaodong_arch_stone_slab": "石箍窑石（拱券石台阶）",
+  "block.beatjap.r8_yaodong_wall_stone_wall": "石箍窑石（墙石矮墙）"
 }

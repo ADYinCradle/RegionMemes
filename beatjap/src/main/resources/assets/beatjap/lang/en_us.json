@@ -380,5 +380,16 @@
   "block.beatjap.t6_snack_stall": "Snack Stall",
   "block.beatjap.t6_bronze_bell": "Bronze Bell",
   "block.beatjap.t6_box_bellows": "Wooden Box Bellows",
-  "block.beatjap.t6_smithing_anvil": "Smithing Anvil"
+  "block.beatjap.t6_smithing_anvil": "Smithing Anvil",
+  "block.beatjap.r8_lattice_window_left": "Lattice Window · Left",
+  "block.beatjap.r8_lattice_window_center": "Lattice Window · Center",
+  "block.beatjap.r8_lattice_window_right": "Lattice Window · Right",
+  "block.beatjap.r8_roof_chimney": "Roof Chimney",
+  "block.beatjap.r8_yaodong_wall_stone": "Yaodong Wall Stone",
+  "block.beatjap.r8_yaodong_arch_stone": "Yaodong Arch Stone",
+  "block.beatjap.r8_loess_cliff": "Loess Cliff",
+  "block.beatjap.r8_yaodong_wall_stone_damaged": "Chipped Yaodong Wall Stone",
+  "block.beatjap.r8_yaodong_arch_stone_stairs": "Arch Stone Stairs",
+  "block.beatjap.r8_yaodong_arch_stone_slab": "Arch Stone Slab",
+  "block.beatjap.r8_yaodong_wall_stone_wall": "Yaodong Stone Wall"
 }
