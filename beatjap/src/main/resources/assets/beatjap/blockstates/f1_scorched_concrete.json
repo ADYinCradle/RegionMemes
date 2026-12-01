@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "beatjap:block/f1_scorched_concrete"
+      },
+      {
+        "model": "beatjap:block/f1_scorched_concrete_2"
+      },
+      {
+        "model": "beatjap:block/f1_scorched_concrete_3"
+      }
+    ]
+  }
+}
