@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 192" width="640" height="192" fill="none" stroke-width="3.3333" stroke-linecap="butt" stroke-linejoin="miter">
+  <title>歪把子（大正十一年式轻机枪）· 工坊侧视</title>
+  <g id="guide">
+    <path stroke="#72d0d3" opacity="0.29" d="M12 170 H629 M627 49 V181"/>
+  </g>
+  <g id="body">
+    <path stroke="#72d0d3" d="M22 108 L68 110 Q112 108 152 85 L195 77 L199 95 Q167 103 136 119 L54 146 Q33 153 22 153 Z M28 114 L29 148 M40 118 L73 119 Q111 115 144 99 M46 142 L132 118"/>
+    <path stroke="#e7f5f2" d="M194 76 H206 V66 H260 M327 66 H369 L380 73 H549 L553 69 H568 V76 H586 V77 H616 V86 H585 V87 H568 V94 H548 L544 91 H380 L366 98 H208 L195 95 M205 70 V98 M262 65 H328 L320 73 H271 Z M271 73 L278 91 H309 L320 73 M282 82 H313 M279 91 H311 M258 62 H329 M307 62 V57 H324 V62"/>
+    <path stroke="#e7f5f2" d="M383 73 V91 M390 73 V91 M397 73 V91 M404 73 V91 M411 73 V91 M418 73 V91 M425 73 V91 M432 73 V91 M439 73 V91 M446 73 V91 M453 73 V91 M460 73 V91 M467 73 V91 M474 73 V91 M481 73 V91 M488 73 V91 M495 73 V91 M502 73 V91 M509 73 V91 M516 73 V91 M523 73 V91 M530 73 V91 M537 73 V91 M544 73 V91 M574 77 V87 M581 77 V87 M594 77 L599 72 L601 65 H606 L608 77 M611 78 V86 M289 98 H367 L383 101 H541 M567 101 H584 V91 H569"/>
+    <path stroke="#72d0d3" d="M212 98 V108 Q212 117 221 117 H244 Q256 117 259 98 M232 99 Q229 107 235 110 M539 92 H566 V109 H550 L539 102 Z M544 106 L525 163 L514 173 H533 L551 111 M556 110 L568 164 L564 175 H584 L577 166 L563 108"/>
+    <path stroke="#ebcb81" d="M71 132 L90 127 L93 132 L74 138 Z M312 58 H321 M601 68 H605 M548 101 H554"/>
+    <path stroke="#e37275" d="M267 67 H318 M281 91 H303 M211 78 H224 M555 76 V89"/>
+    <path stroke="#83cb93" d="M96 116 L119 108 M338 93 H362 M391 96 H526 M541 129 L532 154 M565 132 L571 155"/>
+  </g>
+  <g id="fittings" display="none">
+    <image id="buddy_portrait" href="fittings/buddy_portrait.svg" x="57" y="113" width="46.67" height="53.33"/>
+    <image id="extended_magazine" href="fittings/extended_magazine.svg" x="272" y="29" width="40" height="40"/>
+    <image id="scope" href="fittings/scope.svg" x="193" y="39" width="83.33" height="26.67"/>
+    <image id="calibration_screw" href="fittings/calibration_screw.svg" x="558" y="72" width="46.67" height="23.33"/>
+    <image id="quick_release" href="fittings/quick_release.svg" x="516" y="88" width="43.33" height="26.67"/>
+  </g>
+</svg>
