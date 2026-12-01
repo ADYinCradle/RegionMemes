@@ -4,7 +4,7 @@
 
 | 模组 | 内容 | 工程目录 |
 | --- | --- | --- |
-| [RegionMeme](region-meme/) | 知了猴、桌饺、熏干架、东北臭鱼和腊肉 | `region-meme/` |
+| [RegionMeme](region-meme/) | 知了猴、桌饺、熏干架、东北臭鱼、腊肉和广东料理 | `region-meme/` |
 | [Beatjap](beatjap/README.md) | 日军士兵和刷怪蛋 | `beatjap/` |
 | [BeatjapMusic](beatjap-music/README.md) | 播音唱片和可选的抗战背景音乐 | `beatjap-music/` |
 | [BeatjapGun](beatjapgun/README.md) | 中日两方的枪身毛坯、五种配件和加工工坊 | `beatjapgun/` |
@@ -23,11 +23,23 @@
 
 ## 熏干架
 
-创造模式物品栏按地区分类。山东收录知了猴，东北收录桌饺和臭鱼，湖南收录腊肉，广东收录占位物品“老鼠”。熏干架在东北和湖南两栏都能找到。
+创造模式物品栏按地区分类。山东收录知了猴，东北收录桌饺和臭鱼，湖南收录腊肉，广东收录三吱、配料和厨具。熏干架在东北和湖南两栏都能找到。
 
 用 4 根木棍、1 根线和 2 块任意木板合成熏干架。手持鱼或肉右键挂上一份，等 10 秒，食材变色后再右键取下。每次处理一份，无需燃料。加工途中拆掉熏干架会掉回原食材，加工完成后拆掉会掉落成品。
 
 鱼会制成东北臭鱼，肉会制成湖南腊肉。生熟鱼、生熟肉和原版肉类标签里的腐肉都能使用。模组食材可以通过通用鱼肉标签或熏干架的食材标签加入。合成摆法、标签和物品命令见[中文内容清单](内容清单.md)。
+
+## 广东料理
+
+在工作台用三块红砖摆成碗形，合成调味钵。把一块木台阶和一根木棍横放，合成案板。厨房台面的摆法是上排三个木台阶，下排两端各一块木板。厨具可以独立摆放，也可以放在一排台面上。直接贴面或通过台面连通的厨具会显示在同一排标签里，悬停可查看坐标，手上拿着食材也能切换。
+
+1. 右键调味钵，放入一瓶蜂蜜，按「调汁」。三秒后可取出蘸汁和空玻璃瓶。加料格可以留空，也可以放一颗发光浆果。
+2. 取起蘸汁，点击案板图标，把蘸汁和一只老鼠放入对应槽位，按「装盘」。两秒后可取出三吱。驯服的猫送晨礼时有 25% 的概率额外带回老鼠。
+3. 首次吃完三吱，生命上限永久增加一颗心。原味和加料共用这次加成。发光浆果版每次食用还会获得 30 秒夜视。关界面后厨具会继续工作，拆除时掉回当时存放的物品。
+
+数据包使用 `regional_memes:cooking` 配方。`mix` 由调味钵处理，`dip` 由案板装盘。`ingredient` 和 `seasoning` 接受物品或标签，省略 `seasoning` 表示该格必须为空。`duration` 以游戏刻为单位。案板会把蘸汁的 `minecraft:potion_contents` 带入成品。底料标签兼容已安装的广东酱油和醋。其他厨房方块可通过方块标签 `regional_memes:kitchen_connectors` 接入厨房。[发光浆果蘸汁配方](region-meme/common/src/main/resources/data/regional_memes/recipe/guangdong/glow_berry_dipping_sauce.json) · [三吱配方](region-meme/common/src/main/resources/data/regional_memes/recipe/guangdong/san_zhi.json)
+
+要给其他食物添加首次食用加成，可在其 `minecraft:consumable` 组件的 `on_consume_effects` 中添加 `{"type":"regional_memes:dish_bonus","attribute":"minecraft:max_health","amount":2}`。相同菜品的同一属性只加成一次。
 
 ## 构建和试玩
 

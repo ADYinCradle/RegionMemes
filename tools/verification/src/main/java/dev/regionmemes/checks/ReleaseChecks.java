@@ -42,6 +42,7 @@ public final class ReleaseChecks {
         tests.register("rack_cycle", () -> ReleaseChecks::cycle);
         tests.register("ingredients_and_drops", () -> ReleaseChecks::ingredients);
         tests.register("creative_and_recipe", () -> ReleaseChecks::creativeAndRecipe);
+        tests.register("guangdong_cooking", () -> CookingChecks::cook);
         tests.register("infantry_combat", () -> ReleaseChecks::infantryCombat);
         tests.register(bus);
     }
@@ -77,13 +78,13 @@ public final class ReleaseChecks {
         level.getBlockState(absolute).useItemOn(player.getMainHandItem(), level, player, InteractionHand.MAIN_HAND, hit);
     }
 
-    private static void reload(GameTestHelper test, BlockPos relative) {
+    static void reload(GameTestHelper test, BlockPos relative) {
         var level = test.getLevel();
         var pos = test.absolutePos(relative);
         var original = level.getBlockEntity(pos);
         var saved = original.saveWithFullMetadata(level.registryAccess());
         var restored = BlockEntity.loadStatic(pos, level.getBlockState(pos), saved, level.registryAccess());
-        test.assertTrue(restored != null, "Saved rack failed to load");
+        test.assertTrue(restored != null, "Saved block entity failed to load");
         level.removeBlockEntity(pos);
         level.setBlockEntity(restored);
     }
@@ -178,7 +179,7 @@ public final class ReleaseChecks {
         checkTab(test, parameters, "shandong", List.of("cicada_nymph"));
         checkTab(test, parameters, "northeast", List.of("table_dumpling", "stinky_fish", "drying_rack"));
         checkTab(test, parameters, "hunan", List.of("cured_meat", "drying_rack"));
-        checkTab(test, parameters, "guangdong", List.of("rat"));
+        checkTab(test, parameters, "guangdong", List.of("rat", "cooking_table", "seasoning_bowl", "cutting_board", "dipping_sauce", "san_zhi"));
         var rat = BuiltInRegistries.ITEM.getOptional(Identifier.fromNamespaceAndPath(RegionalMemes.MOD_ID, "rat")).orElseThrow();
         var ratStack = new ItemStack(rat);
         test.assertTrue(rat.getClass() == Item.class && !ratStack.has(DataComponents.FOOD) && !ratStack.has(DataComponents.CONSUMABLE),

@@ -1,0 +1,8 @@
+{
+  "type": "regional_memes:cooking",
+  "technique": "mix",
+  "ingredient": "minecraft:honey_bottle",
+  "seasoning": "minecraft:sugar",
+  "duration": 8,
+  "result": { "id": "regional_memes:dipping_sauce", "count": 2 }
+}
