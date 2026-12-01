@@ -1,5 +1,10 @@
 {
-  "type": "regional_memes:barrel_brewing",
-  "ingredient": "minecraft:wheat",
-  "result": { "id": "regional_memes:vinegar" }
+  "type": "regional_memes:cooking",
+  "technique": "press",
+  "ingredient": "regional_memes:vinegar_mash",
+  "seasoning": "minecraft:glass_bottle",
+  "duration": 60,
+  "result": {
+    "id": "regional_memes:vinegar"
+  }
 }

@@ -47,26 +47,31 @@ final class RegionalKitchenChecks {
         test.setBlock(RACK, RegionalMemes.DRYING_RACK.get());
         test.setBlock(BARREL, RegionalMemes.BREWING_BARREL.get());
         test.setBlock(WOK, Kitchen.WOK.get());
+        var pressPos = RACK.south();
+        var potPos = WOK.south();
+        test.setBlock(pressPos, Kitchen.PRESS.get());
+        test.setBlock(potPos.below(), Blocks.CAMPFIRE);
+        test.setBlock(potPos, Kitchen.POT.get());
+        var press = open(test, pressPos, cook);
+        var pot = open(test, potPos, cook);
         var bowl = open(test, BOWL, cook);
         var board = open(test, BOARD, cook);
         var barrel = open(test, BARREL, cook);
-        test.assertTrue(bowl.tabs().stream().map(CookingMenu.Tab::method).distinct().count() == 5, "All five utensils must share a kitchen");
+        test.assertTrue(bowl.tabs().stream().map(CookingMenu.Tab::method).distinct().count() == 7, "All seven utensils must share a kitchen");
         var namedHoney = new ItemStack(Items.HONEY_BOTTLE);
         namedHoney.set(DataComponents.CUSTOM_NAME, Component.literal("test filling"));
-        set(board, new ItemStack(Items.WHEAT, 2), namedHoney.copy());
+        set(board, new ItemStack(Items.WHEAT, 3), namedHoney.copy());
+        test.assertTrue(!start(board, cook), "Raw wheat bypassed milling");
+        set(board, new ItemStack(ReleaseChecks.item("dumpling_wrapper"), 2), ItemStack.EMPTY);
         board.broadcastChanges();
-        test.assertTrue(board.action() == Technique.WRAP, "Board did not identify the wrapping recipe from its primary ingredient");
-        test.assertTrue(!start(board, cook), "Wrapped with too little wheat");
-        board.getSlot(0).set(new ItemStack(Items.WHEAT, 4));
-        test.assertTrue(start(board, cook), "Could not wrap a named edible filling");
-        set(bowl, new ItemStack(Items.PUMPKIN_SEEDS, 5), ItemStack.EMPTY);
-        bowl.broadcastChanges();
-        test.assertTrue(bowl.action() == Technique.GRIND && !bowl.canStart(), "Bowl did not prompt for an oil bottle");
-        bowl.getSlot(1).set(new ItemStack(Items.GLASS_BOTTLE));
-        test.assertTrue(start(bowl, cook), "Could not make oil");
-        set(barrel, RegionalMemes.SOYBEAN.toStack(3), new ItemStack(Items.WATER_BUCKET));
-        test.assertTrue(!start(barrel, cook), "Brewed with too few beans");
-        barrel.getSlot(0).set(RegionalMemes.SOYBEAN.toStack(5));
+        test.assertTrue(board.action() == Technique.WRAP, "Board did not identify a wrapper");
+        board.getSlot(1).set(namedHoney.copy());
+        test.assertTrue(start(board, cook), "Could not wrap edible filling");
+        set(press, new ItemStack(Items.PUMPKIN_SEEDS, 5), new ItemStack(Items.GLASS_BOTTLE));
+        test.assertTrue(start(press, cook), "Could not press seed oil");
+        set(barrel, RegionalMemes.SOYBEAN.toStack(4), new ItemStack(Items.WATER_BUCKET));
+        test.assertTrue(!start(barrel, cook), "Skipped soybean preparation");
+        set(barrel, new ItemStack(ReleaseChecks.item("mature_bean_brick"), 2), new ItemStack(ReleaseChecks.item("brine_bucket")));
         test.assertTrue(start(barrel, cook), "Could not ferment soybean paste");
         checkLegacy(test);
 
@@ -80,8 +85,16 @@ final class RegionalKitchenChecks {
         test.runAfterDelay(64, () -> {
             var dish = board.getSlot(2).remove(1);
             var filling = dish.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).copyOne();
-            test.assertTrue(dish.is(RegionalMemes.TABLE_DUMPLING_ITEM.get()) && ItemStack.matches(filling, namedHoney)
+            test.assertTrue(dish.is(ReleaseChecks.item("raw_dumpling")) && ItemStack.matches(filling, namedHoney)
                     && item(board, 0).getCount() == 1 && item(board, 3).isEmpty(), "Filling components/count or container duplicated");
+            set(pot, dish, new ItemStack(Items.WATER_BUCKET));
+            test.assertTrue(start(pot, cook), "Raw dumpling did not boil");
+        });
+        test.runAfterDelay(149, () -> {
+            var dish = pot.getSlot(2).remove(1);
+            test.assertTrue(dish.is(RegionalMemes.TABLE_DUMPLING_ITEM.get()) &&
+                    ItemStack.matches(dish.get(DataComponents.CONTAINER).copyOne(), namedHoney), "Boiling lost filling");
+            pot.getSlot(3).remove(1);
             test.setBlock(TABLE.below(), Blocks.STONE);
             var top = test.absolutePos(TABLE.below());
             cook.setItemInHand(InteractionHand.MAIN_HAND, dish);
@@ -94,16 +107,18 @@ final class RegionalKitchenChecks {
             test.assertTrue(test.getBlockState(TABLE).isAir() && cook.getFoodData().getFoodLevel() > 6
                     && cook.getInventory().countItem(Items.GLASS_BOTTLE) == 1, "Placed dish lost its filling or bottle");
 
-            var oil = bowl.getSlot(2).remove(1);
-            test.assertTrue(oil.is(RegionalMemes.SEED_OIL.get()) && item(bowl, 0).getCount() == 1 && item(bowl, 3).isEmpty(), "Oil yield");
+        });
+        test.runAfterDelay(86, () -> {
+            var oil = press.getSlot(2).remove(1);
+            test.assertTrue(oil.is(RegionalMemes.SEED_OIL.get()) && item(press, 0).getCount() == 1 && item(press, 3).isEmpty(), "Oil yield");
             var wok = open(test, WOK, cook);
-            var cicada = BuiltInRegistries.ITEM.getValue(Identifier.parse("regional_memes:cicada_nymph"));
+            var cicada = BuiltInRegistries.ITEM.getValue(Identifier.parse("regional_memes:washed_cicada"));
             set(wok, new ItemStack(cicada), oil);
             test.assertTrue(!start(wok, cook), "Cold wok started");
             test.setBlock(WOK.below(), Blocks.CAMPFIRE);
             test.assertTrue(start(wok, cook), "Hot wok failed to start");
         });
-        test.runAfterDelay(84, () -> test.setBlock(WOK.below(), Blocks.CAMPFIRE.defaultBlockState().setValue(BlockStateProperties.LIT, false)));
+        test.runAfterDelay(106, () -> test.setBlock(WOK.below(), Blocks.CAMPFIRE.defaultBlockState().setValue(BlockStateProperties.LIT, false)));
         test.runAfterDelay(180, () -> {
             ReleaseChecks.reload(test, WOK);
             var wok = open(test, WOK, cook);
@@ -124,13 +139,18 @@ final class RegionalKitchenChecks {
             test.assertTrue(paste.is(RegionalMemes.SOYBEAN_PASTE.get()) && paste.getCount() == 2
                     && item(restored, 3).is(Items.BUCKET) && item(restored, 0).getCount() == 1, "Fermentation yield or bucket");
             var rack = open(test, RACK, cook);
-            set(rack, new ItemStack(Items.PORKCHOP), paste.split(1));
+            test.setBlock(RACK.below(), Blocks.CAMPFIRE);
+            set(rack, new ItemStack(ReleaseChecks.item("salted_pork")), paste.split(1));
             test.assertTrue(start(rack, cook), "Could not season the Hunan dish with Northeast soybean paste");
             set(bowl, paste, ItemStack.EMPTY);
             test.assertTrue(start(bowl, cook), "Soybean paste cannot be used for dipping sauce");
         });
-        test.runAfterDelay(812, () -> {
-            var meat = item(open(test, RACK, cook), 2);
+        test.runAfterDelay(850, () -> {
+            set(pot, open(test, RACK, cook).getSlot(2).remove(1), new ItemStack(Items.WATER_BUCKET));
+            test.assertTrue(start(pot, cook), "Smoked meat did not cook");
+        });
+        test.runAfterDelay(958, () -> {
+            var meat = item(pot, 2);
             test.assertTrue(meat.is(RegionalMemes.CURED_MEAT.get()) && item(bowl, 2).is(RegionalMemes.DIPPING_SAUCE.get()), "Cross-region recipes");
             meat.copy().finishUsingItem(level, cook);
             test.assertTrue(cook.hasEffect(MobEffects.HASTE) && cook.getEffect(MobEffects.HASTE).getDuration() == 600, "Seasoning has no eating effect");

@@ -29,7 +29,7 @@ public final class Kitchen {
 
     // Keep the original block and item ID in existing kitchens.
     public static final DeferredBlock<Block> COUNTER = BLOCKS.registerBlock("cooking_table",
-            Block::new, properties -> properties.strength(2.5F).sound(SoundType.WOOD));
+            ServingCounterBlock::new, properties -> properties.strength(2.5F).sound(SoundType.WOOD));
     public static final DeferredBlock<KitchenUtensilBlock> BOWL = BLOCKS.registerBlock("seasoning_bowl",
             properties -> new KitchenUtensilBlock(properties, CookingRecipe.Technique.MIX, KitchenUtensilBlock.BOWL),
             properties -> properties.strength(0.8F).sound(SoundType.DECORATED_POT).noOcclusion());
@@ -39,8 +39,17 @@ public final class Kitchen {
     public static final DeferredBlock<KitchenUtensilBlock> WOK = BLOCKS.registerBlock("wok",
             properties -> new KitchenUtensilBlock(properties, CookingRecipe.Technique.FRY, KitchenUtensilBlock.WOK),
             properties -> properties.strength(2.0F).sound(SoundType.METAL).noOcclusion());
+    public static final DeferredBlock<KitchenUtensilBlock> BASKET = BLOCKS.registerBlock("draining_basket",
+            properties -> new KitchenUtensilBlock(properties, CookingRecipe.Technique.WASH, Block.box(1, 0, 1, 15, 7, 15)),
+            properties -> properties.strength(1).sound(SoundType.BAMBOO_WOOD).noOcclusion());
+    public static final DeferredBlock<KitchenUtensilBlock> POT = BLOCKS.registerBlock("stockpot",
+            properties -> new KitchenUtensilBlock(properties, CookingRecipe.Technique.BOIL, Block.box(1, 0, 1, 15, 11, 15)),
+            properties -> properties.strength(2).sound(SoundType.METAL).noOcclusion());
+    public static final DeferredBlock<KitchenUtensilBlock> PRESS = BLOCKS.registerBlock("hand_press",
+            properties -> new KitchenUtensilBlock(properties, CookingRecipe.Technique.PRESS, Block.box(1, 0, 2, 15, 14, 14)),
+            properties -> properties.strength(2).sound(SoundType.WOOD).noOcclusion());
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<KitchenUtensilEntity>> UTENSIL =
-            BLOCK_ENTITIES.register("kitchen_utensil", () -> new BlockEntityType<>(KitchenUtensilEntity::new, BOWL.get(), BOARD.get(), WOK.get()));
+            BLOCK_ENTITIES.register("kitchen_utensil", () -> new BlockEntityType<>(KitchenUtensilEntity::new, BOWL.get(), BOARD.get(), WOK.get(), BASKET.get(), POT.get(), PRESS.get()));
     public static final DeferredHolder<MenuType<?>, MenuType<CookingMenu>> MENU = MENUS.register("cooking_table",
             () -> IMenuTypeExtension.create(CookingMenu::new));
     public static final DeferredHolder<RecipeType<?>, RecipeType<CookingRecipe>> COOKING =
@@ -53,6 +62,10 @@ public final class Kitchen {
         ITEMS.registerSimpleBlockItem(BOWL);
         ITEMS.registerSimpleBlockItem(BOARD);
         ITEMS.registerSimpleBlockItem(WOK);
+        ITEMS.registerSimpleBlockItem(BASKET);
+        ITEMS.registerSimpleBlockItem(POT);
+        ITEMS.registerSimpleBlockItem(PRESS);
+        FoodSources.register(bus);
         BLOCKS.register(bus);
         BLOCK_ENTITIES.register(bus);
         ITEMS.register(bus);

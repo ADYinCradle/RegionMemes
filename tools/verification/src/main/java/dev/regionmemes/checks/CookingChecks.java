@@ -105,7 +105,7 @@ final class CookingChecks {
             test.assertTrue(sauce.getItem().is(RegionalMemes.DIPPING_SAUCE.get()) && sauce.getItem().has(DataComponents.POTION_CONTENTS)
                     && restored.getSlot(CookingMenu.RETURN_SLOT).getItem().is(Items.GLASS_BOTTLE), "Lost seasoning or honey bottle");
             test.assertTrue(!start(restored, cook), "Plain and flavored sauces stacked together");
-            board.getSlot(0).set(new ItemStack(RAT, 2));
+            board.getSlot(0).set(new ItemStack(ReleaseChecks.item("washed_rat"), 2));
             board.getSlot(1).set(new ItemStack(Items.HONEY_BOTTLE));
             test.assertTrue(!start(board, cook), "Skipped sauce preparation");
             board.getSlot(1).set(sauce.remove(1));

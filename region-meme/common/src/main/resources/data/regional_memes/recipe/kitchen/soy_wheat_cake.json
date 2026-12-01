@@ -1,0 +1,11 @@
+{
+  "type": "regional_memes:cooking",
+  "technique": "shape",
+  "ingredient": "regional_memes:cooked_soybeans",
+  "ingredient_count": 2,
+  "seasoning": "regional_memes:wheat_flour",
+  "duration": 60,
+  "result": {
+    "id": "regional_memes:soy_wheat_cake"
+  }
+}

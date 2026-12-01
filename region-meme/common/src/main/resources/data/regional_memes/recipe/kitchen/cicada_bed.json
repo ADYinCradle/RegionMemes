@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "S S",
+    "LDO"
+  ],
+  "key": {
+    "S": "minecraft:stick",
+    "L": "minecraft:oak_sapling",
+    "D": "minecraft:dirt",
+    "O": "minecraft:oak_log"
+  },
+  "result": {
+    "id": "regional_memes:cicada_bed"
+  }
+}

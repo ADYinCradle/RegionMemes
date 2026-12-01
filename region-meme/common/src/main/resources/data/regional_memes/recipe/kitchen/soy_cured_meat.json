@@ -1,11 +1,11 @@
 {
   "type": "regional_memes:cooking",
-  "technique": "dry",
-  "ingredient": "#regional_memes:drying_meat",
+  "technique": "smoke",
+  "ingredient": "regional_memes:salted_pork",
   "seasoning": "regional_memes:soybean_paste",
-  "duration": 200,
+  "duration": 240,
   "result": {
-    "id": "regional_memes:cured_meat",
+    "id": "regional_memes:smoked_pork",
     "components": {
       "minecraft:potion_contents": {
         "custom_effects": [

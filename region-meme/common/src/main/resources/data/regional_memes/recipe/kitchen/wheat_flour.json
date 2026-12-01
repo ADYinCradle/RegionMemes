@@ -1,0 +1,9 @@
+{
+  "type": "regional_memes:cooking",
+  "technique": "grind",
+  "ingredient": "minecraft:wheat",
+  "duration": 40,
+  "result": {
+    "id": "regional_memes:wheat_flour"
+  }
+}

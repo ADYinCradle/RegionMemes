@@ -118,7 +118,7 @@ public final class CookingMenu extends AbstractContainerMenu {
             @Override
             public boolean isActive() {
                 return slot != RETURN_SLOT || hasItem() || switch (currentTab().method()) {
-                    case MIX, FRY, FERMENT -> true;
+                    case MIX, FRY, FERMENT, BOIL, PRESS -> true;
                     default -> false;
                 };
             }
@@ -129,7 +129,8 @@ public final class CookingMenu extends AbstractContainerMenu {
     public Tab currentTab() { return tabs.get(selected); }
     public static int tabButton(int index) { return index + 1; }
     public CookingRecipe.Technique action() { return CookingRecipe.Technique.values()[action.get()]; }
-    public boolean needsHeat() { return cold.get() != 0; }
+    public boolean needsHeat() { return cold.get() == 1; }
+    public int missingCondition() { return cold.get(); }
     public boolean canStart() { return available.get() != 0; }
     public boolean working() { return station == null ? duration.get() > 0 : station.busy(); }
     public int progress(int width) {
@@ -140,12 +141,12 @@ public final class CookingMenu extends AbstractContainerMenu {
     public void broadcastChanges() {
         if (station != null && level instanceof ServerLevel server) {
             var recipe = station.preview(server);
-            boolean needsHeat = station.needsHeat();
-            cold.set(needsHeat ? 1 : 0);
-            available.set(recipe != null && !needsHeat ? 1 : 0);
             var method = station.activeMethod();
             if (recipe != null) method = recipe.value().technique();
             else if (!station.busy()) method = CookingRecipe.suggestTechnique(station.method(), getSlot(0).getItem(), level);
+            int missing = station.missingCondition(method);
+            cold.set(missing);
+            available.set(recipe != null && missing == 0 ? 1 : 0);
             action.set(method.ordinal());
             remaining.set(station.remaining());
             duration.set(station.duration());

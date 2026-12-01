@@ -2,6 +2,8 @@ package dev.regionalmemes.cooking;
 
 import dev.regionalmemes.cooking.CookingRecipe.Technique;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -11,7 +13,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.ContainerHelper;
-import net.minecraft.world.Containers;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -21,6 +22,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CampfireBlock;
+import net.minecraft.world.level.block.LayeredCauldronBlock;
+import org.jspecify.annotations.Nullable;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -28,7 +33,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
-public class KitchenUtensilEntity extends BlockEntity implements MenuProvider {
+public class KitchenUtensilEntity extends BlockEntity implements MenuProvider, SidedFoodContainer {
     final SimpleContainer items = new SimpleContainer(CookingMenu.UTENSIL_SLOTS) {
         @Override
         public void setChanged() { KitchenUtensilEntity.this.changed(); }
@@ -37,6 +42,7 @@ public class KitchenUtensilEntity extends BlockEntity implements MenuProvider {
             RecipeManager.createCheck(Kitchen.COOKING.get());
     private static final TagKey<Block> HEAT = TagKey.create(Registries.BLOCK, Kitchen.id("kitchen_heat_sources"));
     private int primaryCount = 1;
+    private boolean packInSeasoning, powered;
     private Technique active;
     private int hotTicks;
     private long readyAt;
@@ -51,13 +57,37 @@ public class KitchenUtensilEntity extends BlockEntity implements MenuProvider {
         super(type, pos, state);
     }
 
+    @Override public SimpleContainer storage() { return items; }
+
+    @Override
+    public boolean canPlaceItem(int slot, ItemStack stack) {
+        if (busy() || level == null || slot < 0 || slot > 1) return false;
+        var station = method();
+        return level.recipeAccess().propertySet(slot == 0 ? station.ingredients : station.seasonings).test(stack)
+                || (slot == 1 && station == Technique.PLATE && stack.has(DataComponents.FOOD));
+    }
+
+    void powerChanged(ServerLevel server) {
+        boolean signal = server.hasNeighborSignal(worldPosition);
+        if (signal == powered) return;
+        powered = signal;
+        setChanged();
+        if (signal) start(server, null);
+    }
+
+    public boolean outputReady() {
+        return !items.getItem(CookingMenu.RESULT_SLOT).isEmpty() || !items.getItem(CookingMenu.RETURN_SLOT).isEmpty();
+    }
+
     protected ItemStack stored(int index) { return items.getItem(index); }
     protected ItemStack batchResult() { return pending; }
     protected void updateAppearance(ServerLevel server) { }
 
     private void changed() {
         setChanged();
-        if (level instanceof ServerLevel server && !isRemoved() && server.getBlockEntity(worldPosition) == this) updateAppearance(server);
+        if (level instanceof ServerLevel server && !isRemoved() && server.getBlockEntity(worldPosition) == this) {
+            updateAppearance(server);
+        }
     }
 
     private boolean heated() {
@@ -65,7 +95,21 @@ public class KitchenUtensilEntity extends BlockEntity implements MenuProvider {
         return below.is(HEAT) && below.getValueOrElse(BlockStateProperties.LIT, true);
     }
 
-    boolean needsHeat() { return method() == Technique.FRY && !heated(); }
+    @Nullable
+    private BlockPos waterBath() {
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            var next = worldPosition.relative(side);
+            if (level.hasChunkAt(next) && level.getBlockState(next).is(Blocks.WATER_CAULDRON)) return next;
+        }
+        return null;
+    }
+
+    int missingCondition(Technique technique) {
+        if (technique == Technique.ACETIFY) return level.getBlockState(worldPosition.above()).isAir() ? 0 : 4;
+        if (technique == Technique.SMOKE) return CampfireBlock.isSmokeyPos(level, worldPosition) ? 0 : 2;
+        if (technique.timedByEnvironment()) return heated() ? 0 : 1;
+        return technique.usesBath() && !busy() && waterBath() == null ? 3 : 0;
+    }
     Technique activeMethod() { return active == null ? method() : active; }
 
     @Override
@@ -75,7 +119,7 @@ public class KitchenUtensilEntity extends BlockEntity implements MenuProvider {
     }
 
     private void schedule(ServerLevel server) {
-        int delay = method() == Technique.FRY ? 1 : Math.max(1, remaining());
+        int delay = activeMethod().timedByEnvironment() ? 1 : Math.max(1, remaining());
         server.scheduleTick(worldPosition, getBlockState().getBlock(), delay);
     }
 
@@ -85,7 +129,7 @@ public class KitchenUtensilEntity extends BlockEntity implements MenuProvider {
 
     boolean busy() { return !pending.isEmpty(); }
     int duration() { return duration; }
-    int remaining() { return method() == Technique.FRY ? hotTicks : busy() ? (int) Math.clamp(readyAt - level.getGameTime(), 0L, duration) : 0; }
+    int remaining() { return activeMethod().timedByEnvironment() ? hotTicks : busy() ? (int) Math.clamp(readyAt - level.getGameTime(), 0L, duration) : 0; }
 
     private CookingRecipe.Input input() {
         return new CookingRecipe.Input(method(), items.getItem(0), items.getItem(1));
@@ -101,10 +145,10 @@ public class KitchenUtensilEntity extends BlockEntity implements MenuProvider {
     }
 
     // Keep container remainders at the utensil even if the cook leaves before it finishes.
-    private ItemStack returnedContainers(int count, Technique technique) {
+    private ItemStack returnedContainers(int count, boolean keepSecondary) {
         var returns = items.getItem(CookingMenu.RETURN_SLOT);
         for (int slot = 0; slot < CookingMenu.RESULT_SLOT; slot++) {
-            if (slot == 1 && technique == Technique.WRAP) continue; // The filling and its container are inside the dish.
+            if (slot == 1 && keepSecondary) continue; // The filling and its container are inside the dish.
             var template = items.getItem(slot).getCraftingRemainder();
             if (template != null) {
                 var addition = template.create();
@@ -122,7 +166,7 @@ public class KitchenUtensilEntity extends BlockEntity implements MenuProvider {
         if (recipe == null) return null;
         var result = recipe.value().assemble(input);
         return result.getItem().isEnabled(server.enabledFeatures()) && fits(items.getItem(CookingMenu.RESULT_SLOT), result)
-                && returnedContainers(recipe.value().count(), recipe.value().technique()) != null ? recipe : null;
+                && returnedContainers(recipe.value().primaryUsed(input), recipe.value().packInSeasoning() || recipe.value().technique() == Technique.WRAP) != null ? recipe : null;
     }
 
     RecipeHolder<CookingRecipe> preview(ServerLevel server) { return matching(server, input()); }
@@ -141,28 +185,33 @@ public class KitchenUtensilEntity extends BlockEntity implements MenuProvider {
         return true;
     }
 
-    boolean start(ServerLevel server, Player player) {
+    boolean start(ServerLevel server, @Nullable Player player) {
         var input = input();
         var recipe = matching(server, input);
-        if (recipe == null || needsHeat()) return false;
-        primaryCount = recipe.value().count();
+        if (recipe == null || missingCondition(recipe.value().technique()) != 0) return false;
+        primaryCount = recipe.value().primaryUsed(input);
+        packInSeasoning = recipe.value().packInSeasoning() || recipe.value().technique() == Technique.WRAP;
         active = recipe.value().technique();
         pending = recipe.value().assemble(input);
         duration = recipe.value().duration();
         readyAt = server.getGameTime() + duration;
-        hotTicks = method() == Technique.FRY ? duration : 0;
+        hotTicks = active.timedByEnvironment() ? duration : 0;
+        if (active.usesBath()) {
+            var bath = waterBath();
+            LayeredCauldronBlock.lowerFillLevel(server.getBlockState(bath), server, bath);
+        }
         changed();
         schedule(server);
-        player.triggerRecipeCrafted(recipe, java.util.List.of(input.ingredient(), input.seasoning()));
+        if (player != null) player.triggerRecipeCrafted(recipe, java.util.List.of(input.ingredient(), input.seasoning()));
         return true;
     }
 
     void finishWhenReady(ServerLevel server) {
         if (!busy()) return;
-        if (method() == Technique.FRY && hotTicks > 0) {
-            if (heated()) {
+        if (activeMethod().timedByEnvironment() && hotTicks > 0) {
+            if (missingCondition(activeMethod()) == 0) {
                 hotTicks--;
-                setChanged();
+                server.blockEntityChanged(worldPosition);
             }
             if (hotTicks > 0) {
                 schedule(server);
@@ -174,7 +223,7 @@ public class KitchenUtensilEntity extends BlockEntity implements MenuProvider {
             server.scheduleTick(worldPosition, getBlockState().getBlock(), remaining);
             return;
         }
-        var returns = returnedContainers(primaryCount, activeMethod());
+        var returns = returnedContainers(primaryCount, packInSeasoning || activeMethod() == Technique.WRAP);
         var output = items.getItem(CookingMenu.RESULT_SLOT);
         if (returns == null || !fits(output, pending)) {
             server.scheduleTick(worldPosition, getBlockState().getBlock(), 20);
@@ -184,8 +233,11 @@ public class KitchenUtensilEntity extends BlockEntity implements MenuProvider {
             case MIX -> SoundEvents.BOTTLE_EMPTY;
             case GRIND -> SoundEvents.GRINDSTONE_USE;
             case FRY -> SoundEvents.FURNACE_FIRE_CRACKLE;
-            case FERMENT -> SoundEvents.BARREL_CLOSE;
-            case PLATE, WRAP, DRY -> SoundEvents.WOOD_PLACE;
+            case FERMENT, ACETIFY -> SoundEvents.BARREL_CLOSE;
+            case PLATE -> pending.is(dev.regionalmemes.RegionalMemes.SAN_ZHI.get()) ? SoundEvents.BAT_AMBIENT : SoundEvents.WOOD_PLACE;
+            case WASH, SOAK, BOIL, BRAISE -> SoundEvents.BUCKET_EMPTY;
+            case SMOKE -> SoundEvents.FURNACE_FIRE_CRACKLE;
+            case PRESS, KNEAD, ROLL, SHAPE, WRAP, DRY, CURE -> SoundEvents.WOOD_PLACE;
         };
         items.removeItem(0, primaryCount);
         items.removeItem(1, 1);
@@ -217,11 +269,13 @@ public class KitchenUtensilEntity extends BlockEntity implements MenuProvider {
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
         ContainerHelper.saveAllItems(output, items.getItems());
+        output.putBoolean("Powered", powered);
         if (busy()) {
             output.store("Pending", ItemStack.CODEC, pending);
             output.putLong("ReadyAt", readyAt);
             output.putInt("Duration", duration);
             output.putInt("PrimaryCount", primaryCount);
+            output.putBoolean("PackInSeasoning", packInSeasoning);
             output.putInt("HotTicks", hotTicks);
             output.putString("Method", activeMethod().getSerializedName());
         }
@@ -237,6 +291,8 @@ public class KitchenUtensilEntity extends BlockEntity implements MenuProvider {
         duration = input.getIntOr("Duration", 0);
         primaryCount = input.getIntOr("PrimaryCount", 1);
         hotTicks = input.getIntOr("HotTicks", 0);
+        powered = input.getBooleanOr("Powered", false);
+        packInSeasoning = input.getBooleanOr("PackInSeasoning", false);
         active = method();
         String saved = input.getStringOr("Method", "");
         for (var t : Technique.values()) if (t.getSerializedName().equals(saved)) active = t;
@@ -255,9 +311,4 @@ public class KitchenUtensilEntity extends BlockEntity implements MenuProvider {
         }
     }
 
-    @Override
-    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
-        super.preRemoveSideEffects(pos, state);
-        if (level instanceof ServerLevel server) Containers.dropContents(server, pos, items);
-    }
 }

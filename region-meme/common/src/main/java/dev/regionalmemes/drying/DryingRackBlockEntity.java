@@ -5,6 +5,7 @@ import dev.regionalmemes.cooking.CookingMenu;
 import dev.regionalmemes.cooking.KitchenUtensilEntity;
 import dev.regionalmemes.drying.DryingRackBlock.Load;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
@@ -19,10 +20,14 @@ public final class DryingRackBlockEntity extends KitchenUtensilEntity {
     protected void updateAppearance(ServerLevel server) {
         var output = stored(CookingMenu.RESULT_SLOT);
         Load load = Load.EMPTY;
-        if (!batchResult().isEmpty()) {
-            load = batchResult().is(RegionalMemes.STINKY_FISH.get()) ? Load.FISH : Load.MEAT;
-        } else if (!output.isEmpty()) {
-            load = output.is(RegionalMemes.STINKY_FISH.get()) ? Load.STINKY_FISH : Load.CURED_MEAT;
+        var stack = batchResult().isEmpty() ? output : batchResult();
+        if (!stack.isEmpty()) {
+            String id = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
+            load = switch (id) {
+                case "dried_cod", "stinky_fish" -> batchResult().isEmpty() ? Load.STINKY_FISH : Load.FISH;
+                case "mature_bean_brick", "soy_koji" -> Load.CAKE;
+                default -> batchResult().isEmpty() ? Load.CURED_MEAT : Load.MEAT;
+            };
         }
         var state = getBlockState();
         if (state.getValue(DryingRackBlock.LOAD) != load) server.setBlockAndUpdate(worldPosition, state.setValue(DryingRackBlock.LOAD, load));

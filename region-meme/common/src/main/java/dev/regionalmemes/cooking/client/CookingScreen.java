@@ -10,6 +10,7 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
@@ -57,6 +58,11 @@ public final class CookingScreen extends AbstractContainerScreen<CookingMenu> {
             var widget = addRenderableWidget(new UtensilTab(builder, new ItemStack(tab.block()), tab.equals(menu.currentTab())));
             widget.active = !tab.equals(menu.currentTab());
         }
+        var id = BuiltInRegistries.BLOCK.getKey(menu.currentTab().block());
+        var guide = Component.translatable("guide.regional_memes." + id.getPath());
+        addRenderableWidget(Button.builder(Component.literal("?"), button -> {
+            if (minecraft.player != null) minecraft.player.sendSystemMessage(guide);
+        }).bounds(leftPos + 154, topPos + 3, 15, 13).tooltip(Tooltip.create(guide)).build());
         action = addRenderableWidget(Button.builder(actionLabel(), button -> send(CookingMenu.START))
                 .bounds(actionX(), topPos + 62, 68, 18).build());
         action.active = menu.canStart();
@@ -71,7 +77,10 @@ public final class CookingScreen extends AbstractContainerScreen<CookingMenu> {
     }
 
     private Component actionLabel() {
-        if (menu.needsHeat()) return label("needs_heat");
+        if (menu.missingCondition() == 1) return label("needs_heat");
+        if (menu.missingCondition() == 2) return label("needs_smoke");
+        if (menu.missingCondition() == 4) return label("needs_air");
+        if (menu.missingCondition() == 3) return label("needs_water");
         String key = menu.action() == Technique.PLATE ? "plate" : menu.action().getSerializedName();
         return label(menu.working() ? key + "_working" : key);
     }

@@ -20,7 +20,7 @@ public final class DryingRackBlock extends KitchenUtensilBlock {
             box(2, 2, 7, 4, 13, 9), box(12, 2, 7, 14, 13, 9), box(1, 13, 6, 15, 15, 10));
 
     public enum Load implements StringRepresentable {
-        EMPTY("empty"), FISH("fish"), MEAT("meat"), STINKY_FISH("stinky_fish"), CURED_MEAT("cured_meat");
+        EMPTY("empty"), FISH("fish"), MEAT("meat"), STINKY_FISH("stinky_fish"), CURED_MEAT("cured_meat"), CAKE("cake");
         private final String name;
         Load(String name) { this.name = name; }
         @Override

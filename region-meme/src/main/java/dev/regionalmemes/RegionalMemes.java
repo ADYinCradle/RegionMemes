@@ -6,6 +6,7 @@ import dev.regionalmemes.cooking.BrewingBarrelBlock;
 import dev.regionalmemes.cooking.BrewingBarrelBlockEntity;
 import dev.regionalmemes.cooking.DishBonus;
 import dev.regionalmemes.cooking.Kitchen;
+import dev.regionalmemes.cooking.FoodSources;
 import dev.regionalmemes.drying.DryingRackBlock;
 import dev.regionalmemes.drying.DryingRackBlockEntity;
 import dev.regionalmemes.dumpling.TableDumplingBlock;
@@ -13,6 +14,9 @@ import dev.regionalmemes.dumpling.TableDumplingBlockEntity;
 import dev.regionalmemes.dumpling.TableDumplingRecipe;
 import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.item.consume_effects.PlaySoundConsumeEffect;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -87,7 +91,8 @@ public final class RegionalMemes {
     public static final DeferredItem<Item> DIPPING_SAUCE = ITEMS.registerSimpleItem("dipping_sauce");
     public static final DeferredItem<Item> SAN_ZHI = ITEMS.registerSimpleItem("san_zhi", properties -> properties
             .food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.6F).alwaysEdible().build(),
-                    Consumables.defaultFood().onConsume(new DishBonus(Attributes.MAX_HEALTH, 2)).build())
+                    Consumables.defaultFood().onConsume(new DishBonus(Attributes.MAX_HEALTH, 2))
+                            .onConsume(new PlaySoundConsumeEffect(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.BAT_AMBIENT))).build())
             .component(DataComponents.LORE, new ItemLore(List.of(Component.translatable("tooltip.regional_memes.san_zhi")))));
     public static final DeferredItem<Item> FRIED_CICADA = ITEMS.registerSimpleItem("fried_cicada",
             properties -> properties.food(new FoodProperties.Builder().nutrition(5).saturationModifier(0.6F).build()));
@@ -97,9 +102,10 @@ public final class RegionalMemes {
             properties -> properties.stacksTo(16).craftRemainder(Items.GLASS_BOTTLE));
     private static final DeferredItem<Item> RAT = ITEMS.registerSimpleItem("rat", properties -> properties
             .component(DataComponents.LORE, new ItemLore(List.of(Component.translatable("tooltip.regional_memes.rat")))));
-    public static final DeferredItem<Item> SOYBEAN = ITEMS.registerSimpleItem("soybean");
-    public static final DeferredItem<Item> SOY_SAUCE = ITEMS.registerSimpleItem("soy_sauce");
-    public static final DeferredItem<Item> VINEGAR = ITEMS.registerSimpleItem("vinegar");
+    public static final DeferredItem<Item> SOYBEAN = ITEMS.registerItem("soybean",
+            properties -> new BlockItem(FoodSources.SOY_CROP.get(), properties.useItemDescriptionPrefix()));
+    public static final DeferredItem<Item> SOY_SAUCE = ITEMS.registerSimpleItem("soy_sauce", p -> p.craftRemainder(Items.GLASS_BOTTLE));
+    public static final DeferredItem<Item> VINEGAR = ITEMS.registerSimpleItem("vinegar", p -> p.craftRemainder(Items.GLASS_BOTTLE));
     public static final DeferredBlock<BrewingBarrelBlock> BREWING_BARREL = BLOCKS.registerBlock("brewing_barrel",
             BrewingBarrelBlock::new, properties -> properties.strength(2.5F).sound(SoundType.WOOD));
     public static final DeferredItem<BlockItem> BREWING_BARREL_ITEM = ITEMS.registerSimpleBlockItem(BREWING_BARREL);
@@ -172,7 +178,7 @@ public final class RegionalMemes {
 
     private static void showDumplingFilling(ItemTooltipEvent event) {
         ItemStack stack = event.getItemStack();
-        if (stack.is(TABLE_DUMPLING_ITEM.get())) {
+        if (stack.is(TABLE_DUMPLING_ITEM.get()) || stack.is(BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath(MOD_ID, "raw_dumpling")))) {
             ItemStack filling = stack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).copyOne();
             if (!filling.isEmpty()) {
                 event.getToolTip().add(Component.translatable("tooltip.regional_memes.table_dumpling.filling", filling.getHoverName()));
@@ -188,12 +194,19 @@ public final class RegionalMemes {
         }
 
         ServerLevel level = event.getLevel();
-        if (!level.getGameRules().get(GameRules.BLOCK_DROPS) || level.restoringBlockSnapshots
-                || level.getRandom().nextInt(CICADA_DROP_ROLL) != 0) {
+        if (!level.getGameRules().get(GameRules.BLOCK_DROPS) || level.restoringBlockSnapshots) {
             return;
         }
 
         BlockPos pos = event.getPos();
+        if (player.getMainHandItem().is(Items.SHEARS) && !event.getState().getValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT)
+                && level.getRandom().nextInt(8) == 0) {
+            var twig = BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath(MOD_ID, "cicada_egg_twig"));
+            var eggs = new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, new ItemStack(twig));
+            eggs.setDefaultPickUpDelay();
+            event.getDrops().add(eggs);
+        }
+        if (level.getRandom().nextInt(CICADA_DROP_ROLL) != 0) return;
         ItemEntity drop = new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, CICADA_NYMPH.toStack());
         drop.setDefaultPickUpDelay();
         event.getDrops().add(drop);

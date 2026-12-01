@@ -1,10 +1,10 @@
 {
   "type": "regional_memes:cooking",
-  "technique": "grind",
+  "technique": "press",
   "ingredient": "minecraft:pumpkin_seeds",
   "ingredient_count": 4,
   "seasoning": "minecraft:glass_bottle",
-  "duration": 60,
+  "duration": 80,
   "result": {
     "id": "regional_memes:seed_oil"
   }

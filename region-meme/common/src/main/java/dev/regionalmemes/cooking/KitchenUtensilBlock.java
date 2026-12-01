@@ -1,6 +1,10 @@
 package dev.regionalmemes.cooking;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.redstone.Orientation;
+import org.jspecify.annotations.Nullable;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Prediction;
 import net.minecraft.util.RandomSource;
@@ -65,6 +69,18 @@ public class KitchenUtensilBlock extends BaseEntityBlock {
     @Override
     protected MenuProvider getMenuProvider(BlockState state, Level level, BlockPos pos) {
         return level.getBlockEntity(pos) instanceof KitchenUtensilEntity station ? station : null;
+    }
+
+    @Override
+    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighbor, @Nullable Orientation orientation, boolean piston) {
+        if (level instanceof ServerLevel server && server.getBlockEntity(pos) instanceof KitchenUtensilEntity station) station.powerChanged(server);
+    }
+
+    @Override protected boolean hasAnalogOutputSignal(BlockState state) { return true; }
+
+    @Override
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction side) {
+        return level.getBlockEntity(pos) instanceof KitchenUtensilEntity station && station.outputReady() ? 15 : 0;
     }
 
     @Override

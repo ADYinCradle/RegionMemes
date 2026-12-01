@@ -1,8 +1,9 @@
 {
   "type": "regional_memes:cooking",
-  "technique": "dry",
-  "ingredient": "#regional_memes:drying_fish",
-  "duration": 200,
+  "technique": "braise",
+  "ingredient": "regional_memes:soaked_cod",
+  "seasoning": "regional_memes:soybean_paste",
+  "duration": 120,
   "result": {
     "id": "regional_memes:stinky_fish"
   }

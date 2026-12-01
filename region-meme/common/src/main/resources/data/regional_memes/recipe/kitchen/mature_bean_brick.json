@@ -1,0 +1,9 @@
+{
+  "type": "regional_memes:cooking",
+  "technique": "dry",
+  "ingredient": "regional_memes:bean_brick",
+  "duration": 400,
+  "result": {
+    "id": "regional_memes:mature_bean_brick"
+  }
+}
