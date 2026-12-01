@@ -190,5 +190,12 @@
   "block.beatjap.farm_roof_gray_tile_stairs": "Gray Pan Tile Stairs",
   "block.beatjap.farm_roof_gray_tile_slab": "Gray Pan Tile Slab",
   "block.beatjap.farm_roof_gray_tile_ridge": "Gray Tile Ridge",
-  "block.beatjap.farm_roof_gray_tile_eave": "Gray Tile Drip Eave"
+  "block.beatjap.farm_roof_gray_tile_eave": "Gray Tile Drip Eave",
+  "block.beatjap.farm_paper_window_straight": "Straight-Lattice Paper Window",
+  "block.beatjap.farm_paper_window_grid": "Square-Lattice Paper Window",
+  "block.beatjap.farm_paper_window_torn": "Torn Paper Window",
+  "block.beatjap.farm_paper_window_papercut": "Red Papercut Window",
+  "block.beatjap.farm_hall_plank_door": "Main Hall Plank Door",
+  "block.beatjap.farm_wicket_door": "Roughwood Wicket",
+  "block.beatjap.farm_courtyard_gate": "Courtyard Gate"
 }

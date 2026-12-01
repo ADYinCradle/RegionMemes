@@ -190,5 +190,12 @@
   "block.beatjap.farm_roof_gray_tile_stairs": "小青瓦楼梯",
   "block.beatjap.farm_roof_gray_tile_slab": "小青瓦台阶",
   "block.beatjap.farm_roof_gray_tile_ridge": "小青瓦正脊",
-  "block.beatjap.farm_roof_gray_tile_eave": "小青瓦檐口花边滴水"
+  "block.beatjap.farm_roof_gray_tile_eave": "小青瓦檐口花边滴水",
+  "block.beatjap.farm_paper_window_straight": "木格纸窗（直棂）",
+  "block.beatjap.farm_paper_window_grid": "木格纸窗（方格）",
+  "block.beatjap.farm_paper_window_torn": "木格纸窗（破洞）",
+  "block.beatjap.farm_paper_window_papercut": "木格纸窗（贴红窗花）",
+  "block.beatjap.farm_hall_plank_door": "堂屋双开板门",
+  "block.beatjap.farm_wicket_door": "柴扉",
+  "block.beatjap.farm_courtyard_gate": "院落大门"
 }
