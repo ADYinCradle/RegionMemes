@@ -1,0 +1,13 @@
+{
+  "asset_id": "beatjap:kamikaze_one_way_poster",
+  "author": {
+    "color": "gray",
+    "translate": "painting.beatjap.kamikaze_one_way_poster.author"
+  },
+  "height": 4,
+  "title": {
+    "color": "yellow",
+    "translate": "painting.beatjap.kamikaze_one_way_poster.title"
+  },
+  "width": 4
+}

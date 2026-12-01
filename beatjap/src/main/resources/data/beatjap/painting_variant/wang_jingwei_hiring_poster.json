@@ -1,0 +1,13 @@
+{
+  "asset_id": "beatjap:wang_jingwei_hiring_poster",
+  "author": {
+    "color": "gray",
+    "translate": "painting.beatjap.wang_jingwei_hiring_poster.author"
+  },
+  "height": 4,
+  "title": {
+    "color": "yellow",
+    "translate": "painting.beatjap.wang_jingwei_hiring_poster.title"
+  },
+  "width": 4
+}
