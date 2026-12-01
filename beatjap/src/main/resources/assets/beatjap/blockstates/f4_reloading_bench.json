@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "beatjap:block/f4_reloading_bench",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "beatjap:block/f4_reloading_bench"
+    },
+    "facing=south": {
+      "model": "beatjap:block/f4_reloading_bench",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "beatjap:block/f4_reloading_bench",
+      "y": 270
+    }
+  }
+}
