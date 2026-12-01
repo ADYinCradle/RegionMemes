@@ -32,5 +32,11 @@
   "block.regional_memes.fake_id_graffiti": "Permit and Seal Graffiti",
   "block.regional_memes.mango_leaves": "Mango Leaves",
   "block.regional_memes.mango_fruit_leaves": "Fruiting Mango Leaves",
-  "block.regional_memes.pottery_jar": "Pottery Jar"
+  "block.regional_memes.pottery_jar": "Pottery Jar",
+  "item.regional_memes.putian_boots": "U.S. Military Factory-Overrun Boots (Company Grade)",
+  "item.regional_memes.putian_boots.tooltip": "A 1:1 replica. Returns and exchanges for defects only.",
+  "item.regional_memes.jianshouqing_stir_fry.tooltip": "Seeing little people? Have it a couple more times and they’ll go away.",
+  "effect.regional_memes.jianshouqing_hallucinations": "Tiny Villager Hallucinations",
+  "itemGroup.regional_memes.fujian": "Fujian",
+  "itemGroup.regional_memes.yunnan": "Yunnan"
 }

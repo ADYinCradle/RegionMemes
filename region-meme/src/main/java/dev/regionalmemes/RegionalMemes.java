@@ -113,6 +113,7 @@ public final class RegionalMemes {
     private static final DeferredItem<BlockItem> CHENGDU_DOUBLE_BEDROLL_ITEM = ITEMS.registerSimpleBlockItem(CHENGDU_DOUBLE_BEDROLL);
 
     public RegionalMemes(IEventBus modBus) {
+        dev.regionalmemes.humor.HumorItems.register(modBus, RegionalMemes::registerRegion);
         registerRegion("shandong", CICADA_NYMPH);
         registerRegion("northeast", STINKY_FISH);
         registerRegion("hunan", CURED_MEAT);

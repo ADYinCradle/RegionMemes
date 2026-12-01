@@ -1,0 +1,68 @@
+package dev.regionalmemes.humor;
+
+import dev.regionalmemes.RegionalMemes;
+import java.util.function.BiConsumer;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectCategory;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.food.Foods;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.component.Consumables;
+import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
+import net.minecraft.world.item.equipment.ArmorMaterials;
+import net.minecraft.world.item.equipment.ArmorType;
+import net.minecraft.world.item.equipment.EquipmentAssets;
+import net.minecraft.world.item.equipment.Equippable;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+public final class HumorItems {
+    private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(RegionalMemes.MOD_ID);
+    private static final DeferredRegister<MobEffect> EFFECTS = DeferredRegister.create(Registries.MOB_EFFECT, RegionalMemes.MOD_ID);
+    static final DeferredHolder<MobEffect, MobEffect> HALLUCINATIONS =
+            EFFECTS.register("jianshouqing_hallucinations", Hallucinations::new);
+
+    private static final DeferredItem<Item> PUTIAN_BOOTS = ITEMS.registerSimpleItem("putian_boots",
+            properties -> properties.humanoidArmor(ArmorMaterials.LEATHER, ArmorType.BOOTS)
+                    .durability(ArmorType.BOOTS.getDurability(ArmorMaterials.DIAMOND.durability()) / 10)
+                    .component(DataComponents.EQUIPPABLE, Equippable.builder(EquipmentSlot.FEET)
+                            .setEquipSound(ArmorMaterials.LEATHER.equipSound()).setAsset(EquipmentAssets.DIAMOND).build()));
+    private static final DeferredItem<Item> JIANSHOUQING_STIR_FRY = ITEMS.registerSimpleItem("jianshouqing_stir_fry",
+            properties -> properties.component(DataComponents.FOOD, Foods.COOKED_PORKCHOP)
+                    .delayedComponent(DataComponents.CONSUMABLE, registries -> Consumables.defaultFood()
+                            .onConsume(new ApplyStatusEffectsConsumeEffect(
+                                    new MobEffectInstance(HALLUCINATIONS.getDelegate(), 60 * 20, 0, false, false, true)))
+                            .build()));
+
+    private HumorItems() {}
+
+    public static void register(IEventBus modBus, BiConsumer<String, DeferredItem<?>> registerRegion) {
+        EFFECTS.register(modBus);
+        ITEMS.register(modBus);
+        registerRegion.accept("fujian", PUTIAN_BOOTS);
+        registerRegion.accept("yunnan", JIANSHOUQING_STIR_FRY);
+        modBus.addListener(HumorItems::addToCreativeTab);
+    }
+
+    private static void addToCreativeTab(BuildCreativeModeTabContentsEvent event) {
+        if (event.getTabKey().equals(CreativeModeTabs.COMBAT)) {
+            event.accept(PUTIAN_BOOTS);
+        }
+        if (event.getTabKey().equals(CreativeModeTabs.FOOD_AND_DRINKS)) {
+            event.accept(JIANSHOUQING_STIR_FRY);
+        }
+    }
+
+    private static final class Hallucinations extends MobEffect {
+        private Hallucinations() {
+            super(MobEffectCategory.HARMFUL, 0x551D4A);
+        }
+    }
+}
