@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "beatjap:block/n1_rust_red_sinking_gravel_3_top",
+    "side": "beatjap:block/n1_rust_red_sinking_gravel_3_side",
+    "bottom": "beatjap:block/n1_rust_red_sinking_gravel_3_side"
+  }
+}

@@ -1,0 +1,140 @@
+{
+  "variants": {
+    "layers=1": [
+      {
+        "model": "beatjap:block/n1_ash_layer"
+      },
+      {
+        "model": "beatjap:block/n1_ash_layer",
+        "y": 90
+      },
+      {
+        "model": "beatjap:block/n1_ash_layer",
+        "y": 180
+      },
+      {
+        "model": "beatjap:block/n1_ash_layer",
+        "y": 270
+      }
+    ],
+    "layers=2": [
+      {
+        "model": "beatjap:block/n1_ash_layer_2"
+      },
+      {
+        "model": "beatjap:block/n1_ash_layer_2",
+        "y": 90
+      },
+      {
+        "model": "beatjap:block/n1_ash_layer_2",
+        "y": 180
+      },
+      {
+        "model": "beatjap:block/n1_ash_layer_2",
+        "y": 270
+      }
+    ],
+    "layers=3": [
+      {
+        "model": "beatjap:block/n1_ash_layer_3"
+      },
+      {
+        "model": "beatjap:block/n1_ash_layer_3",
+        "y": 90
+      },
+      {
+        "model": "beatjap:block/n1_ash_layer_3",
+        "y": 180
+      },
+      {
+        "model": "beatjap:block/n1_ash_layer_3",
+        "y": 270
+      }
+    ],
+    "layers=4": [
+      {
+        "model": "beatjap:block/n1_ash_layer_4"
+      },
+      {
+        "model": "beatjap:block/n1_ash_layer_4",
+        "y": 90
+      },
+      {
+        "model": "beatjap:block/n1_ash_layer_4",
+        "y": 180
+      },
+      {
+        "model": "beatjap:block/n1_ash_layer_4",
+        "y": 270
+      }
+    ],
+    "layers=5": [
+      {
+        "model": "beatjap:block/n1_ash_layer_5"
+      },
+      {
+        "model": "beatjap:block/n1_ash_layer_5",
+        "y": 90
+      },
+      {
+        "model": "beatjap:block/n1_ash_layer_5",
+        "y": 180
+      },
+      {
+        "model": "beatjap:block/n1_ash_layer_5",
+        "y": 270
+      }
+    ],
+    "layers=6": [
+      {
+        "model": "beatjap:block/n1_ash_layer_6"
+      },
+      {
+        "model": "beatjap:block/n1_ash_layer_6",
+        "y": 90
+      },
+      {
+        "model": "beatjap:block/n1_ash_layer_6",
+        "y": 180
+      },
+      {
+        "model": "beatjap:block/n1_ash_layer_6",
+        "y": 270
+      }
+    ],
+    "layers=7": [
+      {
+        "model": "beatjap:block/n1_ash_layer_7"
+      },
+      {
+        "model": "beatjap:block/n1_ash_layer_7",
+        "y": 90
+      },
+      {
+        "model": "beatjap:block/n1_ash_layer_7",
+        "y": 180
+      },
+      {
+        "model": "beatjap:block/n1_ash_layer_7",
+        "y": 270
+      }
+    ],
+    "layers=8": [
+      {
+        "model": "beatjap:block/n1_ash_layer_8"
+      },
+      {
+        "model": "beatjap:block/n1_ash_layer_8",
+        "y": 90
+      },
+      {
+        "model": "beatjap:block/n1_ash_layer_8",
+        "y": 180
+      },
+      {
+        "model": "beatjap:block/n1_ash_layer_8",
+        "y": 270
+      }
+    ]
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "beatjap:block/n1_scorched_grass_edge"
+      },
+      {
+        "model": "beatjap:block/n1_scorched_grass_edge",
+        "y": 90
+      },
+      {
+        "model": "beatjap:block/n1_scorched_grass_edge",
+        "y": 180
+      },
+      {
+        "model": "beatjap:block/n1_scorched_grass_edge",
+        "y": 270
+      },
+      {
+        "model": "beatjap:block/n1_scorched_grass_edge_2"
+      },
+      {
+        "model": "beatjap:block/n1_scorched_grass_edge_2",
+        "y": 90
+      },
+      {
+        "model": "beatjap:block/n1_scorched_grass_edge_2",
+        "y": 180
+      },
+      {
+        "model": "beatjap:block/n1_scorched_grass_edge_2",
+        "y": 270
+      },
+      {
+        "model": "beatjap:block/n1_scorched_grass_edge_3"
+      },
+      {
+        "model": "beatjap:block/n1_scorched_grass_edge_3",
+        "y": 90
+      },
+      {
+        "model": "beatjap:block/n1_scorched_grass_edge_3",
+        "y": 180
+      },
+      {
+        "model": "beatjap:block/n1_scorched_grass_edge_3",
+        "y": 270
+      }
+    ]
+  }
+}
