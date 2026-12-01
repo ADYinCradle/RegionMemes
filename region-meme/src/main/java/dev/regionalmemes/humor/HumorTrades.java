@@ -33,7 +33,11 @@ public final class HumorTrades {
         private int roll;
 
         void dialogue(Identifier rule, List<String> keys, int ticks) {
-            lines.addAll(keys.stream().map(key -> new Line(rule, key, ticks)).toList());
+            keys.forEach(key -> line(rule, Component.translatable(key), ticks));
+        }
+
+        void line(Identifier rule, Component text, int ticks) {
+            lines.add(new Line(rule, text, ticks));
         }
 
         boolean chance(Meme.Context context, double chance) {
@@ -46,7 +50,7 @@ public final class HumorTrades {
         }
     }
 
-    record Line(Identifier rule, String key, int ticks) {}
+    record Line(Identifier rule, Component text, int ticks) {}
     private record Pending(UUID villager, Policy policy, int next, long at) {}
     private static final Map<ServerLevel, Map<UUID, Pending>> DIALOGUES = new WeakHashMap<>();
 
@@ -78,8 +82,7 @@ public final class HumorTrades {
         var village = village(level, villager);
         if (village == null) return new Policy();
         var dialogues = DIALOGUES.computeIfAbsent(level, key -> new java.util.HashMap<>());
-        var previous = dialogues.get(player.getUUID());
-        if (previous != null && previous.villager.equals(villager.getUUID())) return null;
+        if (dialogues.values().stream().anyMatch(pending -> pending.villager.equals(villager.getUUID()))) return null;
         dialogues.remove(player.getUUID());
         var policy = MemeEvents.run(Meme.Trigger.TRADE_OPEN, level, village, player, villager, null);
         if (policy.denied || villager.getOffers().stream().allMatch(offer -> denied(policy, offer))) {
@@ -88,7 +91,7 @@ public final class HumorTrades {
         }
         if (policy.lines.isEmpty()) return policy;
         var line = policy.lines.getFirst();
-        HumorSpeech.say(level, villager, line.key, line.ticks);
+        HumorSpeech.say(level, villager, line.text, line.ticks);
         dialogues.put(player.getUUID(), new Pending(villager.getUUID(), policy, 1, level.getGameTime() + line.ticks));
         return null;
     }
@@ -104,7 +107,8 @@ public final class HumorTrades {
                     || !(level.getEntity(pending.villager) instanceof Villager villager)
                     || !valid(player, villager) || player.containerMenu != player.inventoryMenu
                     || Humor.banned(villager, player, level.getGameTime())
-                    || !Humor.enabled() || pending.policy.lines.stream().anyMatch(line -> !Humor.enabled(line.rule))) {
+                    || !Humor.enabled() || pending.policy.lines.stream().anyMatch(line ->
+                            !Humor.enabled(line.rule) || !HumorData.memes.containsKey(line.rule))) {
                 iterator.remove();
                 continue;
             }
@@ -114,7 +118,7 @@ public final class HumorTrades {
                 ((Access) villager).regionalMemes$resume(player, pending.policy);
             } else {
                 var line = pending.policy.lines.get(pending.next);
-                HumorSpeech.say(level, villager, line.key, line.ticks);
+                HumorSpeech.say(level, villager, line.text, line.ticks);
                 entry.setValue(new Pending(pending.villager, pending.policy, pending.next + 1, level.getGameTime() + line.ticks));
             }
         }

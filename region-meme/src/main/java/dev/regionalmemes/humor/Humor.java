@@ -43,11 +43,19 @@ public final class Humor {
     private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
             DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, RegionalMemes.MOD_ID);
 
-    public record Origin(Identifier region, boolean migrant) {
+    public record Origin(Identifier region, boolean migrant, String role, String rule) {
+        public Origin(Identifier region, boolean migrant) { this(region, migrant, "", ""); }
+
+        public Optional<String> visibleRole() {
+            return !role.isEmpty() && (rule.isEmpty() || enabled(Identifier.parse(rule))) ? Optional.of(role) : Optional.empty();
+        }
+
         static final com.mojang.serialization.MapCodec<Origin> CODEC =
                 com.mojang.serialization.codecs.RecordCodecBuilder.mapCodec(i -> i.group(
                         Identifier.CODEC.fieldOf("region").forGetter(Origin::region),
-                        com.mojang.serialization.Codec.BOOL.fieldOf("migrant").forGetter(Origin::migrant)
+                        com.mojang.serialization.Codec.BOOL.fieldOf("migrant").forGetter(Origin::migrant),
+                        com.mojang.serialization.Codec.STRING.optionalFieldOf("role", "").forGetter(Origin::role),
+                        com.mojang.serialization.Codec.STRING.optionalFieldOf("rule", "").forGetter(Origin::rule)
                 ).apply(i, Origin::new));
     }
 
@@ -55,7 +63,8 @@ public final class Humor {
     private static final java.util.function.Supplier<AttachmentType<Origin>> ORIGIN = ATTACHMENTS.register("origin",
             () -> AttachmentType.builder(() -> new Origin(UNASSIGNED, false)).serialize(Origin.CODEC)
                     .sync(StreamCodec.composite(Identifier.STREAM_CODEC, Origin::region,
-                            ByteBufCodecs.BOOL, Origin::migrant, Origin::new)).build());
+                            ByteBufCodecs.BOOL, Origin::migrant, ByteBufCodecs.STRING_UTF8, Origin::role,
+                            ByteBufCodecs.STRING_UTF8, Origin::rule, Origin::new)).build());
     private static final java.util.function.Supplier<AttachmentType<CompoundTag>> TRADE_BANS = ATTACHMENTS.register("trade_bans",
             () -> AttachmentType.builder(() -> new CompoundTag()).serialize(CompoundTag.CODEC.fieldOf("bans")).build());
 
@@ -128,26 +137,42 @@ public final class Humor {
                 ^ villager.getUUID().getLeastSignificantBits());
         double roll = random.nextDouble();
         var profession = villager.getVillagerData().profession().unwrapKey().map(key -> key.identifier()).orElse(null);
-        Identifier result = village.region();
-        select:
         for (var region : regions(level.registryAccess())) {
             var id = region.key().identifier();
             if (id.equals(village.region())) continue;
             for (var migrant : region.value().migrants()) {
-                if ((!migrant.destinations().isEmpty() && !migrant.destinations().contains(village.region()))
-                        || (!migrant.tiers().isEmpty() && !migrant.tiers().contains(village.tier()))
-                        || (!migrant.professions().isEmpty() && !migrant.professions().contains(profession))) continue;
+                if (!migrant.matches(village, profession)) continue;
                 roll -= migrant.chance();
                 if (roll < 0) {
-                    result = id;
-                    break select;
+                    var origin = migrantOrigin(villager, id, migrant);
+                    ((IAttachmentHolder) villager).setData(ORIGIN, origin);
+                    return origin;
                 }
                 break;
             }
         }
-        var origin = new Origin(result, !result.equals(village.region()));
+        var origin = new Origin(village.region(), false);
         ((IAttachmentHolder) villager).setData(ORIGIN, origin);
         return origin;
+    }
+
+    private static Origin migrantOrigin(Villager villager, Identifier id, Region.Migrant migrant) {
+        var roles = migrant.roles();
+        String role = roles.isEmpty() ? "" : roles.get(Math.floorMod(villager.getUUID().hashCode(), roles.size()));
+        return new Origin(id, true, role, migrant.rule().map(Identifier::toString).orElse(""));
+    }
+
+    static void refreshMigrantRole(Meme.Context context) {
+        var villager = context.speaker();
+        origin(villager).filter(value -> value.migrant() && value.role().isEmpty()).ifPresent(origin -> {
+            var profession = villager.getVillagerData().profession().unwrapKey().map(key -> key.identifier()).orElse(null);
+            region(context.level().registryAccess(), origin.region()).flatMap(definition -> definition.migrants().stream()
+                    .filter(migrant -> migrant.matches(context.village(), profession)).findFirst()).ifPresent(migrant -> {
+                        if (!migrant.roles().isEmpty()) {
+                            ((IAttachmentHolder) villager).setData(ORIGIN, migrantOrigin(villager, origin.region(), migrant));
+                        }
+                    });
+        });
     }
 
     static boolean enabled() { return !SERVER_SPEC.isLoaded() || ENABLED.get(); }
@@ -164,6 +189,7 @@ public final class Humor {
         ATTACHMENTS.register(bus);
         bus.addListener(Humor::registerRegistry);
         HumorSpeech.register(bus);
+        TalkingVillagers.register();
         container.registerConfig(ModConfig.Type.SYNCED, SERVER_SPEC, "regional_memes-memes-server.toml");
         container.registerConfig(ModConfig.Type.CLIENT, CLIENT_SPEC, "regional_memes-memes-client.toml");
         NeoForge.EVENT_BUS.addListener(HumorData::reload);
