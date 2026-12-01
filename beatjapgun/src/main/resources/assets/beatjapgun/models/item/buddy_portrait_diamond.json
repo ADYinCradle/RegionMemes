@@ -1,0 +1,138 @@
+{
+  "textures": {
+    "particle": "#atlas",
+    "atlas": "beatjapgun:item/armory_materials_diamond",
+    "print": "beatjapgun:item/buddy_portrait"
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        -18,
+        15,
+        -7
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1.02,
+        1.02,
+        1.02
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.82,
+        0.82,
+        0.82
+      ]
+    },
+    "ground": {
+      "rotation": [
+        -18,
+        15,
+        -7
+      ],
+      "translation": [
+        0,
+        2,
+        0
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        18,
+        -8
+      ],
+      "translation": [
+        1.3,
+        0.8,
+        0
+      ],
+      "scale": [
+        0.64,
+        0.64,
+        0.64
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        -18,
+        8
+      ],
+      "translation": [
+        1.3,
+        0.8,
+        0
+      ],
+      "scale": [
+        0.64,
+        0.64,
+        0.64
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        60,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        1,
+        1
+      ],
+      "scale": [
+        0.46,
+        0.46,
+        0.46
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        60,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        1,
+        1
+      ],
+      "scale": [
+        0.46,
+        0.46,
+        0.46
+      ]
+    }
+  },
+  "elements": [
+    {"from":[3,2,7],"to":[13,13,8.6],"faces":{"north":{"uv":[12,0,16,4],"texture":"#atlas"},"south":{"uv":[0,0,16,16],"texture":"#print"},"east":{"uv":[12,0,16,4],"texture":"#atlas"},"west":{"uv":[12,0,16,4],"texture":"#atlas"},"up":{"uv":[12,0,16,4],"texture":"#atlas"},"down":{"uv":[12,0,16,4],"texture":"#atlas"}}},
+    {"from":[2.7,1.6,6.9],"to":[13.3,2.25,8.9],"faces":{"north":{"uv":[0,0,4,4],"texture":"#atlas"},"south":{"uv":[0,0,4,4],"texture":"#atlas"},"east":{"uv":[0,0,4,4],"texture":"#atlas"},"west":{"uv":[0,0,4,4],"texture":"#atlas"},"up":{"uv":[0,0,4,4],"texture":"#atlas"},"down":{"uv":[0,0,4,4],"texture":"#atlas"}}},
+    {"from":[2.65,2,6.9],"to":[3.15,13,8.9],"faces":{"north":{"uv":[0,0,4,4],"texture":"#atlas"},"south":{"uv":[0,0,4,4],"texture":"#atlas"},"east":{"uv":[0,0,4,4],"texture":"#atlas"},"west":{"uv":[0,0,4,4],"texture":"#atlas"},"up":{"uv":[0,0,4,4],"texture":"#atlas"},"down":{"uv":[0,0,4,4],"texture":"#atlas"}}},
+    {"from":[12.85,2,6.9],"to":[13.35,13,8.9],"faces":{"north":{"uv":[0,0,4,4],"texture":"#atlas"},"south":{"uv":[0,0,4,4],"texture":"#atlas"},"east":{"uv":[0,0,4,4],"texture":"#atlas"},"west":{"uv":[0,0,4,4],"texture":"#atlas"},"up":{"uv":[0,0,4,4],"texture":"#atlas"},"down":{"uv":[0,0,4,4],"texture":"#atlas"}}},
+    {"from":[2.7,12.8,6.9],"to":[13.3,13.3,8.9],"faces":{"north":{"uv":[0,8,4,12],"texture":"#atlas"},"south":{"uv":[0,8,4,12],"texture":"#atlas"},"east":{"uv":[0,8,4,12],"texture":"#atlas"},"west":{"uv":[0,8,4,12],"texture":"#atlas"},"up":{"uv":[0,8,4,12],"texture":"#atlas"},"down":{"uv":[0,8,4,12],"texture":"#atlas"}}},
+    {"from":[6.6,13.2,7.35],"to":[7.25,15.0,8.1],"faces":{"north":{"uv":[0,8,4,12],"texture":"#atlas"},"south":{"uv":[0,8,4,12],"texture":"#atlas"},"east":{"uv":[0,8,4,12],"texture":"#atlas"},"west":{"uv":[0,8,4,12],"texture":"#atlas"},"up":{"uv":[0,8,4,12],"texture":"#atlas"},"down":{"uv":[0,8,4,12],"texture":"#atlas"}}},
+    {"from":[8.75,13.2,7.35],"to":[9.4,15.0,8.1],"faces":{"north":{"uv":[0,8,4,12],"texture":"#atlas"},"south":{"uv":[0,8,4,12],"texture":"#atlas"},"east":{"uv":[0,8,4,12],"texture":"#atlas"},"west":{"uv":[0,8,4,12],"texture":"#atlas"},"up":{"uv":[0,8,4,12],"texture":"#atlas"},"down":{"uv":[0,8,4,12],"texture":"#atlas"}}},
+    {"from":[6.65,14.7,7.35],"to":[9.35,15.3,8.1],"faces":{"north":{"uv":[0,8,4,12],"texture":"#atlas"},"south":{"uv":[0,8,4,12],"texture":"#atlas"},"east":{"uv":[0,8,4,12],"texture":"#atlas"},"west":{"uv":[0,8,4,12],"texture":"#atlas"},"up":{"uv":[0,8,4,12],"texture":"#atlas"},"down":{"uv":[0,8,4,12],"texture":"#atlas"}}}
+  ]
+}

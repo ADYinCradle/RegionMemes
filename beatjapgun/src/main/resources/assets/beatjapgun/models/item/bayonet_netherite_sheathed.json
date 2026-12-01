@@ -1,0 +1,156 @@
+{
+  "textures": {
+    "particle": "#atlas",
+    "atlas": "beatjapgun:item/armory_materials_netherite"
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        12,
+        -24,
+        -39
+      ],
+      "translation": [
+        -0.0551,
+        -0.294,
+        -0.0368
+      ],
+      "scale": [
+        0.7609,
+        0.7609,
+        0.7609
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        180,
+        42
+      ],
+      "translation": [
+        -0.2994,
+        -0.1737,
+        0.1924
+      ],
+      "scale": [
+        0.7471,
+        0.7471,
+        0.7471
+      ]
+    },
+    "ground": {
+      "rotation": [
+        30,
+        -18,
+        -54
+      ],
+      "translation": [
+        -0.1115,
+        1.9071,
+        -0.0841
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        0,
+        -90,
+        10
+      ],
+      "translation": [
+        0,
+        4,
+        0.5
+      ],
+      "scale": [
+        0.85,
+        0.85,
+        0.85
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        0,
+        90,
+        -10
+      ],
+      "translation": [
+        0,
+        4,
+        0.5
+      ],
+      "scale": [
+        0.85,
+        0.85,
+        0.85
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        -90,
+        -20
+      ],
+      "translation": [
+        1.13,
+        3.2,
+        1.13
+      ],
+      "scale": [
+        0.68,
+        0.68,
+        0.68
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        90,
+        20
+      ],
+      "translation": [
+        1.13,
+        3.2,
+        1.13
+      ],
+      "scale": [
+        0.68,
+        0.68,
+        0.68
+      ]
+    }
+  },
+  "elements": [
+    {"from":[7.06,-3.1,7.43],"to":[8.54,3.15,8.57],"faces":{"north":{"uv":[4,4,8,8],"texture":"#atlas"},"south":{"uv":[4,4,8,8],"texture":"#atlas"},"east":{"uv":[4,4,8,8],"texture":"#atlas"},"west":{"uv":[4,4,8,8],"texture":"#atlas"},"up":{"uv":[4,4,8,8],"texture":"#atlas"},"down":{"uv":[4,4,8,8],"texture":"#atlas"}}},
+    {"from":[6.915,-2.4,7.275],"to":[8.685,3.15,8.725],"faces":{"north":{"uv":[0,0,4,4],"texture":"#atlas","rotation":90},"south":{"uv":[0,0,4,4],"texture":"#atlas","rotation":90},"east":{"uv":[0,0,4,4],"texture":"#atlas"},"west":{"uv":[0,0,4,4],"texture":"#atlas"},"up":{"uv":[0,0,4,4],"texture":"#atlas"},"down":{"uv":[0,0,4,4],"texture":"#atlas"}}},
+    {"from":[6.85,-3.62,7.1899999999999995],"to":[8.75,-2.36,8.81],"faces":{"north":{"uv":[4,4,8,8],"texture":"#atlas"},"south":{"uv":[4,4,8,8],"texture":"#atlas"},"east":{"uv":[4,4,8,8],"texture":"#atlas"},"west":{"uv":[4,4,8,8],"texture":"#atlas"},"up":{"uv":[4,4,8,8],"texture":"#atlas"},"down":{"uv":[4,4,8,8],"texture":"#atlas"}}},
+    {"from":[8.32,-3.42,8.58],"to":[8.87,-2.85,8.87],"faces":{"north":{"uv":[8,4,12,8],"texture":"#atlas"},"south":{"uv":[8,4,12,8],"texture":"#atlas"},"east":{"uv":[8,4,12,8],"texture":"#atlas"},"west":{"uv":[8,4,12,8],"texture":"#atlas"},"up":{"uv":[8,4,12,8],"texture":"#atlas"},"down":{"uv":[8,4,12,8],"texture":"#atlas"}}},
+    {"from":[6.61,3.02,7.17],"to":[9.7,3.74,8.83],"faces":{"north":{"uv":[4,4,8,8],"texture":"#atlas"},"south":{"uv":[4,4,8,8],"texture":"#atlas"},"east":{"uv":[4,4,8,8],"texture":"#atlas"},"west":{"uv":[4,4,8,8],"texture":"#atlas"},"up":{"uv":[4,4,8,8],"texture":"#atlas"},"down":{"uv":[4,4,8,8],"texture":"#atlas"}}},
+    {"from":[6.44,2.75,7.37],"to":[6.89,3.69,8.63],"faces":{"north":{"uv":[0,4,4,8],"texture":"#atlas"},"south":{"uv":[0,4,4,8],"texture":"#atlas"},"east":{"uv":[0,4,4,8],"texture":"#atlas"},"west":{"uv":[0,4,4,8],"texture":"#atlas"},"up":{"uv":[0,4,4,8],"texture":"#atlas"},"down":{"uv":[0,4,4,8],"texture":"#atlas"}}},
+    {"from":[9.875,3.02,6.965],"to":[10.844999999999999,3.74,7.234999999999999],"faces":{"north":{"uv":[0,4,4,8],"texture":"#atlas"},"south":{"uv":[0,4,4,8],"texture":"#atlas"},"east":{"uv":[0,4,4,8],"texture":"#atlas"},"west":{"uv":[0,4,4,8],"texture":"#atlas"},"up":{"uv":[0,4,4,8],"texture":"#atlas"},"down":{"uv":[0,4,4,8],"texture":"#atlas"}}},
+    {"from":[9.875,3.02,8.765],"to":[10.844999999999999,3.74,9.035],"faces":{"north":{"uv":[0,4,4,8],"texture":"#atlas"},"south":{"uv":[0,4,4,8],"texture":"#atlas"},"east":{"uv":[0,4,4,8],"texture":"#atlas"},"west":{"uv":[0,4,4,8],"texture":"#atlas"},"up":{"uv":[0,4,4,8],"texture":"#atlas"},"down":{"uv":[0,4,4,8],"texture":"#atlas"}}},
+    {"from":[9.325000000000001,3.02,7.515],"to":[9.595,3.74,8.485],"faces":{"north":{"uv":[0,4,4,8],"texture":"#atlas"},"south":{"uv":[0,4,4,8],"texture":"#atlas"},"east":{"uv":[0,4,4,8],"texture":"#atlas"},"west":{"uv":[0,4,4,8],"texture":"#atlas"},"up":{"uv":[0,4,4,8],"texture":"#atlas"},"down":{"uv":[0,4,4,8],"texture":"#atlas"}}},
+    {"from":[11.125,3.02,7.515],"to":[11.395,3.74,8.485],"faces":{"north":{"uv":[0,4,4,8],"texture":"#atlas"},"south":{"uv":[0,4,4,8],"texture":"#atlas"},"east":{"uv":[0,4,4,8],"texture":"#atlas"},"west":{"uv":[0,4,4,8],"texture":"#atlas"},"up":{"uv":[0,4,4,8],"texture":"#atlas"},"down":{"uv":[0,4,4,8],"texture":"#atlas"}}},
+    {"from":[9.33,3.02,7.205],"to":[10.069999999999999,3.74,7.475],"faces":{"north":{"uv":[0,4,4,8],"texture":"#atlas"},"south":{"uv":[0,4,4,8],"texture":"#atlas"},"east":{"uv":[0,4,4,8],"texture":"#atlas"},"west":{"uv":[0,4,4,8],"texture":"#atlas"},"up":{"uv":[0,4,4,8],"texture":"#atlas"},"down":{"uv":[0,4,4,8],"texture":"#atlas"}},"rotation":{"origin":[9.7,3.38,7.34],"axis":"y","angle":45}},
+    {"from":[10.65,3.02,8.525],"to":[11.389999999999999,3.74,8.795],"faces":{"north":{"uv":[0,4,4,8],"texture":"#atlas"},"south":{"uv":[0,4,4,8],"texture":"#atlas"},"east":{"uv":[0,4,4,8],"texture":"#atlas"},"west":{"uv":[0,4,4,8],"texture":"#atlas"},"up":{"uv":[0,4,4,8],"texture":"#atlas"},"down":{"uv":[0,4,4,8],"texture":"#atlas"}},"rotation":{"origin":[11.02,3.38,8.66],"axis":"y","angle":45}},
+    {"from":[9.33,3.02,8.525],"to":[10.069999999999999,3.74,8.795],"faces":{"north":{"uv":[0,4,4,8],"texture":"#atlas"},"south":{"uv":[0,4,4,8],"texture":"#atlas"},"east":{"uv":[0,4,4,8],"texture":"#atlas"},"west":{"uv":[0,4,4,8],"texture":"#atlas"},"up":{"uv":[0,4,4,8],"texture":"#atlas"},"down":{"uv":[0,4,4,8],"texture":"#atlas"}},"rotation":{"origin":[9.7,3.38,8.66],"axis":"y","angle":-45}},
+    {"from":[10.65,3.02,7.205],"to":[11.389999999999999,3.74,7.475],"faces":{"north":{"uv":[0,4,4,8],"texture":"#atlas"},"south":{"uv":[0,4,4,8],"texture":"#atlas"},"east":{"uv":[0,4,4,8],"texture":"#atlas"},"west":{"uv":[0,4,4,8],"texture":"#atlas"},"up":{"uv":[0,4,4,8],"texture":"#atlas"},"down":{"uv":[0,4,4,8],"texture":"#atlas"}},"rotation":{"origin":[11.02,3.38,7.34],"axis":"y","angle":-45}},
+    {"from":[7.59,-1.24,7.215],"to":[8.01,-0.86,8.785],"faces":{"north":{"uv":[0,4,4,8],"texture":"#atlas"},"south":{"uv":[0,4,4,8],"texture":"#atlas"},"east":{"uv":[0,4,4,8],"texture":"#atlas"},"west":{"uv":[0,4,4,8],"texture":"#atlas"},"up":{"uv":[0,4,4,8],"texture":"#atlas"},"down":{"uv":[0,4,4,8],"texture":"#atlas"}}},
+    {"from":[7.59,1.51,7.215],"to":[8.01,1.8900000000000001,8.785],"faces":{"north":{"uv":[0,4,4,8],"texture":"#atlas"},"south":{"uv":[0,4,4,8],"texture":"#atlas"},"east":{"uv":[0,4,4,8],"texture":"#atlas"},"west":{"uv":[0,4,4,8],"texture":"#atlas"},"up":{"uv":[0,4,4,8],"texture":"#atlas"},"down":{"uv":[0,4,4,8],"texture":"#atlas"}}},
+    {"from":[6.8,3.74,7.38],"to":[8.96,19.48,8.62],"faces":{"north":{"uv":[4,4.5,8,7.75],"texture":"#atlas"},"south":{"uv":[4,4.5,8,7.75],"texture":"#atlas"},"east":{"uv":[4,4.5,8,7.75],"texture":"#atlas"},"west":{"uv":[4,4.5,8,7.75],"texture":"#atlas"},"up":{"uv":[4,4.5,8,7.75],"texture":"#atlas"},"down":{"uv":[4,4.5,8,7.75],"texture":"#atlas"}}},
+    {"from":[7.095,4.76,7.3],"to":[8.665,19.26,8.7],"faces":{"north":{"uv":[4,4.5,8,7.75],"texture":"#atlas"},"south":{"uv":[4,4.5,8,7.75],"texture":"#atlas"},"east":{"uv":[4,4.5,8,7.75],"texture":"#atlas"},"west":{"uv":[4,4.5,8,7.75],"texture":"#atlas"},"up":{"uv":[4,4.5,8,7.75],"texture":"#atlas"},"down":{"uv":[4,4.5,8,7.75],"texture":"#atlas"}}},
+    {"from":[6.685,3.69,7.22],"to":[9.075,4.88,8.78],"faces":{"north":{"uv":[0,4,4,8],"texture":"#atlas"},"south":{"uv":[0,4,4,8],"texture":"#atlas"},"east":{"uv":[0,4,4,8],"texture":"#atlas"},"west":{"uv":[0,4,4,8],"texture":"#atlas"},"up":{"uv":[0,4,4,8],"texture":"#atlas"},"down":{"uv":[0,4,4,8],"texture":"#atlas"}}},
+    {"from":[6.859999999999999,19.24,7.375],"to":[8.9,20.04,8.625],"faces":{"north":{"uv":[4,4,8,8],"texture":"#atlas"},"south":{"uv":[4,4,8,8],"texture":"#atlas"},"east":{"uv":[4,4,8,8],"texture":"#atlas"},"west":{"uv":[4,4,8,8],"texture":"#atlas"},"up":{"uv":[4,4,8,8],"texture":"#atlas"},"down":{"uv":[4,4,8,8],"texture":"#atlas"}}},
+    {"from":[7.035,20.04,7.4350000000000005],"to":[8.725,20.57,8.565],"faces":{"north":{"uv":[4,4,8,8],"texture":"#atlas"},"south":{"uv":[4,4,8,8],"texture":"#atlas"},"east":{"uv":[4,4,8,8],"texture":"#atlas"},"west":{"uv":[4,4,8,8],"texture":"#atlas"},"up":{"uv":[4,4,8,8],"texture":"#atlas"},"down":{"uv":[4,4,8,8],"texture":"#atlas"}}},
+    {"from":[7.27,20.57,7.59],"to":[8.49,20.84,8.41],"faces":{"north":{"uv":[0,4,4,8],"texture":"#atlas"},"south":{"uv":[0,4,4,8],"texture":"#atlas"},"east":{"uv":[0,4,4,8],"texture":"#atlas"},"west":{"uv":[0,4,4,8],"texture":"#atlas"},"up":{"uv":[0,4,4,8],"texture":"#atlas"},"down":{"uv":[0,4,4,8],"texture":"#atlas"}}},
+    {"from":[6.77,5.84,7.25],"to":[8.99,7.09,8.75],"faces":{"north":{"uv":[12,4,16,8],"texture":"#atlas"},"south":{"uv":[12,4,16,8],"texture":"#atlas"},"east":{"uv":[12,4,16,8],"texture":"#atlas"},"west":{"uv":[12,4,16,8],"texture":"#atlas"},"up":{"uv":[12,4,16,8],"texture":"#atlas"},"down":{"uv":[12,4,16,8],"texture":"#atlas"}}},
+    {"from":[6.82,5.81,8.56],"to":[7.35,6.28,9.39],"faces":{"north":{"uv":[4,8,8,12],"texture":"#atlas"},"south":{"uv":[4,8,8,12],"texture":"#atlas"},"east":{"uv":[4,8,8,12],"texture":"#atlas"},"west":{"uv":[4,8,8,12],"texture":"#atlas"},"up":{"uv":[4,8,8,12],"texture":"#atlas"},"down":{"uv":[4,8,8,12],"texture":"#atlas"}}},
+    {"from":[6.82,7.38,8.56],"to":[7.35,7.83,9.39],"faces":{"north":{"uv":[4,8,8,12],"texture":"#atlas"},"south":{"uv":[4,8,8,12],"texture":"#atlas"},"east":{"uv":[4,8,8,12],"texture":"#atlas"},"west":{"uv":[4,8,8,12],"texture":"#atlas"},"up":{"uv":[4,8,8,12],"texture":"#atlas"},"down":{"uv":[4,8,8,12],"texture":"#atlas"}}},
+    {"from":[6.82,6.23,9.12],"to":[7.35,7.44,9.47],"faces":{"north":{"uv":[4,8,8,12],"texture":"#atlas"},"south":{"uv":[4,8,8,12],"texture":"#atlas"},"east":{"uv":[4,8,8,12],"texture":"#atlas"},"west":{"uv":[4,8,8,12],"texture":"#atlas"},"up":{"uv":[4,8,8,12],"texture":"#atlas"},"down":{"uv":[4,8,8,12],"texture":"#atlas"}}},
+    {"from":[6.95,7.25,9.43],"to":[7.23,7.57,9.55],"faces":{"north":{"uv":[0,8,4,12],"texture":"#atlas"},"south":{"uv":[0,8,4,12],"texture":"#atlas"},"east":{"uv":[0,8,4,12],"texture":"#atlas"},"west":{"uv":[0,8,4,12],"texture":"#atlas"},"up":{"uv":[0,8,4,12],"texture":"#atlas"},"down":{"uv":[0,8,4,12],"texture":"#atlas"}}}
+  ]
+}

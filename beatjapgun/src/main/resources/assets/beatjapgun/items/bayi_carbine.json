@@ -1,35 +1,222 @@
 {
   "model": {
-    "type": "minecraft:composite",
-    "models": [
+    "type": "minecraft:select",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "cases": [
       {
-        "type": "minecraft:model",
-        "model": "beatjapgun:item/bayi_carbine"
-      },
-      {
-        "type": "minecraft:condition",
-        "property": "minecraft:custom_model_data",
-        "index": 0,
-        "on_true": {
-          "type": "minecraft:model",
-          "model": "beatjapgun:item/bayi_carbine_optic"
-        },
-        "on_false": {
-          "type": "minecraft:empty"
+        "when": "factory",
+        "model": {
+          "type": "minecraft:composite",
+          "models": [
+            {
+              "type": "minecraft:model",
+              "model": "beatjapgun:item/bayi_carbine"
+            },
+            {
+              "type": "minecraft:condition",
+              "property": "minecraft:custom_model_data",
+              "index": 0,
+              "on_true": {
+                "type": "minecraft:model",
+                "model": "beatjapgun:item/bayi_carbine_optic"
+              },
+              "on_false": {
+                "type": "minecraft:empty"
+              }
+            },
+            {
+              "type": "minecraft:condition",
+              "property": "minecraft:custom_model_data",
+              "index": 1,
+              "on_true": {
+                "type": "minecraft:model",
+                "model": "beatjapgun:item/bayi_carbine_extension"
+              },
+              "on_false": {
+                "type": "minecraft:empty"
+              }
+            }
+          ]
         }
       },
       {
-        "type": "minecraft:condition",
-        "property": "minecraft:custom_model_data",
-        "index": 1,
-        "on_true": {
-          "type": "minecraft:model",
-          "model": "beatjapgun:item/bayi_carbine_extension"
-        },
-        "on_false": {
-          "type": "minecraft:empty"
+        "when": "gold",
+        "model": {
+          "type": "minecraft:composite",
+          "models": [
+            {
+              "type": "minecraft:model",
+              "model": "beatjapgun:item/bayi_carbine_gold"
+            },
+            {
+              "type": "minecraft:condition",
+              "property": "minecraft:custom_model_data",
+              "index": 0,
+              "on_true": {
+                "type": "minecraft:model",
+                "model": "beatjapgun:item/bayi_carbine_gold_optic"
+              },
+              "on_false": {
+                "type": "minecraft:empty"
+              }
+            },
+            {
+              "type": "minecraft:condition",
+              "property": "minecraft:custom_model_data",
+              "index": 1,
+              "on_true": {
+                "type": "minecraft:model",
+                "model": "beatjapgun:item/bayi_carbine_gold_extension"
+              },
+              "on_false": {
+                "type": "minecraft:empty"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "when": "diamond",
+        "model": {
+          "type": "minecraft:composite",
+          "models": [
+            {
+              "type": "minecraft:model",
+              "model": "beatjapgun:item/bayi_carbine_diamond"
+            },
+            {
+              "type": "minecraft:condition",
+              "property": "minecraft:custom_model_data",
+              "index": 0,
+              "on_true": {
+                "type": "minecraft:model",
+                "model": "beatjapgun:item/bayi_carbine_diamond_optic"
+              },
+              "on_false": {
+                "type": "minecraft:empty"
+              }
+            },
+            {
+              "type": "minecraft:condition",
+              "property": "minecraft:custom_model_data",
+              "index": 1,
+              "on_true": {
+                "type": "minecraft:model",
+                "model": "beatjapgun:item/bayi_carbine_diamond_extension"
+              },
+              "on_false": {
+                "type": "minecraft:empty"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "when": "netherite",
+        "model": {
+          "type": "minecraft:composite",
+          "models": [
+            {
+              "type": "minecraft:model",
+              "model": "beatjapgun:item/bayi_carbine_netherite"
+            },
+            {
+              "type": "minecraft:condition",
+              "property": "minecraft:custom_model_data",
+              "index": 0,
+              "on_true": {
+                "type": "minecraft:model",
+                "model": "beatjapgun:item/bayi_carbine_netherite_optic"
+              },
+              "on_false": {
+                "type": "minecraft:empty"
+              }
+            },
+            {
+              "type": "minecraft:condition",
+              "property": "minecraft:custom_model_data",
+              "index": 1,
+              "on_true": {
+                "type": "minecraft:model",
+                "model": "beatjapgun:item/bayi_carbine_netherite_extension"
+              },
+              "on_false": {
+                "type": "minecraft:empty"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "when": "star",
+        "model": {
+          "type": "minecraft:composite",
+          "models": [
+            {
+              "type": "minecraft:model",
+              "model": "beatjapgun:item/bayi_carbine_star"
+            },
+            {
+              "type": "minecraft:condition",
+              "property": "minecraft:custom_model_data",
+              "index": 0,
+              "on_true": {
+                "type": "minecraft:model",
+                "model": "beatjapgun:item/bayi_carbine_star_optic"
+              },
+              "on_false": {
+                "type": "minecraft:empty"
+              }
+            },
+            {
+              "type": "minecraft:condition",
+              "property": "minecraft:custom_model_data",
+              "index": 1,
+              "on_true": {
+                "type": "minecraft:model",
+                "model": "beatjapgun:item/bayi_carbine_star_extension"
+              },
+              "on_false": {
+                "type": "minecraft:empty"
+              }
+            }
+          ]
         }
       }
-    ]
+    ],
+    "fallback": {
+      "type": "minecraft:composite",
+      "models": [
+        {
+          "type": "minecraft:model",
+          "model": "beatjapgun:item/bayi_carbine"
+        },
+        {
+          "type": "minecraft:condition",
+          "property": "minecraft:custom_model_data",
+          "index": 0,
+          "on_true": {
+            "type": "minecraft:model",
+            "model": "beatjapgun:item/bayi_carbine_optic"
+          },
+          "on_false": {
+            "type": "minecraft:empty"
+          }
+        },
+        {
+          "type": "minecraft:condition",
+          "property": "minecraft:custom_model_data",
+          "index": 1,
+          "on_true": {
+            "type": "minecraft:model",
+            "model": "beatjapgun:item/bayi_carbine_extension"
+          },
+          "on_false": {
+            "type": "minecraft:empty"
+          }
+        }
+      ]
+    }
   }
 }

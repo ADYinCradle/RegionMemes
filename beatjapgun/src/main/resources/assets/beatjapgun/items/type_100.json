@@ -1,35 +1,222 @@
 {
   "model": {
-    "type": "minecraft:composite",
-    "models": [
+    "type": "minecraft:select",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "cases": [
       {
-        "type": "minecraft:model",
-        "model": "beatjapgun:item/type_100"
-      },
-      {
-        "type": "minecraft:condition",
-        "property": "minecraft:custom_model_data",
-        "index": 0,
-        "on_true": {
-          "type": "minecraft:model",
-          "model": "beatjapgun:item/type_100_optic"
-        },
-        "on_false": {
-          "type": "minecraft:empty"
+        "when": "factory",
+        "model": {
+          "type": "minecraft:composite",
+          "models": [
+            {
+              "type": "minecraft:model",
+              "model": "beatjapgun:item/type_100"
+            },
+            {
+              "type": "minecraft:condition",
+              "property": "minecraft:custom_model_data",
+              "index": 0,
+              "on_true": {
+                "type": "minecraft:model",
+                "model": "beatjapgun:item/type_100_optic"
+              },
+              "on_false": {
+                "type": "minecraft:empty"
+              }
+            },
+            {
+              "type": "minecraft:condition",
+              "property": "minecraft:custom_model_data",
+              "index": 1,
+              "on_true": {
+                "type": "minecraft:model",
+                "model": "beatjapgun:item/type_100_extension"
+              },
+              "on_false": {
+                "type": "minecraft:empty"
+              }
+            }
+          ]
         }
       },
       {
-        "type": "minecraft:condition",
-        "property": "minecraft:custom_model_data",
-        "index": 1,
-        "on_true": {
-          "type": "minecraft:model",
-          "model": "beatjapgun:item/type_100_extension"
-        },
-        "on_false": {
-          "type": "minecraft:empty"
+        "when": "gold",
+        "model": {
+          "type": "minecraft:composite",
+          "models": [
+            {
+              "type": "minecraft:model",
+              "model": "beatjapgun:item/type_100_gold"
+            },
+            {
+              "type": "minecraft:condition",
+              "property": "minecraft:custom_model_data",
+              "index": 0,
+              "on_true": {
+                "type": "minecraft:model",
+                "model": "beatjapgun:item/type_100_gold_optic"
+              },
+              "on_false": {
+                "type": "minecraft:empty"
+              }
+            },
+            {
+              "type": "minecraft:condition",
+              "property": "minecraft:custom_model_data",
+              "index": 1,
+              "on_true": {
+                "type": "minecraft:model",
+                "model": "beatjapgun:item/type_100_gold_extension"
+              },
+              "on_false": {
+                "type": "minecraft:empty"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "when": "diamond",
+        "model": {
+          "type": "minecraft:composite",
+          "models": [
+            {
+              "type": "minecraft:model",
+              "model": "beatjapgun:item/type_100_diamond"
+            },
+            {
+              "type": "minecraft:condition",
+              "property": "minecraft:custom_model_data",
+              "index": 0,
+              "on_true": {
+                "type": "minecraft:model",
+                "model": "beatjapgun:item/type_100_diamond_optic"
+              },
+              "on_false": {
+                "type": "minecraft:empty"
+              }
+            },
+            {
+              "type": "minecraft:condition",
+              "property": "minecraft:custom_model_data",
+              "index": 1,
+              "on_true": {
+                "type": "minecraft:model",
+                "model": "beatjapgun:item/type_100_diamond_extension"
+              },
+              "on_false": {
+                "type": "minecraft:empty"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "when": "netherite",
+        "model": {
+          "type": "minecraft:composite",
+          "models": [
+            {
+              "type": "minecraft:model",
+              "model": "beatjapgun:item/type_100_netherite"
+            },
+            {
+              "type": "minecraft:condition",
+              "property": "minecraft:custom_model_data",
+              "index": 0,
+              "on_true": {
+                "type": "minecraft:model",
+                "model": "beatjapgun:item/type_100_netherite_optic"
+              },
+              "on_false": {
+                "type": "minecraft:empty"
+              }
+            },
+            {
+              "type": "minecraft:condition",
+              "property": "minecraft:custom_model_data",
+              "index": 1,
+              "on_true": {
+                "type": "minecraft:model",
+                "model": "beatjapgun:item/type_100_netherite_extension"
+              },
+              "on_false": {
+                "type": "minecraft:empty"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "when": "star",
+        "model": {
+          "type": "minecraft:composite",
+          "models": [
+            {
+              "type": "minecraft:model",
+              "model": "beatjapgun:item/type_100_star"
+            },
+            {
+              "type": "minecraft:condition",
+              "property": "minecraft:custom_model_data",
+              "index": 0,
+              "on_true": {
+                "type": "minecraft:model",
+                "model": "beatjapgun:item/type_100_star_optic"
+              },
+              "on_false": {
+                "type": "minecraft:empty"
+              }
+            },
+            {
+              "type": "minecraft:condition",
+              "property": "minecraft:custom_model_data",
+              "index": 1,
+              "on_true": {
+                "type": "minecraft:model",
+                "model": "beatjapgun:item/type_100_star_extension"
+              },
+              "on_false": {
+                "type": "minecraft:empty"
+              }
+            }
+          ]
         }
       }
-    ]
+    ],
+    "fallback": {
+      "type": "minecraft:composite",
+      "models": [
+        {
+          "type": "minecraft:model",
+          "model": "beatjapgun:item/type_100"
+        },
+        {
+          "type": "minecraft:condition",
+          "property": "minecraft:custom_model_data",
+          "index": 0,
+          "on_true": {
+            "type": "minecraft:model",
+            "model": "beatjapgun:item/type_100_optic"
+          },
+          "on_false": {
+            "type": "minecraft:empty"
+          }
+        },
+        {
+          "type": "minecraft:condition",
+          "property": "minecraft:custom_model_data",
+          "index": 1,
+          "on_true": {
+            "type": "minecraft:model",
+            "model": "beatjapgun:item/type_100_extension"
+          },
+          "on_false": {
+            "type": "minecraft:empty"
+          }
+        }
+      ]
+    }
   }
 }

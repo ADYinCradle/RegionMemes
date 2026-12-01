@@ -733,5 +733,7 @@
   "block.beatjap.o5_railway_warning_sign": "Railway Warning Sign",
   "item.beatjap.liangmin_pass_fake": "Good Citizen Pass",
   "item.beatjap.liangmin_pass_fake.tooltip": "Xinhua Print Shop: IDs, diplomas, Good Citizen Passes. You name it, we make it.",
-  "message.beatjap.liangmin_pass_fake.detected": "This Good Citizen Pass is fake! The person in the photo is twenty years older than you!"
+  "message.beatjap.liangmin_pass_fake.detected": "This Good Citizen Pass is fake! The person in the photo is twenty years older than you!",
+  "block.beatjap.arsenal_sign_xiexiesuo": "Ordnance Repair Shop Plaque",
+  "block.beatjap.arsenal_sign_binggongchang": "Arsenal Plaque"
 }

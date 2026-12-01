@@ -129,5 +129,10 @@
   "item.beatjapgun.gun_stock": "Gun Stock",
   "item.beatjapgun.cartridge_case": "Cartridge Case",
   "item.beatjapgun.gun_blueprint": "Gun Blueprint",
-  "item.beatjapgun.ordnance_upgrade_template": "Ordnance Upgrade Template"
+  "item.beatjapgun.ordnance_upgrade_template": "Ordnance Upgrade Template",
+  "entity.beatjapgun.villager.arsenal_worker": "Arsenal Worker",
+  "block.beatjapgun.steel_furnace": "Steel Furnace",
+  "block.beatjapgun.machine_lathe": "Machine Lathe",
+  "block.beatjapgun.ammo_press": "Ammo Press",
+  "container.beatjapgun.ammo_press.press": "Press"
 }

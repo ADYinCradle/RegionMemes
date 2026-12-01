@@ -1,6 +1,48 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "beatjapgun:item/calibration_screw"
+    "type": "minecraft:select",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "cases": [
+      {
+        "when": "factory",
+        "model": {
+          "type": "minecraft:model",
+          "model": "beatjapgun:item/calibration_screw"
+        }
+      },
+      {
+        "when": "gold",
+        "model": {
+          "type": "minecraft:model",
+          "model": "beatjapgun:item/calibration_screw_gold"
+        }
+      },
+      {
+        "when": "diamond",
+        "model": {
+          "type": "minecraft:model",
+          "model": "beatjapgun:item/calibration_screw_diamond"
+        }
+      },
+      {
+        "when": "netherite",
+        "model": {
+          "type": "minecraft:model",
+          "model": "beatjapgun:item/calibration_screw_netherite"
+        }
+      },
+      {
+        "when": "star",
+        "model": {
+          "type": "minecraft:model",
+          "model": "beatjapgun:item/calibration_screw_star"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "beatjapgun:item/calibration_screw"
+    }
   }
 }
