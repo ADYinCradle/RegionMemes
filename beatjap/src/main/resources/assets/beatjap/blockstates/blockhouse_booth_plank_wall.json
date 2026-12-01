@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "beatjap:block/blockhouse_booth_plank_wall"
+      },
+      {
+        "model": "beatjap:block/blockhouse_booth_plank_wall_2"
+      },
+      {
+        "model": "beatjap:block/blockhouse_booth_plank_wall_3"
+      },
+      {
+        "model": "beatjap:block/blockhouse_booth_plank_wall_4"
+      }
+    ]
+  }
+}

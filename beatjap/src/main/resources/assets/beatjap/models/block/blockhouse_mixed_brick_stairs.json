@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "beatjap:block/blockhouse_mixed_bricks",
+    "side": "beatjap:block/blockhouse_mixed_bricks",
+    "top": "beatjap:block/blockhouse_mixed_bricks"
+  }
+}
