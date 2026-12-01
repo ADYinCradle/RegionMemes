@@ -1,0 +1,78 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "#torii_beam",
+    "torii_beam": "beatjap:block/e3_torii_beam",
+    "torii_lacquer": "beatjap:block/e3_torii_lacquer"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        12,
+        5.6
+      ],
+      "to": [
+        7,
+        16,
+        10.4
+      ],
+      "faces": {
+        "north": {
+          "texture": "#torii_beam",
+          "uv": [
+            9,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#torii_beam",
+          "uv": [
+            0,
+            0,
+            7,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#torii_beam",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#torii_beam",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#torii_beam",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#torii_beam",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}

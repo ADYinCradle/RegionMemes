@@ -1,0 +1,165 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "#torii_beam",
+    "torii_beam": "beatjap:block/e3_torii_beam",
+    "torii_cap": "beatjap:block/e3_torii_cap",
+    "torii_lacquer": "beatjap:block/e3_torii_lacquer"
+  },
+  "elements": [
+    {
+      "from": [
+        -0.65,
+        5.5,
+        3.955
+      ],
+      "to": [
+        11.5,
+        10.6,
+        12.045
+      ],
+      "faces": {
+        "north": {
+          "texture": "#torii_beam",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#torii_beam",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#torii_beam",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#torii_beam",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#torii_beam",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#torii_beam",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          0,
+          10.6,
+          8
+        ],
+        "axis": "z",
+        "angle": 8.5
+      }
+    },
+    {
+      "from": [
+        -0.65,
+        10.6,
+        2.955
+      ],
+      "to": [
+        12.1,
+        13,
+        13.045
+      ],
+      "faces": {
+        "north": {
+          "texture": "#torii_cap",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#torii_cap",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#torii_cap",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#torii_cap",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#torii_cap",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#torii_cap",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          0,
+          10.6,
+          8
+        ],
+        "axis": "z",
+        "angle": 8.5
+      }
+    }
+  ]
+}
