@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "beatjap:block/sandbag_slab"
+    },
+    "type=top": {
+      "model": "beatjap:block/sandbag_slab_top"
+    },
+    "type=double": {
+      "model": "beatjap:block/sandbag"
+    }
+  }
+}
