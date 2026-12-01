@@ -1,0 +1,17 @@
+{
+  "faction": "gong",
+  "tier": "private",
+  "texture": "beatjap:textures/entity/soldier/gong/balu_soldier.png",
+  "weight": 10,
+  "aliases": [
+    "beatjap:armed_work_team",
+    "beatjap:balu_soldier",
+    "beatjap:children_corps",
+    "beatjap:guerrilla",
+    "beatjap:medic",
+    "beatjap:messenger",
+    "beatjap:militia",
+    "beatjap:n4a_soldier",
+    "beatjap:nekou_soldier"
+  ]
+}

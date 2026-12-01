@@ -1,0 +1,9 @@
+{
+  "faction": "wei",
+  "tier": "company",
+  "texture": "beatjap:textures/entity/soldier/wei/wei_captain.png",
+  "weight": 1,
+  "aliases": [
+    "beatjap:wei_captain"
+  ]
+}

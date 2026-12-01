@@ -82,7 +82,7 @@ public final class ClientChecks {
                 var level = server.overworld();
                 var soldier = Beatjap.JAPANESE_SOLDIER.get().create(level, EntitySpawnReason.COMMAND);
                 var data = new CompoundTag();
-                data.putString("unit", "beatjap:ri_sergeant");
+                data.putString("unit", "beatjap:ri_squad");
                 soldier.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), data));
                 soldier.snapTo(at.x, at.y, at.z, yaw + 180, 0);
                 soldier.setYHeadRot(yaw + 180);

@@ -1,0 +1,11 @@
+{
+  "faction": "guo",
+  "tier": "company",
+  "texture": "beatjap:textures/entity/soldier/guo/central_captain.png",
+  "weight": 1,
+  "aliases": [
+    "beatjap:central_captain",
+    "beatjap:central_colonel",
+    "beatjap:juntong_agent"
+  ]
+}

@@ -1,5 +1,9 @@
 {
   "faction": "guo",
+  "tier": "division",
   "texture": "beatjap:textures/entity/soldier/guo/central_general.png",
-  "weight": 0
+  "weight": 0,
+  "aliases": [
+    "beatjap:central_general"
+  ]
 }

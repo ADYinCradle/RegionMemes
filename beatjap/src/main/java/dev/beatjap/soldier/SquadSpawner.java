@@ -21,7 +21,7 @@ import net.neoforged.neoforge.event.EventHooks;
 import org.jspecify.annotations.Nullable;
 
 public final class SquadSpawner {
-    private static final Identifier SERGEANT = Identifier.fromNamespaceAndPath(Beatjap.MOD_ID, "ri_sergeant");
+    private static final Identifier SQUAD_LEADER = Identifier.fromNamespaceAndPath(Beatjap.MOD_ID, "ri_squad");
     private static final int FORMATION_RADIUS = 3;
 
     private SquadSpawner() {}
@@ -63,8 +63,8 @@ public final class SquadSpawner {
             if (!level.noCollision(soldier) || !level.isUnobstructed(soldier)) {
                 continue;
             }
-            Identifier unit = faction == SoldierFaction.RI && members.isEmpty() ? SERGEANT
-                    : SoldierUnit.randomId(level.registryAccess(), faction, level.getRandom(), SERGEANT);
+            Identifier unit = faction == SoldierFaction.RI && members.isEmpty() ? SQUAD_LEADER
+                    : SoldierUnit.randomId(level.registryAccess(), faction, level.getRandom(), SQUAD_LEADER);
             if (unit == null) {
                 return List.of();
             }

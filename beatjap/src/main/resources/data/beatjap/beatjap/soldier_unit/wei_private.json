@@ -1,0 +1,10 @@
+{
+  "faction": "wei",
+  "tier": "private",
+  "texture": "beatjap:textures/entity/soldier/wei/wei_soldier.png",
+  "weight": 10,
+  "aliases": [
+    "beatjap:wei_soldier",
+    "beatjap:wei_translator"
+  ]
+}

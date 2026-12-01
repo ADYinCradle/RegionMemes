@@ -68,6 +68,12 @@ public class FactionSoldier extends PathfinderMob {
         return findUnit(parseUnitId(entityData.get(UNIT)));
     }
 
+    /** Returns the assigned unit's tier, or null if the unit is unavailable. */
+    public @Nullable SoldierTier getTier() {
+        SoldierUnit unit = getUnit();
+        return unit == null ? null : unit.tier();
+    }
+
     public boolean isSquadMember() {
         return !squadRoster.isEmpty();
     }
@@ -141,7 +147,10 @@ public class FactionSoldier extends PathfinderMob {
 
     private void setUnitOrRandom(String value) {
         Identifier id = parseUnitId(value);
-        if (findUnit(id) == null) {
+        if (id != null && findUnit(id) == null) {
+            id = SoldierUnit.resolveAlias(registryAccess(), faction, id);
+        }
+        if (id == null) {
             id = SoldierUnit.randomId(registryAccess(), faction, getRandom());
         }
         entityData.set(UNIT, id == null ? "" : id.toString());

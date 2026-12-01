@@ -1,0 +1,10 @@
+{
+  "faction": "gong",
+  "tier": "division",
+  "texture": "beatjap:textures/entity/soldier/gong/balu_division_commander.png",
+  "weight": 0,
+  "aliases": [
+    "beatjap:balu_army_commander",
+    "beatjap:balu_division_commander"
+  ]
+}

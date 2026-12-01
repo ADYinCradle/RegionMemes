@@ -1,5 +1,6 @@
 {
   "faction": "wei",
+  "tier": "division",
   "texture": "beatjap:textures/entity/soldier/wei/wei_captain.png",
-  "weight": 2
+  "weight": 0
 }

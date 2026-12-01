@@ -1,0 +1,10 @@
+{
+  "faction": "gong",
+  "tier": "squad",
+  "texture": "beatjap:textures/entity/soldier/gong/balu_squad_leader.png",
+  "weight": 3,
+  "aliases": [
+    "beatjap:balu_squad_leader",
+    "beatjap:cook_squad_leader"
+  ]
+}
