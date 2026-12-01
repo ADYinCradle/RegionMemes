@@ -16,6 +16,8 @@ public final class GunReleaseChecks {
         tests.register("legacy_saves", () -> ArmoryChecks::legacySaves);
         tests.register("shot_damage", () -> ArmoryChecks::shotDamage);
         tests.register("industry_materials", () -> IndustryChecks::materials);
+        tests.register("steel_furnace_smelts", () -> SteelFurnaceChecks::smelts);
+        tests.register("steel_furnace_no_zinc", () -> SteelFurnaceChecks::noZinc);
         tests.register(bus);
     }
 }

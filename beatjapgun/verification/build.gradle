@@ -63,7 +63,8 @@ tasks.named('runGameTestServer') {
         def passed = suite.depthFirst().findAll {
             it.name() == 'testcase' && !it.children().any { child -> child.name() in ['failure', 'error', 'skipped'] }
         }.collect { it.@name.text() }
-        ['armory_assembly', 'armory_fittings', 'armory_cycle', 'scoped_fittings', 'legacy_saves', 'shot_damage', 'industry_materials'].each {
+        ['armory_assembly', 'armory_fittings', 'armory_cycle', 'scoped_fittings', 'legacy_saves', 'shot_damage',
+         'industry_materials', 'steel_furnace_smelts', 'steel_furnace_no_zinc'].each {
             if (!passed.contains("beatjapgun_checks:" + it)) throw new GradleException("Missing successful test " + it)
         }
     }
