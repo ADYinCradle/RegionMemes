@@ -55,7 +55,6 @@ LETTERING = {
     "location": Lettering(("地点：花园口",), SANS, 680, 13),
     "concert_title": Lettering(("千本桜",), SERIF, 900, 22, 2),
     "concert_note": Lettering(("慰问公演",), SANS, 700, 12),
-    "subtitle": Lettering(("爹，我是刘璐啊",), SANS, 650, 16),
 }
 YACHIYO_LETTERING = {
     "title": Lettering(("月見八千代",), SERIF, 900, 17),
@@ -163,14 +162,6 @@ def yachiyo_concert(image, glyphs):
     letter(image, glyphs, "note", 89, 120, "#61232b", right=True, lettering=YACHIYO_LETTERING)
 
 
-def film_still(image, glyphs):
-    draw = ImageDraw.Draw(image)
-    draw.rectangle((0, 0, 127, 95), outline="#524338")
-    draw.line((1, 77, 126, 77), fill="#70604e")
-    paper_grain(image, seed=1941, strength=4)
-    letter(image, glyphs, "subtitle", 64, 86, "#fffaf1")
-
-
 MIKU = Poster("senbonzakura_miku_poster", (3, 4), "千本桜", "Senbonzakura",
               (4, 25, 92, 113), "#eec3a9", concert, colors=42)
 YACHIYO = Poster("yachiyo_army_poster", MIKU.blocks, "月見八千代", "Yachiyo Runami",
@@ -180,8 +171,6 @@ POSTERS = (
     Poster("huayuankou_free_swim_poster", (3, 4), "花园口号外", "Huayuankou Extra",
            (6, 81, 90, 123), "#e4c997", newspaper, colors=22),
     MIKU,
-    Poster("daddy_im_liulu_poster", (4, 3), "爹，我是刘璐啊", "Dad, It's Me, Liu Lu!",
-           (2, 2, 126, 77), "#24201d", film_still, colors=44, centering=(0.5, 0.3)),
 )
 
 
