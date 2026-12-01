@@ -88,5 +88,21 @@
   "block.beatjap.field_telephone": "野战电话机",
   "block.beatjap.field_telegraph_set": "野战电报机",
   "entity.beatjap.ri_miku": "军服初音",
-  "entity.beatjap.wei_laotie": "伪满军老铁"
+  "entity.beatjap.wei_laotie": "伪满军老铁",
+  "block.beatjap.farm_rammed_earth": "夯土墙（干）",
+  "block.beatjap.farm_damp_rammed_earth": "夯土墙（潮）",
+  "block.beatjap.farm_adobe_bricks": "土坯砖墙",
+  "block.beatjap.farm_blue_bricks": "民居小青砖",
+  "block.beatjap.farm_chipped_blue_bricks": "破损民居小青砖",
+  "block.beatjap.farm_limewash": "白灰墙",
+  "block.beatjap.farm_worn_limewash": "泥污剥落白灰墙",
+  "block.beatjap.farm_rammed_earth_stairs": "夯土楼梯",
+  "block.beatjap.farm_rammed_earth_slab": "夯土台阶",
+  "block.beatjap.farm_rammed_earth_wall": "夯土矮墙",
+  "block.beatjap.farm_blue_brick_stairs": "民居小青砖楼梯",
+  "block.beatjap.farm_blue_brick_slab": "民居小青砖台阶",
+  "block.beatjap.farm_blue_brick_wall": "民居小青砖矮墙",
+  "block.beatjap.farm_limewash_stairs": "白灰楼梯",
+  "block.beatjap.farm_limewash_slab": "白灰台阶",
+  "block.beatjap.farm_limewash_wall": "白灰矮墙"
 }

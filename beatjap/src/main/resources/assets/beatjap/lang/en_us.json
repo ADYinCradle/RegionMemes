@@ -88,5 +88,21 @@
   "block.beatjap.field_telephone": "Field Telephone",
   "block.beatjap.field_telegraph_set": "Field Telegraph Set",
   "entity.beatjap.ri_miku": "Miku in Uniform",
-  "entity.beatjap.wei_laotie": "Manchukuo Army \"Laotie\""
+  "entity.beatjap.wei_laotie": "Manchukuo Army \"Laotie\"",
+  "block.beatjap.farm_rammed_earth": "Dry Rammed Earth",
+  "block.beatjap.farm_damp_rammed_earth": "Damp Rammed Earth",
+  "block.beatjap.farm_adobe_bricks": "Adobe Bricks",
+  "block.beatjap.farm_blue_bricks": "Small Blue Bricks",
+  "block.beatjap.farm_chipped_blue_bricks": "Chipped Small Blue Bricks",
+  "block.beatjap.farm_limewash": "Limewash",
+  "block.beatjap.farm_worn_limewash": "Mud-stained Limewash",
+  "block.beatjap.farm_rammed_earth_stairs": "Rammed Earth Stairs",
+  "block.beatjap.farm_rammed_earth_slab": "Rammed Earth Slab",
+  "block.beatjap.farm_rammed_earth_wall": "Rammed Earth Wall",
+  "block.beatjap.farm_blue_brick_stairs": "Small Blue Brick Stairs",
+  "block.beatjap.farm_blue_brick_slab": "Small Blue Brick Slab",
+  "block.beatjap.farm_blue_brick_wall": "Small Blue Brick Wall",
+  "block.beatjap.farm_limewash_stairs": "Limewash Stairs",
+  "block.beatjap.farm_limewash_slab": "Limewash Slab",
+  "block.beatjap.farm_limewash_wall": "Limewash Wall"
 }
