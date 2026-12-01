@@ -1,12 +1,20 @@
 """Late Type 14 Nambu (8×22 mm Nambu) with the enlarged trigger guard."""
 
-SPEC = {"registered": False, "gui_scale": 1.65, "blank_mark": 1}
+SPEC = {"registered": False, "gui_scale": .83, "blank_mark": 1}
 
-# Use the Zhongzheng and Type 38 model scale for the 227 mm museum example.
-UNITS_PER_MM = 35.41 / 1275
 MUZZLE = 4.75
-CAP_END = round(MUZZLE + 227 * UNITS_PER_MM, 3)
+CAP_END = 11.054
 GRIP_PIVOT = [8, 8.9, 9.45]
+# The C96 spans 18.6152 model units from the muzzle to the rotated grip heel.
+UNITS_PER_MM = 18.6152 / 312
+COORDINATE_SCALE = 227 * UNITS_PER_MM / (CAP_END - MUZZLE)
+# Align the upper grip with the C96 for the shared hand display transforms.
+DISPLAY_GRIP_PIVOT = [8, 7.9, 11.18]
+
+
+def to_model_space(point):
+    return [round(target + (value - source) * COORDINATE_SCALE, 4)
+            for value, source, target in zip(point, GRIP_PIVOT, DISPLAY_GRIP_PIVOT)]
 
 
 def build(g):
@@ -63,4 +71,10 @@ def build(g):
         *g.rounded_strip(7.64, 8.10, 10.08, 10.71, .62, "black"),
         *g.rounded_strip(7.625, 7.64, 10.17, 10.62, .43, "glass"),
     ]
+    for element in (*body, *extension, *optic):
+        element["from"] = to_model_space(element["from"])
+        element["to"] = to_model_space(element["to"])
+        if "rotation" in element:
+            rotation = element["rotation"]
+            rotation["origin"] = to_model_space(rotation["origin"])
     return body, extension, optic
