@@ -10,5 +10,10 @@
   "itemGroup.regional_memes.northeast": "东北",
   "itemGroup.regional_memes.hunan": "湖南",
   "itemGroup.regional_memes.guangdong": "广东",
-  "tooltip.regional_memes.table_dumpling.filling": "馅料 %s"
+  "tooltip.regional_memes.table_dumpling.filling": "馅料 %s",
+  "item.regional_memes.manhole_shield": "井盖盾牌",
+  "block.regional_memes.shandong_head_table": "山东「媳妇不上桌」八仙桌",
+  "block.regional_memes.shandong_head_table.tooltip": "媳妇不许上桌，鬼子倒先上桌了。",
+  "block.regional_memes.chengdu_double_bedroll": "成都「好兄弟」双人军用睡袋",
+  "block.regional_memes.chengdu_double_bedroll.tooltip": "成都军需特供：一个睡袋，两个兄弟，别问。"
 }

@@ -10,5 +10,10 @@
   "itemGroup.regional_memes.northeast": "Northeast China",
   "itemGroup.regional_memes.hunan": "Hunan",
   "itemGroup.regional_memes.guangdong": "Guangdong",
-  "tooltip.regional_memes.table_dumpling.filling": "Filling · %s"
+  "tooltip.regional_memes.table_dumpling.filling": "Filling · %s",
+  "item.regional_memes.manhole_shield": "Manhole Cover Shield",
+  "block.regional_memes.shandong_head_table": "Shandong ‘No Wives at the Table’ Eight Immortals Table",
+  "block.regional_memes.shandong_head_table.tooltip": "The wife isn't allowed at the table. The invaders got served first.",
+  "block.regional_memes.chengdu_double_bedroll": "Chengdu ‘Just Bros’ Double Army Bedroll",
+  "block.regional_memes.chengdu_double_bedroll.tooltip": "Chengdu Quartermaster Special: one sleeping bag, two bros, no questions."
 }

@@ -87,5 +87,15 @@
   "block.beatjapgun.maxim_type24": "Type 24 Maxim Heavy Machine Gun",
   "block.beatjapgun.type92_hmg": "Type 92 Heavy Machine Gun",
   "block.beatjapgun.mortar_82": "Type 20 82 mm Mortar",
-  "item.beatjapgun.type89_discharger": "Type 89 Grenade Discharger"
+  "item.beatjapgun.type89_discharger": "Type 89 Grenade Discharger",
+  "item.beatjapgun.mukden_sealed_rifle": "Mukden Rifle, Factory Sealed",
+  "item.beatjapgun.mukden_sealed_rifle.tooltip": "Northeast Army factory original. Zero rounds fired since 1931. 99% like new. Pickup only, three northeastern provinces included.",
+  "item.beatjapgun.skyward_rifle": "Puppet Army “Shoot the Sky” Rifle",
+  "item.beatjapgun.skyward_rifle.tooltip": "Factory-bent 30° skyward. Make a little noise, make enough to eat.",
+  "item.beatjapgun.gyokusai_rebate_tanto": "“Glorious Death” Five-Star Cashback Tanto",
+  "item.beatjapgun.gyokusai_rebate_tanto.tooltip": "Once you're done cutting, give the Emperor five stars. Screenshot it for ¥2 cashback.",
+  "item.beatjapgun.shanxi_vinegar_molotov": "Shanxi Aged Vinegar Molotov",
+  "item.beatjapgun.shanxi_vinegar_molotov.tooltip": "Too acidic. Eats bunker steel on contact. Save the rest for dipping dumplings.",
+  "item.beatjapgun.douzhi_gas_bomb": "Old Beijing Douzhi Gas Bomb",
+  "item.beatjapgun.douzhi_gas_bomb.tooltip": "The Japanese troops thought it was a bioattack. Beijing soldier: “Just needs a couple of fried dough rings.”"
 }

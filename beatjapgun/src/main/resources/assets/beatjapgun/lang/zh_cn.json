@@ -87,5 +87,15 @@
   "block.beatjapgun.maxim_type24": "二四式马克沁重机枪",
   "block.beatjapgun.type92_hmg": "九二式重机枪",
   "block.beatjapgun.mortar_82": "民二十年式82毫米迫击炮",
-  "item.beatjapgun.type89_discharger": "八九式掷弹筒"
+  "item.beatjapgun.type89_discharger": "八九式掷弹筒",
+  "item.beatjapgun.mukden_sealed_rifle": "「九一八原封未拆」步枪",
+  "item.beatjapgun.mukden_sealed_rifle.tooltip": "东北军原厂，1931 年至今零发射记录。99 新，连同东北三省打包自提。",
+  "item.beatjapgun.skyward_rifle": "皇协军「朝天开枪」步枪",
+  "item.beatjapgun.skyward_rifle.tooltip": "枪管出厂上弯 30 度。主打听个响，混口饭吃。",
+  "item.beatjapgun.gyokusai_rebate_tanto": "「玉碎」好评返现短刀",
+  "item.beatjapgun.gyokusai_rebate_tanto.tooltip": "切完记得给天皇五星好评，截图返现 2 元。",
+  "item.beatjapgun.shanxi_vinegar_molotov": "山西老陈醋燃烧瓶",
+  "item.beatjapgun.shanxi_vinegar_molotov.tooltip": "酸度超标，碉堡钢板当场腐蚀。剩下的留着蘸饺子。",
+  "item.beatjapgun.douzhi_gas_bomb": "老北京豆汁儿毒气弹",
+  "item.beatjapgun.douzhi_gas_bomb.tooltip": "鬼子以为遭了生化袭击。北京兵：就差俩焦圈。"
 }
