@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "age=0": {
+      "model": "beatjap:block/r7_rice_stage0"
+    },
+    "age=1": {
+      "model": "beatjap:block/r7_rice_stage1"
+    },
+    "age=2": {
+      "model": "beatjap:block/r7_rice_stage2"
+    }
+  }
+}
