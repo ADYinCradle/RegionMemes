@@ -10,13 +10,16 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.locale.Language;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.BlockItem;
@@ -31,13 +34,17 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.registries.*;
 
 public final class Armory {
     // Minecraft stores user key bindings under this text key in options.txt.
     public static final String RELOAD_KEY = "key.beatjap.reload";
+    public static final String MELEE_KEY = "key.beatjapgun.melee";
     private static final DeferredRegister.DataComponents COMPONENTS =
             DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, BeatjapGun.MOD_ID);
     public static final DeferredHolder<DataComponentType<?>,DataComponentType<GunLoadout>> LOADOUT =
@@ -106,7 +113,20 @@ public final class Armory {
         bus.addListener(Armory::addToTabs);
         bus.addListener(Armory::registerPackets);
         NeoForge.EVENT_BUS.addListener(HistoricGun::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(GunCombat::armorEffect);
+        NeoForge.EVENT_BUS.addListener(GunCombat::helmetWear);
+        NeoForge.EVENT_BUS.addListener(Armory::blockAttack);
+        NeoForge.EVENT_BUS.addListener(Armory::entityAttack);
         NeoForge.EVENT_BUS.addListener(Armory::tooltip);
+    }
+
+    private static void blockAttack(PlayerInteractEvent.LeftClickBlock event) {
+        if (event.getAction() != PlayerInteractEvent.LeftClickBlock.Action.ABORT
+                && HistoricGun.heldGunHand(event.getEntity()) != null) event.setCanceled(true);
+    }
+
+    private static void entityAttack(AttackEntityEvent event) {
+        if (HistoricGun.heldGunHand(event.getEntity()) != null) event.setCanceled(true);
     }
 
     private static void registerEquipment(DeferredRegister.Items items) {
@@ -181,9 +201,10 @@ public final class Armory {
             var text = e.getToolTip();
             text.add(Component.translatable("faction.beatjapgun." + gun.body.faction).withStyle(ChatFormatting.GOLD));
             text.add(Component.translatable("armory.beatjapgun.ammo_count", state.rounds(), state.capacity(gun.body)).withStyle(ChatFormatting.AQUA));
-            text.add(Component.translatable(state.has(WorkshopModule.SCOPE) ? "armory.beatjapgun.scoped_controls" : "armory.beatjapgun.controls",
-                    Component.keybind(RELOAD_KEY), Component.keybind("key.use"), Component.keybind("key.attack")).withStyle(ChatFormatting.GRAY));
-            text.add(Component.translatable("armory.beatjapgun.stats", gun.body.damage, gun.body.interval, java.math.BigDecimal.valueOf(state.range(gun.body)).stripTrailingZeros().toPlainString()).withStyle(ChatFormatting.GRAY));
+            text.add(Component.translatable("armory.beatjapgun.controls", Component.keybind("key.attack"),
+                    Component.keybind("key.use"), Component.keybind(RELOAD_KEY), Component.keybind(MELEE_KEY)).withStyle(ChatFormatting.GRAY));
+            text.add(Component.translatable("armory.beatjapgun.stats", displayNumber(gun.body.damage), gun.body.interval,
+                    displayNumber(state.range(gun.body))).withStyle(ChatFormatting.GRAY));
             for (int slot = 0; slot < gun.body.slotCount; slot++) {
                 var mod = state.installed(slot);
                 text.add(Component.translatable("armory.beatjapgun.socket_row", slot + 1,
@@ -199,26 +220,56 @@ public final class Armory {
         }
     }
 
+    private static String displayNumber(double value) {
+        return java.math.BigDecimal.valueOf(value).stripTrailingZeros().toPlainString();
+    }
+
     public record ReloadRequest() implements CustomPacketPayload {
         public static final Type<ReloadRequest> TYPE = new Type<>(id("reload"));
         public static final ReloadRequest INSTANCE = new ReloadRequest();
         @Override public Type<ReloadRequest> type() { return TYPE; }
     }
 
-    public record ScopedShot() implements CustomPacketPayload {
-        public static final Type<ScopedShot> TYPE = new Type<>(id("scoped_shot"));
-        public static final ScopedShot INSTANCE = new ScopedShot();
-        @Override public Type<ScopedShot> type() { return TYPE; }
+    public record FireRequest(int slot, float pitch, float yaw, boolean stoppedSprint) implements CustomPacketPayload {
+        public static final Type<FireRequest> TYPE = new Type<>(id("fire"));
+        private static final StreamCodec<RegistryFriendlyByteBuf, FireRequest> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, FireRequest::slot, ByteBufCodecs.FLOAT, FireRequest::pitch,
+                ByteBufCodecs.FLOAT, FireRequest::yaw, ByteBufCodecs.BOOL, FireRequest::stoppedSprint, FireRequest::new);
+        @Override public Type<FireRequest> type() { return TYPE; }
+    }
+
+    public record MeleeRequest() implements CustomPacketPayload {
+        public static final Type<MeleeRequest> TYPE = new Type<>(id("melee"));
+        public static final MeleeRequest INSTANCE = new MeleeRequest();
+        @Override public Type<MeleeRequest> type() { return TYPE; }
+    }
+
+    public record ShotRecoil(float pitch, float yawLimit) implements CustomPacketPayload {
+        public static final Type<ShotRecoil> TYPE = new Type<>(id("shot_recoil"));
+        private static final StreamCodec<RegistryFriendlyByteBuf, ShotRecoil> CODEC = StreamCodec.composite(
+                ByteBufCodecs.FLOAT, ShotRecoil::pitch, ByteBufCodecs.FLOAT, ShotRecoil::yawLimit, ShotRecoil::new);
+        @Override public Type<ShotRecoil> type() { return TYPE; }
     }
 
     private static void registerPackets(RegisterPayloadHandlersEvent event) {
-        var registrar = event.registrar("2");
-        registrar.playToServer(ScopedShot.TYPE, StreamCodec.unit(ScopedShot.INSTANCE),
-                (packet, ctx) -> HistoricGun.shootScoped(ctx.player()));
+        var registrar = event.registrar("3");
+        registrar.playToServer(FireRequest.TYPE, FireRequest.CODEC, (packet, ctx) -> {
+            if (!(ctx.player() instanceof ServerPlayer player)) return;
+            var hand = HistoricGun.heldGunHand(player);
+            if (hand == null || packet.slot() != (hand == InteractionHand.MAIN_HAND
+                    ? player.getInventory().getSelectedSlot() : -1)) return;
+            if (!(player.getItemInHand(hand).getItem() instanceof HistoricGun gun)
+                    || !HistoricGun.shoot(player, packet.pitch(), packet.yaw(), packet.stoppedSprint())) return;
+            float scale = gun.body == WeaponBody.TYPE_38 ? .7F : 1F;
+            PacketDistributor.sendToPlayer(player, new ShotRecoil(gun.body.type.recoilPitch * scale, gun.body.type.recoilYaw * scale));
+        });
+        registrar.playToClient(ShotRecoil.TYPE, ShotRecoil.CODEC);
+        registrar.playToServer(MeleeRequest.TYPE, StreamCodec.unit(MeleeRequest.INSTANCE),
+                (packet, ctx) -> HistoricGun.melee(ctx.player()));
         registrar.playToServer(ReloadRequest.TYPE, StreamCodec.unit(ReloadRequest.INSTANCE), (packet, ctx) -> {
             var player = ctx.player();
-            var hand = player.getMainHandItem().getItem() instanceof HistoricGun ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
-            HistoricGun.startReload(player, hand);
+            var hand = HistoricGun.heldGunHand(player);
+            if (hand != null) HistoricGun.startReload(player, hand);
         });
     }
 }
