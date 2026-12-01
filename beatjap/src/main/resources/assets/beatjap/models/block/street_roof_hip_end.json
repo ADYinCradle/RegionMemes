@@ -1,0 +1,163 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "#ridge",
+    "ridge": "beatjap:block/street_roof_ridge"
+  },
+  "elements": [
+    {
+      "from": [
+        3.5,
+        0,
+        -0.5
+      ],
+      "to": [
+        12.5,
+        4,
+        10.5
+      ],
+      "faces": {
+        "up": {
+          "texture": "#ridge",
+          "uv": [
+            0,
+            0,
+            9,
+            11
+          ]
+        },
+        "down": {
+          "texture": "#ridge",
+          "uv": [
+            0,
+            0,
+            9,
+            11
+          ]
+        },
+        "east": {
+          "texture": "#ridge",
+          "uv": [
+            0,
+            0,
+            11,
+            4
+          ]
+        },
+        "west": {
+          "texture": "#ridge",
+          "uv": [
+            0,
+            0,
+            11,
+            4
+          ]
+        },
+        "north": {
+          "texture": "#ridge",
+          "uv": [
+            3,
+            0,
+            12,
+            4
+          ]
+        },
+        "south": {
+          "texture": "#ridge",
+          "uv": [
+            3,
+            0,
+            12,
+            4
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          1,
+          0
+        ],
+        "axis": "x",
+        "angle": -22.5
+      }
+    },
+    {
+      "from": [
+        5,
+        3,
+        6.5
+      ],
+      "to": [
+        11,
+        6,
+        14
+      ],
+      "faces": {
+        "up": {
+          "texture": "#ridge",
+          "uv": [
+            4,
+            0,
+            10,
+            8
+          ]
+        },
+        "down": {
+          "texture": "#ridge",
+          "uv": [
+            4,
+            0,
+            10,
+            8
+          ]
+        },
+        "east": {
+          "texture": "#ridge",
+          "uv": [
+            4,
+            0,
+            12,
+            3
+          ]
+        },
+        "west": {
+          "texture": "#ridge",
+          "uv": [
+            4,
+            0,
+            12,
+            3
+          ]
+        },
+        "north": {
+          "texture": "#ridge",
+          "uv": [
+            6,
+            12,
+            12,
+            15
+          ]
+        },
+        "south": {
+          "texture": "#ridge",
+          "uv": [
+            6,
+            12,
+            12,
+            15
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          5,
+          8
+        ],
+        "axis": "x",
+        "angle": -45
+      }
+    }
+  ]
+}

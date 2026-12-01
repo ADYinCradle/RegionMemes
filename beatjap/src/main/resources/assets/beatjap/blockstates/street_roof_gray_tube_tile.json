@@ -1,0 +1,57 @@
+{
+  "variants": {
+    "facing=east": [
+      {
+        "model": "beatjap:block/street_roof_gray_tube_tile"
+      },
+      {
+        "model": "beatjap:block/street_roof_gray_tube_tile_v2"
+      },
+      {
+        "model": "beatjap:block/street_roof_gray_tube_tile_v3"
+      }
+    ],
+    "facing=south": [
+      {
+        "model": "beatjap:block/street_roof_gray_tube_tile",
+        "y": 90
+      },
+      {
+        "model": "beatjap:block/street_roof_gray_tube_tile_v2",
+        "y": 90
+      },
+      {
+        "model": "beatjap:block/street_roof_gray_tube_tile_v3",
+        "y": 90
+      }
+    ],
+    "facing=west": [
+      {
+        "model": "beatjap:block/street_roof_gray_tube_tile",
+        "y": 180
+      },
+      {
+        "model": "beatjap:block/street_roof_gray_tube_tile_v2",
+        "y": 180
+      },
+      {
+        "model": "beatjap:block/street_roof_gray_tube_tile_v3",
+        "y": 180
+      }
+    ],
+    "facing=north": [
+      {
+        "model": "beatjap:block/street_roof_gray_tube_tile",
+        "y": 270
+      },
+      {
+        "model": "beatjap:block/street_roof_gray_tube_tile_v2",
+        "y": 270
+      },
+      {
+        "model": "beatjap:block/street_roof_gray_tube_tile_v3",
+        "y": 270
+      }
+    ]
+  }
+}

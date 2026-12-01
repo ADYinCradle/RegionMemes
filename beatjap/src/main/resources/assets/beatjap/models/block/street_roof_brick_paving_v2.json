@@ -1,0 +1,6 @@
+{
+  "parent": "beatjap:block/street_roof_brick_paving",
+  "textures": {
+    "top": "beatjap:block/street_roof_brick_paving_v2"
+  }
+}

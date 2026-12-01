@@ -1,0 +1,145 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "#ridge",
+    "ridge": "beatjap:block/street_roof_ridge"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        0,
+        0
+      ],
+      "to": [
+        14,
+        2,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#ridge",
+          "uv": [
+            0,
+            8,
+            12,
+            11
+          ]
+        },
+        "down": {
+          "texture": "#ridge",
+          "uv": [
+            0,
+            8,
+            12,
+            11
+          ]
+        },
+        "east": {
+          "texture": "#ridge",
+          "uv": [
+            0,
+            8,
+            16,
+            10
+          ]
+        },
+        "west": {
+          "texture": "#ridge",
+          "uv": [
+            0,
+            8,
+            16,
+            10
+          ]
+        },
+        "north": {
+          "texture": "#ridge",
+          "uv": [
+            0,
+            13,
+            12,
+            15
+          ]
+        },
+        "south": {
+          "texture": "#ridge",
+          "uv": [
+            0,
+            13,
+            12,
+            15
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        2,
+        0
+      ],
+      "to": [
+        11,
+        7,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#ridge",
+          "uv": [
+            0,
+            0,
+            6,
+            4
+          ]
+        },
+        "down": {
+          "texture": "#ridge",
+          "uv": [
+            0,
+            0,
+            6,
+            4
+          ]
+        },
+        "east": {
+          "texture": "#ridge",
+          "uv": [
+            0,
+            0,
+            16,
+            5
+          ]
+        },
+        "west": {
+          "texture": "#ridge",
+          "uv": [
+            0,
+            0,
+            16,
+            5
+          ]
+        },
+        "north": {
+          "texture": "#ridge",
+          "uv": [
+            4,
+            0,
+            10,
+            5
+          ]
+        },
+        "south": {
+          "texture": "#ridge",
+          "uv": [
+            4,
+            0,
+            10,
+            5
+          ]
+        }
+      }
+    }
+  ]
+}
