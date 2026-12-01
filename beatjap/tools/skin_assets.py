@@ -5,13 +5,14 @@ Use --camp to build one spec file independently, or --unit to select one row.
 Use --pilot to update the three 128px samples and render their comparison.
 Use --scale 1, 2 or 4 to generate an explicit resolution under _compare.
 Each camp's SKINS maps unit IDs to keyword arguments for Uniform (one row per unit).
+A camp opts units into 128px by default with tools/skins/<camp>_hd*.py (see load_hd_units).
 """
 
 import argparse
 import random
 import re
 import runpy
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import cache, partial
 from pathlib import Path
 from tempfile import NamedTemporaryFile
@@ -1506,12 +1507,32 @@ def guo_preview_sheet(skins):
     return sheet
 
 
+def load_hd_units(camp):
+    """Return {unit: detail callback or None} for units a camp renders at 128px by default.
+
+    Each tools/skins/<camp>_hd*.py module defines HD = {unit_id: callback or None}.
+    Listed units are written at scale 2 when --scale is omitted, and a non-None
+    callback replaces that unit's hd_details. Several modules per camp are allowed
+    (e.g. gong_hd_balu.py and gong_hd_local.py), but each unit may be claimed once.
+    """
+    units = {}
+    for path in sorted((TOOLS / "skins").glob(f"{camp}_hd*.py")):
+        for unit, callback in runpy.run_path(str(path)).get("HD", {}).items():
+            if unit in units:
+                raise ValueError(f"{path.name}: {camp}/{unit} is already claimed by another HD module")
+            units[unit] = callback
+    return units
+
+
 def load_specs(camp):
     path = TOOLS / "skins" / f"{camp}.py"
+    hd_units = load_hd_units(camp)
     for unit, fields in runpy.run_path(str(path))["SKINS"].items():
         if not re.fullmatch(r"[a-z0-9_]+", unit):
             raise ValueError(f"{camp}: invalid unit ID {unit!r}")
         spec = Uniform(**fields)
+        if hd_units.get(unit):
+            spec = replace(spec, hd_details=hd_units[unit])
         if spec.pockets not in (2, 4):
             raise ValueError(f"{camp}/{unit}: pockets must be 2 or 4")
         if spec.belt not in (None, "leather", "wide", "sam_browne"):
@@ -1532,6 +1553,9 @@ def load_specs(camp):
         if spec.kit and spec.kit not in KITS and spec.kit not in SATCHELS and spec.kit not in RI_KITS:
             raise ValueError(f"{camp}/{unit}: unknown kit {spec.kit!r}")
         yield unit, spec
+    unknown = set(hd_units) - set(runpy.run_path(str(path))["SKINS"])
+    if unknown:
+        raise ValueError(f"{camp}: HD modules list unknown units {sorted(unknown)}")
 
 
 def save_png(image, path):
@@ -1636,13 +1660,14 @@ def main():
     camps = (args.camp,) if args.camp else CAMPS
     selected = [(camp, unit, spec) for camp in camps for unit, spec in load_specs(camp)
                 if args.unit is None or args.unit == unit]
+    hd_default = {(camp, unit) for camp in camps for unit in load_hd_units(camp)} | set(PILOT)
     if args.unit and not selected:
         parser.error(f"unknown unit: {args.unit}")
 
     output = OUTPUT if args.scale is None else hd_output(args.scale)
     previews = []
     for camp, unit, spec in selected:
-        scale = args.scale if args.scale is not None else (2 if (camp, unit) in PILOT else 1)
+        scale = args.scale if args.scale is not None else (2 if (camp, unit) in hd_default else 1)
         image = build_skin(camp, unit, spec, scale)
         save_png(image, output / camp / f"{unit}.png")
         if args.preview:

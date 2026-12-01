@@ -29,3 +29,10 @@ def add_details(parts, spec, hd):
 
 # 在对应 SKINS 条目的 dict(...) 中加 hd_details=add_details
 ```
+
+## 阵营切换到 128
+
+不改 `skin_assets.py` 的 `PILOT`。在 `tools/skins/<camp>_hd*.py` 里写 `HD = {"unit_id": add_details 或 None}`：
+- 列出的单位在省略 `--scale` 时写成 128×128；回调非 None 时替换该单位的 `hd_details`。
+- 一个阵营可以有多个模块（如 `gong_hd_balu.py`、`gong_hd_local.py`），同一单位只能被一个模块认领。
+- 阵营专用零件也放在自己的 `_hd` 模块里。用 `python -I beatjap/tools/skin_assets.py --camp <camp> --preview` 只重建本阵营。
