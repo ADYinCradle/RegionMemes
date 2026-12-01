@@ -244,5 +244,13 @@
   "block.beatjap.fort_ammo_depot_iron_door": "Ammunition Depot Iron Door",
   "block.beatjap.fort_fuel_drum_olive": "Olive Fuel Drum",
   "block.beatjap.fort_fuel_drum_rusty": "Rusted Fuel Drum",
-  "block.beatjap.fort_antenna_mast": "Antenna Mast"
+  "block.beatjap.fort_antenna_mast": "Antenna Mast",
+  "block.beatjap.n1_scorched_dry_soil": "Dry Scorched Soil",
+  "block.beatjap.n1_scorched_muddy_soil": "Muddy Scorched Soil",
+  "block.beatjap.n1_scorched_grass_edge": "Scorched Grass Edge",
+  "block.beatjap.n1_rust_red_gravel": "Rust-red Mud Gravel",
+  "block.beatjap.n1_rust_red_sinking_gravel": "Sinking Rust-red Mud Gravel",
+  "block.beatjap.n1_charred_trunk": "Charred Trunk",
+  "block.beatjap.n1_charred_beam": "Charred Beam",
+  "block.beatjap.n1_ash_layer": "Ash Layer"
 }

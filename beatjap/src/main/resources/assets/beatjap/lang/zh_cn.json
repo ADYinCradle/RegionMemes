@@ -244,5 +244,13 @@
   "block.beatjap.fort_ammo_depot_iron_door": "弹药库铁门",
   "block.beatjap.fort_fuel_drum_olive": "汽油桶（军绿）",
   "block.beatjap.fort_fuel_drum_rusty": "汽油桶（锈）",
-  "block.beatjap.fort_antenna_mast": "天线杆"
+  "block.beatjap.fort_antenna_mast": "天线杆",
+  "block.beatjap.n1_scorched_dry_soil": "焦土（干焦）",
+  "block.beatjap.n1_scorched_muddy_soil": "焦土（泥泞）",
+  "block.beatjap.n1_scorched_grass_edge": "焦土（焦草边）",
+  "block.beatjap.n1_rust_red_gravel": "锈红泥砾（普通）",
+  "block.beatjap.n1_rust_red_sinking_gravel": "锈红泥砾（陷脚）",
+  "block.beatjap.n1_charred_trunk": "焦树干",
+  "block.beatjap.n1_charred_beam": "焦房梁",
+  "block.beatjap.n1_ash_layer": "灰烬覆盖薄层"
 }
