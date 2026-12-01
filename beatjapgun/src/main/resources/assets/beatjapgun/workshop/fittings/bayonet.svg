@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 31 8" fill="none" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter">
+  <title>刺刀</title>
+  <path data-knockout="true" stroke="#72d0d3" d="M1 4 L5 2 H20 V1 H23 V3 H28 L30 4 V6 H23 V7 H21 V5 H5 Z"/>
+  <path stroke="#e7f5f2" d="M5 3 H18 M5 5 H19 M24 4 H28 M24 5 H26"/>
+  <path stroke="#ebcb81" d="M20 1 H23"/>
+  <path stroke="#e37275" d="M28 5 H29"/>
+</svg>
