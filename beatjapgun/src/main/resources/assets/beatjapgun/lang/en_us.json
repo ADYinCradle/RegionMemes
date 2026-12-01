@@ -121,5 +121,13 @@
   "entity.beatjapgun.type92_infantry_gun": "Type 92 Battalion Gun",
   "entity.beatjapgun.type92_infantry_gun_balu": "Type 92 Battalion Gun (Captured)",
   "key.beatjapgun.melee": "Buttstock strike",
-  "armory.beatjapgun.target_distance": "%s blocks"
+  "armory.beatjapgun.target_distance": "%s blocks",
+  "item.beatjapgun.steel_ingot": "Steel Ingot",
+  "item.beatjapgun.brass_ingot": "Brass Ingot",
+  "item.beatjapgun.gun_barrel": "Gun Barrel",
+  "item.beatjapgun.gun_receiver": "Gun Receiver",
+  "item.beatjapgun.gun_stock": "Gun Stock",
+  "item.beatjapgun.cartridge_case": "Cartridge Case",
+  "item.beatjapgun.gun_blueprint": "Gun Blueprint",
+  "item.beatjapgun.ordnance_upgrade_template": "Ordnance Upgrade Template"
 }
