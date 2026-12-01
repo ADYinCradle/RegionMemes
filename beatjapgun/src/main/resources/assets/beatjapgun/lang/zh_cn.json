@@ -129,5 +129,11 @@
   "item.beatjapgun.gun_stock": "枪托",
   "item.beatjapgun.cartridge_case": "弹壳",
   "item.beatjapgun.gun_blueprint": "枪械蓝图",
-  "item.beatjapgun.ordnance_upgrade_template": "兵工改装模板"
+  "item.beatjapgun.ordnance_upgrade_template": "兵工改装模板",
+  "armory.beatjapgun.material_tier": "材质档位：%s",
+  "material_tier.beatjapgun.factory": "原厂",
+  "material_tier.beatjapgun.gold": "金",
+  "material_tier.beatjapgun.diamond": "钻石",
+  "material_tier.beatjapgun.netherite": "下界合金",
+  "material_tier.beatjapgun.star": "下界之星"
 }

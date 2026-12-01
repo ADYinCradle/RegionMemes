@@ -284,10 +284,11 @@ public final class Armory {
             var hand = HistoricGun.heldGunHand(player);
             if (hand == null || packet.slot() != (hand == InteractionHand.MAIN_HAND
                     ? player.getInventory().getSelectedSlot() : -1)) return;
-            if (!(player.getItemInHand(hand).getItem() instanceof HistoricGun gun)
-                    || !HistoricGun.shoot(player, packet.pitch(), packet.yaw(), packet.stoppedSprint())) return;
-            float scale = gun.body == WeaponBody.TYPE_38 ? .7F : 1F;
-            PacketDistributor.sendToPlayer(player, new ShotRecoil(gun.body.type.recoilPitch * scale, gun.body.type.recoilYaw * scale));
+            var stack = player.getItemInHand(hand);
+            if (!(stack.getItem() instanceof HistoricGun gun)) return;
+            var tier = MaterialTier.of(stack);
+            if (HistoricGun.shoot(player, packet.pitch(), packet.yaw(), packet.stoppedSprint()))
+                PacketDistributor.sendToPlayer(player, GunCombat.recoil(gun.body, tier));
         });
         registrar.playToClient(ShotRecoil.TYPE, ShotRecoil.CODEC);
         registrar.playToServer(MeleeRequest.TYPE, StreamCodec.unit(MeleeRequest.INSTANCE),

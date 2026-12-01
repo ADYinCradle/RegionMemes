@@ -1,5 +1,6 @@
 package dev.beatjapgun.armory;
 
+import dev.beatjapgun.industry.MaterialTier;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.core.Holder;
@@ -62,7 +63,18 @@ public final class GunCombat {
         return entity == null ? block : entity;
     }
 
-    static Vec3 spread(Vec3 look, double degrees, RandomSource random) {
+    static int reloadTicks(WeaponBody body, GunLoadout load, MaterialTier tier) {
+        return load.reloadTicks(body, tier == MaterialTier.GOLD ? .9 : 1);
+    }
+
+    static Armory.ShotRecoil recoil(WeaponBody body, MaterialTier tier) {
+        float scale = body == WeaponBody.TYPE_38 ? .7F : 1F;
+        if (tier == MaterialTier.NETHERITE || tier == MaterialTier.STAR) scale *= .85F;
+        return new Armory.ShotRecoil(body.type.recoilPitch * scale, body.type.recoilYaw * scale);
+    }
+
+    static Vec3 spread(Vec3 look, double degrees, MaterialTier tier, RandomSource random) {
+        if (tier == MaterialTier.DIAMOND || tier == MaterialTier.NETHERITE || tier == MaterialTier.STAR) degrees *= .9;
         Vec3 side = look.cross(Math.abs(look.y) > .99 ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0)).normalize();
         Vec3 up = side.cross(look);
         double cos = 1 - random.nextDouble() * (1 - Math.cos(Math.toRadians(degrees)));

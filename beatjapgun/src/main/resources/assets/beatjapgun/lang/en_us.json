@@ -129,5 +129,11 @@
   "item.beatjapgun.gun_stock": "Gun Stock",
   "item.beatjapgun.cartridge_case": "Cartridge Case",
   "item.beatjapgun.gun_blueprint": "Gun Blueprint",
-  "item.beatjapgun.ordnance_upgrade_template": "Ordnance Upgrade Template"
+  "item.beatjapgun.ordnance_upgrade_template": "Ordnance Upgrade Template",
+  "armory.beatjapgun.material_tier": "Material tier: %s",
+  "material_tier.beatjapgun.factory": "Factory",
+  "material_tier.beatjapgun.gold": "Gold",
+  "material_tier.beatjapgun.diamond": "Diamond",
+  "material_tier.beatjapgun.netherite": "Netherite",
+  "material_tier.beatjapgun.star": "Nether Star"
 }
