@@ -128,5 +128,6 @@
   "item.beatjapgun.gun_stock": "枪托",
   "item.beatjapgun.cartridge_case": "弹壳",
   "item.beatjapgun.gun_blueprint": "枪械蓝图",
-  "item.beatjapgun.ordnance_upgrade_template": "兵工改装模板"
+  "item.beatjapgun.ordnance_upgrade_template": "兵工改装模板",
+  "entity.beatjapgun.villager.arsenal_worker": "兵工匠"
 }
