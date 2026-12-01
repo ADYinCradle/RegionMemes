@@ -4,7 +4,8 @@
   ],
   "type": "minecraft:function",
   "environment": "regionmemes_checks:industrial_sabotage",
-  "structure": "minecraft:empty",
+  "structure": "regionmemes_checks:industrial_sabotage_arena",
   "function": "regionmemes_checks:industrial_sabotage",
+  "sky_access": true,
   "max_ticks": 800
 }
