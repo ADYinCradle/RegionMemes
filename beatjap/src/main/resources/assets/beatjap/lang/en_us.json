@@ -86,5 +86,7 @@
   "item.beatjap.dogfur_hat": "Dog-Fur Hat",
   "item.beatjap.gm30_gas_mask": "GM30 Gas Mask",
   "block.beatjap.field_telephone": "Field Telephone",
-  "block.beatjap.field_telegraph_set": "Field Telegraph Set"
+  "block.beatjap.field_telegraph_set": "Field Telegraph Set",
+  "entity.beatjap.ri_miku": "Miku in Uniform",
+  "entity.beatjap.wei_laotie": "Manchukuo Army \"Laotie\""
 }

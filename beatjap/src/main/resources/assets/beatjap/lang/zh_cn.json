@@ -86,5 +86,7 @@
   "item.beatjap.dogfur_hat": "狗皮帽",
   "item.beatjap.gm30_gas_mask": "防毒面具",
   "block.beatjap.field_telephone": "野战电话机",
-  "block.beatjap.field_telegraph_set": "野战电报机"
+  "block.beatjap.field_telegraph_set": "野战电报机",
+  "entity.beatjap.ri_miku": "军服初音",
+  "entity.beatjap.wei_laotie": "伪满军老铁"
 }
