@@ -320,13 +320,19 @@ def variant(name, **rotation):
 
 def blockstates():
     states = {name: {"": variant(name)} for name in NAMES}
+    facings = (("north", 0), ("east", 90), ("south", 180), ("west", 270))
+    for name, front_offset in (("sandbag", 0), ("radio", 180)):
+        states[name] = {}
+        for direction, angle in facings:
+            yaw = (angle + front_offset) % 360
+            states[name][f"facing={direction}"] = variant(name, **({"y": yaw} if yaw else {}))
     states["sandbag_slab"] = {
         "type=bottom": variant("sandbag_slab"),
         "type=top": variant("sandbag_slab_top"),
         "type=double": variant("sandbag"),
     }
     hatch = {}
-    for direction, angle in (("north", 0), ("east", 90), ("south", 180), ("west", 270)):
+    for direction, angle in facings:
         yaw = {"y": angle} if angle else {}
         for half, closed in (("bottom", "tunnel_hatch"), ("top", "tunnel_hatch_top")):
             hatch[f"facing={direction},half={half},open=false"] = variant(closed, **yaw)

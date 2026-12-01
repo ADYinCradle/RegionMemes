@@ -121,5 +121,18 @@
   "entity.beatjap.ri_dog_handler": "日军军犬训导员",
   "entity.beatjap.wei_soldier": "伪军士兵",
   "entity.beatjap.wei_captain": "伪军连长",
-  "entity.beatjap.wei_translator": "伪军翻译官"
+  "entity.beatjap.wei_translator": "伪军翻译官",
+  "block.beatjap.sandbag.tooltip": "两层叠放的沙袋，可用于搭建野战工事。",
+  "block.beatjap.sandbag_slab.tooltip": "一层沙袋，上下叠放可占满一格。",
+  "block.beatjap.barbed_wire.tooltip": "交叉架设的带刺铁丝。",
+  "block.beatjap.ammo_crate.tooltip": "带喷印标记的木制弹药箱。",
+  "block.beatjap.cheval_de_frise.tooltip": "用交叉木桩架成的路障。",
+  "block.beatjap.tunnel_hatch.tooltip": "可像木活板门一样开合。",
+  "block.beatjap.radio.tooltip": "装在木壳里的电子管收音机。",
+  "item.beatjap.m35_helmet.tooltip": "盔沿外扩的钢盔。",
+  "item.beatjap.type90_helmet.tooltip": "带星徽的钢盔。",
+  "item.beatjap.douli_hat.tooltip": "宽檐竹编斗笠。",
+  "item.beatjap.dogfur_hat.tooltip": "带护耳的皮毛冬帽。",
+  "item.beatjap.gm30_gas_mask.tooltip": "装有圆形镜片和滤罐的防毒面具。",
+  "item.beatjap.bangdream_guitar_rifle_case.tooltip": "带肩带的吉他盒。"
 }

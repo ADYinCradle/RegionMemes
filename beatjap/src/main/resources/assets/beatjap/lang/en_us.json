@@ -121,5 +121,18 @@
   "entity.beatjap.ri_dog_handler": "Japanese Military Dog Handler",
   "entity.beatjap.wei_soldier": "Puppet Army Soldier",
   "entity.beatjap.wei_captain": "Puppet Army Company Commander",
-  "entity.beatjap.wei_translator": "Puppet Army Interpreter"
+  "entity.beatjap.wei_translator": "Puppet Army Interpreter",
+  "block.beatjap.sandbag.tooltip": "Two courses of sandbags for field fortifications.",
+  "block.beatjap.sandbag_slab.tooltip": "A single course of sandbags. Stack two to fill a block.",
+  "block.beatjap.barbed_wire.tooltip": "Crossed strands of barbed wire.",
+  "block.beatjap.ammo_crate.tooltip": "A stencilled wooden ammunition crate.",
+  "block.beatjap.cheval_de_frise.tooltip": "A timber barricade with crossed stakes.",
+  "block.beatjap.tunnel_hatch.tooltip": "A wooden hatch that opens and closes like a trapdoor.",
+  "block.beatjap.radio.tooltip": "A vacuum tube radio in a wooden cabinet.",
+  "item.beatjap.m35_helmet.tooltip": "A steel helmet with an extended brim.",
+  "item.beatjap.type90_helmet.tooltip": "A steel helmet with a star badge.",
+  "item.beatjap.douli_hat.tooltip": "A broad-brimmed woven bamboo hat.",
+  "item.beatjap.dogfur_hat.tooltip": "A winter hat with fur earflaps.",
+  "item.beatjap.gm30_gas_mask.tooltip": "A respirator with circular lenses and a filter canister.",
+  "item.beatjap.bangdream_guitar_rifle_case.tooltip": "A guitar case with a shoulder strap."
 }
