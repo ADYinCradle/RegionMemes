@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "beatjap:block/e4_ship_deck"
+    },
+    "facing=west": {
+      "model": "beatjap:block/e4_ship_deck",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "beatjap:block/e4_ship_deck",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "beatjap:block/e4_ship_deck",
+      "y": 270
+    }
+  }
+}

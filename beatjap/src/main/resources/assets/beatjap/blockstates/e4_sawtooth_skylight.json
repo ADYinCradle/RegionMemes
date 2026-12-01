@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "beatjap:block/e4_sawtooth_skylight"
+    },
+    "facing=west": {
+      "model": "beatjap:block/e4_sawtooth_skylight",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "beatjap:block/e4_sawtooth_skylight",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "beatjap:block/e4_sawtooth_skylight",
+      "y": 270
+    }
+  }
+}

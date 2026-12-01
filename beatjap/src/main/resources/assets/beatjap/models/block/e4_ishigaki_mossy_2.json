@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "beatjap:block/e4_ishigaki_mossy_2"
+  }
+}

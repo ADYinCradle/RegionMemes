@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "beatjap:block/e4_dock_ashlar"
+      },
+      {
+        "model": "beatjap:block/e4_dock_ashlar_2"
+      },
+      {
+        "model": "beatjap:block/e4_dock_ashlar_3"
+      }
+    ]
+  }
+}
