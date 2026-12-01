@@ -529,5 +529,15 @@
   "block.beatjap.e3_offering_box": "Shrine Offering Box",
   "block.beatjap.e3_ema_rack": "Ema Rack",
   "block.beatjap.e3_white_sand_straight": "Raked White Sand Straight",
-  "block.beatjap.e3_white_sand_corner": "Raked White Sand Corner"
+  "block.beatjap.e3_white_sand_corner": "Raked White Sand Corner",
+  "block.beatjap.e5_brick_chimney_segment": "Brick Chimney Segment",
+  "block.beatjap.e5_steam_pipe_straight": "Straight Steam Pipe",
+  "block.beatjap.e5_steam_pipe_valve_elbow": "Steam Pipe Valve Elbow",
+  "block.beatjap.e5_lathe": "Lathe",
+  "block.beatjap.e5_punch_press": "Punch Press",
+  "block.beatjap.e5_assembly_bench": "Assembly Bench",
+  "block.beatjap.e5_gantry_truss": "Steel Gantry Truss",
+  "block.beatjap.e5_log_door_frame": "Log Shelter Door Frame",
+  "block.beatjap.e5_earth_cover_stairs": "Earth-Covered Slope",
+  "block.beatjap.e5_earth_cover_slab": "Earth-Covered Slab"
 }

@@ -529,5 +529,15 @@
   "block.beatjap.e3_offering_box": "赛钱箱",
   "block.beatjap.e3_ema_rack": "绘马架",
   "block.beatjap.e3_white_sand_straight": "枯山水白砂直纹",
-  "block.beatjap.e3_white_sand_corner": "枯山水白砂转角"
+  "block.beatjap.e3_white_sand_corner": "枯山水白砂转角",
+  "block.beatjap.e5_brick_chimney_segment": "砖烟囱段",
+  "block.beatjap.e5_steam_pipe_straight": "蒸汽管（直）",
+  "block.beatjap.e5_steam_pipe_valve_elbow": "蒸汽管（阀门弯头）",
+  "block.beatjap.e5_lathe": "车床",
+  "block.beatjap.e5_punch_press": "冲床",
+  "block.beatjap.e5_assembly_bench": "装配台",
+  "block.beatjap.e5_gantry_truss": "龙门吊钢桁架",
+  "block.beatjap.e5_log_door_frame": "防空壕圆木门框",
+  "block.beatjap.e5_earth_cover_stairs": "覆土坡",
+  "block.beatjap.e5_earth_cover_slab": "覆土坡台阶"
 }
