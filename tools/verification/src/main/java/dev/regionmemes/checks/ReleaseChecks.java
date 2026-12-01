@@ -1,6 +1,8 @@
 package dev.regionmemes.checks;
 
 import dev.beatjap.Beatjap;
+import dev.beatjap.soldier.FactionSoldier;
+import dev.beatjap.soldier.SoldierFaction;
 import dev.regionalmemes.RegionalMemes;
 import dev.regionalmemes.drying.DryingRackBlock;
 import dev.regionalmemes.drying.DryingRackBlock.Load;
@@ -11,10 +13,13 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.CreativeModeTab;
@@ -26,6 +31,8 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -43,22 +50,40 @@ public final class ReleaseChecks {
         tests.register("ingredients_and_drops", () -> ReleaseChecks::ingredients);
         tests.register("creative_and_recipe", () -> ReleaseChecks::creativeAndRecipe);
         tests.register("infantry_combat", () -> ReleaseChecks::infantryCombat);
+        tests.register("soldier_unit_persistence", () -> ReleaseChecks::soldierUnitPersistence);
         tests.register(bus);
     }
 
     private static void infantryCombat(GameTestHelper test) {
         for (int x = 0; x <= 4; x++) {
-            test.setBlock(new BlockPos(x, 0, 0), Blocks.STONE);
+            for (int z = 0; z <= 2; z++) {
+                test.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
+            }
         }
-        var infantry = test.spawn(Beatjap.JAPANESE_SOLDIER.get(), new BlockPos(0, 1, 0));
-        var villager = test.spawnWithNoFreeWill(EntityTypes.VILLAGER, new BlockPos(3, 1, 0));
-        var attacker = test.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(4, 1, 0));
-        float startingHealth = villager.getHealth();
+        var start = new Vec3(0.5, 1, 1.5);
+        var infantry = test.spawn(Beatjap.JAPANESE_SOLDIER.get(), start);
+        var villager = test.spawnWithNoFreeWill(EntityTypes.VILLAGER, new BlockPos(3, 1, 1));
+        float villagerHealth = villager.getHealth();
+
+        test.startSequence()
+                .thenExecuteFor(60, () -> test.assertTrue(infantry.getTarget() != villager && villager.getHealth() == villagerHealth,
+                        "Infantry targeted or injured a villager"))
+                .thenExecute(() -> {
+                    infantry.getNavigation().stop();
+                    infantry.snapTo(test.absoluteVec(start));
+                    fightNationalist(test, infantry);
+                });
+    }
+
+    private static void fightNationalist(GameTestHelper test, FactionSoldier infantry) {
+        var nationalist = test.spawnWithNoFreeWill(Beatjap.NATIONALIST_SOLDIER.get(), new BlockPos(2, 1, 1));
+        var attacker = test.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(4, 1, 1));
+        float nationalistHealth = nationalist.getHealth();
 
         test.startSequence()
                 .thenWaitUntil(() -> {
-                    test.assertTrue(infantry.getTarget() == villager, "Infantry did not target a villager");
-                    test.assertTrue(villager.getHealth() == startingHealth - 3.0F, "Infantry did not land its melee attack");
+                    test.assertTrue(infantry.getTarget() == nationalist, "Infantry did not target a hostile soldier");
+                    test.assertTrue(nationalist.getHealth() < nationalistHealth, "Infantry did not land its melee attack");
                 })
                 .thenExecute(() -> {
                     var level = test.getLevel();
@@ -68,6 +93,37 @@ public final class ReleaseChecks {
                 .thenWaitUntil(() -> test.assertTrue(infantry.getTarget() == attacker,
                         "Infantry did not prioritize retaliation over its previous target"))
                 .thenSucceed();
+    }
+
+    private static void soldierUnitPersistence(GameTestHelper test) {
+        var level = test.getLevel();
+        var type = Beatjap.JAPANESE_SOLDIER.get();
+        var soldier = type.create(level, EntitySpawnReason.COMMAND);
+        var explicit = new CompoundTag();
+        explicit.putString("unit", "beatjap:ri_general");
+        soldier.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), explicit));
+
+        var output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
+        soldier.saveWithoutId(output);
+        var saved = output.buildResult();
+        test.assertTrue("beatjap:ri_general".equals(saved.getStringOr("unit", "")), "An explicit zero-weight unit was not saved");
+
+        var restored = type.create(level, EntitySpawnReason.COMMAND);
+        restored.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), saved));
+        test.assertTrue(Component.translatable("entity.beatjap.ri_general").equals(restored.getName()), "The saved unit did not survive loading");
+
+        for (String invalidUnit : List.of("beatjap:central_soldier", "beatjap:missing_unit", "")) {
+            if (invalidUnit.isEmpty()) {
+                saved.remove("unit");
+            } else {
+                saved.putString("unit", invalidUnit);
+            }
+            restored.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), saved));
+            var unit = restored.getUnit();
+            test.assertTrue(unit != null && unit.faction() == SoldierFaction.RI && unit.weight() > 0,
+                    "Invalid unit did not roll an eligible Japanese unit: " + invalidUnit);
+        }
+        test.succeed();
     }
 
     private static void use(GameTestHelper test, Player player, BlockPos pos) {

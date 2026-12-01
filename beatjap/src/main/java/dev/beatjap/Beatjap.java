@@ -1,6 +1,9 @@
 package dev.beatjap;
 
-import dev.beatjap.soldier.JapaneseSoldier;
+import dev.beatjap.soldier.FactionSoldier;
+import dev.beatjap.soldier.HostileSoldier;
+import dev.beatjap.soldier.SoldierFaction;
+import dev.beatjap.soldier.SoldierUnit;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
@@ -21,14 +24,18 @@ public final class Beatjap {
 
     private static final DeferredRegister.Entities ENTITIES = DeferredRegister.createEntities(MOD_ID);
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MOD_ID);
-    public static final DeferredHolder<EntityType<?>, EntityType<JapaneseSoldier>> JAPANESE_SOLDIER =
-            ENTITIES.registerEntityType("japanese_soldier", JapaneseSoldier::new, MobCategory.MONSTER, builder -> {
-                var playerDimensions = EntityTypes.PLAYER.getDimensions();
-                return builder.sized(playerDimensions.width(), playerDimensions.height())
-                        .eyeHeight(playerDimensions.eyeHeight()).clientTrackingRange(8).notInPeaceful().noLootTable();
-            });
-    private static final DeferredItem<SpawnEggItem> JAPANESE_SOLDIER_SPAWN_EGG = ITEMS.registerItem(
-            "japanese_soldier_spawn_egg", SpawnEggItem::new, properties -> properties.spawnEgg(JAPANESE_SOLDIER.get()));
+    public static final DeferredHolder<EntityType<?>, EntityType<FactionSoldier>> JAPANESE_SOLDIER =
+            registerSoldier("japanese_soldier", SoldierFaction.RI);
+    public static final DeferredHolder<EntityType<?>, EntityType<FactionSoldier>> NATIONALIST_SOLDIER =
+            registerSoldier("nationalist_soldier", SoldierFaction.GUO);
+    public static final DeferredHolder<EntityType<?>, EntityType<FactionSoldier>> COMMUNIST_SOLDIER =
+            registerSoldier("communist_soldier", SoldierFaction.GONG);
+    public static final DeferredHolder<EntityType<?>, EntityType<FactionSoldier>> PUPPET_SOLDIER =
+            registerSoldier("puppet_soldier", SoldierFaction.WEI);
+    private static final DeferredItem<SpawnEggItem> JAPANESE_SOLDIER_SPAWN_EGG = registerSpawnEgg(JAPANESE_SOLDIER);
+    private static final DeferredItem<SpawnEggItem> NATIONALIST_SOLDIER_SPAWN_EGG = registerSpawnEgg(NATIONALIST_SOLDIER);
+    private static final DeferredItem<SpawnEggItem> COMMUNIST_SOLDIER_SPAWN_EGG = registerSpawnEgg(COMMUNIST_SOLDIER);
+    private static final DeferredItem<SpawnEggItem> PUPPET_SOLDIER_SPAWN_EGG = registerSpawnEgg(PUPPET_SOLDIER);
 
     public Beatjap(IEventBus modBus) {
         // Save data from before the split uses the original region mod's registry keys.
@@ -38,17 +45,42 @@ public final class Beatjap {
                 JAPANESE_SOLDIER_SPAWN_EGG.getId());
         ENTITIES.register(modBus);
         ITEMS.register(modBus);
+        modBus.addListener(SoldierUnit::register);
         modBus.addListener(Beatjap::registerEntityAttributes);
         modBus.addListener(Beatjap::addToCreativeTab);
     }
 
+    private static DeferredHolder<EntityType<?>, EntityType<FactionSoldier>> registerSoldier(String id, SoldierFaction faction) {
+        boolean hostile = faction.attacksPlayers();
+        return ENTITIES.registerEntityType(id, (type, level) -> hostile
+                ? new HostileSoldier(type, level, faction) : new FactionSoldier(type, level, faction),
+                hostile ? MobCategory.MONSTER : MobCategory.CREATURE, builder -> {
+                    var playerDimensions = EntityTypes.PLAYER.getDimensions();
+                    builder.sized(playerDimensions.width(), playerDimensions.height())
+                            .eyeHeight(playerDimensions.eyeHeight()).clientTrackingRange(8).noLootTable();
+                    return hostile ? builder.notInPeaceful() : builder;
+                });
+    }
+
+    private static DeferredItem<SpawnEggItem> registerSpawnEgg(DeferredHolder<EntityType<?>, EntityType<FactionSoldier>> soldier) {
+        return ITEMS.registerItem(soldier.getId().getPath() + "_spawn_egg", SpawnEggItem::new,
+                properties -> properties.spawnEgg(soldier.get()));
+    }
+
     private static void registerEntityAttributes(EntityAttributeCreationEvent event) {
-        event.put(JAPANESE_SOLDIER.get(), JapaneseSoldier.createAttributes().build());
+        var attributes = FactionSoldier.createAttributes().build();
+        event.put(JAPANESE_SOLDIER.get(), attributes);
+        event.put(NATIONALIST_SOLDIER.get(), attributes);
+        event.put(COMMUNIST_SOLDIER.get(), attributes);
+        event.put(PUPPET_SOLDIER.get(), attributes);
     }
 
     private static void addToCreativeTab(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey().equals(CreativeModeTabs.SPAWN_EGGS)) {
             event.accept(JAPANESE_SOLDIER_SPAWN_EGG);
+            event.accept(NATIONALIST_SOLDIER_SPAWN_EGG);
+            event.accept(COMMUNIST_SOLDIER_SPAWN_EGG);
+            event.accept(PUPPET_SOLDIER_SPAWN_EGG);
         }
     }
 }
