@@ -1,0 +1,8 @@
+{
+  "regions": ["regional_memes:northeast"],
+  "tiers": ["county", "city"],
+  "type": "template",
+  "edge": true,
+  "template": "beatjap_world:humor/northeast_rust_factory",
+  "fallback_template": "regional_memes:humor/northeast_rust_factory_fallback"
+}

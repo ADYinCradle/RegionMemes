@@ -1,0 +1,27 @@
+{
+  "steps": [
+    {
+      "regions": ["regional_memes:qingdao"],
+      "professions": ["minecraft:fisherman"],
+      "trigger": "villager_tick",
+      "effects": [{"special": "regional_memes:fisherman_sign", "line": "meme.regional_memes.r10.sign"}]
+    },
+    {
+      "regions": ["regional_memes:qingdao"],
+      "professions": ["minecraft:fisherman"],
+      "trigger": "trade_open",
+      "effects": [{"type": "add_offer", "cost": "minecraft:emerald", "price": 1, "item": "regional_memes:shrimp_platter", "uses": 16}]
+    },
+    {
+      "regions": ["regional_memes:qingdao"],
+      "professions": ["minecraft:fisherman"],
+      "trigger": "trade_complete",
+      "when": {"type": "completed_result", "items": ["regional_memes:shrimp_platter"]},
+      "effects": [
+        {"type": "lock_door", "radius": 6, "ticks": 200},
+        {"type": "say", "lines": ["meme.regional_memes.r10.bill"]},
+        {"special": "regional_memes:shrimp_bill", "shrimp": 38, "per_shrimp": 38}
+      ]
+    }
+  ]
+}

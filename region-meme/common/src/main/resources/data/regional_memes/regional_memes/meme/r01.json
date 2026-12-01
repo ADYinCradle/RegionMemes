@@ -1,0 +1,19 @@
+{
+  "steps": [
+    {
+      "regions": ["regional_memes:zhumadian"],
+      "trigger": "trade_result",
+      "when": {"type": "trade_cost", "items": ["minecraft:emerald"]},
+      "effects": [{"type": "replace_result", "item": "regional_memes:goods_crate", "chance": 0.3}]
+    },
+    {
+      "regions": ["regional_memes:zhumadian"],
+      "trigger": "trade_complete",
+      "when": {"type": "completed_result", "items": ["regional_memes:goods_crate"]},
+      "effects": [
+        {"type": "say", "lines": ["meme.regional_memes.r01.sale"]},
+        {"special": "regional_memes:schedule_scam_replacement"}
+      ]
+    }
+  ]
+}

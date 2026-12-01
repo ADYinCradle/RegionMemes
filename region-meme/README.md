@@ -42,7 +42,7 @@
 }
 ```
 
-`regions` 和 `tiers` 筛选村落，`origins` 和 `other_origins` 筛选主说话者和另一位村民的籍贯。空或省略表示不限。`range` 默认 8 格，上限 48。`cooldown` 以 tick 计，`scope` 可设为 `village`、`player`（默认）、`villager` 或无顺序的 `pair`。`once` 取同样的作用域，首次符合条件后保存标记。调整有状态步骤时保留其数组位置，以继续使用之前的首次标记和每日记录。
+`regions` 和 `tiers` 筛选村落，`origins` 和 `other_origins` 筛选主说话者和另一位村民的籍贯，`professions` 筛选主说话者的职业 ID。空或省略表示不限。`range` 默认 8 格，上限 48。`cooldown` 以 tick 计，`scope` 可设为 `village`、`player`（默认）、`villager` 或无顺序的 `pair`。`once` 取同样的作用域，首次符合条件后保存标记。调整有状态步骤时保留其数组位置，以继续使用之前的首次标记和每日记录。
 
 `adult: true` 将主说话者限定为成年村民。`enter_village` 步骤可加 `inside: true`，让事件在穿过实际村庄边界时触发。
 
@@ -55,6 +55,7 @@
 | `trade_result` / `restock` | 交易结果槽组装 / 村民补货检查。适用于可重复求值的结果、补货规则 |
 | `sprint_past` | 疾跑或骑马经过村民 |
 | `daily` / `snow` | 玩家在村附近时每个世界日检查一次 / 村中心降雪时每场检查一次 |
+| `village_tick` | 玩家在村附近时，每秒在装饰器执行后检查一次村庄 |
 | `break_block` | 村内玩家确实挖走方块后检查 |
 | `villager_pair` | 村内两名村民进入彼此的 `range`。规则可保存配对供后续右键访问 |
 | `villager_tick` | 每 40 tick 检查正在 tick 且位于已登记村庄内的村民，各村民错开执行。上下文没有玩家 |
@@ -70,18 +71,22 @@
 | `profession` | `ids`，匹配村民当前的原版职业 ID |
 | `day_cycle` | 以世界首日为第 0 日。日数除以 `period` 的余数为 `offset` 时匹配 |
 | `residence` | `days`。重生点须在本村，且玩家累计在本村待够每日 24000 tick |
-| `broken_block` / `trade_result` | `blocks` 或 `items`，分别匹配挖掉的方块或原报价的产物 |
+| `broken_block` / `trade_result` | `blocks` 或 `items`，分别匹配挖掉的方块或原报价的产物；原报价还可用 `name` 匹配物品名称的语言键 |
 | `block` | `blocks` 匹配上下文方块，例如 `job_site` 提供的工作站 |
+| `trade_cost` / `completed_result` | `items` 分别匹配报价任一付款格或已成交的实际产物 |
+| `health_below` / `time` | 生存玩家的生命值严格低于最大值的 `fraction` / 世界日内的 tick 处于闭区间 `start` 至 `end`，支持跨午夜 |
 | `remembered` / `active_pair` | 读取指定 `key` 和 `scope` 的记忆 / 正在与另一人配对 |
 | 首次 | 在步骤上用 `once` 指定首次的作用域 |
 
 | 效果 `effects[].type` | 参数 |
 | --- | --- |
 | `say` / `private_message` | `lines` 随机选一句语言键，冒字 `ticks` 默认 60。署名聊天发给 32 格内玩家，私聊只发给触发者 |
+| `say_sequence` | 按顺序冒字，`ticks` 为每句间隔。同村民的同一规则再次触发时替换余下台词 |
 | `trade_dialogue` | `trade_open` 时按顺序播完 `lines` 后开界面，`ticks` 为每句间隔，默认 40。走开会中断 |
 | `trade_event_line` | 在 `trade_open` 的对话队列里追加一句。把近期事件 `event` 的名字传给语言键 `line`，没有记录时使用 `fallback`。默认显示 40 tick |
 | `player_chat` | 将语言键 `line` 作为系统消息，以触发玩家署名发给 32 格内的玩家 |
 | `price` | `trade_open` 时用 `multiplier` 乘第一格付款的原版实际价格，向上取整并受堆叠上限约束 |
+| `add_offer` | `trade_open` 给当前会话追加固定价报价。设 `cost` 付款物品、`price` 数量、`item` 产物、`uses` 会话库存，可用 `name` 设置产物名称语言键 |
 | `deny_trade` / `no_restock` | 拒绝交易可在 `trade_open` 加 `results` 筛选禁售产物，或用 `ticks` 对触发玩家限时拒绝。停补货使用 `restock` |
 | `replace_result` | `trade_result` 时设 `item`、`count`、`chance`。替换显示在结果槽，当前报价与使用次数的抽签结果保持稳定 |
 | `give_item` / `take_item` / `take_emeralds` | 数量 `count`，给出用 `item`，收取物品用 `items` |
@@ -94,7 +99,9 @@
 | `activate_pair` / `angry` / `jostle` / `face_player` | 保存配对 `ticks` / 愤怒粒子 / 互顶 / 转向玩家 |
 | `remember` | 保存 `key` 和 `scope`，设 `clear: true` 可清除 |
 
-有村民目标的效果可以填 `target` 为 `speaker`（默认）、`other` 或 `both`。特殊效果写 `{"special":"regional_memes:example"}`，再从 Java 调用 `Meme.registerSpecial(Identifier, Consumer<Meme.Context>)` 注册。上下文包含服务器世界、村庄、玩家、两名村民、位置、挖开的方块和原报价。根据触发类型，实体、方块或报价可能为空。村庄自定义状态可通过 `Village.state(Identifier)` 读取副本并调用 `Village.setState(Identifier, CompoundTag)` 保存。建议特殊效果用独立键，规则引擎用文件 ID 存放自己的状态。
+有村民目标的效果可以填 `target` 为 `speaker`（默认）、`other` 或 `both`。特殊效果写 `{"special":"regional_memes:example"}`，再从 Java 调用 `Meme.registerSpecial(Identifier, Consumer<Meme.Context>)` 注册。上下文包含服务器世界、村庄、玩家、两名村民、位置、方块和原报价。方块可以来自挖掘事件或工作站检查。根据触发类型，实体、方块或报价可能为空。村庄自定义状态可通过 `Village.state(Identifier)` 读取副本并调用 `Village.setState(Identifier, CompoundTag)` 保存。建议特殊效果用独立键，规则引擎用文件 ID 存放自己的状态。
+
+同包的 `Meme.registerConfigured` 在重载时把特殊效果的 JSON 参数解码成处理器，`Meme.registerCondition` 提供 `when.special` 谓词。成交上下文可用 `completedResult()` 读取本次实际领取的产物。
 
 处理 `interact` 的特殊效果可以调用 `Context.consumeInteraction()`，使这次右键在效果处理结束后停止。
 
@@ -121,8 +128,15 @@
 
 - `replace` 匹配 `from` 列表，自地表至 `depth` 格深处替换为 `block`。选择器支持 `#方块标签`，`chance` 可用于稀疏替换。
 - `road_block`、`road_template`、`road_pit` 在显露的路面按 `interval` 取点。默认路面是土径。模板用 `template` 填结构资源 ID；挖坑用 `depth` 控制深度。
-- `template` 可在村中心加偏移放模板。 `random_block` 可用 `chance` 散放 `block`。上述放置支持 `x/y/z`。
-- 默认每村每区块执行一次，`daily: true` 按世界日清除该日进度。服务器只处理已加载区块，模板所覆盖的区块及边缘须先加载。装饰动作按村庄、数据 ID 和区块保存进度。当前内置数据没有启用任何实际村庄装饰。
+- `template` 可在村中心加偏移放模板，设 `edge: true` 则在边界外寻找平缓的裸露地面，只放一次并记录模板原点和尺寸。模板缺失时可用 `fallback_template` 指定备用资源。`random_block` 可用 `chance` 散放 `block`。上述放置支持 `x/y/z`。
+- 默认每村每区块执行一次，`daily: true` 按世界日清除该日进度。服务器只处理已加载区块，模板所覆盖的区块及边缘须先加载。装饰动作按村庄、数据 ID 和区块保存进度。
+
+## 交易梗
+
+- `r01` 的货箱只替换用绿宝石支付的成交结果。村民在下一个世界日、其本人和工作点加载后换人。
+- `r05` 的规则与装饰器共用一个开关。厂房已有正式模板时优先使用，备用模板只用原版方块。每厂可投资一次。
+- `r10` 的账单总额包含标价。先扣余下的绿宝石，每缺一整只的价格再扣一件随身物品，保留盔甲、副手、当前手持与大虾。购买后两分钟内可找渔夫 32 格内能到场的铁傀儡。
+- `r16` 的牧师就诊按玩家和村庄冷却一天。独立开关 `r16_fujian_travel` 每村每晚有一次抽签机会，目的地使用本维度已登记的沿海村庄，待到达日且有人接近时恢复村民。
 
 ## 调试与 Java 接口
 

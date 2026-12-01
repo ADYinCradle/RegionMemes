@@ -1,0 +1,27 @@
+{
+  "steps": [
+    {
+      "regions": ["regional_memes:northeast"],
+      "tiers": ["county", "city"],
+      "trigger": "village_tick",
+      "effects": [{"special": "regional_memes:staff_factory"}]
+    },
+    {
+      "regions": ["regional_memes:northeast"],
+      "tiers": ["county", "city"],
+      "trigger": "trade_open",
+      "when": {"special": "regional_memes:factory_director"},
+      "effects": [
+        {"type": "say_sequence", "lines": ["meme.regional_memes.r05.intro", "meme.regional_memes.r05.pitch"], "ticks": 40},
+        {"type": "add_offer", "cost": "minecraft:emerald", "price": 30, "item": "minecraft:paper", "name": "meme.regional_memes.r05.investment"}
+      ]
+    },
+    {
+      "regions": ["regional_memes:northeast"],
+      "tiers": ["county", "city"],
+      "trigger": "trade_complete",
+      "when": {"type": "trade_result", "items": ["minecraft:paper"], "name": "meme.regional_memes.r05.investment"},
+      "effects": [{"special": "regional_memes:invest_in_factory", "days": 3}]
+    }
+  ]
+}

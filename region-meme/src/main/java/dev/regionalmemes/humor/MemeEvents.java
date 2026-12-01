@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -24,6 +25,7 @@ import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.level.biome.Biome;
@@ -52,7 +54,22 @@ public final class MemeEvents {
     private record Broken(UUID player, BlockPos pos, BlockState state) {}
     private record Lock(Identifier rule, long until) {}
     private record Fight(Identifier rule, UUID player, long until, String finish, ResourceKey<DamageType> damage) {}
-    private record Follow(Identifier rule, UUID player, List<String> lines, int ticks, int next, long at) {}
+    private record SpeechKey(Identifier rule, UUID villager) {}
+    private record Follow(Identifier rule, UUID player, Speech speech) {}
+
+    private record Speech(List<String> lines, int ticks, int next, long at) {
+        static Speech start(ServerLevel level, Villager villager, List<String> lines, int ticks) {
+            HumorSpeech.say(level, villager, lines.getFirst(), ticks);
+            return new Speech(lines, ticks, 1, level.getGameTime() + ticks);
+        }
+
+        boolean finished() { return next == lines.size(); }
+
+        Speech advance(ServerLevel level, Villager villager, long now) {
+            if (villager != null) HumorSpeech.say(level, villager, lines.get(next), ticks);
+            return new Speech(lines, ticks, next + 1, now + ticks);
+        }
+    }
 
     private static final class Runtime {
         final Map<Key, Long> cooldowns = new HashMap<>();
@@ -64,6 +81,7 @@ public final class MemeEvents {
         final Set<Key> snow = new HashSet<>();
         final Map<BlockPos, Lock> locks = new HashMap<>();
         final Map<UUID, Fight> fights = new HashMap<>();
+        final Map<SpeechKey, Speech> speech = new LinkedHashMap<>();
         final Map<UUID, Follow> followers = new HashMap<>();
         final List<Broken> broken = new ArrayList<>();
     }
@@ -74,6 +92,7 @@ public final class MemeEvents {
         if (!(event.getLevel() instanceof ServerLevel level)) return;
         var runtime = runtime(level);
         HumorTrades.tick(level);
+        TradeHumor.tick(level);
         if (!Humor.enabled()) {
             runtime.visits.clear();
             runtime.gazes.clear();
@@ -86,6 +105,17 @@ public final class MemeEvents {
         }
 
         long now = level.getGameTime();
+        runtime.speech.entrySet().removeIf(entry -> {
+            var key = entry.getKey();
+            var speech = entry.getValue();
+            if (!active(key.rule)) return true;
+            if (now < speech.at) return false;
+            var villager = level.getEntity(key.villager) instanceof Villager loaded ? loaded : null;
+            var next = speech.advance(level, villager, speech.at);
+            if (next.finished()) return true;
+            entry.setValue(next);
+            return false;
+        });
         if (!runtime.broken.isEmpty()) {
             var broken = List.copyOf(runtime.broken);
             runtime.broken.clear();
@@ -152,7 +182,10 @@ public final class MemeEvents {
             var village = entry.getKey();
             var player = entry.getValue();
             Decoration.apply(level, village);
+            FujianTravel.arrive(level, village);
             var center = village.center();
+            run(Meme.Trigger.VILLAGE_TICK, level, village, player, null, null,
+                    level.getRandom().nextLong(), center, null, ItemStack.EMPTY);
             nearby(level, village, player, Meme.Trigger.DAILY, center, null);
             if (Decoration.loaded(level, center)) {
                 var weather = center.atY(level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING,
@@ -170,9 +203,13 @@ public final class MemeEvents {
         if (event.getEntity() instanceof Villager villager && villager.level() instanceof ServerLevel level
                 && villager.isAlive() && (level.getGameTime() + villager.getId()) % 40 == 0) {
             Humor.assignOrigin(level, villager);
-            if (HolidayVisits.travel(level, villager)) return;
-            var village = Villages.get(level).at(villager.blockPosition(), 0).orElse(null);
-            if (village != null) run(Meme.Trigger.VILLAGER_TICK, level, village, null, villager, null);
+            if (!HolidayVisits.travel(level, villager) && hasTrigger(Meme.Trigger.VILLAGER_TICK)) {
+                var pos = villager.blockPosition();
+                Villages.get(level).at(pos, 0).ifPresent(village ->
+                        run(Meme.Trigger.VILLAGER_TICK, level, village, null, villager, null,
+                                level.getRandom().nextLong(), pos, null, ItemStack.EMPTY));
+            }
+            if (villager.isAlive()) TradeHumor.finishVillager(level, villager);
         }
     }
 
@@ -370,19 +407,27 @@ public final class MemeEvents {
 
     static HumorTrades.Policy run(Meme.Trigger trigger, ServerLevel level, Village village, ServerPlayer player,
             Villager speaker, MerchantOffer offer, long seed) {
-        return run(trigger, level, village, player, speaker, offer, seed, speaker.blockPosition(), null);
+        return run(trigger, level, village, player, speaker, offer, seed, ItemStack.EMPTY);
+    }
+
+    static HumorTrades.Policy run(Meme.Trigger trigger, ServerLevel level, Village village, ServerPlayer player,
+            Villager speaker, MerchantOffer offer, long seed, ItemStack completedResult) {
+        var pos = speaker == null ? null : speaker.blockPosition();
+        return run(trigger, level, village, player, speaker, offer, seed, pos, null, completedResult);
     }
 
     public static boolean allowsJobSite(ServerLevel level, Villager villager, BlockPos pos) {
         var village = Villages.get(level).at(villager.blockPosition(), 0).orElse(null);
         return village == null || !hasTrigger(Meme.Trigger.JOB_SITE) || !Decoration.loaded(level, pos)
-                || !run(Meme.Trigger.JOB_SITE, level, village, null, villager, null, 0, pos, level.getBlockState(pos)).denied;
+                || !run(Meme.Trigger.JOB_SITE, level, village, null, villager, null,
+                        0, pos, level.getBlockState(pos), ItemStack.EMPTY).denied;
     }
 
     private static HumorTrades.Policy run(Meme.Trigger trigger, ServerLevel level, Village village, ServerPlayer player,
-            Villager speaker, MerchantOffer offer, long seed, BlockPos pos, BlockState block) {
+            Villager speaker, MerchantOffer offer, long seed, BlockPos pos, BlockState block, ItemStack completedResult) {
         var policy = new HumorTrades.Policy();
         policy.seed = seed;
+        policy.completedResult = completedResult;
         if (village == null || !Humor.enabled()) return policy;
         for (var entry : HumorData.memes.entrySet()) {
             var id = entry.getKey();
@@ -391,8 +436,9 @@ public final class MemeEvents {
             for (int i = 0; i < steps.size(); i++) {
                 var step = steps.get(i);
                 if (step.trigger() != trigger || !step.place(village)) continue;
-                apply(step, i, new Meme.Context(id, level, village, player, speaker, partner(level, id, speaker),
-                        pos, block, offer, policy), false);
+                var other = speaker == null ? null : partner(level, id, speaker);
+                apply(step, i, new Meme.Context(id, level, village, player, speaker, other,
+                        pos == null ? village.center() : pos, block, offer, policy), false);
             }
         }
         return policy;
@@ -471,6 +517,17 @@ public final class MemeEvents {
         }
     }
 
+    static void saySequence(Meme.Context context, Meme.Target target, List<String> lines, int ticks) {
+        var level = context.level();
+        var pending = runtime(level).speech;
+        for (var villager : context.targets(target)) {
+            var key = new SpeechKey(context.rule(), villager.getUUID());
+            pending.remove(key);
+            var speech = Speech.start(level, villager, lines, ticks);
+            if (!speech.finished()) pending.put(key, speech);
+        }
+    }
+
     static void startFight(Meme.Context context, Meme.Target target, int ticks, String finish, ResourceKey<DamageType> damage) {
         if (context.player() == null || context.player().isCreative() || context.player().isSpectator()) return;
         for (var villager : context.targets(target)) {
@@ -483,7 +540,7 @@ public final class MemeEvents {
         if (!(level.getEntity(id) instanceof Villager villager)
                 || !(level.getEntity(fight.player) instanceof ServerPlayer player)
                 || !villager.isAlive()) return false;
-        if (!eligible(player) || player.isCreative() || timeUp(level, fight.rule, fight.until)
+        if (!eligible(player) || player.isCreative() || level.getGameTime() >= fight.until || !active(fight.rule)
                 || villager.distanceToSqr(player) > 144) {
             villager.getNavigation().stop();
             return false;
@@ -527,9 +584,8 @@ public final class MemeEvents {
         var followers = runtime(context.level()).followers;
         for (var villager : context.targets(target)) {
             if (villager.isSleeping() || villager.isTrading() || followers.containsKey(villager.getUUID())) continue;
-            HumorSpeech.say(context.level(), villager, lines.getFirst(), ticks);
-            followers.put(villager.getUUID(), new Follow(context.rule(), context.player().getUUID(), lines, ticks, 1,
-                    context.level().getGameTime() + ticks));
+            var speech = Speech.start(context.level(), villager, lines, ticks);
+            followers.put(villager.getUUID(), new Follow(context.rule(), context.player().getUUID(), speech));
         }
     }
 
@@ -541,26 +597,24 @@ public final class MemeEvents {
         var follow = entry.getValue();
         if (!(level.getEntity(entry.getKey()) instanceof Villager villager)
                 || !villager.isAlive() || villager.isSleeping() || villager.isTrading()) return false;
+        var speech = follow.speech;
         long now = level.getGameTime();
-        if (!Humor.enabled(follow.rule) || !HumorData.memes.containsKey(follow.rule)
+        if (!active(follow.rule)
                 || !(level.getEntity(follow.player) instanceof ServerPlayer player) || !eligible(player)
-                || villager.distanceToSqr(player) > 24 * 24 || follow.next == follow.lines.size() && now >= follow.at) {
+                || villager.distanceToSqr(player) > 24 * 24 || speech.finished() && now >= speech.at) {
             villager.getNavigation().stop();
             return false;
         }
         villager.getLookControl().setLookAt(player, 60, 60);
         if (villager.distanceToSqr(player) > 4) villager.getNavigation().moveTo(player, .65);
         else villager.getNavigation().stop();
-        if (now >= follow.at) {
-            HumorSpeech.say(level, villager, follow.lines.get(follow.next), follow.ticks);
-            entry.setValue(new Follow(follow.rule, follow.player, follow.lines, follow.ticks, follow.next + 1, now + follow.ticks));
+        if (now >= speech.at) {
+            entry.setValue(new Follow(follow.rule, follow.player, speech.advance(level, villager, now)));
         }
         return true;
     }
 
-    private static boolean timeUp(ServerLevel level, Identifier rule, long until) {
-        return level.getGameTime() >= until || !Humor.enabled(rule) || !HumorData.memes.containsKey(rule);
-    }
+    private static boolean active(Identifier rule) { return Humor.enabled(rule) && HumorData.memes.containsKey(rule); }
 
     static void blockBreak(BreakBlockEvent event) {
         if (event.getLevel() instanceof ServerLevel level && event.getPlayer() instanceof ServerPlayer player

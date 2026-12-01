@@ -97,6 +97,8 @@ public final class Humor {
         return ((IAttachmentHolder) villager).getExistingData(ORIGIN).filter(value -> !value.region().equals(UNASSIGNED));
     }
 
+    static void setOrigin(Villager villager, Origin origin) { ((IAttachmentHolder) villager).setData(ORIGIN, origin); }
+
     static void ban(Villager villager, ServerPlayer player, Identifier rule, long now, int ticks) {
         var holder = (IAttachmentHolder) villager;
         var bans = holder.getExistingData(TRADE_BANS).map(CompoundTag::copy).orElseGet(CompoundTag::new);
@@ -152,7 +154,7 @@ public final class Humor {
             }
         }
         var origin = new Origin(village.region(), false);
-        ((IAttachmentHolder) villager).setData(ORIGIN, origin);
+        setOrigin(villager, origin);
         return origin;
     }
 
@@ -189,6 +191,7 @@ public final class Humor {
         ATTACHMENTS.register(bus);
         bus.addListener(Humor::registerRegistry);
         HumorSpeech.register(bus);
+        TradeHumor.register();
         TalkingVillagers.register();
         container.registerConfig(ModConfig.Type.SYNCED, SERVER_SPEC, "regional_memes-memes-server.toml");
         container.registerConfig(ModConfig.Type.CLIENT, CLIENT_SPEC, "regional_memes-memes-client.toml");

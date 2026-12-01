@@ -32,14 +32,15 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class Meme {
     enum Trigger {
         ENTER_VILLAGE, NEAR, LOOK, INTERACT, TRADE_OPEN, TRADE_COMPLETE, TRADE_RESULT, RESTOCK,
-        SPRINT_PAST, DAILY, SNOW, BREAK_BLOCK, VILLAGER_PAIR, VILLAGER_TICK, JOB_SITE
+        SPRINT_PAST, DAILY, SNOW, BREAK_BLOCK, VILLAGER_PAIR, VILLAGE_TICK, VILLAGER_TICK, JOB_SITE
     }
 
     enum Scope { VILLAGE, PLAYER, VILLAGER, PAIR }
     enum Target { SPEAKER, OTHER, BOTH }
 
     record Step(Trigger trigger, List<Identifier> villages, List<Region.Tier> tiers,
-                List<Identifier> origins, List<Identifier> otherOrigins, boolean adult, boolean inside, double range, int lookTicks,
+                List<Identifier> origins, List<Identifier> otherOrigins, List<Identifier> professions,
+                boolean adult, boolean inside, double range, int lookTicks,
                 int cooldown, Scope scope, Scope once, Predicate<Context> condition, List<Consumer<Context>> effects) {
         boolean place(Village village) {
             return (villages.isEmpty() || villages.contains(village.region())) && (tiers.isEmpty() || tiers.contains(village.tier()));
@@ -54,7 +55,9 @@ public final class Meme {
         }
 
         boolean speaker(Villager villager) {
-            return (!adult || villager != null && !villager.isBaby()) && origin(villager, origins);
+            return (!adult || villager != null && !villager.isBaby()) && origin(villager, origins)
+                    && (professions.isEmpty() || villager != null
+                    && villager.getVillagerData().profession().unwrapKey().filter(key -> professions.contains(key.identifier())).isPresent());
         }
 
         static Step read(RuleJson json) {
@@ -69,7 +72,7 @@ public final class Meme {
             if (effects.isEmpty()) throw new IllegalArgumentException("Missing effects");
             return new Step(trigger, json.ids("regions"), json.list("tiers", element ->
                     Region.Tier.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, element).getOrThrow()),
-                    json.ids("origins"), json.ids("other_origins"), json.flag("adult"), json.flag("inside"),
+                    json.ids("origins"), json.ids("other_origins"), json.ids("professions"), json.flag("adult"), json.flag("inside"),
                     json.number("range", 8, 1, 48),
                     json.integer("look_ticks", 40, 1, 1200), cooldown,
                     json.choice("scope", "player", Scope.class), once,
@@ -104,12 +107,16 @@ public final class Meme {
             return level.getRandom().nextDouble() < chance;
         }
 
+        public ItemStack completedResult() { return trade == null ? ItemStack.EMPTY : trade.completedResult; }
+
         public void consumeInteraction() {
-            trade.denied = true;
+            if (trade != null) trade.denied = true;
         }
     }
 
     private static final Map<Identifier, Consumer<Context>> SPECIALS = new ConcurrentHashMap<>();
+    private static final Map<Identifier, java.util.function.Function<RuleJson, Consumer<Context>>> CONFIGURED = new ConcurrentHashMap<>();
+    private static final Map<Identifier, Predicate<Context>> SPECIAL_CONDITIONS = new ConcurrentHashMap<>();
     final List<Step> steps;
 
     private Meme(List<Step> steps) { this.steps = steps; }
@@ -120,6 +127,14 @@ public final class Meme {
         }
     }
 
+    static void registerConfigured(Identifier id, java.util.function.Function<RuleJson, Consumer<Context>> handler) {
+        if (CONFIGURED.putIfAbsent(id, handler) != null) throw new IllegalArgumentException("Duplicate effect: " + id);
+    }
+
+    static void registerCondition(Identifier id, Predicate<Context> condition) {
+        if (SPECIAL_CONDITIONS.putIfAbsent(id, condition) != null) throw new IllegalArgumentException("Duplicate condition: " + id);
+    }
+
     static Meme read(com.google.gson.JsonObject data) {
         var json = new RuleJson(data);
         var steps = json.has("steps") ? json.objects("steps") : List.of(json);
@@ -128,6 +143,12 @@ public final class Meme {
     }
 
     private static Predicate<Context> condition(RuleJson json) {
+        if (json.has("special")) {
+            var id = json.id("special");
+            var test = SPECIAL_CONDITIONS.get(id);
+            if (test == null) throw new IllegalArgumentException("Unknown special condition " + id);
+            return test;
+        }
         return switch (json.string("type")) {
             case "all" -> {
                 var checks = json.objects("conditions").stream().map(Meme::condition).toList();
@@ -182,7 +203,30 @@ public final class Meme {
             }
             case "trade_result" -> {
                 var matches = items(json, "items");
-                yield context -> context.offer != null && matches.test(context.offer.getResult());
+                var name = json.has("name") ? net.minecraft.network.chat.Component.translatable(json.string("name")) : null;
+                yield context -> context.offer != null && matches.test(context.offer.getResult())
+                        && (name == null || name.equals(context.offer.getResult().get(net.minecraft.core.component.DataComponents.ITEM_NAME)));
+            }
+            case "completed_result" -> {
+                var matches = items(json, "items");
+                yield context -> matches.test(context.completedResult());
+            }
+            case "trade_cost" -> {
+                var matches = items(json, "items");
+                yield context -> context.offer != null && (matches.test(context.offer.getCostA()) || matches.test(context.offer.getCostB()));
+            }
+            case "health_below" -> {
+                double fraction = json.number("fraction", .5, 0, 1);
+                yield context -> context.player != null && !context.player.isCreative()
+                        && context.player.getHealth() < context.player.getMaxHealth() * fraction;
+            }
+            case "time" -> {
+                int start = json.integer("start", 0, 0, 23999);
+                int end = json.integer("end", 23999, 0, 23999);
+                yield context -> {
+                    long time = Math.floorMod(context.level.getOverworldClockTime(), MemeEvents.DAY);
+                    return start <= end ? time >= start && time <= end : time >= start || time <= end;
+                };
             }
             case "remembered" -> {
                 var key = json.string("key");
@@ -201,6 +245,8 @@ public final class Meme {
         }
         if (json.has("special")) {
             var id = json.id("special");
+            var configured = CONFIGURED.get(id);
+            if (configured != null) return configured.apply(json);
             return context -> {
                 var effect = SPECIALS.get(id);
                 if (effect != null) effect.accept(context);
@@ -213,7 +259,7 @@ public final class Meme {
         }
         var target = json.choice("target", "speaker", Target.class);
         return switch (type) {
-            case "say", "private_message", "trade_dialogue" -> {
+            case "say", "say_sequence", "private_message", "trade_dialogue" -> {
                 var lines = json.list("lines", JsonElement::getAsString);
                 if (lines.isEmpty() || lines.stream().anyMatch(String::isBlank)) throw new IllegalArgumentException("Missing lines");
                 int ticks = json.integer("ticks", type.equals("trade_dialogue") ? 40 : 60, 1, 1200);
@@ -221,6 +267,7 @@ public final class Meme {
                     require(trigger, Trigger.TRADE_OPEN, type);
                     yield context -> context.trade.dialogue(context.rule, lines, ticks);
                 }
+                if (type.equals("say_sequence")) yield context -> MemeEvents.saySequence(context, target, lines, ticks);
                 yield context -> {
                     String line = lines.get(context.level.getRandom().nextInt(lines.size()));
                     if (type.equals("private_message")) {
@@ -252,6 +299,20 @@ public final class Meme {
                 require(trigger, Trigger.TRADE_OPEN, type);
                 double multiplier = json.number("multiplier", 1, 0.01, 64);
                 yield context -> context.trade.multiplier *= multiplier;
+            }
+            case "add_offer" -> {
+                require(trigger, Trigger.TRADE_OPEN, type);
+                var cost = item(json.id("cost"));
+                var item = item(json.id("item"));
+                int price = json.integer("price", 1, 1, 64);
+                int uses = json.integer("uses", 1, 1, 256);
+                var name = json.has("name") ? net.minecraft.network.chat.Component.translatable(json.string("name")) : null;
+                yield context -> {
+                    var stack = new ItemStack(item);
+                    if (name != null) stack.set(net.minecraft.core.component.DataComponents.ITEM_NAME, name);
+                    context.trade.extraOffers.add(new MerchantOffer(new net.minecraft.world.item.trading.ItemCost(cost, price),
+                            stack, uses, 0, 0));
+                };
             }
             case "deny_trade" -> {
                 int ticks = json.integer("ticks", 0, 0, 2400000);
