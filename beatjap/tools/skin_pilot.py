@@ -36,6 +36,18 @@ WALLS = ("right", "front", "left", "back")
 SIDES = (*WALLS, "top", "bottom")
 
 
+def save_texture(image, path):
+    # Keep unchanged textures byte-identical across PNG encoder versions.
+    try:
+        with Image.open(path) as existing:
+            if (existing.mode == image.mode and existing.size == image.size
+                    and existing.tobytes() == image.tobytes()):
+                return
+    except OSError:
+        pass
+    image.save(path)
+
+
 def palette(keys, colors):
     return {key: "#" + color for key, color in zip(keys, colors.split(), strict=True)}
 
@@ -592,7 +604,7 @@ class Equipment:
         (OUTPUT / f"{self.name}.geo.json").write_text(
             json.dumps(geometry, indent=2) + "\n", encoding="utf-8"
         )
-        atlas.save(OUTPUT / f"{self.name}.png")
+        save_texture(atlas, OUTPUT / f"{self.name}.png")
 
 
 def make_helmets():
@@ -928,6 +940,27 @@ def miku_details(sheet, draw, top, skin):
         sheet.paste(detail, (x + 78, top + 12), detail)
 
 
+def miku_nocap_sheet(source, uniform, nocap):
+    sheet = Image.new("RGB", (610, 816), PAPER)
+    draw = ImageDraw.Draw(sheet)
+    label(draw, (34, 26), "军服初音 · 帽饰对照", "Miku in uniform", 32, True)
+
+    for left, skin, cn, en in (
+        (102, source, "用户底图", "Original"),
+        (266, uniform, "军服戴帽版", "Uniform with cap"),
+        (430, nocap, "军服无帽版", "Uniform without cap"),
+    ):
+        label(draw, (left + 72, 86), cn, en, 17, True, anchor="mt")
+        faces = list(player_faces(skin, slim=True))
+        for top, yaw in ((114, 0), (343, 180), (572, 45)):
+            player_card(sheet, left, top, faces, yaw)
+
+    for top, cn, en in ((114, "正面", "Front"), (343, "背面", "Back"), (572, "斜 45°", "45°")):
+        label(draw, (34, top + 104), cn, en, 15, color=MUTED, anchor="lm")
+
+    sheet.save(PREVIEW / "miku_nocap.png")
+
+
 def skin_sheet(samples, source):
     width = 1456
     sheet = Image.new("RGB", (width, 1152), PAPER)
@@ -1049,11 +1082,17 @@ def main():
     for sample in SAMPLES:
         if sample.design == "miku":
             standard, high = make_miku(source), None
+            nocap = standard.copy()
+            # Copy both head layers, including the source's transparent texels.
+            head_atlas = (0, 0, 64, 16)
+            nocap.paste(source.crop(head_atlas), head_atlas)
+            save_texture(nocap, OUTPUT / "miku_uniform_nocap_64.png")
+            miku_nocap_sheet(source, standard, nocap)
         else:
             standard, high = (make_soldier(sample.design, scale) for scale in (1, 2))
         for image in (standard, high):
             if image:
-                image.save(OUTPUT / f"{sample.name}_{image.width}.png")
+                save_texture(image, OUTPUT / f"{sample.name}_{image.width}.png")
         samples.append((sample, standard, high))
 
     for gear in make_helmets() + make_field_gear():
@@ -1061,7 +1100,7 @@ def main():
 
     skin_sheet(samples, source)
     parts_sheet(samples[1][2], samples[3][2])
-    print("Generated 7 skins, 5 geometry/texture pairs and 2 preview sheets.")
+    print("Generated 8 skins, 5 geometry/texture pairs and 3 preview sheets.")
 
 
 if __name__ == "__main__":
