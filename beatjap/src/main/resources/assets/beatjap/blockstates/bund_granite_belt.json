@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "beatjap:block/bund_granite_belt"
+    },
+    "facing=west": {
+      "model": "beatjap:block/bund_granite_belt",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "beatjap:block/bund_granite_belt",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "beatjap:block/bund_granite_belt",
+      "y": 270
+    }
+  }
+}
