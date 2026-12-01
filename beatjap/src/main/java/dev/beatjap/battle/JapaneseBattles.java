@@ -57,6 +57,7 @@ public final class JapaneseBattles {
         NeoForge.EVENT_BUS.addListener(JapaneseBattles::registerCommands);
         NeoForge.EVENT_BUS.addListener(JapaneseBattles::join);
         NeoForge.EVENT_BUS.addListener(JapaneseBattles::leave);
+        NeoForge.EVENT_BUS.addListener(BattleDemolition::detonate);
         NeoForge.EVENT_BUS.addListener((AddServerReloadListenersEvent event) -> event.addListener(
                 Identifier.fromNamespaceAndPath(Beatjap.MOD_ID, "battle_names"), new BattleNames()));
     }
@@ -276,6 +277,7 @@ public final class JapaneseBattles {
         data.setDirty();
         for (UUID uuid : battle.members) {
             if (level.getEntity(uuid) instanceof FactionSoldier soldier && battle.id().equals(soldier.getBattleId())) {
+                soldier.releaseBattleCaptive(level);
                 soldier.discard();
             }
         }
@@ -311,6 +313,7 @@ public final class JapaneseBattles {
                     || soldier.isDeadOrDying())) {
                 return;
             }
+            soldier.releaseBattleCaptive(level);
             var data = BattleData.get(level);
             var battle = data.active.get(soldier.getBattleId());
             if (battle != null && battle.members.remove(soldier.getUUID())) {

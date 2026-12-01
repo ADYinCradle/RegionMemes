@@ -63,6 +63,7 @@ public final class ReleaseChecks {
         tests.register("recruitment", () -> RecruitmentCheck::run);
         tests.register("japanese_squad", () -> ReleaseChecks::japaneseSquad);
         tests.register("japanese_battle", () -> JapaneseBattleCheck::run);
+        tests.register("industrial_sabotage", () -> IndustrialSabotageCheck::run);
         tests.register("shandong_head_table", () -> ReleaseChecks::shandongHeadTable);
         tests.register("fake_pass", () -> FakePassCheck::run);
         tests.register("humor_core", () -> HumorCoreCheck::run);
