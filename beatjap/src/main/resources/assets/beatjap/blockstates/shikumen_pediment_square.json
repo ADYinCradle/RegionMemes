@@ -1,0 +1,49 @@
+{
+  "variants": {
+    "facing=south,part=single": {
+      "model": "beatjap:block/shikumen_pediment_square"
+    },
+    "facing=south,part=left": {
+      "model": "beatjap:block/shikumen_pediment_square_left"
+    },
+    "facing=south,part=right": {
+      "model": "beatjap:block/shikumen_pediment_square_right"
+    },
+    "facing=west,part=single": {
+      "model": "beatjap:block/shikumen_pediment_square",
+      "y": 90
+    },
+    "facing=west,part=left": {
+      "model": "beatjap:block/shikumen_pediment_square_left",
+      "y": 90
+    },
+    "facing=west,part=right": {
+      "model": "beatjap:block/shikumen_pediment_square_right",
+      "y": 90
+    },
+    "facing=north,part=single": {
+      "model": "beatjap:block/shikumen_pediment_square",
+      "y": 180
+    },
+    "facing=north,part=left": {
+      "model": "beatjap:block/shikumen_pediment_square_left",
+      "y": 180
+    },
+    "facing=north,part=right": {
+      "model": "beatjap:block/shikumen_pediment_square_right",
+      "y": 180
+    },
+    "facing=east,part=single": {
+      "model": "beatjap:block/shikumen_pediment_square",
+      "y": 270
+    },
+    "facing=east,part=left": {
+      "model": "beatjap:block/shikumen_pediment_square_left",
+      "y": 270
+    },
+    "facing=east,part=right": {
+      "model": "beatjap:block/shikumen_pediment_square_right",
+      "y": 270
+    }
+  }
+}

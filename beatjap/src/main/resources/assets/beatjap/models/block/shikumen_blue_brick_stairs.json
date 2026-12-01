@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "beatjap:block/shikumen_blue_brick",
+    "side": "beatjap:block/shikumen_blue_brick",
+    "top": "beatjap:block/shikumen_blue_brick"
+  }
+}
