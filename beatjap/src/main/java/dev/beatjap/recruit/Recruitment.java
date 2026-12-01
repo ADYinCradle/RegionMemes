@@ -4,6 +4,8 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import dev.beatjap.Beatjap;
+import dev.beatjap.battle.BattleDemolition;
 import dev.beatjap.soldier.FactionSoldier;
 import dev.beatjap.soldier.SoldierFaction;
 import dev.beatjap.soldier.SoldierTier;
@@ -16,11 +18,16 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -46,6 +53,8 @@ import org.jspecify.annotations.Nullable;
 
 public final class Recruitment {
     private static final SimpleCommandExceptionType INVALID_FACTION = new SimpleCommandExceptionType(text("invalid_faction"));
+    private static final TagKey<VillagerProfession> NOT_RECRUITABLE = TagKey.create(Registries.VILLAGER_PROFESSION,
+            Identifier.fromNamespaceAndPath(Beatjap.MOD_ID, "not_recruitable"));
 
     private Recruitment() {}
 
@@ -113,9 +122,11 @@ public final class Recruitment {
             return;
         }
         var profession = villager.getVillagerData().profession();
-        if ((RecruitConfig.REQUIRE_UNEMPLOYED.get() && !profession.is(VillagerProfession.NONE))
+        if (profession.is(NOT_RECRUITABLE)
+                || (RecruitConfig.REQUIRE_UNEMPLOYED.get() && !profession.is(VillagerProfession.NONE))
                 || RecruitConfig.BLOCKED_PROFESSIONS.get().stream().map(Identifier::parse)
-                        .anyMatch(id -> profession.is(id))) {
+                        .anyMatch(id -> profession.is(id))
+                || hasMachineJobSite(level.getServer(), villager)) {
             message(player, "profession_blocked");
             return;
         }
@@ -168,6 +179,21 @@ public final class Recruitment {
         villager.releasePoi(MemoryModuleType.MEETING_POINT);
         villager.discard();
         message(player, "recruited", soldier.getDisplayName());
+    }
+
+    private static boolean hasMachineJobSite(MinecraftServer server, Villager villager) {
+        if (!BuiltInRegistries.BLOCK.getTagOrEmpty(BattleDemolition.TARGETS).iterator().hasNext()) {
+            return false;
+        }
+        var brain = villager.getBrain();
+        return isMachineJobSite(server, brain.getMemory(MemoryModuleType.JOB_SITE).orElse(null))
+                || isMachineJobSite(server, brain.getMemory(MemoryModuleType.POTENTIAL_JOB_SITE).orElse(null));
+    }
+
+    private static boolean isMachineJobSite(MinecraftServer server, @Nullable GlobalPos site) {
+        if (site == null) return false;
+        var level = server.getLevel(site.dimension());
+        return level != null && level.isLoaded(site.pos()) && level.getBlockState(site.pos()).is(BattleDemolition.TARGETS);
     }
 
     private static void offerFaction(ServerPlayer player, Villager villager, InteractionHand hand) {

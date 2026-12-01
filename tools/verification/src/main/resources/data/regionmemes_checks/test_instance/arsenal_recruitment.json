@@ -1,0 +1,10 @@
+{
+  "neoforge:conditions": [
+    { "type": "neoforge:mod_loaded", "modid": "beatjapgun" }
+  ],
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "structure": "regionmemes_checks:japanese_squad_arena",
+  "function": "regionmemes_checks:arsenal_recruitment",
+  "max_ticks": 20
+}
