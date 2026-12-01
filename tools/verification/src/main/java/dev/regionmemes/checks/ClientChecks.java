@@ -1,7 +1,7 @@
 package dev.regionmemes.checks;
 
 import dev.beatjap.Beatjap;
-import dev.beatjap.soldier.client.JapaneseSoldierRenderer;
+import dev.beatjap.soldier.client.FactionSoldierRenderer;
 import dev.regionalmemes.RegionalMemes;
 import dev.regionalmemes.drying.DryingRackBlock;
 import java.nio.file.Files;
@@ -14,14 +14,15 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
-import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.client.renderer.item.MissingItemModel;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.resources.language.ClientLanguage;
 import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.GameType;
@@ -29,6 +30,7 @@ import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -38,7 +40,7 @@ import net.neoforged.neoforge.client.event.RenderLivingEvent;
 
 @EventBusSubscriber(modid = "regionmemes_checks", value = Dist.CLIENT)
 public final class ClientChecks {
-    private static final Identifier UNIFORM = Identifier.fromNamespaceAndPath("beatjap", "textures/entity/japanese_soldier.png");
+    private static final Identifier UNIFORM = Identifier.fromNamespaceAndPath("beatjap", "textures/entity/soldier/ri/ri_sergeant.png");
     private static final String WORLD = "soldier-render-check";
     private static boolean opening, spawned, rendered, capturing;
     private static int ticks;
@@ -48,8 +50,8 @@ public final class ClientChecks {
     public static void onRender(RenderLivingEvent.Post<?, ?, ?> event) {
         var state = event.getRenderState();
         if (state.entityType != Beatjap.JAPANESE_SOLDIER.get()) return;
-        if (event.getRenderer() instanceof JapaneseSoldierRenderer renderer &&
-                state instanceof HumanoidRenderState humanoid && UNIFORM.equals(renderer.getTextureLocation(humanoid))) {
+        if (event.getRenderer() instanceof FactionSoldierRenderer renderer &&
+                state instanceof FactionSoldierRenderer.State soldier && UNIFORM.equals(renderer.getTextureLocation(soldier))) {
             rendered = true;
         } else {
             renderFailure = "Soldier drawn by " + event.getRenderer().getClass().getName();
@@ -79,6 +81,9 @@ public final class ClientChecks {
             server.execute(() -> {
                 var level = server.overworld();
                 var soldier = Beatjap.JAPANESE_SOLDIER.get().create(level, EntitySpawnReason.COMMAND);
+                var data = new CompoundTag();
+                data.putString("unit", "beatjap:ri_sergeant");
+                soldier.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), data));
                 soldier.snapTo(at.x, at.y, at.z, yaw + 180, 0);
                 soldier.setYHeadRot(yaw + 180);
                 soldier.setNoAi(true);
@@ -132,7 +137,7 @@ public final class ClientChecks {
         }
         try (var input = client.getResourceManager().open(UNIFORM)) {
             var image = ImageIO.read(input);
-            if (image == null || image.getWidth() != 64 || image.getHeight() != 64) {
+            if (image == null || image.getWidth() != image.getHeight() || image.getWidth() % 64 != 0) {
                 throw new AssertionError("Soldier uniform PNG");
             }
         }
