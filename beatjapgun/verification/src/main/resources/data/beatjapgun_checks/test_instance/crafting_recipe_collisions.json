@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "structure": "minecraft:empty",
+  "function": "beatjapgun_checks:crafting_recipe_collisions",
+  "max_ticks": 20
+}
