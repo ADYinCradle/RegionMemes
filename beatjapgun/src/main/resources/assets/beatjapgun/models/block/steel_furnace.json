@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "side": "beatjapgun:block/steel_furnace_side",
+    "top": "beatjapgun:block/steel_furnace_top",
+    "front": "beatjapgun:block/steel_furnace_front",
+    "particle": "#side"
+  }
+}
