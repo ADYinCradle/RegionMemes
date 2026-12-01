@@ -630,5 +630,6 @@
   "block.beatjap.o5_platform_iron_truss": "Platform Canopy Truss",
   "block.beatjap.o5_concrete_milepost": "Concrete Kilometer Post",
   "block.beatjap.o5_wood_direction_sign": "Wooden Direction Sign",
-  "block.beatjap.o5_railway_warning_sign": "Railway Warning Sign"
+  "block.beatjap.o5_railway_warning_sign": "Railway Warning Sign",
+  "item.beatjap.liangmin_pass_fake": "Good Citizen Pass"
 }
