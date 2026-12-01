@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "regional_memes:block/chengdu_double_bedroll"
+    },
+    "facing=east": {
+      "model": "regional_memes:block/chengdu_double_bedroll",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "regional_memes:block/chengdu_double_bedroll",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "regional_memes:block/chengdu_double_bedroll",
+      "y": 270
+    }
+  }
+}
