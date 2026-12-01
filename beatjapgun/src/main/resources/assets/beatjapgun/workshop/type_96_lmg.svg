@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 192" width="640" height="192" fill="none" stroke-width="3.3333" stroke-linecap="butt" stroke-linejoin="miter">
+  <title>九六式轻机枪 · 工坊侧视</title>
+  <g id="guide">
+    <path stroke="#72d0d3" opacity="0.29" d="M12 173 H629 M627 61 V182"/>
+  </g>
+  <g id="body">
+    <path stroke="#72d0d3" d="M20 107 Q53 102 91 104 L121 108 L148 119 L171 113 L193 101 H207 V117 L177 126 L51 155 L22 157 Z M27 109 L30 153 M45 145 L147 122"/>
+    <path stroke="#72d0d3" d="M204 116 L177 157 Q179 163 188 164 L209 164 L239 117 M187 153 L205 127 M237 114 L234 121 Q238 133 251 133 H267 Q275 133 280 116 M253 115 Q249 122 255 127"/>
+    <path stroke="#e7f5f2" d="M191 102 V92 L207 86 H356 L370 91 V110 L355 117 H196 V107 M208 96 H347 M218 111 H335 M209 86 L215 78 H228 L234 86 M219 77 V71 H225 V77"/>
+    <path stroke="#72d0d3" d="M278 86 V77 H353 V86 M287 77 L284 60 Q282 38 310 19 L371 31 Q344 52 343 63 V77 M293 57 Q298 41 321 25 M304 75 L301 59 Q303 50 312 43 M339 67 Q342 48 359 37"/>
+    <path stroke="#e7f5f2" d="M306 23 L310 19 L371 31 L365 36 L305 25 M368 93 H510 L520 89 H612 L621 91 V101 H522 L512 104 H368 M585 90 V85 H589 L592 77 H596 L599 90 M616 90 V101"/>
+    <path stroke="#e7f5f2" d="M377 81 v32 h4 V81 M388 81 v32 h4 V81 M399 81 v32 h4 V81 M410 81 v32 h4 V81 M421 81 v32 h4 V81 M432 81 v32 h4 V81 M443 81 v32 h4 V81 M454 81 v32 h4 V81 M465 81 v32 h4 V81 M476 81 v32 h4 V81 M487 81 v32 h4 V81 M498 81 v32 h4 V81 M509 81 v32 h4 V81 M510 84 H518 V113 H510 M367 111 H507"/>
+    <path stroke="#72d0d3" d="M373 81 L370 72 L364 67 V62 H413 L419 66 L414 72 H377 L382 80 M379 67 H408"/>
+    <path stroke="#e7f5f2" d="M519 103 V112 H534 V119 H540 V114 H553 V108 H544 V101 M510 112 H521 V122 H511 Z M519 122 L517 168 H533 V174 H506 V169 H511 L512 122 M511 130 H517 M511 156 H518"/>
+    <path stroke="#ebcb81" d="M64 131 Q63 126 69 124 L79 122 Q84 122 84 127 Q84 132 79 133 L69 135 Q64 136 64 131 Z M591 81 H598"/>
+    <path stroke="#e37275" d="M241 92 H258 M280 80 H305 M375 84 H396 M526 113 H536"/>
+    <path stroke="#83cb93" d="M117 114 L141 123 M304 104 H341 M457 116 H505"/>
+  </g>
+  <g id="fittings" display="none">
+    <image id="buddy_portrait" href="fittings/buddy_portrait.svg" x="52" y="106" width="46.67" height="53.33"/>
+    <image id="extended_magazine" href="fittings/extended_magazine.svg" x="333" y="11" width="40" height="40"/>
+    <image id="scope" href="fittings/scope.svg" x="216" y="62" width="83.33" height="26.67"/>
+    <image id="calibration_screw" href="fittings/calibration_screw.svg" x="523" y="96" width="46.67" height="23.33"/>
+    <image id="quick_release" href="fittings/quick_release.svg" x="472" y="91" width="43.33" height="26.67"/>
+  </g>
+</svg>
