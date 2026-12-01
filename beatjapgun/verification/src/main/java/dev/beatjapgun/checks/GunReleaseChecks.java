@@ -30,6 +30,7 @@ public final class GunReleaseChecks {
         tests.register("workshop_plating", () -> WorkshopPlatingChecks::plating);
         tests.register("arsenal_worker_furnace", () -> ArsenalWorkerChecks::furnace);
         tests.register("arsenal_settlements", () -> ArsenalSettlementChecks::generate);
+        tests.register("workshop_parts", () -> ArmoryChecks::assembleParts);
         tests.register(bus);
     }
 }

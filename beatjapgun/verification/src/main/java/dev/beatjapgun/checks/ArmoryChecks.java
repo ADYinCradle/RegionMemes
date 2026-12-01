@@ -102,6 +102,54 @@ final class ArmoryChecks {
         test.succeed();
     }
 
+    static void assembleParts(GameTestHelper test) {
+        var player = test.makeMockPlayer(GameType.SURVIVAL);
+        var menu = open(test, player);
+        stageWorkshopPart(menu, player, Armory.GUN_BARREL.toStack());
+        stageWorkshopPart(menu, player, Armory.GUN_RECEIVER.toStack());
+        test.assertTrue(!menu.clickMenuButton(player, WorkshopMenu.makeBlankButton(WeaponBody.NAMBU_TYPE14)),
+                "A barrel and receiver cannot assemble a Japanese pistol blank");
+        stageWorkshopPart(menu, player, Armory.GUN_STOCK.toStack());
+        test.assertTrue(!menu.clickMenuButton(player, WorkshopMenu.makeBlankButton(WeaponBody.TYPE_38))
+                        && menu.getCarried().isEmpty(),
+                "A barrel, receiver and stock cannot assemble a Japanese rifle blank");
+        test.assertTrue(menu.clickMenuButton(player, WorkshopMenu.makeBlankButton(WeaponBody.HANYANG_88))
+                        && menu.getCarried().is(Armory.blank(WeaponBody.HANYANG_88)) && menu.getCarried().getCount() == 1
+                        && menu.getSlot(WorkshopMenu.BARREL).getItem().isEmpty()
+                        && menu.getSlot(WorkshopMenu.RECEIVER).getItem().isEmpty()
+                        && menu.getSlot(WorkshopMenu.STOCK).getItem().isEmpty(),
+                "Assembling one Hanyang blank consumes exactly the three staged parts");
+        menu.clicked(WorkshopMenu.HOTBAR_START, 0, ContainerInput.PICKUP, player);
+
+        for (int i = 0; i < 3; i++) menu.clickMenuButton(player, WorkshopMenu.PREVIOUS_BLANK);
+        stageWorkshopPart(menu, player, Armory.GUN_BARREL.toStack());
+        stageWorkshopPart(menu, player, Armory.GUN_RECEIVER.toStack());
+        stageWorkshopPart(menu, player, Armory.GUN_STOCK.toStack());
+        test.assertTrue(menu.clickMenuButton(player, WorkshopMenu.makeBlankButton(WeaponBody.C96))
+                        && menu.getCarried().is(Armory.blank(WeaponBody.C96))
+                        && menu.getSlot(WorkshopMenu.STOCK).getItem().getCount() == 1,
+                "A C96 blank does not consume a staged stock");
+        menu.clicked(WorkshopMenu.HOTBAR_START + 1, 0, ContainerInput.PICKUP, player);
+
+        menu.clickMenuButton(player, WorkshopMenu.NEXT_BLANK);
+        stageWorkshopPart(menu, player, Armory.GUN_BARREL.toStack());
+        var receiver = Armory.GUN_RECEIVER.toStack();
+        receiver.set(Armory.BLUEPRINT_GUN.get(), WeaponBody.CZECH_ZB26.id());
+        stageWorkshopPart(menu, player, receiver);
+        test.assertTrue(!menu.clickMenuButton(player, WorkshopMenu.makeBlankButton(WeaponBody.BERGMANN_MP18)),
+                "The ZB receiver cannot assemble an MP18 blank");
+        menu.clickMenuButton(player, WorkshopMenu.NEXT_BLANK);
+        test.assertTrue(menu.clickMenuButton(player, WorkshopMenu.makeBlankButton(WeaponBody.CZECH_ZB26))
+                        && menu.getCarried().is(Armory.blank(WeaponBody.CZECH_ZB26)),
+                "The same receiver assembles a ZB blank when the selected blueprint matches");
+        test.succeed();
+    }
+
+    private static void stageWorkshopPart(WorkshopMenu menu, Player player, ItemStack part) {
+        player.getInventory().setItem(8, part);
+        menu.clicked(WorkshopMenu.HOTBAR_START + 8, 0, ContainerInput.QUICK_MOVE, player);
+    }
+
     static void legacySaves(GameTestHelper test) {
         test.assertTrue(ModList.get().isLoaded("beatjap") == Boolean.getBoolean("beatjapgun.withBeatjap"),
                 "Verify save conversion with the requested set of release JARs");
