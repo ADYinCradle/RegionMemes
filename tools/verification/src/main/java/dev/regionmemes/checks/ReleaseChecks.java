@@ -74,6 +74,7 @@ public final class ReleaseChecks {
                 .thenExecute(() -> {
                     infantry.getNavigation().stop();
                     infantry.snapTo(test.absoluteVec(start));
+                    infantry.setDeltaMovement(Vec3.ZERO);
                     fightNationalist(test, infantry);
                 });
     }
@@ -296,6 +297,7 @@ public final class ReleaseChecks {
             test.assertTrue(level.getBlockState(table).isAir() && level.getBlockState(chair).isAir(),
                     "Breaking the chair left part of the table");
             test.assertItemEntityCountIs(block.asItem(), tablePos, 2, 1);
+            test.despawnItem(tablePos, 2);
 
             level.setBlockAndUpdate(chair, Blocks.STONE.defaultBlockState());
             test.assertTrue(!held.useOn(placement).consumesAction() && held.getCount() == 1
@@ -308,9 +310,8 @@ public final class ReleaseChecks {
             player.gameMode.destroyBlock(chair);
             test.assertTrue(level.getBlockState(table).isAir() && level.getBlockState(chair).isAir(),
                     "Creative break left part of the table");
-            test.assertItemEntityCountIs(block.asItem(), tablePos, 2, 1);
+            test.assertItemEntityCountIs(block.asItem(), tablePos, 2, 0);
 
-            test.despawnItem(tablePos, 2);
             test.assertTrue(held.useOn(placement).consumesAction(), "Could not replace the table for the piston");
         } finally {
             level.getServer().getPlayerList().remove(player);

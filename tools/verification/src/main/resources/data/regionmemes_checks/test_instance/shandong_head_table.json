@@ -1,7 +1,7 @@
 {
   "type": "minecraft:function",
   "environment": "minecraft:default",
-  "structure": "minecraft:empty",
+  "structure": "regionmemes_checks:release_check_arena",
   "function": "regionmemes_checks:shandong_head_table",
   "max_ticks": 40
 }
