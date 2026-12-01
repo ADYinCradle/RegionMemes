@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "beatjap:block/e5_steam_pipe_valve_elbow",
+      "y": 270
+    },
+    "facing=north": {
+      "model": "beatjap:block/e5_steam_pipe_valve_elbow",
+      "y": 180
+    },
+    "facing=south": {
+      "model": "beatjap:block/e5_steam_pipe_valve_elbow"
+    },
+    "facing=west": {
+      "model": "beatjap:block/e5_steam_pipe_valve_elbow",
+      "y": 90
+    }
+  }
+}
