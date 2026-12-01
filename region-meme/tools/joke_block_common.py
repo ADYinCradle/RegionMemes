@@ -52,6 +52,20 @@ def grain(name, color, finish="matte", size=(12, 12)):
     return image
 
 
+def plank_tile(palette):
+    shadow, dark, body, light, highlight = palette
+    tile = Image.new("RGB", (16, 16), body)
+    draw = ImageDraw.Draw(tile)
+    for y, joint in ((0, 10), (4, 5), (8, 13), (12, 7)):
+        draw.line((0, y, 15, y), fill=light)
+        draw.line((0, y + 3, 15, y + 3), fill=dark)
+        draw.line((joint, y, joint, y + 3), fill=shadow)
+        draw.line((joint + 1, y + 1, min(joint + 4, 15), y + 1), fill=highlight)
+    for x, y, length in ((2, 2, 5), (9, 6, 6), (4, 10, 6), (1, 14, 4), (11, 13, 4)):
+        draw.line((x, y, x + length - 1, y), fill=dark)
+    return tile
+
+
 class Block:
     def __init__(self, namespace, assets, name, particle, gui_angles):
         self.namespace = namespace
@@ -105,6 +119,13 @@ class Block:
             "parent": "minecraft:block/block", "ambientocclusion": False, "gui_light": "side",
             "textures": {"atlas": location, "particle": f"{location}_particle"}, "elements": elements,
         })
+        gui = self.write_item_model(elements, location)
+        write_json(self.assets / f"items/{self.name}.json", {"model": {
+            "type": "minecraft:model", "model": f"{self.namespace}:item/{self.name}",
+        }})
+        return self.name, elements, atlas, gui
+
+    def write_item_model(self, elements, location):
         gui = fit_inventory(elements, self.gui_angles)
         write_json(self.assets / f"models/item/{self.name}.json", {"parent": location, "display": {
             "gui": gui,
@@ -115,11 +136,37 @@ class Block:
             "firstperson_righthand": transform([0, 135, 0], [0, 2, 0], .45),
             "firstperson_lefthand": transform([0, 225, 0], [0, 2, 0], .45),
         }})
-        write_json(self.assets / f"items/{self.name}.json", {"model": {
-            "type": "minecraft:model", "model": f"{self.namespace}:item/{self.name}",
-        }})
-        return self.name, elements, atlas, gui
+        return gui
 
+
+class PixelBlock(Block):
+    def bake(self):
+        """Write 16px face tiles and the block and inventory models that use them."""
+        location = f"{self.namespace}:block/{self.name}"
+        textures = {"particle": f"#{self.particle}"}
+        texture_dir = self.assets / "textures/block"
+        texture_dir.mkdir(parents=True, exist_ok=True)
+        for tile, image in self.tiles.items():
+            if image.size != (16, 16):
+                raise ValueError(f"{self.name}/{tile} must be 16×16")
+            filename = self.name if tile == "main" else f"{self.name}_{tile}"
+            if tile == self.particle:
+                filename = f"{self.name}_particle"
+            textures[tile] = f"{self.namespace}:block/{filename}"
+            image.save(texture_dir / f"{filename}.png")
+
+        elements = []
+        for part in self.parts:
+            faces = {}
+            for side, surface in part["faces"].items():
+                tile, uv = (surface, [0, 0, 16, 16]) if isinstance(surface, str) else surface
+                faces[side] = {"texture": f"#{tile}", "uv": uv}
+            elements.append({**part, "faces": faces})
+        write_json(self.assets / f"models/block/{self.name}.json", {
+            "parent": "minecraft:block/block", "ambientocclusion": False, "gui_light": "side",
+            "textures": textures, "elements": elements,
+        })
+        self.write_item_model(elements, location)
 
 def pack_atlas(tiles):
     atlas = Image.new("RGB", (ATLAS_SIZE, ATLAS_SIZE), "#4d4231")
