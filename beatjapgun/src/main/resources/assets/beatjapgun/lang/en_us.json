@@ -80,5 +80,12 @@
   "item.beatjapgun.type_96_lmg": "Type 96 Light Machine Gun",
   "item.beatjapgun.type_96_lmg_blank": "Type 96 Light Machine Gun Body Blank",
   "item.beatjapgun.nambu_type14": "Type 14 Nambu Pistol",
-  "item.beatjapgun.nambu_type14_blank": "Type 14 Nambu Body Blank"
+  "item.beatjapgun.nambu_type14_blank": "Type 14 Nambu Body Blank",
+  "item.beatjapgun.bayonet": "Bayonet",
+  "item.beatjapgun.bipod": "Bipod",
+  "item.beatjapgun.sling": "Rifle Sling",
+  "block.beatjapgun.maxim_type24": "Type 24 Maxim Heavy Machine Gun",
+  "block.beatjapgun.type92_hmg": "Type 92 Heavy Machine Gun",
+  "block.beatjapgun.mortar_82": "Type 20 82 mm Mortar",
+  "item.beatjapgun.type89_discharger": "Type 89 Grenade Discharger"
 }

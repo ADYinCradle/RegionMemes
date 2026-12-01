@@ -80,5 +80,12 @@
   "item.beatjapgun.type_96_lmg": "九六式轻机枪",
   "item.beatjapgun.type_96_lmg_blank": "九六式轻机枪枪身毛坯",
   "item.beatjapgun.nambu_type14": "南部十四年式手枪（王八盒子）",
-  "item.beatjapgun.nambu_type14_blank": "南部十四年式手枪枪身毛坯"
+  "item.beatjapgun.nambu_type14_blank": "南部十四年式手枪枪身毛坯",
+  "item.beatjapgun.bayonet": "刺刀",
+  "item.beatjapgun.bipod": "两脚架",
+  "item.beatjapgun.sling": "枪背带",
+  "block.beatjapgun.maxim_type24": "二四式马克沁重机枪",
+  "block.beatjapgun.type92_hmg": "九二式重机枪",
+  "block.beatjapgun.mortar_82": "民二十年式82毫米迫击炮",
+  "item.beatjapgun.type89_discharger": "八九式掷弹筒"
 }
