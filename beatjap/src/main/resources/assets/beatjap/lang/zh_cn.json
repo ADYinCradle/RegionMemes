@@ -368,5 +368,17 @@
   "entity.beatjap.p6_carpenter": "木匠",
   "entity.beatjap.p6_traditional_doctor": "中医",
   "entity.beatjap.p6_western_doctor": "西医",
-  "entity.beatjap.p6_nurse": "护士"
+  "entity.beatjap.p6_nurse": "护士",
+  "block.beatjap.t6_lion_left": "石狮子（左）",
+  "block.beatjap.t6_lion_right": "石狮子（右）",
+  "block.beatjap.t6_hitching_post": "拴马桩",
+  "block.beatjap.t6_court_drum": "红架堂鼓",
+  "block.beatjap.t6_medicine_cabinet": "药铺百子柜（整柜）",
+  "block.beatjap.t6_medicine_counter": "药铺百子柜（柜台）",
+  "block.beatjap.t6_market_canopy": "货摊布棚",
+  "block.beatjap.t6_general_stall": "杂货摊",
+  "block.beatjap.t6_snack_stall": "小吃摊",
+  "block.beatjap.t6_bronze_bell": "铜钟",
+  "block.beatjap.t6_box_bellows": "木风箱",
+  "block.beatjap.t6_smithing_anvil": "铁砧"
 }

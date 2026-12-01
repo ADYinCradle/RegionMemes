@@ -368,5 +368,17 @@
   "entity.beatjap.p6_carpenter": "Carpenter",
   "entity.beatjap.p6_traditional_doctor": "Chinese Medicine Doctor",
   "entity.beatjap.p6_western_doctor": "Western Medicine Doctor",
-  "entity.beatjap.p6_nurse": "Nurse"
+  "entity.beatjap.p6_nurse": "Nurse",
+  "block.beatjap.t6_lion_left": "Stone Lion (Left)",
+  "block.beatjap.t6_lion_right": "Stone Lion (Right)",
+  "block.beatjap.t6_hitching_post": "Hitching Post",
+  "block.beatjap.t6_court_drum": "Red-Framed Court Drum",
+  "block.beatjap.t6_medicine_cabinet": "Apothecary Drawer Cabinet",
+  "block.beatjap.t6_medicine_counter": "Apothecary Drawer Counter",
+  "block.beatjap.t6_market_canopy": "Market Canvas Canopy",
+  "block.beatjap.t6_general_stall": "General Goods Stall",
+  "block.beatjap.t6_snack_stall": "Snack Stall",
+  "block.beatjap.t6_bronze_bell": "Bronze Bell",
+  "block.beatjap.t6_box_bellows": "Wooden Box Bellows",
+  "block.beatjap.t6_smithing_anvil": "Smithing Anvil"
 }
