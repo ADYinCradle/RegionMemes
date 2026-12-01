@@ -1,0 +1,10 @@
+{
+  "regions": ["regional_memes:shaanxi", "regional_memes:xian"],
+  "type": "road_block",
+  "roads": ["minecraft:dirt_path"],
+  "block": "regional_memes:pottery_jar",
+  "ground": ["#minecraft:dirt", "minecraft:cobblestone", "minecraft:gravel"],
+  "x": 2,
+  "interval": 5,
+  "chance": 0.65
+}

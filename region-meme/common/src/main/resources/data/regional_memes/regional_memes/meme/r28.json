@@ -1,0 +1,34 @@
+{
+  "steps": [
+    {
+      "trigger": "break_block",
+      "regions": ["regional_memes:shaanxi", "regional_memes:xian"],
+      "range": 16,
+      "when": {
+        "type": "broken_block",
+        "blocks": ["#minecraft:dirt", "#minecraft:base_stone_overworld", "minecraft:gravel", "minecraft:sand", "minecraft:red_sand"]
+      },
+      "effects": [
+        {
+          "special": "regional_memes:excavate_relic",
+          "chance": 0.02,
+          "tomb_chance": 0.005,
+          "template": "beatjap_world:humor/han_tomb",
+          "line": "meme.regional_memes.r28.2"
+        }
+      ]
+    },
+    {
+      "trigger": "villager_pair",
+      "origins": ["regional_memes:xian"],
+      "other_origins": ["regional_memes:beijing"],
+      "range": 8,
+      "cooldown": 1200,
+      "scope": "pair",
+      "effects": [
+        {"type": "say", "lines": ["meme.regional_memes.r28.1"], "ticks": 100},
+        {"type": "say", "target": "other", "lines": ["meme.regional_memes.r28.3"], "ticks": 100}
+      ]
+    }
+  ]
+}

@@ -21,7 +21,15 @@
   "neighbors": [
     {
       "region": "regional_memes:hebei",
-      "chunks": 48
+      "chunks": 48,
+      "meme": "regional_memes:r27"
+    }
+  ],
+  "migrants": [
+    {
+      "chance": 0.1,
+      "destinations": ["regional_memes:xian"],
+      "meme": "regional_memes:r28"
     }
   ]
 }

@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -38,13 +39,14 @@ public final class Meme {
         ENTITY_NEAR_VILLAGE, NATURAL_SPAWN, INSIDE_VILLAGE, PLACE_BLOCK, INTERACT_BLOCK, TRADE_OFFERS, TRADE_SELECT
     }
 
-    enum Scope { VILLAGE, PLAYER, VILLAGER, PAIR }
+    enum Scope { VILLAGE, PLAYER, VILLAGER, PAIR, GLOBAL_PLAYER, GLOBAL_VILLAGER }
     enum Target { SPEAKER, OTHER, BOTH }
 
     record Step(Trigger trigger, List<Identifier> villages, List<Region.Tier> tiers,
                 List<Identifier> origins, List<Identifier> otherOrigins, List<Identifier> professions,
                 boolean adult, boolean inside, double range, int lookTicks,
-                int cooldown, Scope scope, Scope once, Predicate<Context> condition, List<Consumer<Context>> effects,
+                int cooldown, Scope scope, Scope once, int margin, boolean requiresSpeaker,
+                Predicate<Context> condition, List<Consumer<Context>> effects,
                 List<Identifier> entities) {
         boolean place(Village village) {
             return (villages.isEmpty() || villages.contains(village.region())) && (tiers.isEmpty() || tiers.contains(village.tier()));
@@ -59,7 +61,8 @@ public final class Meme {
         }
 
         boolean speaker(Villager villager) {
-            return (!adult || villager != null && !villager.isBaby()) && origin(villager, origins)
+            return (!requiresSpeaker || villager != null) && (!adult || villager != null && !villager.isBaby())
+                    && origin(villager, origins)
                     && (professions.isEmpty() || hasProfession(villager, professions));
         }
 
@@ -84,7 +87,8 @@ public final class Meme {
                     json.ids("origins"), json.ids("other_origins"), json.ids("professions"), json.flag("adult"), json.flag("inside"),
                     json.number("range", 8, proximity ? 0 : 1, proximity ? 50 : 48),
                     json.integer("look_ticks", 40, 1, 1200), cooldown,
-                    json.choice("scope", "player", Scope.class), once,
+                    json.choice("scope", "player", Scope.class), once, json.integer("margin", 0, 0, 32),
+                    json.has("speaker_required") ? json.flag("speaker_required") : trigger == Trigger.NEAR,
                     json.has("when") ? Meme.condition(json.child("when")) : context -> true, effects, entities);
         }
     }
@@ -111,7 +115,8 @@ public final class Meme {
             return switch (scope) {
                 case VILLAGE -> "village";
                 case PLAYER -> actor == null ? null : actor.getStringUUID();
-                case VILLAGER -> speaker == null ? null : speaker.getStringUUID();
+                case GLOBAL_PLAYER -> player == null ? null : player.getStringUUID();
+                case VILLAGER, GLOBAL_VILLAGER -> speaker == null ? null : speaker.getStringUUID();
                 case PAIR -> speaker == null || other == null ? null : MemeEvents.pairKey(speaker, other);
             };
         }
@@ -129,7 +134,7 @@ public final class Meme {
     }
 
     private static final Map<Identifier, Consumer<Context>> SPECIALS = new ConcurrentHashMap<>();
-    private static final Map<Identifier, java.util.function.Function<RuleJson, Consumer<Context>>> CONFIGURED = new ConcurrentHashMap<>();
+    private static final Map<Identifier, Function<RuleJson, Consumer<Context>>> CONFIGURED = new ConcurrentHashMap<>();
     private static final Map<Identifier, Predicate<Context>> SPECIAL_CONDITIONS = new ConcurrentHashMap<>();
     final List<Step> steps;
 
@@ -141,7 +146,7 @@ public final class Meme {
         }
     }
 
-    static void registerConfigured(Identifier id, java.util.function.Function<RuleJson, Consumer<Context>> handler) {
+    static void registerConfigured(Identifier id, Function<RuleJson, Consumer<Context>> handler) {
         if (CONFIGURED.putIfAbsent(id, handler) != null) throw new IllegalArgumentException("Duplicate effect: " + id);
     }
 
@@ -188,6 +193,20 @@ public final class Meme {
                 int days = json.integer("days", 1, 0, 3650);
                 yield context -> context.player != null
                         && MemeEvents.resides(context.player, context.village, days);
+            }
+            case "respawn_region" -> {
+                var regions = json.ids("regions");
+                yield context -> context.player != null && MemeEvents.respawnVillage(context.player)
+                        .filter(village -> regions.contains(village.region())).isPresent();
+            }
+            case "available_villager" -> {
+                double fraction = json.number("fraction", 1, 0, 1);
+                yield context -> context.speaker != null && context.player != null && !context.speaker.isBaby()
+                        && !context.speaker.isSleeping() && !context.speaker.isTrading()
+                        && context.village.contains(context.player.blockPosition(), 0)
+                        && context.player.containerMenu == context.player.inventoryMenu
+                        && context.speaker.hasLineOfSight(context.player)
+                        && (context.speaker.getUUID().hashCode() & 0xFFFFFFFFL) / 4294967296.0 < fraction;
             }
             case "armor" -> {
                 var armor = List.of(EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST, EquipmentSlot.HEAD);
@@ -432,7 +451,7 @@ public final class Meme {
                 int ticks = json.integer("ticks", 160, 1, 2400000);
                 yield context -> MemeEvents.activatePair(context, ticks);
             }
-            case "angry", "face_player", "jostle" -> {
+            case "angry", "face_player", "jostle", "walk_away" -> {
                 int ticks = json.integer("ticks", 100, 1, 1200);
                 yield context -> MemeEvents.act(context, target, type, ticks);
             }
@@ -508,7 +527,7 @@ public final class Meme {
         return state -> checks.stream().anyMatch(check -> check.test(state));
     }
 
-    private static Item item(Identifier id) {
+    static Item item(Identifier id) {
         return BuiltInRegistries.ITEM.get(id).map(Holder::value)
                 .orElseThrow(() -> new IllegalArgumentException("Unknown item " + id));
     }

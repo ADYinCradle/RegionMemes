@@ -19,7 +19,8 @@
       "chance": 0.12,
       "destinations": [
         "regional_memes:hainan"
-      ]
+      ],
+      "meme": "regional_memes:r29"
     }
   ]
 }

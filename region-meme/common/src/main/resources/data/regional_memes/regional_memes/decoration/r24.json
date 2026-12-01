@@ -1,0 +1,7 @@
+{
+  "regions": ["regional_memes:shanghai"],
+  "tiers": ["city"],
+  "type": "special",
+  "special": "regional_memes:subei_quarter",
+  "template": "beatjap_world:humor/subei_shacks"
+}

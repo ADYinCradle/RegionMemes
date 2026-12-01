@@ -68,6 +68,8 @@ public final class Humor {
                             ByteBufCodecs.STRING_UTF8, Origin::rule, Origin::new)).build());
     private static final java.util.function.Supplier<AttachmentType<CompoundTag>> TRADE_BANS = ATTACHMENTS.register("trade_bans",
             () -> AttachmentType.builder(() -> new CompoundTag()).serialize(CompoundTag.CODEC.fieldOf("bans")).build());
+    static final java.util.function.Supplier<AttachmentType<CompoundTag>> MEME_HISTORY = ATTACHMENTS.register("meme_history",
+            () -> AttachmentType.builder(() -> new CompoundTag()).serialize(CompoundTag.CODEC.fieldOf("history")).copyOnDeath().build());
 
     public static Identifier id(String path) { return Identifier.fromNamespaceAndPath(RegionalMemes.MOD_ID, path); }
 
@@ -148,7 +150,7 @@ public final class Humor {
                 roll -= migrant.chance();
                 if (roll < 0) {
                     var origin = migrantOrigin(villager, id, migrant);
-                    ((IAttachmentHolder) villager).setData(ORIGIN, origin);
+                    setOrigin(villager, origin);
                     return origin;
                 }
                 break;
@@ -162,7 +164,7 @@ public final class Humor {
     private static Origin migrantOrigin(Villager villager, Identifier id, Region.Migrant migrant) {
         var roles = migrant.roles();
         String role = roles.isEmpty() ? "" : roles.get(Math.floorMod(villager.getUUID().hashCode(), roles.size()));
-        return new Origin(id, true, role, migrant.rule().map(Identifier::toString).orElse(""));
+        return new Origin(id, true, role, migrant.rule().or(migrant::meme).map(Identifier::toString).orElse(""));
     }
 
     static void refreshMigrantRole(Meme.Context context) {
@@ -203,6 +205,8 @@ public final class Humor {
         HumorTrades.register(bus);
         VillageFog.register(bus);
         WorldHumor.register(bus);
+        FeudRules.register();
+        FeudSites.register();
         container.registerConfig(ModConfig.Type.SYNCED, SERVER_SPEC, "regional_memes-memes-server.toml");
         container.registerConfig(ModConfig.Type.CLIENT, CLIENT_SPEC, "regional_memes-memes-client.toml");
         NeoForge.EVENT_BUS.addListener(HumorData::reload);

@@ -1,0 +1,29 @@
+{
+  "steps": [
+    {
+      "trigger": "daily",
+      "regions": ["regional_memes:hebei"],
+      "range": 48,
+      "effects": [{"special": "regional_memes:levy_crops", "line": "meme.regional_memes.r27.1"}]
+    },
+    {
+      "trigger": "village_tick",
+      "regions": ["regional_memes:beijing"],
+      "effects": [{"special": "regional_memes:receive_crops"}]
+    },
+    {
+      "trigger": "near",
+      "regions": ["regional_memes:beijing"],
+      "speaker_required": false,
+      "effects": [
+        {
+          "special": "regional_memes:inspect_at_checkpoint",
+          "ticks": 200,
+          "cooldown": 1200,
+          "line": "meme.regional_memes.r27.2",
+          "notice": "meme.regional_memes.r27.notice"
+        }
+      ]
+    }
+  ]
+}

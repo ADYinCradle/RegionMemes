@@ -69,6 +69,7 @@ public final class ReleaseChecks {
         tests.register("shandong_head_table", () -> ReleaseChecks::shandongHeadTable);
         tests.register("fake_pass", () -> FakePassCheck::run);
         tests.register("humor_core", () -> HumorCoreCheck::run);
+        tests.register("humor_feud", () -> HumorFeudCheck::run);
         tests.register("humor_world", () -> HumorWorldCheck::run);
         tests.register("ransom_chest", () -> RansomChestCheck::run);
         tests.register("humor_trade", () -> HumorTradeCheck::run);
@@ -327,6 +328,8 @@ public final class ReleaseChecks {
         checkTab(test, parameters, "sichuan", List.of("chengdu_double_bedroll"));
         checkTab(test, parameters, "fujian", List.of("putian_boots"));
         checkTab(test, parameters, "yunnan", List.of("jianshouqing_stir_fry"));
+        checkTab(test, parameters, "shaanxi", List.of("qin_brick", "pottery_jar"));
+        checkTab(test, parameters, "hainan", List.of("mango", "mango_leaves", "mango_fruit_leaves"));
         checkTab(test, parameters, "shanxi", List.of("cracked_stone_brick_wall_block", "cracked_plank_wall_block"));
         checkTab(test, parameters, "xinhua", List.of("fake_id_graffiti"));
         var boots = new ItemStack(BuiltInRegistries.ITEM.getOptional(

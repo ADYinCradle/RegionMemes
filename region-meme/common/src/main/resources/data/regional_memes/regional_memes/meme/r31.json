@@ -1,0 +1,29 @@
+{
+  "trigger": "near",
+  "regions": ["regional_memes:chengdu"],
+  "origins": ["regional_memes:chengdu"],
+  "range": 3,
+  "scope": "global_player",
+  "once": "global_villager",
+  "cooldown": 168000,
+  "when": {
+    "type": "all",
+    "conditions": [
+      {"type": "available_villager", "fraction": 0.5},
+      {"type": "chance", "chance": 0.005}
+    ]
+  },
+  "effects": [
+    {
+      "special": "regional_memes:offer_interaction",
+      "ticks": 300,
+      "speech_ticks": 100,
+      "item": "minecraft:poppy",
+      "line": "meme.regional_memes.r31.1",
+      "prompt": "meme.regional_memes.r31.prompt",
+      "accepted": "meme.regional_memes.r31.accepted",
+      "declined": "meme.regional_memes.r31.declined",
+      "result": "meme.regional_memes.r31.result"
+    }
+  ]
+}

@@ -7,6 +7,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.WeakHashMap;
@@ -26,6 +27,9 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.memory.WalkTarget;
+import net.minecraft.world.entity.ai.util.LandRandomPos;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.ItemStack;
@@ -45,6 +49,7 @@ import net.neoforged.neoforge.event.level.BlockEvent.EntityPlaceEvent;
 import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
+import net.neoforged.neoforge.attachment.IAttachmentHolder;
 
 public final class MemeEvents {
     private static final int INTERVAL = 20;
@@ -165,7 +170,7 @@ public final class MemeEvents {
         HolidayVisits.restore(level);
 
         var online = new HashSet<UUID>();
-        var occupied = new HashMap<Village, ServerPlayer>();
+        var occupied = new HashMap<Village, List<ServerPlayer>>();
         var data = Villages.get(level);
         for (var player : level.players()) {
             if (!eligible(player)) continue;
@@ -187,14 +192,15 @@ public final class MemeEvents {
             }
             if (inside) run(Meme.Trigger.INSIDE_VILLAGE, level, village, player, pos, null);
             nearby(level, village, player, Meme.Trigger.NEAR, player.blockPosition(), null);
-            occupied.putIfAbsent(village, player);
+            occupied.computeIfAbsent(village, ignored -> new ArrayList<>()).add(player);
         }
         runtime.visits.keySet().retainAll(online);
         runtime.gazes.keySet().retainAll(online);
         runtime.speakers.keySet().removeIf(key -> HumorData.memes.get(key.rule) == null);
         for (var entry : occupied.entrySet()) {
             var village = entry.getKey();
-            var player = entry.getValue();
+            var players = entry.getValue();
+            var player = players.getFirst();
             Decoration.apply(level, village);
             FujianTravel.arrive(level, village);
             var center = village.center();
@@ -208,8 +214,9 @@ public final class MemeEvents {
                     nearby(level, village, player, Meme.Trigger.SNOW, weather, null);
                 }
             }
-            if (hasTrigger(Meme.Trigger.VILLAGER_PAIR)) pairs(level, village, player, runtime);
+            if (hasTrigger(Meme.Trigger.VILLAGER_PAIR)) pairs(level, village, players);
         }
+        FeudRules.tick(level);
     }
 
     static void villagerTick(EntityTickEvent.Post event) {
@@ -355,6 +362,30 @@ public final class MemeEvents {
         return spawn.dimension().equals(level.dimension()) && village.contains(spawn.pos(), 0);
     }
 
+    static Optional<Village> respawnVillage(ServerPlayer player) {
+        if (!(player.level() instanceof ServerLevel level)) return Optional.empty();
+        var config = player.getRespawnConfig();
+        var spawn = config == null ? level.getServer().overworld().getRespawnData() : config.respawnData();
+        var home = level.getServer().getLevel(spawn.dimension());
+        if (home == null) return Optional.empty();
+        return Villages.get(home).at(spawn.pos(), 0).or(() -> Decoration.loaded(home, spawn.pos())
+                ? Humor.villageAt(home, spawn.pos()) : Optional.empty());
+    }
+
+    private static IAttachmentHolder globalActor(Meme.Context context, Meme.Scope scope) {
+        return switch (scope) {
+            case GLOBAL_PLAYER -> (IAttachmentHolder) context.player();
+            case GLOBAL_VILLAGER -> (IAttachmentHolder) context.speaker();
+            default -> null;
+        };
+    }
+
+    private static boolean global(Meme.Scope scope) {
+        return scope == Meme.Scope.GLOBAL_PLAYER || scope == Meme.Scope.GLOBAL_VILLAGER;
+    }
+
+    private static String historyKey(Meme.Context context, String key) { return context.rule() + "/" + key; }
+
     public static void recordResidence(ServerPlayer player, Village village, long ticks) {
         if (ticks <= 0 || !village.contains(player.blockPosition(), 0) || !spawnIn(player, village)) return;
         var data = village.state(RESIDENCE);
@@ -372,12 +403,26 @@ public final class MemeEvents {
     }
 
     static boolean remembered(Meme.Context context, String key, Meme.Scope scope) {
+        if (global(scope)) {
+            var holder = globalActor(context, scope);
+            return holder != null && holder.getExistingData(Humor.MEME_HISTORY)
+                    .map(data -> data.getBooleanOr(historyKey(context, key), false)).orElse(false);
+        }
         String actor = context.scope(scope);
         return actor != null && context.village().state(context.rule()).getCompoundOrEmpty("flags")
                 .getBooleanOr(key + "/" + actor, false);
     }
 
     static void remember(Meme.Context context, String key, Meme.Scope scope, boolean value) {
+        if (global(scope)) {
+            var holder = globalActor(context, scope);
+            if (holder != null) {
+                var data = holder.getData(Humor.MEME_HISTORY);
+                if (value) data.putBoolean(historyKey(context, key), true);
+                else data.remove(historyKey(context, key));
+            }
+            return;
+        }
         String actor = context.scope(scope);
         if (actor == null) return;
         var state = context.village().state(context.rule());
@@ -408,13 +453,9 @@ public final class MemeEvents {
                 if (trigger == Meme.Trigger.DAILY && village.state(id).getLongOr("day/" + i, Long.MIN_VALUE) >= day(level)) continue;
                 if (trigger == Meme.Trigger.SNOW && runtime.snow.contains(group)) continue;
                 var key = new Key(id, i, village.id(), player.getStringUUID());
-                var previous = runtime.speakers.get(key);
-                var candidates = villagers(level, pos, step.range()).stream()
-                        .filter(villager -> village.contains(villager.blockPosition(), 0) && step.speaker(villager))
-                        .sorted(Comparator.comparing((Villager v) -> v.getUUID().equals(previous))
-                                .thenComparingDouble(v -> v.distanceToSqr(Vec3.atCenterOf(pos)))).toList();
-                var speaker = candidates.isEmpty() ? null : candidates.getFirst();
-                if (speaker == null && (!step.speaker(null) || trigger == Meme.Trigger.NEAR)) continue;
+                var speaker = trigger == Meme.Trigger.NEAR && step.speaker(null) ? null
+                        : nearbySpeaker(step, key, level, village, player, pos);
+                if (!step.speaker(speaker)) continue;
                 var context = new Meme.Context(id, level, village, player, speaker, null, pos, block, null, null);
                 if (trigger == Meme.Trigger.DAILY) {
                     var state = village.state(id);
@@ -427,6 +468,20 @@ public final class MemeEvents {
                 }
             }
         }
+    }
+
+    private static Villager nearbySpeaker(Meme.Step step, Key key, ServerLevel level, Village village,
+            ServerPlayer player, BlockPos pos) {
+        var previous = runtime(level).speakers.get(key);
+        boolean near = step.trigger() == Meme.Trigger.NEAR;
+        return villagers(level, pos, step.range()).stream()
+                .filter(villager -> village.contains(villager.blockPosition(), step.margin()) && step.speaker(villager))
+                .filter(villager -> !near || player.distanceToSqr(villager) <= step.range() * step.range())
+                .filter(villager -> !near || step.once() != Meme.Scope.GLOBAL_VILLAGER
+                        || !remembered(new Meme.Context(key.rule, level, village, player, villager, null, pos, null, null, null),
+                                "once/" + key.step, step.once()))
+                .min(Comparator.comparing((Villager v) -> v.getUUID().equals(previous))
+                        .thenComparingDouble(v -> v.distanceToSqr(Vec3.atCenterOf(pos)))).orElse(null);
     }
 
     private static List<Villager> villagers(ServerLevel level, BlockPos pos, double range) {
@@ -475,9 +530,8 @@ public final class MemeEvents {
         }
     }
 
-    private static void pairs(ServerLevel level, Village village, ServerPlayer player, Runtime runtime) {
-        var nearby = villagers(level, player.blockPosition(), 48).stream()
-                .filter(villager -> village.contains(villager.blockPosition(), 0))
+    private static void pairs(ServerLevel level, Village village, List<ServerPlayer> players) {
+        var nearby = players.stream().flatMap(player -> villagers(level, player.blockPosition(), 48).stream()).distinct()
                 .sorted(Comparator.comparing(Villager::getUUID)).toList();
         for (var entry : HumorData.memes.entrySet()) {
             var id = entry.getKey();
@@ -487,13 +541,15 @@ public final class MemeEvents {
                 var step = steps.get(i);
                 if (step.trigger() != Meme.Trigger.VILLAGER_PAIR || !step.place(village)) continue;
                 for (var speaker : nearby) {
-                    if (speaker.isSleeping() || partner(level, id, speaker) != null || !step.origin(speaker, step.origins())) continue;
+                    if (!village.contains(speaker.blockPosition(), step.margin()) || speaker.isSleeping()
+                            || partner(level, id, speaker) != null || !step.speaker(speaker)) continue;
                     for (var other : nearby) {
-                        if (other == speaker || other.isSleeping() || !step.origin(other, step.otherOrigins())
+                        if (other == speaker || !village.contains(other.blockPosition(), step.margin())
+                                || other.isSleeping() || !step.origin(other, step.otherOrigins())
                                 || speaker.distanceToSqr(other) > step.range() * step.range()
                                 || partner(level, id, other) != null) continue;
                         if (step.origins().equals(step.otherOrigins()) && speaker.getUUID().compareTo(other.getUUID()) > 0) continue;
-                        if (apply(step, i, new Meme.Context(id, level, village, player, speaker, other, speaker.blockPosition(),
+                        if (apply(step, i, new Meme.Context(id, level, village, players.getFirst(), speaker, other, speaker.blockPosition(),
                                 null, null, null), false)) break;
                     }
                 }
@@ -555,6 +611,7 @@ public final class MemeEvents {
         policy.seed = seed;
         policy.completedResult = completedResult;
         if (village == null || !Humor.enabled()) return policy;
+        var position = pos == null ? village.center() : pos;
         for (var entry : HumorData.memes.entrySet()) {
             var id = entry.getKey();
             if (!Humor.enabled(id)) continue;
@@ -562,9 +619,17 @@ public final class MemeEvents {
             for (int i = 0; i < steps.size(); i++) {
                 var step = steps.get(i);
                 if (step.trigger() != trigger || !step.place(village)) continue;
-                var other = speaker == null ? null : partner(level, id, speaker);
-                boolean applied = apply(step, i, new Meme.Context(id, level, village, player, speaker, other,
-                        pos == null ? village.center() : pos, block, offer, policy), false);
+                var current = speaker;
+                if (trigger == Meme.Trigger.VILLAGE_TICK) {
+                    if (step.inside() && !village.contains(position, 0)) continue;
+                    if (current == null && !step.speaker(null)) {
+                        var actor = player == null ? "village" : player.getStringUUID();
+                        current = nearbySpeaker(step, new Key(id, i, village.id(), actor), level, village, player, position);
+                    }
+                }
+                var other = current == null ? null : partner(level, id, current);
+                boolean applied = apply(step, i, new Meme.Context(id, level, village, player, current, other,
+                        position, block, offer, policy), false);
                 if (applied && trigger == Meme.Trigger.INTERACT_BLOCK) policy.denied = true;
             }
         }
@@ -616,11 +681,19 @@ public final class MemeEvents {
         var once = step.once() == null ? null : context.scope(step.once());
         var onceKey = "once/" + index;
         long now = context.level().getGameTime();
-        if ((!force && (!step.actors(context) || cooldowns.getOrDefault(key, 0L) > now
+        var holder = globalActor(context, step.scope());
+        var historyKey = holder == null ? null : historyKey(context, "cooldown/" + index);
+        if (holder != null) now = context.level().getServer().overworld().getGameTime();
+        long until = holder != null ? holder.getExistingData(Humor.MEME_HISTORY)
+                .map(data -> data.getLongOr(historyKey, 0)).orElse(0L) : cooldowns.getOrDefault(key, 0L);
+        if ((!force && (!step.actors(context) || until > now
                 || step.once() != null && (once == null || remembered(context, onceKey, step.once()))))
                 || !step.condition().test(context)) return false;
         if (!force && once != null) remember(context, onceKey, step.once(), true);
-        if (!force && step.cooldown() > 0) cooldowns.put(key, now + step.cooldown());
+        if (!force && step.cooldown() > 0) {
+            if (holder != null) holder.getData(Humor.MEME_HISTORY).putLong(historyKey, now + step.cooldown());
+            else if (!global(step.scope())) cooldowns.put(key, now + step.cooldown());
+        }
         step.effects().forEach(effect -> effect.accept(context));
         return true;
     }
@@ -642,8 +715,24 @@ public final class MemeEvents {
                         villager.push(villager.distanceToSqr(other) < 1 ? push.scale(-1) : push);
                     }
                 }
+                case "walk_away" -> {
+                    var other = villager == context.speaker() ? context.other() : context.speaker();
+                    if (other == null && context.player() == null) continue;
+                    var from = other == null ? context.player().position() : other.position();
+                    walkAway(villager, from, ticks);
+                }
             }
         }
+    }
+
+    static void walkAway(Villager villager, Vec3 from, int ticks) {
+        var destination = LandRandomPos.getPosAway(villager, 6, 3, from);
+        if (destination != null) walk(villager, BlockPos.containing(destination), .65F, ticks);
+    }
+
+    static void walk(Villager villager, BlockPos destination, float speed, int ticks) {
+        villager.getBrain().setMemoryWithExpiry(MemoryModuleType.WALK_TARGET, new WalkTarget(destination, speed, 1), ticks);
+        villager.getNavigation().moveTo(destination.getX() + .5, destination.getY(), destination.getZ() + .5, speed);
     }
 
     static void saySequence(Meme.Context context, Meme.Target target, List<String> lines, int ticks) {
