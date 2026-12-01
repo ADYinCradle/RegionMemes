@@ -2,12 +2,14 @@ package dev.regionalmemes.humor;
 
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.WeakHashMap;
 import java.util.function.Predicate;
 import net.minecraft.network.chat.Component;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -18,15 +20,23 @@ import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.MerchantMenu;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.trading.ItemCost;
 import net.minecraft.world.item.trading.Merchant;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.trading.MerchantOffers;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.attachment.AttachmentType;
+import net.neoforged.neoforge.attachment.IAttachmentHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 public final class HumorTrades {
     public static final class Policy {
         double multiplier = 1;
         boolean denied;
         final List<Predicate<ItemStack>> deniedItems = new ArrayList<>();
+        final List<Predicate<MerchantOffer>> deniedOffers = new ArrayList<>();
+        final Map<String, AddedOffer> added = new LinkedHashMap<>();
         final List<Line> lines = new ArrayList<>();
         ItemStack replacement = ItemStack.EMPTY;
         long seed;
@@ -47,8 +57,15 @@ public final class HumorTrades {
     }
 
     record Line(Identifier rule, String key, int ticks) {}
+    record AddedOffer(ItemCost payment, ItemStack result, int limit) {}
     private record Pending(UUID villager, Policy policy, int next, long at) {}
     private static final Map<ServerLevel, Map<UUID, Pending>> DIALOGUES = new WeakHashMap<>();
+    private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
+            DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, "regional_memes");
+    private static final java.util.function.Supplier<AttachmentType<CompoundTag>> STOCK = ATTACHMENTS.register("trade_stock",
+            () -> AttachmentType.builder(() -> new CompoundTag()).serialize(CompoundTag.CODEC.fieldOf("stock")).build());
+
+    static void register(IEventBus bus) { ATTACHMENTS.register(bus); }
 
     public interface Access {
         void regionalMemes$resume(ServerPlayer player, Policy policy);
@@ -69,6 +86,15 @@ public final class HumorTrades {
         return village != null && MemeEvents.run(Meme.Trigger.INTERACT, level, village, player, villager, null).denied;
     }
 
+    public static boolean hasAddedTrades(ServerPlayer player, Villager villager) {
+        if (!Humor.enabled() || !(villager.level() instanceof ServerLevel level)) return false;
+        return !addedOffers(level, village(level, villager), player, villager).isEmpty();
+    }
+
+    private static Map<String, AddedOffer> addedOffers(ServerLevel level, Village village, ServerPlayer player, Villager villager) {
+        return MemeEvents.run(Meme.Trigger.TRADE_OFFERS, level, village, player, villager, null, 0).added;
+    }
+
     public static Policy beforeOpen(ServerPlayer player, Villager villager) {
         if (!Humor.enabled() || !(villager.level() instanceof ServerLevel level)) return new Policy();
         if (Humor.banned(villager, player, level.getGameTime())) {
@@ -82,7 +108,9 @@ public final class HumorTrades {
         if (previous != null && previous.villager.equals(villager.getUUID())) return null;
         dialogues.remove(player.getUUID());
         var policy = MemeEvents.run(Meme.Trigger.TRADE_OPEN, level, village, player, villager, null);
-        if (policy.denied || villager.getOffers().stream().allMatch(offer -> denied(policy, offer))) {
+        if (policy.denied || villager.getOffers().stream().allMatch(offer -> denied(policy, offer))
+                && addedOffers(level, village, player, villager).values().stream().map(HumorTrades::offer)
+                        .allMatch(offer -> denied(policy, offer))) {
             player.sendSystemMessage(Component.translatable("meme.regional_memes.trade_refused"));
             return null;
         }
@@ -168,8 +196,28 @@ public final class HumorTrades {
         return merchant instanceof Session session ? session.result(offer) : offer.assemble();
     }
 
+    public static void select(Merchant merchant, int index) {
+        if (merchant instanceof Session session && index >= 0 && index < session.offers.size()) {
+            MemeEvents.run(Meme.Trigger.TRADE_SELECT, session.level, village(session.level, session.villager),
+                    session.player, session.villager, session.offers.get(index));
+        }
+    }
+
     private static boolean denied(Policy policy, MerchantOffer offer) {
-        return policy.deniedItems.stream().anyMatch(check -> check.test(offer.getResult()));
+        return policy.deniedItems.stream().anyMatch(check -> check.test(offer.getResult()))
+                || policy.deniedOffers.stream().anyMatch(check -> check.test(offer));
+    }
+
+    private static MerchantOffer offer(AddedOffer offer) {
+        return new MerchantOffer(offer.payment(), offer.result().copy(), offer.limit(), 0, 0);
+    }
+
+    private static CompoundTag stock(Villager villager, long day) {
+        var data = ((IAttachmentHolder) villager).getExistingDataOrNull(STOCK);
+        if (data != null && data.getLongOr("day", Long.MIN_VALUE) == day) return data.copy();
+        var empty = new CompoundTag();
+        empty.putLong("day", day);
+        return empty;
     }
 
     private static final class Session implements Merchant {
@@ -179,20 +227,24 @@ public final class HumorTrades {
         private final Policy policy;
         private final Object rules = HumorData.memes;
         private final List<? extends String> disabled = List.copyOf(Humor.disabledIds());
+        private final long day;
         private MerchantOffers offers;
         private final Map<MerchantOffer, MerchantOffer> original = new IdentityHashMap<>();
+        private final Map<MerchantOffer, String> added = new IdentityHashMap<>();
 
         Session(Villager villager, ServerPlayer player, ServerLevel level, Policy policy) {
             this.villager = villager;
             this.player = player;
             this.level = level;
             this.policy = policy;
+            this.day = MemeEvents.day(level);
             rebuild();
         }
 
         void rebuild() {
             offers = new MerchantOffers();
             original.clear();
+            added.clear();
             boolean enabled = Humor.enabled();
             for (var offer : villager.getOffers()) {
                 if (enabled && denied(policy, offer)) continue;
@@ -206,6 +258,17 @@ public final class HumorTrades {
                 }
                 original.put(copy, offer);
                 offers.add(copy);
+            }
+            if (enabled) {
+                var stock = stock(villager, day);
+                addedOffers(level, village(level, villager), player, villager).forEach((key, extra) -> {
+                    var offer = offer(extra);
+                    if (denied(policy, offer)) return;
+                    var used = stock.getIntOr(key, 0);
+                    for (int i = 0; i < Math.min(used, extra.limit()); i++) offer.increaseUses();
+                    added.put(offer, key);
+                    offers.add(offer);
+                });
             }
         }
 
@@ -228,9 +291,18 @@ public final class HumorTrades {
         @Override
         public void notifyTrade(MerchantOffer offer) {
             var source = original.get(offer);
-            if (source == null) return;
-            villager.notifyTrade(source);
-            offer.increaseUses();
+            if (source != null) {
+                villager.notifyTrade(source);
+                offer.increaseUses();
+            } else {
+                var key = added.get(offer);
+                if (key == null) return;
+                villager.notifyTrade(offer);
+                var stock = stock(villager, day);
+                stock.putInt(key, offer.getUses());
+                ((IAttachmentHolder) villager).setData(STOCK, stock);
+                source = offer;
+            }
             MemeEvents.run(Meme.Trigger.TRADE_COMPLETE, level, HumorTrades.village(level, villager), player, villager, source);
         }
 
@@ -243,6 +315,7 @@ public final class HumorTrades {
         @Override public boolean isClientSide() { return false; }
         @Override public boolean stillValid(Player player) {
             return Humor.enabled() && HumorData.memes == rules && Humor.disabledIds().equals(disabled)
+                    && (added.isEmpty() || day == MemeEvents.day(level))
                     && !Humor.banned(villager, this.player, level.getGameTime()) && villager.stillValid(player);
         }
     }

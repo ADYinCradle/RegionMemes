@@ -1,0 +1,39 @@
+{
+  "steps": [
+    {
+      "regions": ["regional_memes:shanxi"],
+      "type": "replace",
+      "from": ["#minecraft:coal_ores"],
+      "block": "minecraft:stone",
+      "depth": 40,
+      "protect_placed": true
+    },
+    {
+      "regions": ["regional_memes:shanxi"],
+      "type": "wall_replace",
+      "from": [
+        "minecraft:stone_bricks",
+        "minecraft:mossy_stone_bricks",
+        "minecraft:cobblestone",
+        "minecraft:mossy_cobblestone",
+        "minecraft:sandstone",
+        "minecraft:smooth_sandstone",
+        "minecraft:red_sandstone",
+        "minecraft:bricks"
+      ],
+      "block": "regional_memes:cracked_stone_brick_wall_block",
+      "depth": 16,
+      "chance": 0.1,
+      "protect_placed": true
+    },
+    {
+      "regions": ["regional_memes:shanxi"],
+      "type": "wall_replace",
+      "from": ["#minecraft:planks"],
+      "block": "regional_memes:cracked_plank_wall_block",
+      "depth": 16,
+      "chance": 0.1,
+      "protect_placed": true
+    }
+  ]
+}

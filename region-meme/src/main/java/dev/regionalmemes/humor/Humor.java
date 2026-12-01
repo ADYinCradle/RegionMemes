@@ -14,6 +14,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.config.ModConfig;
@@ -164,13 +165,17 @@ public final class Humor {
         ATTACHMENTS.register(bus);
         bus.addListener(Humor::registerRegistry);
         HumorSpeech.register(bus);
+        HumorTrades.register(bus);
+        VillageFog.register(bus);
+        WorldHumor.register(bus);
         container.registerConfig(ModConfig.Type.SYNCED, SERVER_SPEC, "regional_memes-memes-server.toml");
         container.registerConfig(ModConfig.Type.CLIENT, CLIENT_SPEC, "regional_memes-memes-client.toml");
         NeoForge.EVENT_BUS.addListener(HumorData::reload);
         NeoForge.EVENT_BUS.addListener(MemeEvents::tick);
         NeoForge.EVENT_BUS.addListener(MemeEvents::villagerTick);
         NeoForge.EVENT_BUS.addListener(MemeEvents::blockBreak);
-        NeoForge.EVENT_BUS.addListener(MemeEvents::door);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, MemeEvents::blockPlace);
+        NeoForge.EVENT_BUS.addListener(MemeEvents::blockInteract);
         NeoForge.EVENT_BUS.addListener(HumorCommands::register);
     }
 

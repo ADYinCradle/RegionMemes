@@ -186,5 +186,18 @@
   "meme.regional_memes.command.triggered": "已触发 %s",
   "meme.regional_memes.command.count": "本维度已登记 %s 座村庄",
   "meme.regional_memes.command.village": "%1$s · %2$s · %3$s · %4$s 起点区块 %5$s, %6$s",
-  "meme.regional_memes.command.price": "首项交易的预览价格为 %s"
+  "meme.regional_memes.command.price": "首项交易的预览价格为 %s",
+  "itemGroup.regional_memes.shanxi": "山西",
+  "itemGroup.regional_memes.xinhua": "新化",
+  "meme.regional_memes.r03.1": "这铁成色好，恁要不？给恁便宜点。",
+  "meme.regional_memes.r03.2": "恁说是恁哩？恁喊它一声，它答应不？",
+  "meme.regional_memes.r11.1": "底下早让人掏空了，你走路脚底下轻些。",
+  "meme.regional_memes.r11.2": "房子裂了寻谁？寻煤老板？人家早到北京买楼去了。",
+  "meme.regional_memes.r20.graffiti": "办证 刻章 良民证 139XXXXXXXX",
+  "meme.regional_memes.r20.contact": "最近的办证人：%1$s，在 (%2$s, %3$s, %4$s)。",
+  "meme.regional_memes.r20.no_contact": "附近暂时找不到办证人。",
+  "meme.regional_memes.r20.villager": "身份证、毕业证、良民证，么子证都办得。全国的打印店，哪个不是我们新化人开的？",
+  "meme.regional_memes.r22.1": "天无三日晴，地无三尺平，人无三分银，老辈子就这么讲的。",
+  "meme.regional_memes.r22.2": "你要找块平地盖房子，先去隔壁省。",
+  "meme.regional_memes.r22.3": "你那东西好是好，我们没得钱买。"
 }

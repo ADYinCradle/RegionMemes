@@ -13,7 +13,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-final class FacingDecorationBlock extends HorizontalDirectionalBlock {
+class FacingDecorationBlock extends HorizontalDirectionalBlock {
     private final Map<Direction, VoxelShape> shapes;
 
     FacingDecorationBlock(Properties properties, VoxelShape northShape) {

@@ -40,9 +40,16 @@ abstract class VillagerTradeMixin implements HumorTrades.Access {
     @Inject(method = "mobInteract", at = @At("HEAD"), cancellable = true)
     private void regionalMemes$interact(Player player, InteractionHand hand, CallbackInfoReturnable<InteractionResult> result) {
         var villager = (Villager) (Object) this;
-        if (hand == InteractionHand.MAIN_HAND && player instanceof ServerPlayer server && !server.isSpectator()
-                && villager.isAlive() && !villager.isSleeping() && !player.getItemInHand(hand).is(Items.VILLAGER_SPAWN_EGG)
-                && HumorTrades.onInteract(server, villager)) result.setReturnValue(InteractionResult.SUCCESS_SERVER);
+        if (hand != InteractionHand.MAIN_HAND || !(player instanceof ServerPlayer server) || server.isSpectator()
+                || !villager.isAlive() || villager.isSleeping() || player.getItemInHand(hand).is(Items.VILLAGER_SPAWN_EGG)) return;
+        if (HumorTrades.onInteract(server, villager)) {
+            result.setReturnValue(InteractionResult.SUCCESS_SERVER);
+        } else if (!villager.isBaby() && !villager.isTrading() && villager.getOffers().isEmpty()
+                && HumorTrades.hasAddedTrades(server, villager)) {
+            server.awardStat(net.minecraft.stats.Stats.TALKED_TO_VILLAGER);
+            regionalMemes$startTrading(server);
+            result.setReturnValue(InteractionResult.SUCCESS_SERVER);
+        }
     }
 
     @Inject(method = "startTrading", at = @At("HEAD"), cancellable = true)

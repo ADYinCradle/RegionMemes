@@ -15,6 +15,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.entity.npc.villager.Villager;
@@ -27,6 +28,8 @@ import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.level.BlockEvent.EntityMultiPlaceEvent;
+import net.neoforged.neoforge.event.level.BlockEvent.EntityPlaceEvent;
 import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
@@ -117,7 +120,8 @@ public final class MemeEvents {
         for (var player : level.players()) {
             if (!eligible(player)) continue;
             online.add(player.getUUID());
-            var found = data.at(player.blockPosition(), Villages.NEAR).or(() -> data.discover(level, player.blockPosition()));
+            var pos = player.blockPosition();
+            var found = data.at(pos, 0).or(() -> data.at(pos, Villages.NEAR)).or(() -> data.discover(level, pos));
             if (found.isEmpty()) {
                 runtime.visits.remove(player.getUUID());
                 continue;
@@ -130,6 +134,7 @@ public final class MemeEvents {
             } else {
                 if (inside && previous.inside) recordResidence(player, village, INTERVAL);
             }
+            if (inside) atPosition(Meme.Trigger.INSIDE_VILLAGE, level, village, player, player.blockPosition(), null);
             nearby(level, village, player, Meme.Trigger.NEAR, player.blockPosition(), null);
             occupied.putIfAbsent(village, player);
         }
@@ -141,6 +146,7 @@ public final class MemeEvents {
             var player = entry.getValue();
             Decoration.apply(level, village);
             var center = village.center();
+            atPosition(Meme.Trigger.VILLAGE_TICK, level, village, player, center, null);
             nearby(level, village, player, Meme.Trigger.DAILY, center, null);
             if (Decoration.loaded(level, center)) {
                 var weather = center.atY(level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING,
@@ -365,6 +371,8 @@ public final class MemeEvents {
         var other = speaker == null ? null : partner(level, id, speaker);
         for (int i = 0; i < meme.steps.size(); i++) {
             var step = meme.steps.get(i);
+            if (step.trigger() == Meme.Trigger.PLACE_BLOCK || step.trigger() == Meme.Trigger.INTERACT_BLOCK
+                    || step.trigger() == Meme.Trigger.TRADE_OFFERS) continue;
             var second = other;
             if (step.trigger() == Meme.Trigger.VILLAGER_PAIR) {
                 if (speaker == null || other != null) continue;
@@ -373,7 +381,7 @@ public final class MemeEvents {
                 if (second == null) continue;
             }
             boolean trade = switch (step.trigger()) {
-                case TRADE_OPEN, TRADE_RESULT, TRADE_COMPLETE, RESTOCK -> true;
+                case TRADE_OPEN, TRADE_RESULT, TRADE_COMPLETE, TRADE_SELECT, RESTOCK -> true;
                 default -> false;
             };
             if (trade && speaker == null) continue;
@@ -477,11 +485,44 @@ public final class MemeEvents {
         return lock != null && lock.until > level.getGameTime() && Humor.enabled(lock.rule);
     }
 
-    static void door(PlayerInteractEvent.RightClickBlock event) {
+    private static boolean atPosition(Meme.Trigger trigger, ServerLevel level, Village village, ServerPlayer player,
+            BlockPos pos, BlockState block) {
+        boolean applied = false;
+        for (var entry : HumorData.memes.entrySet()) {
+            var id = entry.getKey();
+            if (!Humor.enabled(id)) continue;
+            var steps = entry.getValue().steps;
+            for (int i = 0; i < steps.size(); i++) {
+                var step = steps.get(i);
+                if (step.trigger() == trigger && step.place(village)) {
+                    applied |= apply(step, i, new Meme.Context(id, level, village, player, null, null, pos, block, null, null), false);
+                }
+            }
+        }
+        return applied;
+    }
+
+    static void blockPlace(EntityPlaceEvent event) {
+        if (!(event.getLevel() instanceof ServerLevel level) || !(event.getEntity() instanceof ServerPlayer player)
+                || !hasTrigger(Meme.Trigger.PLACE_BLOCK)) return;
+        var snapshots = event instanceof EntityMultiPlaceEvent multi ? multi.getReplacedBlockSnapshots() : List.of(event.getBlockSnapshot());
+        for (var snapshot : snapshots) {
+            var pos = snapshot.getPos();
+            Humor.villageAt(level, pos).ifPresent(village ->
+                    atPosition(Meme.Trigger.PLACE_BLOCK, level, village, player, pos, snapshot.getCurrentState()));
+        }
+    }
+
+    static void blockInteract(PlayerInteractEvent.RightClickBlock event) {
         if (!(event.getLevel() instanceof ServerLevel level)) return;
         var pos = event.getPos();
         var state = level.getBlockState(pos);
-        if (state.getBlock() instanceof DoorBlock && doorLocked(level, pos, state)) {
+        boolean locked = state.getBlock() instanceof DoorBlock && doorLocked(level, pos, state);
+        boolean handled = !locked && event.getHand() == InteractionHand.MAIN_HAND
+                && event.getEntity() instanceof ServerPlayer player && eligible(player) && hasTrigger(Meme.Trigger.INTERACT_BLOCK)
+                && Humor.villageAt(level, pos).filter(village ->
+                        atPosition(Meme.Trigger.INTERACT_BLOCK, level, village, player, pos, state)).isPresent();
+        if (locked || handled) {
             event.setCancellationResult(InteractionResult.SUCCESS_SERVER);
             event.setCanceled(true);
         }

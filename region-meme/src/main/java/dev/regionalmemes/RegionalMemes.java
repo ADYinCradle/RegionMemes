@@ -129,6 +129,17 @@ public final class RegionalMemes {
             "chengdu_double_bedroll", properties -> new FacingDecorationBlock(properties, Block.box(1, 0, 0.5, 15, 2, 15.5)),
             properties -> properties.strength(0.8F).sound(SoundType.WOOL).noOcclusion());
     private static final DeferredItem<BlockItem> CHENGDU_DOUBLE_BEDROLL_ITEM = ITEMS.registerSimpleBlockItem(CHENGDU_DOUBLE_BEDROLL);
+    private static final DeferredItem<Item> SCRAP_IRON = ITEMS.registerSimpleItem("scrap_iron");
+    private static final DeferredBlock<Block> CRACKED_STONE_WALL = BLOCKS.registerSimpleBlock(
+            "cracked_stone_brick_wall_block", properties -> properties.strength(1.5F, 6).requiresCorrectToolForDrops());
+    private static final DeferredBlock<Block> CRACKED_PLANK_WALL = BLOCKS.registerSimpleBlock(
+            "cracked_plank_wall_block", properties -> properties.strength(2, 3).sound(SoundType.WOOD).ignitedByLava());
+    private static final DeferredBlock<GraffitiBlock> FAKE_ID_GRAFFITI = BLOCKS.registerBlock(
+            "fake_id_graffiti", GraffitiBlock::new, properties -> properties.strength(0.2F).noCollision().noOcclusion()
+                    .pushReaction(PushReaction.POPPED));
+    private static final DeferredItem<BlockItem> CRACKED_STONE_WALL_ITEM = ITEMS.registerSimpleBlockItem(CRACKED_STONE_WALL);
+    private static final DeferredItem<BlockItem> CRACKED_PLANK_WALL_ITEM = ITEMS.registerSimpleBlockItem(CRACKED_PLANK_WALL);
+    private static final DeferredItem<BlockItem> FAKE_ID_GRAFFITI_ITEM = ITEMS.registerSimpleBlockItem(FAKE_ID_GRAFFITI);
 
     public RegionalMemes(IEventBus modBus, ModContainer container) {
         Humor.register(modBus, container);
@@ -139,6 +150,8 @@ public final class RegionalMemes {
         registerRegion("guangdong", RAT);
         registerRegion("henan", MANHOLE_SHIELD);
         registerRegion("sichuan", CHENGDU_DOUBLE_BEDROLL_ITEM);
+        registerRegion("shanxi", CRACKED_STONE_WALL_ITEM);
+        registerRegion("xinhua", FAKE_ID_GRAFFITI_ITEM);
         REGION_TABS.register(modBus);
         BLOCKS.register(modBus);
         ITEMS.register(modBus);

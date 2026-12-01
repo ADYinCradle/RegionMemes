@@ -189,6 +189,9 @@ public final class Villages extends SavedData {
         var tier = HumorData.tier(id.structure());
         var candidates = matching(regions, biome, tier);
         if (candidates.isEmpty()) {
+            regions = regions.stream().filter(region -> !region.value().placement().requireBiome()
+                    || region.value().placement().matchesBiome(biome)).toList();
+            if (regions.isEmpty()) return Optional.empty();
             candidates = regions.stream().filter(region -> {
                 var tiers = region.value().placement().tiers();
                 return tiers.isEmpty() || tiers.contains(tier);

@@ -8,7 +8,8 @@
       "minecraft:is_hill"
     ],
     "tiers": [],
-    "weight": 20
+    "weight": 20,
+    "require_biome": true
   },
   "village_names": [
     "region.regional_memes.guizhou.village.1",
