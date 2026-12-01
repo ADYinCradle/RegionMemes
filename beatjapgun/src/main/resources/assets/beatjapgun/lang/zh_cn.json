@@ -129,5 +129,17 @@
   "item.beatjapgun.gun_stock": "枪托",
   "item.beatjapgun.cartridge_case": "弹壳",
   "item.beatjapgun.gun_blueprint": "枪械蓝图",
-  "item.beatjapgun.ordnance_upgrade_template": "兵工改装模板"
+  "item.beatjapgun.ordnance_upgrade_template": "兵工改装模板",
+  "block.beatjapgun.machine_lathe": "机床",
+  "gui.beatjapgun.lathe.input": "原料",
+  "gui.beatjapgun.lathe.fuel": "燃料",
+  "gui.beatjapgun.lathe.output": "产出",
+  "gui.beatjapgun.lathe.blueprint": "蓝图",
+  "gui.beatjapgun.lathe.template": "模板",
+  "gui.beatjapgun.lathe.copy_base": "底材",
+  "gui.beatjapgun.lathe.paused": "红石暂停",
+  "gui.beatjapgun.lathe.ingredient": "原料",
+  "gui.beatjapgun.lathe.needs_material": "%s × %s",
+  "gui.beatjapgun.lathe.needs_blueprint": "需要蓝图（%s）",
+  "gui.beatjapgun.lathe.gun_variant": "枪型（%s）"
 }
