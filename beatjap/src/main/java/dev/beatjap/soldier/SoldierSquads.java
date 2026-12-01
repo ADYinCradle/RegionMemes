@@ -78,7 +78,8 @@ public final class SoldierSquads {
     private static List<FactionSoldier> loadedMembers(ServerLevel level) {
         List<FactionSoldier> members = new ArrayList<>();
         for (ServerLevel dimension : level.getServer().getAllLevels()) {
-            dimension.getEntities(SOLDIERS, soldier -> soldier.isSquadMember() && soldier.isAlive(), members);
+            dimension.getEntities(SOLDIERS,
+                    soldier -> soldier.isSquadMember() && soldier.getBattleId() == null && soldier.isAlive(), members);
         }
         return members;
     }

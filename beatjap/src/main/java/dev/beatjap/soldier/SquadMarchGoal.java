@@ -47,6 +47,10 @@ final class SquadMarchGoal extends Goal {
     }
 
     private @Nullable Path leaderPath(ServerLevel level) {
+        BlockPos target = soldier.getBattleTarget();
+        if (target != null) {
+            return pathToward(Vec3.atBottomCenterOf(target), 4.0);
+        }
         var bell = level.getPoiManager().findClosest(poi -> poi.is(PoiTypes.MEETING), level::isLoaded,
                 soldier.blockPosition(), SEARCH_RADIUS, PoiManager.Occupancy.ANY);
         if (bell.isPresent()) {

@@ -1,0 +1,12 @@
+{
+  "values": [
+    "#minecraft:beds",
+    "minecraft:furnace",
+    "minecraft:blast_furnace",
+    "#minecraft:anvil",
+    "beatjap:sandbag",
+    "beatjap:sandbag_slab",
+    "beatjap:barbed_wire",
+    "beatjap:cheval_de_frise"
+  ]
+}

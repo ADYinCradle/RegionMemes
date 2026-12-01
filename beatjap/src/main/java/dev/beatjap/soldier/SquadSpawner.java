@@ -30,6 +30,11 @@ public final class SquadSpawner {
         return spawn(level, center, Collections.nCopies(size, faction));
     }
 
+    public static List<FactionSoldier> spawn(ServerLevel level, BlockPos center, int size, SoldierFaction faction,
+            Predicate<Vec3> allowedPosition) {
+        return spawn(level, center, Collections.nCopies(size, faction), allowedPosition);
+    }
+
     /** Spawns the ordered faction roster near the center's surface. The first member leads; failure returns an empty list. */
     public static List<FactionSoldier> spawn(ServerLevel level, BlockPos center, List<SoldierFaction> roster) {
         return spawn(level, center, roster, pos -> true);
