@@ -631,5 +631,7 @@
   "block.beatjap.o5_concrete_milepost": "混凝土里程碑",
   "block.beatjap.o5_wood_direction_sign": "木方向路牌",
   "block.beatjap.o5_railway_warning_sign": "铁路警示牌",
-  "item.beatjap.liangmin_pass_fake": "良民证"
+  "item.beatjap.liangmin_pass_fake": "良民证",
+  "block.beatjap.arsenal_sign_xiexiesuo": "修械所牌匾",
+  "block.beatjap.arsenal_sign_binggongchang": "兵工厂牌匾"
 }
