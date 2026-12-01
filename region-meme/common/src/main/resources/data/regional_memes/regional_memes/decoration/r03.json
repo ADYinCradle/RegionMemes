@@ -1,0 +1,25 @@
+{
+  "steps": [
+    {
+      "regions": ["regional_memes:henan"],
+      "tiers": ["county", "city"],
+      "type": "road_pit",
+      "roads": ["minecraft:dirt_path", "minecraft:smooth_stone"],
+      "depth": 3,
+      "rim": "minecraft:stone_bricks",
+      "interval": 12,
+      "jitter": 2
+    },
+    {
+      "regions": ["regional_memes:henan"],
+      "tiers": ["county"],
+      "type": "road_pit",
+      "roads": ["minecraft:cobblestone"],
+      "depth": 3,
+      "rim": "minecraft:stone_bricks",
+      "interval": 12,
+      "jitter": 2,
+      "plaza_cross": true
+    }
+  ]
+}

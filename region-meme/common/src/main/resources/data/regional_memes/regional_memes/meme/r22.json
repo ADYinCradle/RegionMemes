@@ -1,0 +1,39 @@
+{
+  "steps": [
+    {
+      "regions": ["regional_memes:guizhou"],
+      "trigger": "inside_village",
+      "effects": [
+        {
+          "type": "village_fog"
+        }
+      ]
+    },
+    {
+      "regions": ["regional_memes:guizhou"],
+      "trigger": "near",
+      "range": 12,
+      "cooldown": 1200,
+      "effects": [
+        {
+          "type": "say",
+          "lines": [
+            "meme.regional_memes.r22.1",
+            "meme.regional_memes.r22.2"
+          ]
+        }
+      ]
+    },
+    {
+      "origins": ["regional_memes:guizhou"],
+      "trigger": "trade_open",
+      "effects": [
+        {
+          "type": "only_accept_payment",
+          "items": ["minecraft:emerald"],
+          "line": "meme.regional_memes.r22.3"
+        }
+      ]
+    }
+  ]
+}

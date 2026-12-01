@@ -1,0 +1,49 @@
+{
+  "steps": [
+    {
+      "regions": ["regional_memes:shanxi"],
+      "trigger": "place_block",
+      "effects": [
+        {
+          "special": "regional_memes:protect_placement"
+        }
+      ]
+    },
+    {
+      "regions": ["regional_memes:shanxi"],
+      "trigger": "village_tick",
+      "scope": "village",
+      "cooldown": 100,
+      "effects": [
+        {
+          "special": "regional_memes:shanxi_landscape"
+        }
+      ]
+    },
+    {
+      "regions": ["regional_memes:shanxi"],
+      "trigger": "daily",
+      "scope": "village",
+      "effects": [
+        {
+          "special": "regional_memes:shanxi_collapse"
+        }
+      ]
+    },
+    {
+      "regions": ["regional_memes:shanxi"],
+      "trigger": "near",
+      "range": 12,
+      "cooldown": 1200,
+      "effects": [
+        {
+          "type": "say",
+          "lines": [
+            "meme.regional_memes.r11.1",
+            "meme.regional_memes.r11.2"
+          ]
+        }
+      ]
+    }
+  ]
+}

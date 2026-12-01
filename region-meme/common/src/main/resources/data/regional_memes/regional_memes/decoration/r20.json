@@ -1,0 +1,21 @@
+{
+  "tiers": [
+    "county",
+    "city"
+  ],
+  "type": "wall_attachment",
+  "from": [
+    "#minecraft:planks",
+    "minecraft:cobblestone",
+    "minecraft:mossy_cobblestone",
+    "minecraft:stone_bricks",
+    "minecraft:stone",
+    "minecraft:sandstone",
+    "minecraft:smooth_sandstone",
+    "minecraft:bricks",
+    "minecraft:terracotta"
+  ],
+  "block": "regional_memes:fake_id_graffiti",
+  "depth": 20,
+  "width": 2
+}

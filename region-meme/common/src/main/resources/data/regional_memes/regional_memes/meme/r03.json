@@ -1,0 +1,107 @@
+{
+  "steps": [
+    {
+      "regions": ["regional_memes:henan"],
+      "trigger": "place_block",
+      "when": {
+        "type": "placed_block",
+        "blocks": [
+          "minecraft:iron_trapdoor",
+          "minecraft:iron_door",
+          "minecraft:rail",
+          "minecraft:cauldron"
+        ]
+      },
+      "effects": [
+        {
+          "special": "regional_memes:track_iron"
+        }
+      ]
+    },
+    {
+      "regions": ["regional_memes:henan"],
+      "trigger": "village_tick",
+      "scope": "village",
+      "cooldown": 60,
+      "effects": [
+        {
+          "special": "regional_memes:remove_iron"
+        }
+      ]
+    },
+    {
+      "regions": ["regional_memes:henan"],
+      "trigger": "trade_offers",
+      "when": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "profession",
+            "professions": [
+              "minecraft:armorer",
+              "minecraft:toolsmith",
+              "minecraft:weaponsmith"
+            ]
+          },
+          {
+            "type": "remembered",
+            "key": "scrap_available",
+            "scope": "village"
+          }
+        ]
+      },
+      "effects": [
+        {
+          "type": "add_trade",
+          "item": "regional_memes:scrap_iron",
+          "price": 1,
+          "daily_uses": 8
+        }
+      ]
+    },
+    {
+      "regions": ["regional_memes:henan"],
+      "trigger": "trade_open",
+      "when": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "profession",
+            "professions": [
+              "minecraft:armorer",
+              "minecraft:toolsmith",
+              "minecraft:weaponsmith"
+            ]
+          },
+          {
+            "type": "remembered",
+            "key": "scrap_available",
+            "scope": "village"
+          }
+        ]
+      },
+      "cooldown": 100,
+      "effects": [
+        {
+          "type": "say",
+          "lines": ["meme.regional_memes.r03.1"]
+        }
+      ]
+    },
+    {
+      "regions": ["regional_memes:henan"],
+      "trigger": "trade_select",
+      "when": {
+        "type": "trade_result",
+        "items": ["regional_memes:scrap_iron"]
+      },
+      "cooldown": 60,
+      "effects": [
+        {
+          "type": "say",
+          "lines": ["meme.regional_memes.r03.2"]
+        }
+      ]
+    }
+  ]
+}

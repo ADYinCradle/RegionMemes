@@ -1,0 +1,44 @@
+{
+  "steps": [
+    {
+      "tiers": [
+        "county",
+        "city"
+      ],
+      "trigger": "interact_block",
+      "when": {
+        "type": "clicked_block",
+        "blocks": ["regional_memes:fake_id_graffiti"]
+      },
+      "effects": [
+        {
+          "special": "regional_memes:graffiti_contact"
+        }
+      ]
+    },
+    {
+      "origins": ["regional_memes:xinhua"],
+      "trigger": "trade_offers",
+      "effects": [
+        {
+          "type": "add_trade",
+          "item": "beatjap:liangmin_pass",
+          "fallback_item": "beatjap:liangmin_pass_fake",
+          "price": 8,
+          "daily_uses": 3
+        }
+      ]
+    },
+    {
+      "origins": ["regional_memes:xinhua"],
+      "trigger": "trade_open",
+      "cooldown": 100,
+      "effects": [
+        {
+          "type": "say",
+          "lines": ["meme.regional_memes.r20.villager"]
+        }
+      ]
+    }
+  ]
+}

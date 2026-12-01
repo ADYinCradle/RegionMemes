@@ -38,16 +38,20 @@ public record Region(String name, String group, String villagerPrefix, Placement
         @Override public String getSerializedName() { return id; }
     }
 
-    public record Placement(List<Identifier> biomeTags, List<Tier> tiers, int weight) {
+    public record Placement(List<Identifier> biomeTags, List<Tier> tiers, int weight, boolean requireBiome) {
         static final Codec<Placement> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Identifier.CODEC.listOf().optionalFieldOf("biome_tags", List.of()).forGetter(Placement::biomeTags),
                 Tier.CODEC.listOf().optionalFieldOf("tiers", List.of()).forGetter(Placement::tiers),
-                Codec.intRange(1, 10000).optionalFieldOf("weight", 1).forGetter(Placement::weight)
+                Codec.intRange(1, 10000).optionalFieldOf("weight", 1).forGetter(Placement::weight),
+                Codec.BOOL.optionalFieldOf("require_biome", false).forGetter(Placement::requireBiome)
         ).apply(i, Placement::new));
 
         boolean matches(Holder<Biome> biome, Tier tier) {
-            return (tiers.isEmpty() || tiers.contains(tier))
-                    && (biomeTags.isEmpty() || biomeTags.stream().anyMatch(id -> biome.is(TagKey.create(Registries.BIOME, id))));
+            return (tiers.isEmpty() || tiers.contains(tier)) && matchesBiome(biome);
+        }
+
+        boolean matchesBiome(Holder<Biome> biome) {
+            return biomeTags.isEmpty() || biomeTags.stream().anyMatch(id -> biome.is(TagKey.create(Registries.BIOME, id)));
         }
     }
 

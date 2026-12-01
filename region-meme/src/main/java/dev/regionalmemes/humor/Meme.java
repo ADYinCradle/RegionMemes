@@ -25,6 +25,7 @@ import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.trading.ItemCost;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -34,7 +35,7 @@ public final class Meme {
     enum Trigger {
         ENTER_VILLAGE, NEAR, LOOK, INTERACT, TRADE_OPEN, TRADE_COMPLETE, TRADE_RESULT, RESTOCK,
         SPRINT_PAST, DAILY, SNOW, BREAK_BLOCK, VILLAGER_PAIR, VILLAGE_TICK, VILLAGER_TICK, JOB_SITE,
-        ENTITY_NEAR_VILLAGE, NATURAL_SPAWN
+        ENTITY_NEAR_VILLAGE, NATURAL_SPAWN, INSIDE_VILLAGE, PLACE_BLOCK, INTERACT_BLOCK, TRADE_OFFERS, TRADE_SELECT
     }
 
     enum Scope { VILLAGE, PLAYER, VILLAGER, PAIR }
@@ -59,8 +60,7 @@ public final class Meme {
 
         boolean speaker(Villager villager) {
             return (!adult || villager != null && !villager.isBaby()) && origin(villager, origins)
-                    && (professions.isEmpty() || villager != null
-                    && villager.getVillagerData().profession().unwrapKey().filter(key -> professions.contains(key.identifier())).isPresent());
+                    && (professions.isEmpty() || hasProfession(villager, professions));
         }
 
         boolean matchesEntity(Identifier type) { return entities.isEmpty() || entities.contains(type); }
@@ -69,7 +69,8 @@ public final class Meme {
             var trigger = Trigger.valueOf(json.string("trigger").toUpperCase(java.util.Locale.ROOT));
             var once = json.has("once") ? json.choice("once", "", Scope.class) : null;
             int cooldown = json.integer("cooldown", 0, 0, 2400000);
-            if ((trigger == Trigger.TRADE_RESULT || trigger == Trigger.RESTOCK || trigger == Trigger.JOB_SITE)
+            if ((trigger == Trigger.TRADE_RESULT || trigger == Trigger.RESTOCK || trigger == Trigger.JOB_SITE
+                    || trigger == Trigger.TRADE_OFFERS)
                     && (once != null || cooldown != 0)) {
                 throw new IllegalArgumentException(trigger + " requires a repeatable policy");
             }
@@ -155,6 +156,11 @@ public final class Meme {
         return new Meme(steps.stream().map(Step::read).toList());
     }
 
+    private static boolean hasProfession(Villager villager, List<Identifier> ids) {
+        return villager != null && villager.getVillagerData().profession().unwrapKey()
+                .filter(key -> ids.contains(key.identifier())).isPresent();
+    }
+
     private static Predicate<Context> condition(RuleJson json) {
         if (json.has("special")) {
             var id = json.id("special");
@@ -203,16 +209,15 @@ public final class Meme {
             }
             case "holding_item" -> context -> context.player != null && !context.player.getMainHandItem().isEmpty();
             case "profession" -> {
-                var ids = json.ids("ids");
-                yield context -> context.speaker != null && context.speaker.getVillagerData().profession().unwrapKey()
-                        .filter(key -> ids.contains(key.identifier())).isPresent();
+                var ids = json.ids(json.has("ids") ? "ids" : "professions");
+                yield context -> hasProfession(context.speaker, ids);
             }
             case "day_cycle" -> {
                 int period = json.integer("period", 7, 1, 3650);
                 int offset = json.integer("offset", 0, 0, period - 1);
                 yield context -> Math.floorMod(MemeEvents.day(context.level), period) == offset;
             }
-            case "broken_block", "block" -> {
+            case "broken_block", "block", "placed_block", "clicked_block" -> {
                 var matches = blocks(json, "blocks");
                 yield context -> context.block != null && matches.test(context.block);
             }
@@ -254,6 +259,9 @@ public final class Meme {
     }
 
     private static Consumer<Context> effect(RuleJson json, Trigger trigger) {
+        if (trigger == Trigger.TRADE_OFFERS && (json.has("special") || !json.string("type").equals("add_trade"))) {
+            throw new IllegalArgumentException("trade_offers requires add_trade");
+        }
         if (trigger == Trigger.JOB_SITE) {
             if (!json.string("type").equals("deny_job_site")) throw new IllegalArgumentException("Invalid job_site effect");
             return context -> context.trade.denied = true;
@@ -319,6 +327,39 @@ public final class Meme {
                 double multiplier = json.number("multiplier", 1, 0.01, 64);
                 yield context -> context.trade.multiplier *= multiplier;
             }
+            case "add_trade" -> {
+                require(trigger, Trigger.TRADE_OFFERS, type);
+                var id = json.id("item");
+                var fallback = json.has("fallback_item") ? json.id("fallback_item") : id;
+                var payment = item(json.has("payment") ? json.id("payment") : Identifier.withDefaultNamespace("emerald"));
+                int price = json.integer("price", 1, 1, 99);
+                int count = json.integer("count", 1, 1, 99);
+                int limit = json.integer("daily_uses", 8, 1, 64);
+                yield context -> BuiltInRegistries.ITEM.get(id).or(() -> BuiltInRegistries.ITEM.get(fallback))
+                        .map(Holder::value).filter(result -> result != Items.AIR).ifPresent(result -> {
+                            var output = new ItemStack(result, count);
+                            output.limitSize(output.getMaxStackSize());
+                            int cost = Math.min(price, new ItemStack(payment).getMaxStackSize());
+                            HumorTrades.addDailyOffer(context, id, new ItemCost(payment, cost), output, limit);
+                        });
+            }
+            case "only_accept_payment" -> {
+                require(trigger, Trigger.TRADE_OPEN, type);
+                var allowed = items(json, "items");
+                var line = json.string("line", "");
+                Predicate<MerchantOffer> rejects = offer -> !allowed.test(offer.getBaseCostA())
+                        || !offer.getCostB().isEmpty() && !allowed.test(offer.getCostB());
+                yield context -> {
+                    context.trade.deniedOffers.add(rejects);
+                    if (!line.isEmpty() && context.speaker.getOffers().stream().anyMatch(rejects)) {
+                        HumorSpeech.say(context.level, context.speaker, line, 60);
+                    }
+                };
+            }
+            case "village_fog" -> {
+                require(trigger, Trigger.INSIDE_VILLAGE, type);
+                yield VillageFog::refresh;
+            }
             case "add_offer" -> {
                 require(trigger, Trigger.TRADE_OPEN, type);
                 var cost = item(json.id("cost"));
@@ -329,8 +370,7 @@ public final class Meme {
                 yield context -> {
                     var stack = new ItemStack(item);
                     if (name != null) stack.set(net.minecraft.core.component.DataComponents.ITEM_NAME, name);
-                    context.trade.addOffer(new MerchantOffer(new net.minecraft.world.item.trading.ItemCost(cost, price),
-                            stack, uses, 0, 0));
+                    context.trade.addOffer(new MerchantOffer(new ItemCost(cost, price), stack, uses, 0, 0));
                 };
             }
             case "deny_trade" -> {

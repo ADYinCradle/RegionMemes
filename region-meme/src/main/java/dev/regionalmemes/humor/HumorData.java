@@ -4,6 +4,7 @@ import com.google.gson.JsonElement;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -17,14 +18,14 @@ import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
 
 final class HumorData {
     static Map<Identifier, Meme> memes = Map.of();
-    static Map<Identifier, Decoration> decorations = Map.of();
+    static Map<Identifier, List<Decoration>> decorations = Map.of();
     private static Map<Identifier, Region.Tier> tiers = Map.of();
 
     static void reload(AddServerReloadListenersEvent event) {
         listen(event, "meme", ExtraCodecs.JSON.xmap(JsonElement::getAsJsonObject, json -> json),
                 Meme::read, entries -> memes = entries);
         listen(event, "decoration", ExtraCodecs.JSON.xmap(JsonElement::getAsJsonObject, json -> json),
-                Decoration::read, entries -> decorations = entries);
+                Decoration::readSteps, entries -> decorations = entries);
         listen(event, "village_tier", Region.Tier.CODEC.fieldOf("tier").codec(),
                 Function.identity(), entries -> tiers = entries);
     }

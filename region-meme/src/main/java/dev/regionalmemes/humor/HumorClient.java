@@ -14,17 +14,30 @@ import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.entity.npc.villager.VillagerType;
 import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.material.FogType;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ExtractLevelRenderStateEvent;
 import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
+import net.neoforged.neoforge.client.event.ViewportEvent;
 
 @EventBusSubscriber(modid = RegionalMemes.MOD_ID, value = Dist.CLIENT)
 public final class HumorClient {
     private static final int VILLAGER_COUNT = 6;
     private static final double ORBIT_RADIUS = 2.0;
     private static final float VILLAGER_SCALE = 0.4F;
+
+    @SubscribeEvent
+    public static void villageFog(ViewportEvent.RenderFog event) {
+        var player = Minecraft.getInstance().player;
+        if (player == null || event.getType() != FogType.NONE || !VillageFog.active(player, event.getCamera().blockPosition())) return;
+        var fog = event.getFogData();
+        fog.environmentalStart = Math.min(fog.environmentalStart, 6);
+        fog.environmentalEnd = Math.min(fog.environmentalEnd, 30);
+        fog.skyEnd = Math.min(fog.skyEnd, 42);
+        fog.cloudEnd = Math.min(fog.cloudEnd, 42);
+    }
 
     @SubscribeEvent
     public static void invertMovement(MovementInputUpdateEvent event) {

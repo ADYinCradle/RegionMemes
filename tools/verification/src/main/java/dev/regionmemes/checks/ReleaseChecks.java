@@ -69,6 +69,7 @@ public final class ReleaseChecks {
         tests.register("shandong_head_table", () -> ReleaseChecks::shandongHeadTable);
         tests.register("fake_pass", () -> FakePassCheck::run);
         tests.register("humor_core", () -> HumorCoreCheck::run);
+        tests.register("humor_world", () -> HumorWorldCheck::run);
         tests.register("ransom_chest", () -> RansomChestCheck::run);
         tests.register("humor_trade", () -> HumorTradeCheck::run);
         tests.register("humor_talk", () -> HumorTalkCheck::run);
@@ -322,10 +323,12 @@ public final class ReleaseChecks {
         checkTab(test, parameters, "northeast", List.of("table_dumpling", "stinky_fish", "drying_rack"));
         checkTab(test, parameters, "hunan", List.of("cured_meat", "drying_rack"));
         checkTab(test, parameters, "guangdong", List.of("rat", "laohuo_soup"));
-        checkTab(test, parameters, "henan", List.of("manhole_shield", "goods_crate", "scam_note"));
+        checkTab(test, parameters, "henan", List.of("manhole_shield", "goods_crate", "scam_note", "scrap_iron"));
         checkTab(test, parameters, "sichuan", List.of("chengdu_double_bedroll"));
         checkTab(test, parameters, "fujian", List.of("putian_boots"));
         checkTab(test, parameters, "yunnan", List.of("jianshouqing_stir_fry"));
+        checkTab(test, parameters, "shanxi", List.of("cracked_stone_brick_wall_block", "cracked_plank_wall_block"));
+        checkTab(test, parameters, "xinhua", List.of("fake_id_graffiti"));
         var boots = new ItemStack(BuiltInRegistries.ITEM.getOptional(
                 Identifier.fromNamespaceAndPath(RegionalMemes.MOD_ID, "putian_boots")).orElseThrow());
         test.assertTrue(new ItemStack(Items.LEATHER_BOOTS).get(DataComponents.ATTRIBUTE_MODIFIERS)
