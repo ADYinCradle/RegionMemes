@@ -13,4 +13,5 @@ SKINS = {
     "ri_kempeitai": dict(cloth="827953", trousers="756a4c", skin="bd9070", cap="756949", headgear="service", puttees="898060", shoes="4d3c31", pockets=4, belt="wide", collar_rank="nco", holster=True, kit="police", armband=("..#.....###.", "#####..#....", ".#.#...###..", ".###...#.#..", ".#.#..#####.", "#.#.#..#.#.."), armband_ink="973d35"),
     "ri_tokko": dict(cloth="766b5c", trousers="514a43", skin="b78d73", cap="47433c", headgear="fedora", shoes="38332e", pockets=4, belt=None, kit="trench_coat"),
     "ri_dog_handler": dict(cloth="858258", trousers="75734c", skin="bd906b", cap="707149", headgear="field", neck_flap="959569", puttees="878855", shoes="4d4230", pockets=4, collar_rank="private", kit="dog_lead"),
+    "ri_miku": dict(cloth="ab8b53", trousers="6e4536", skin="e7af8d", hair="317f70", cap="8e6e45", headgear="service", shoes="4b3531", tall_boots=True),
 }
