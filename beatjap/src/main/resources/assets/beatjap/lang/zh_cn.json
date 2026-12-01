@@ -623,5 +623,12 @@
   "block.beatjap.g4_no_entry": "立入禁止",
   "block.beatjap.g4_checkpoint": "檢問所",
   "block.beatjap.g4_military_area": "軍事重地",
-  "block.beatjap.g4_army_land": "陸軍用地"
+  "block.beatjap.g4_army_land": "陸軍用地",
+  "block.beatjap.o5_ballast_straight": "碎石道床加枕木（直）",
+  "block.beatjap.o5_ballast_crossing": "碎石道床加枕木（交叉）",
+  "block.beatjap.o5_semaphore_signal": "臂板信号机",
+  "block.beatjap.o5_platform_iron_truss": "月台雨棚铁桁架",
+  "block.beatjap.o5_concrete_milepost": "混凝土里程碑",
+  "block.beatjap.o5_wood_direction_sign": "木方向路牌",
+  "block.beatjap.o5_railway_warning_sign": "铁路警示牌"
 }

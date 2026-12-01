@@ -623,5 +623,12 @@
   "block.beatjap.g4_no_entry": "No Entry",
   "block.beatjap.g4_checkpoint": "Checkpoint",
   "block.beatjap.g4_military_area": "Restricted Military Area",
-  "block.beatjap.g4_army_land": "Army Land"
+  "block.beatjap.g4_army_land": "Army Land",
+  "block.beatjap.o5_ballast_straight": "Straight Ballast & Sleepers",
+  "block.beatjap.o5_ballast_crossing": "Crossing Ballast & Sleepers",
+  "block.beatjap.o5_semaphore_signal": "Semaphore Signal",
+  "block.beatjap.o5_platform_iron_truss": "Platform Canopy Truss",
+  "block.beatjap.o5_concrete_milepost": "Concrete Kilometer Post",
+  "block.beatjap.o5_wood_direction_sign": "Wooden Direction Sign",
+  "block.beatjap.o5_railway_warning_sign": "Railway Warning Sign"
 }
