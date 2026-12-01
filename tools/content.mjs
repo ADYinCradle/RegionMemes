@@ -15,7 +15,7 @@ const itemIds = readdirSync(new URL(assets + "/items/", root)).filter(f => f.end
 // 清单里的物品不要求地区分类，也不写进内容清单。
 // Java 注册后必须从这里移出；已注册的 id 仍留在清单里会直接报错。
 // 正式发布前本清单必须为空。
-const pendingRegistration = ["chengdu_double_bedroll", "manhole_shield", "shandong_head_table"];
+const pendingRegistration = [];
 const javaDirs = ["region-meme/src/main/java/", "region-meme/common/src/main/java/"];
 const javaSource = javaDirs.flatMap(dir => readdirSync(new URL(dir, root), { recursive: true })
     .filter(f => f.endsWith(".java")).map(f => read(dir + f.replaceAll("\\", "/")))).join("\n");

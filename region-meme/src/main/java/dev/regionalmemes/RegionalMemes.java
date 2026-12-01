@@ -7,14 +7,22 @@ import dev.regionalmemes.dumpling.TableDumplingBlockEntity;
 import dev.regionalmemes.dumpling.TableDumplingRecipe;
 import dev.regionalmemes.drying.DryingRackBlock;
 import dev.regionalmemes.drying.DryingRackBlockEntity;
+import java.util.List;
+import java.util.Optional;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BlockItem;
@@ -22,15 +30,20 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ShieldItem;
+import net.minecraft.world.item.component.BlocksAttacks;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.neoforge.event.level.BlockDropsEvent;
@@ -80,12 +93,36 @@ public final class RegionalMemes {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DryingRackBlockEntity>>
             DRYING_RACK_ENTITY = BLOCK_ENTITIES.register("drying_rack",
                     () -> new BlockEntityType<>(DryingRackBlockEntity::new, DRYING_RACK.get()));
+    private static final DeferredItem<ShieldItem> MANHOLE_SHIELD = ITEMS.registerItem("manhole_shield", ShieldItem::new,
+            properties -> properties.durability(336).repairable(Tags.Items.INGOTS_IRON)
+                    .equippableUnswappable(EquipmentSlot.OFFHAND)
+                    .delayedComponent(DataComponents.BLOCKS_ATTACKS, registries -> new BlocksAttacks(0.25F, 1.0F,
+                            List.of(new BlocksAttacks.DamageReduction(90.0F, Optional.empty(), 0.0F, 1.0F)),
+                            new BlocksAttacks.ItemDamageFunction(3.0F, 1.0F, 1.0F),
+                            Optional.of(registries.getOrThrow(DamageTypeTags.BYPASSES_SHIELD)),
+                            Optional.of(SoundEvents.SHIELD_BLOCK), Optional.of(SoundEvents.SHIELD_BREAK)))
+                    .component(DataComponents.BREAK_SOUND, SoundEvents.SHIELD_BREAK));
+    private static final DeferredBlock<FacingDecorationBlock> SHANDONG_HEAD_TABLE = BLOCKS.registerBlock(
+            "shandong_head_table", properties -> new FacingDecorationBlock(properties, Shapes.or(
+                    Block.box(4.5, 6, 1, 16, 8.5, 12),
+                    Block.box(5, 0, 1.5, 6.25, 6, 2.75), Block.box(14, 0, 1.5, 15.25, 6, 2.75),
+                    Block.box(5, 0, 10.25, 6.25, 6, 11.5), Block.box(14, 0, 10.25, 15.25, 6, 11.5),
+                    Block.box(7, 0, 12, 12.75, 4.5, 16), Block.box(7, 4.5, 15, 12.75, 13.5, 16),
+                    Block.box(0.25, 0, 0.5, 4.25, 2.5, 4.25))),
+            properties -> properties.strength(2.0F, 3.0F).sound(SoundType.WOOD).noOcclusion());
+    private static final DeferredItem<BlockItem> SHANDONG_HEAD_TABLE_ITEM = ITEMS.registerSimpleBlockItem(SHANDONG_HEAD_TABLE);
+    private static final DeferredBlock<FacingDecorationBlock> CHENGDU_DOUBLE_BEDROLL = BLOCKS.registerBlock(
+            "chengdu_double_bedroll", properties -> new FacingDecorationBlock(properties, Block.box(1, 0, 0.5, 15, 2, 15.5)),
+            properties -> properties.strength(0.8F).sound(SoundType.WOOL).noOcclusion());
+    private static final DeferredItem<BlockItem> CHENGDU_DOUBLE_BEDROLL_ITEM = ITEMS.registerSimpleBlockItem(CHENGDU_DOUBLE_BEDROLL);
 
     public RegionalMemes(IEventBus modBus) {
         registerRegion("shandong", CICADA_NYMPH);
         registerRegion("northeast", STINKY_FISH);
         registerRegion("hunan", CURED_MEAT);
         registerRegion("guangdong", RAT);
+        registerRegion("henan", MANHOLE_SHIELD);
+        registerRegion("sichuan", CHENGDU_DOUBLE_BEDROLL_ITEM);
         REGION_TABS.register(modBus);
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
@@ -93,7 +130,7 @@ public final class RegionalMemes {
         RECIPE_SERIALIZERS.register(modBus);
         modBus.addListener(RegionalMemes::addToCreativeTab);
         NeoForge.EVENT_BUS.addListener(RegionalMemes::addCicadaDrop);
-        NeoForge.EVENT_BUS.addListener(RegionalMemes::showDumplingFilling);
+        NeoForge.EVENT_BUS.addListener(RegionalMemes::showItemTooltip);
     }
 
     private static void registerRegion(String region, DeferredItem<?> icon) {
@@ -117,11 +154,23 @@ public final class RegionalMemes {
         }
         if (event.getTabKey().equals(CreativeModeTabs.FUNCTIONAL_BLOCKS)) {
             event.accept(DRYING_RACK_ITEM);
+            event.accept(SHANDONG_HEAD_TABLE_ITEM);
+            event.accept(CHENGDU_DOUBLE_BEDROLL_ITEM);
+        }
+        if (event.getTabKey().equals(CreativeModeTabs.COMBAT)) {
+            event.accept(MANHOLE_SHIELD);
         }
     }
 
-    private static void showDumplingFilling(ItemTooltipEvent event) {
+    private static void showItemTooltip(ItemTooltipEvent event) {
         ItemStack stack = event.getItemStack();
+        Item item = stack.getItem();
+        if (BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(MOD_ID)) {
+            String key = item.getDescriptionId() + ".tooltip";
+            if (Language.getInstance().has(key)) {
+                event.getToolTip().add(Component.translatable(key).withStyle(ChatFormatting.GRAY));
+            }
+        }
         if (stack.is(TABLE_DUMPLING_ITEM.get())) {
             ItemStack filling = stack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).copyOne();
             if (!filling.isEmpty()) {
