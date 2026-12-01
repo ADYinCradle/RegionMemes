@@ -515,5 +515,19 @@
   "block.beatjap.e2_noren_red": "暗红暖帘",
   "block.beatjap.e2_noren_white": "白暖帘",
   "block.beatjap.e2_noren_tea": "茶色暖帘",
-  "block.beatjap.e2_paper_lantern": "红白纸灯笼"
+  "block.beatjap.e2_paper_lantern": "红白纸灯笼",
+  "block.beatjap.e3_torii_pillar": "鸟居朱柱",
+  "block.beatjap.e3_torii_stone_base": "鸟居黑色石座",
+  "block.beatjap.e3_torii_upper_beam": "鸟居上横梁",
+  "block.beatjap.e3_torii_nuki": "鸟居贯",
+  "block.beatjap.e3_torii_plaque": "鸟居额束",
+  "block.beatjap.e3_shimenawa_straight": "注连绳直段",
+  "block.beatjap.e3_shimenawa_center": "注连绳居中段",
+  "block.beatjap.e3_shide": "纸垂",
+  "block.beatjap.e3_stone_lantern_tall": "高石灯笼",
+  "block.beatjap.e3_stone_lantern_low": "低石灯笼",
+  "block.beatjap.e3_offering_box": "赛钱箱",
+  "block.beatjap.e3_ema_rack": "绘马架",
+  "block.beatjap.e3_white_sand_straight": "枯山水白砂直纹",
+  "block.beatjap.e3_white_sand_corner": "枯山水白砂转角"
 }

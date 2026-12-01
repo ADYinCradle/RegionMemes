@@ -515,5 +515,19 @@
   "block.beatjap.e2_noren_red": "Dark Red Noren",
   "block.beatjap.e2_noren_white": "White Noren",
   "block.beatjap.e2_noren_tea": "Tea Brown Noren",
-  "block.beatjap.e2_paper_lantern": "Red and White Paper Lantern"
+  "block.beatjap.e2_paper_lantern": "Red and White Paper Lantern",
+  "block.beatjap.e3_torii_pillar": "Torii Vermilion Pillar",
+  "block.beatjap.e3_torii_stone_base": "Torii Black Stone Base",
+  "block.beatjap.e3_torii_upper_beam": "Torii Upper Beam",
+  "block.beatjap.e3_torii_nuki": "Torii Tie Beam",
+  "block.beatjap.e3_torii_plaque": "Torii Plaque Strut",
+  "block.beatjap.e3_shimenawa_straight": "Shimenawa Straight",
+  "block.beatjap.e3_shimenawa_center": "Shimenawa Center",
+  "block.beatjap.e3_shide": "Shide Paper Streamer",
+  "block.beatjap.e3_stone_lantern_tall": "Tall Stone Lantern",
+  "block.beatjap.e3_stone_lantern_low": "Low Stone Lantern",
+  "block.beatjap.e3_offering_box": "Shrine Offering Box",
+  "block.beatjap.e3_ema_rack": "Ema Rack",
+  "block.beatjap.e3_white_sand_straight": "Raked White Sand Straight",
+  "block.beatjap.e3_white_sand_corner": "Raked White Sand Corner"
 }
