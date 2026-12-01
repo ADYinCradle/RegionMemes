@@ -1,0 +1,6 @@
+{
+  "wants": {"id": "minecraft:emerald", "count": 16},
+  "gives": {"id": "beatjapgun:ordnance_upgrade_template"},
+  "max_uses": 2,
+  "xp": 1
+}

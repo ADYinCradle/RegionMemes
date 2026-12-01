@@ -1,0 +1,9 @@
+{
+  "wants": {"id": "minecraft:emerald", "count": 8},
+  "gives": {
+    "id": "beatjapgun:gun_blueprint",
+    "components": {"beatjapgun:blueprint_gun": "czech_zb26"}
+  },
+  "max_uses": 3,
+  "xp": 1
+}

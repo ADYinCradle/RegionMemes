@@ -1,6 +1,7 @@
 package dev.beatjapgun;
 
 import dev.beatjapgun.armory.Armory;
+import dev.beatjapgun.industry.ArsenalWorker;
 import dev.beatjapgun.industry.GunTierEffects;
 import dev.beatjapgun.industry.GunTierUpgradeRecipe;
 import dev.beatjapgun.industry.SteelFurnaceBlock;
@@ -24,6 +25,7 @@ public final class BeatjapGun {
         MachineLathe.register(bus);
         items.register(bus);
         SteelFurnaceBlock.register(bus);
+        ArsenalWorker.register(bus);
         bus.addListener(FittingItems::setDefaults);
     }
 }

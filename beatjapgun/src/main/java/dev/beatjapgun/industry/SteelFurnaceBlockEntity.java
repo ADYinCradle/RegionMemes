@@ -124,6 +124,8 @@ public final class SteelFurnaceBlockEntity extends BaseContainerBlockEntity impl
 
     public boolean isWorking() { return working && !isRemoved(); }
 
+    int remainingFuelTicks() { return burnTime; }
+
     int comparatorSignal() { return scaled(progress, cookingTime, 15); }
 
     private static int scaled(int value, int total, int scale) {
