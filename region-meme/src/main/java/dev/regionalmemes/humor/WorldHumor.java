@@ -43,7 +43,7 @@ final class WorldHumor {
                 && (state.is(BlockTags.DIRT) || state.is(BlockTags.BASE_STONE_OVERWORLD) || state.is(Blocks.GRAVEL)
                     || state.is(Blocks.DIRT_PATH) || state.is(Blocks.SAND) || state.is(Blocks.RED_SAND)
                     || state.is(Blocks.SANDSTONE) || state.is(Blocks.RED_SANDSTONE)
-                    || state.is(Blocks.COAL_ORE) || state.is(Blocks.DEEPSLATE_COAL_ORE));
+                    || state.is(net.neoforged.neoforge.common.Tags.Blocks.ORES_COAL));
     }
 
     static boolean pavement(BlockState state) {

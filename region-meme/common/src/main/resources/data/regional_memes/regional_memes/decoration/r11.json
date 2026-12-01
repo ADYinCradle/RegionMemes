@@ -3,7 +3,7 @@
     {
       "regions": ["regional_memes:shanxi"],
       "type": "replace",
-      "from": ["#minecraft:coal_ores"],
+      "from": ["#c:ores/coal"],
       "block": "minecraft:stone",
       "depth": 40,
       "protect_placed": true
