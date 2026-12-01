@@ -1,0 +1,281 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "#iron",
+    "iron": "beatjap:block/street_iron",
+    "iron_edge": "beatjap:block/street_iron_edge",
+    "spear": "beatjap:block/street_spear"
+  },
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "elements": [
+    {
+      "from": [
+        7,
+        0,
+        7
+      ],
+      "to": [
+        9,
+        1,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#iron_edge",
+          "uv": [
+            7.0,
+            15,
+            9.0,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#iron_edge",
+          "uv": [
+            7.0,
+            15,
+            9.0,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#iron_edge",
+          "uv": [
+            7.0,
+            15,
+            9.0,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#iron_edge",
+          "uv": [
+            7.0,
+            15,
+            9.0,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#iron_edge",
+          "uv": [
+            7.0,
+            7.0,
+            9.0,
+            9.0
+          ]
+        },
+        "down": {
+          "texture": "#iron_edge",
+          "uv": [
+            7.0,
+            7.0,
+            9.0,
+            9.0
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        7.35,
+        1,
+        7.35
+      ],
+      "to": [
+        8.65,
+        12.5,
+        8.65
+      ],
+      "faces": {
+        "north": {
+          "texture": "#iron",
+          "uv": [
+            7.35,
+            3.5,
+            8.65,
+            15
+          ]
+        },
+        "south": {
+          "texture": "#iron",
+          "uv": [
+            7.35,
+            3.5,
+            8.65,
+            15
+          ]
+        },
+        "west": {
+          "texture": "#iron",
+          "uv": [
+            7.35,
+            3.5,
+            8.65,
+            15
+          ]
+        },
+        "east": {
+          "texture": "#iron",
+          "uv": [
+            7.35,
+            3.5,
+            8.65,
+            15
+          ]
+        },
+        "up": {
+          "texture": "#iron",
+          "uv": [
+            7.35,
+            7.35,
+            8.65,
+            8.65
+          ]
+        },
+        "down": {
+          "texture": "#iron",
+          "uv": [
+            7.35,
+            7.35,
+            8.65,
+            8.65
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        11,
+        7
+      ],
+      "to": [
+        9,
+        12,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#iron_edge",
+          "uv": [
+            7.0,
+            4,
+            9.0,
+            5
+          ]
+        },
+        "south": {
+          "texture": "#iron_edge",
+          "uv": [
+            7.0,
+            4,
+            9.0,
+            5
+          ]
+        },
+        "west": {
+          "texture": "#iron_edge",
+          "uv": [
+            7.0,
+            4,
+            9.0,
+            5
+          ]
+        },
+        "east": {
+          "texture": "#iron_edge",
+          "uv": [
+            7.0,
+            4,
+            9.0,
+            5
+          ]
+        },
+        "up": {
+          "texture": "#iron_edge",
+          "uv": [
+            7.0,
+            7.0,
+            9.0,
+            9.0
+          ]
+        },
+        "down": {
+          "texture": "#iron_edge",
+          "uv": [
+            7.0,
+            7.0,
+            9.0,
+            9.0
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        6.1,
+        12,
+        8
+      ],
+      "to": [
+        9.9,
+        16,
+        8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#spear",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#spear",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        8,
+        12,
+        6.1
+      ],
+      "to": [
+        8,
+        16,
+        9.9
+      ],
+      "faces": {
+        "east": {
+          "texture": "#spear",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#spear",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}

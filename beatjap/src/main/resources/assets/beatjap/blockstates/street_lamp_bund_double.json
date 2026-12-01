@@ -1,0 +1,25 @@
+{
+  "variants": {
+    "part=base": {
+      "model": "beatjap:block/street_lamp_base"
+    },
+    "part=shaft": {
+      "model": "beatjap:block/street_lamp_shaft"
+    },
+    "facing=north,part=head": {
+      "model": "beatjap:block/street_lamp_bund_double"
+    },
+    "facing=east,part=head": {
+      "model": "beatjap:block/street_lamp_bund_double",
+      "y": 90
+    },
+    "facing=south,part=head": {
+      "model": "beatjap:block/street_lamp_bund_double",
+      "y": 180
+    },
+    "facing=west,part=head": {
+      "model": "beatjap:block/street_lamp_bund_double",
+      "y": 270
+    }
+  }
+}

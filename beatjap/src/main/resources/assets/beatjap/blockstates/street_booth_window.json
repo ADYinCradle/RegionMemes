@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "beatjap:block/street_booth_window"
+    },
+    "facing=east": {
+      "model": "beatjap:block/street_booth_window",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "beatjap:block/street_booth_window",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "beatjap:block/street_booth_window",
+      "y": 270
+    }
+  }
+}

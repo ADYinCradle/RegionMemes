@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "base=true": {
+      "model": "beatjap:block/street_utility_pole"
+    },
+    "base=false": {
+      "model": "beatjap:block/street_utility_pole_shaft"
+    }
+  }
+}
