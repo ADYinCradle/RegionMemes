@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "beatjap:block/e4_naval_grey_steel_rusted"
+      },
+      {
+        "model": "beatjap:block/e4_naval_grey_steel_rusted_2"
+      },
+      {
+        "model": "beatjap:block/e4_naval_grey_steel_rusted_3"
+      }
+    ]
+  }
+}

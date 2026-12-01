@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "beatjap:block/e4_ishigaki_mossy"
+      },
+      {
+        "model": "beatjap:block/e4_ishigaki_mossy_2"
+      },
+      {
+        "model": "beatjap:block/e4_ishigaki_mossy_3"
+      }
+    ]
+  }
+}

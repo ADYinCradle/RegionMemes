@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "beatjap:block/e4_ishigaki_quoin"
+    },
+    "facing=west": {
+      "model": "beatjap:block/e4_ishigaki_quoin",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "beatjap:block/e4_ishigaki_quoin",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "beatjap:block/e4_ishigaki_quoin",
+      "y": 270
+    }
+  }
+}
