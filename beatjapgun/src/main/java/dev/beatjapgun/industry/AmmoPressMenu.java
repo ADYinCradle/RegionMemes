@@ -30,11 +30,11 @@ public final class AmmoPressMenu extends AbstractContainerMenu {
     private AmmoPressMenu(int id, Inventory inventory, Container container, @Nullable AmmoPressBlockEntity press) {
         super(AmmoPressBlock.MENU.get(), id);
         this.press = press;
-        addSlot(new PressSlot(container, AmmoPressBlockEntity.CASES, 19));
-        addSlot(new PressSlot(container, AmmoPressBlockEntity.POWDER, 59));
-        addSlot(new PressSlot(container, AmmoPressBlockEntity.METAL, 99));
-        addSlot(new PressSlot(container, AmmoPressBlockEntity.OUTPUT, 141));
-        addStandardInventorySlots(inventory, 8, 121);
+        addSlot(new PressSlot(container, AmmoPressBlockEntity.CASES, 17, 18));
+        addSlot(new PressSlot(container, AmmoPressBlockEntity.POWDER, 17, 37));
+        addSlot(new PressSlot(container, AmmoPressBlockEntity.METAL, 17, 56));
+        addSlot(new PressSlot(container, AmmoPressBlockEntity.OUTPUT, 145, 25));
+        addStandardInventorySlots(inventory, 8, 84);
         selection = addDataSlot(press == null ? DataSlot.standalone() : new DataSlot() {
             @Override public int get() { return press.caliber().ordinal(); }
             @Override public void set(int value) {}
@@ -46,12 +46,12 @@ public final class AmmoPressMenu extends AbstractContainerMenu {
     }
 
     private static final class PressSlot extends Slot {
-        PressSlot(Container container, int slot, int x) { super(container, slot, x, 36); }
+        PressSlot(Container container, int slot, int x, int y) { super(container, slot, x, y); }
 
         @Override public boolean mayPlace(ItemStack stack) { return AmmoPressBlockEntity.accepts(getContainerSlot(), stack); }
     }
 
-    int selection() { return selection.get(); }
+    public int selection() { return selection.get(); }
     boolean manualReady() { return manualReady.get() != 0; }
 
     @Override public boolean stillValid(Player player) { return press == null || press.stillValid(player); }

@@ -67,13 +67,13 @@ public final class LatheMenu extends AbstractContainerMenu {
             @Override public void set(int index, int value) {}
             @Override public int getCount() { return DATA_COUNT; }
         };
-        addMachineSlot(container, INPUT, 14, 32);
-        addMachineSlot(container, FUEL, 61, 32);
-        addMachineSlot(container, OUTPUT, 100, 32);
-        addMachineSlot(container, BLUEPRINT, 14, 70);
-        addMachineSlot(container, TEMPLATE, 61, 70);
-        addMachineSlot(container, COPY_BASE, 100, 70);
-        addStandardInventorySlots(inventory, 28, 112);
+        addMachineSlot(container, INPUT, 18, 18);
+        addMachineSlot(container, FUEL, 18, 37);
+        addMachineSlot(container, OUTPUT, 144, 36);
+        addMachineSlot(container, BLUEPRINT, 18, 56);
+        addMachineSlot(container, TEMPLATE, 134, 58);
+        addMachineSlot(container, COPY_BASE, 154, 58);
+        addStandardInventorySlots(inventory, 8, 84);
         addDataSlots(data);
     }
 

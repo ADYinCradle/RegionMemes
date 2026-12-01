@@ -27,9 +27,9 @@ public final class SteelFurnaceMenu extends AbstractContainerMenu {
         super(SteelFurnaceBlock.MENU.get(), id);
         this.furnace = furnace;
         this.data = data;
-        addSlot(new Slot(furnace, INPUT_LEFT, 35, 17));
-        addSlot(new Slot(furnace, INPUT_RIGHT, 56, 17));
-        addSlot(new Slot(furnace, FUEL, 56, 53) {
+        addSlot(new Slot(furnace, INPUT_LEFT, 43, 17));
+        addSlot(new Slot(furnace, INPUT_RIGHT, 65, 17));
+        addSlot(new Slot(furnace, FUEL, 54, 53) {
             @Override public boolean mayPlace(ItemStack stack) { return stack.has(DataComponents.COOKING_FUEL); }
         });
         addSlot(new Slot(furnace, OUTPUT, 116, 35) {

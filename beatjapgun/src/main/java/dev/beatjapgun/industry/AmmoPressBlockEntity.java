@@ -36,11 +36,11 @@ public final class AmmoPressBlockEntity extends BaseContainerBlockEntity impleme
     private static final int[] INPUT_SLOTS = {CASES, POWDER, METAL}, OUTPUT_SLOTS = {OUTPUT}, NO_SLOTS = {};
 
     enum Caliber {
-        MAUSER_792("ammo_792x57_mauser", "7.92×57", 16),
-        ARISAKA("ammo_65x50_arisaka", "6.5×50", 16),
+        MAUSER_792("ammo_792x57_mauser", "7.92", 16),
+        ARISAKA("ammo_65x50_arisaka", "6.5", 16),
         MAUSER_763("ammo_763_mauser", "7.63", 32),
-        NAMBU("ammo_8x22_nambu", "8×22", 32),
-        ACP("ammo_45_acp", ".45 ACP", 32);
+        NAMBU("ammo_8x22_nambu", "8 mm", 32),
+        ACP("ammo_45_acp", ".45", 32);
 
         static final Caliber[] VALUES = values();
         final ResourceKey<Item> ammo;
