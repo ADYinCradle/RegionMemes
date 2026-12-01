@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "beatjap:block/n3_wooden_bunk"
+    },
+    "facing=west": {
+      "model": "beatjap:block/n3_wooden_bunk",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "beatjap:block/n3_wooden_bunk",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "beatjap:block/n3_wooden_bunk",
+      "y": 270
+    }
+  }
+}
