@@ -237,5 +237,12 @@
   "block.beatjap.street_roof_gray_tube_tile_slab": "Gray Tube Tile Slab",
   "block.beatjap.street_roof_ridge": "Main Roof Ridge",
   "block.beatjap.street_roof_hip_end": "Upturned Hip Ridge End",
-  "block.beatjap.street_roof_eave": "Medallion Eave"
+  "block.beatjap.street_roof_eave": "Medallion Eave",
+  "block.beatjap.fort_searchlight": "Searchlight",
+  "block.beatjap.fort_checkpoint_barrier_red_white": "Checkpoint Barrier (Red and White)",
+  "block.beatjap.fort_checkpoint_barrier_black_white": "Checkpoint Barrier (Black and White)",
+  "block.beatjap.fort_ammo_depot_iron_door": "Ammunition Depot Iron Door",
+  "block.beatjap.fort_fuel_drum_olive": "Olive Fuel Drum",
+  "block.beatjap.fort_fuel_drum_rusty": "Rusted Fuel Drum",
+  "block.beatjap.fort_antenna_mast": "Antenna Mast"
 }

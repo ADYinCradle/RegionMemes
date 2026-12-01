@@ -237,5 +237,12 @@
   "block.beatjap.street_roof_gray_tube_tile_slab": "灰筒瓦台阶",
   "block.beatjap.street_roof_ridge": "正脊",
   "block.beatjap.street_roof_hip_end": "翘角戗脊端",
-  "block.beatjap.street_roof_eave": "带瓦当的檐口"
+  "block.beatjap.street_roof_eave": "带瓦当的檐口",
+  "block.beatjap.fort_searchlight": "探照灯",
+  "block.beatjap.fort_checkpoint_barrier_red_white": "检问所升降杆（红白）",
+  "block.beatjap.fort_checkpoint_barrier_black_white": "检问所升降杆（黑白）",
+  "block.beatjap.fort_ammo_depot_iron_door": "弹药库铁门",
+  "block.beatjap.fort_fuel_drum_olive": "汽油桶（军绿）",
+  "block.beatjap.fort_fuel_drum_rusty": "汽油桶（锈）",
+  "block.beatjap.fort_antenna_mast": "天线杆"
 }
