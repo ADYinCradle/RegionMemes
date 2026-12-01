@@ -1,0 +1,20 @@
+{
+  "name": "region.regional_memes.shanghai",
+  "group": "region.regional_memes.group.south",
+  "villager_prefix": "region.regional_memes.shanghai.villager",
+  "placement": {
+    "biome_tags": [
+      "regional_memes:plains",
+      "minecraft:is_river",
+      "minecraft:is_beach"
+    ],
+    "tiers": [
+      "city"
+    ],
+    "weight": 28
+  },
+  "village_names": [
+    "region.regional_memes.shanghai.village.1",
+    "region.regional_memes.shanghai.village.2"
+  ]
+}

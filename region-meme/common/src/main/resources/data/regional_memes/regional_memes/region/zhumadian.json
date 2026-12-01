@@ -1,0 +1,20 @@
+{
+  "name": "region.regional_memes.zhumadian",
+  "group": "region.regional_memes.group.north",
+  "villager_prefix": "region.regional_memes.zhumadian.villager",
+  "placement": {
+    "biome_tags": [
+      "regional_memes:plains",
+      "regional_memes:farmland"
+    ],
+    "tiers": [
+      "rural",
+      "county"
+    ],
+    "weight": 6
+  },
+  "village_names": [
+    "region.regional_memes.zhumadian.village.1",
+    "region.regional_memes.zhumadian.village.2"
+  ]
+}

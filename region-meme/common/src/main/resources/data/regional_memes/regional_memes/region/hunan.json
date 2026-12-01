@@ -1,0 +1,17 @@
+{
+  "name": "region.regional_memes.hunan",
+  "group": "region.regional_memes.group.south",
+  "villager_prefix": "region.regional_memes.hunan.villager",
+  "placement": {
+    "biome_tags": [
+      "minecraft:is_hill",
+      "minecraft:is_river"
+    ],
+    "tiers": [],
+    "weight": 7
+  },
+  "village_names": [
+    "region.regional_memes.hunan.village.1",
+    "region.regional_memes.hunan.village.2"
+  ]
+}

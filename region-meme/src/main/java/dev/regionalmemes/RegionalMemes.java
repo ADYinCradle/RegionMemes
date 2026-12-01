@@ -7,10 +7,14 @@ import dev.regionalmemes.dumpling.TableDumplingBlockEntity;
 import dev.regionalmemes.dumpling.TableDumplingRecipe;
 import dev.regionalmemes.drying.DryingRackBlock;
 import dev.regionalmemes.drying.DryingRackBlockEntity;
+import dev.regionalmemes.humor.Humor;
+import dev.regionalmemes.humor.Region;
+import dev.regionalmemes.humor.Village;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -24,6 +28,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
@@ -41,6 +46,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.Tags;
@@ -55,6 +61,18 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 @Mod(RegionalMemes.MOD_ID)
 public final class RegionalMemes {
     public static final String MOD_ID = "regional_memes";
+
+    public static Optional<Village> villageAt(ServerLevel level, BlockPos pos) {
+        return Humor.villageAt(level, pos);
+    }
+
+    public static Optional<Identifier> regionOf(Villager villager) {
+        return Humor.regionOf(villager);
+    }
+
+    public static Optional<Region> region(HolderLookup.Provider registries, Identifier id) {
+        return Humor.region(registries, id);
+    }
 
     private static final int CICADA_DROP_ROLL = 20;
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MOD_ID);
@@ -112,7 +130,8 @@ public final class RegionalMemes {
             properties -> properties.strength(0.8F).sound(SoundType.WOOL).noOcclusion());
     private static final DeferredItem<BlockItem> CHENGDU_DOUBLE_BEDROLL_ITEM = ITEMS.registerSimpleBlockItem(CHENGDU_DOUBLE_BEDROLL);
 
-    public RegionalMemes(IEventBus modBus) {
+    public RegionalMemes(IEventBus modBus, ModContainer container) {
+        Humor.register(modBus, container);
         dev.regionalmemes.humor.HumorItems.register(modBus, RegionalMemes::registerRegion);
         registerRegion("shandong", CICADA_NYMPH);
         registerRegion("northeast", STINKY_FISH);

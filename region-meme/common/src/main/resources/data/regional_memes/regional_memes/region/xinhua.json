@@ -1,0 +1,17 @@
+{
+  "name": "region.regional_memes.xinhua",
+  "group": "region.regional_memes.group.south",
+  "villager_prefix": "region.regional_memes.xinhua.villager",
+  "placement": {
+    "biome_tags": [
+      "minecraft:is_hill",
+      "minecraft:is_mountain"
+    ],
+    "tiers": [],
+    "weight": 13
+  },
+  "village_names": [
+    "region.regional_memes.xinhua.village.1",
+    "region.regional_memes.xinhua.village.2"
+  ]
+}

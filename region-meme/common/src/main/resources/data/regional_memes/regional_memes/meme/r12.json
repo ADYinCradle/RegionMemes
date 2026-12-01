@@ -1,0 +1,166 @@
+{
+  "steps": [
+    {
+      "regions": [
+        "regional_memes:shanghai"
+      ],
+      "tiers": [
+        "city"
+      ],
+      "trigger": "near",
+      "when": {
+        "type": "any",
+        "conditions": [
+          {
+            "type": "not",
+            "condition": {
+              "type": "armor",
+              "items": [
+                "#regional_memes:meme/iron_or_better"
+              ]
+            }
+          },
+          {
+            "type": "held_item",
+            "items": [
+              "minecraft:dirt",
+              "minecraft:wheat",
+              "#minecraft:hoes"
+            ]
+          }
+        ]
+      },
+      "effects": [
+        {
+          "type": "say",
+          "lines": [
+            "meme.regional_memes.r12.1",
+            "meme.regional_memes.r12.2"
+          ]
+        },
+        {
+          "type": "remember",
+          "key": "commented_on_clothes"
+        }
+      ],
+      "range": 20,
+      "cooldown": 160
+    },
+    {
+      "regions": [
+        "regional_memes:shanghai"
+      ],
+      "tiers": [
+        "city"
+      ],
+      "trigger": "near",
+      "when": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "all",
+            "conditions": [
+              {
+                "type": "not",
+                "condition": {
+                  "type": "any",
+                  "conditions": [
+                    {
+                      "type": "not",
+                      "condition": {
+                        "type": "armor",
+                        "items": [
+                          "#regional_memes:meme/iron_or_better"
+                        ]
+                      }
+                    },
+                    {
+                      "type": "held_item",
+                      "items": [
+                        "minecraft:dirt",
+                        "minecraft:wheat",
+                        "#minecraft:hoes"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "held_item",
+                "items": [
+                  "#regional_memes:meme/shanghai_valuables"
+                ]
+              }
+            ]
+          },
+          {
+            "type": "remembered",
+            "key": "commented_on_clothes"
+          }
+        ]
+      },
+      "effects": [
+        {
+          "type": "say",
+          "lines": [
+            "meme.regional_memes.r12.3"
+          ]
+        },
+        {
+          "type": "remember",
+          "key": "commented_on_clothes",
+          "clear": true
+        }
+      ],
+      "range": 20
+    },
+    {
+      "regions": [
+        "regional_memes:shanghai"
+      ],
+      "tiers": [
+        "city"
+      ],
+      "trigger": "trade_open",
+      "when": {
+        "type": "any",
+        "conditions": [
+          {
+            "type": "not",
+            "condition": {
+              "type": "armor",
+              "items": [
+                "#regional_memes:meme/iron_or_better"
+              ]
+            }
+          },
+          {
+            "type": "held_item",
+            "items": [
+              "minecraft:dirt",
+              "minecraft:wheat",
+              "#minecraft:hoes"
+            ]
+          }
+        ]
+      },
+      "effects": [
+        {
+          "type": "price",
+          "multiplier": 1.5
+        },
+        {
+          "type": "deny_trade",
+          "results": [
+            "minecraft:enchanted_book",
+            "#regional_memes:meme/diamond_goods"
+          ]
+        },
+        {
+          "type": "remember",
+          "key": "commented_on_clothes"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "region.regional_memes.chengdu",
+  "group": "region.regional_memes.group.south",
+  "villager_prefix": "region.regional_memes.chengdu.villager",
+  "placement": {
+    "biome_tags": [
+      "regional_memes:plains",
+      "minecraft:is_river"
+    ],
+    "tiers": [],
+    "weight": 12
+  },
+  "village_names": [
+    "region.regional_memes.chengdu.village.1",
+    "region.regional_memes.chengdu.village.2"
+  ]
+}

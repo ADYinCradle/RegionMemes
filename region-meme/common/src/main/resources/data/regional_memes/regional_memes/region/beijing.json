@@ -1,0 +1,27 @@
+{
+  "name": "region.regional_memes.beijing",
+  "group": "region.regional_memes.group.north",
+  "villager_prefix": "region.regional_memes.beijing.villager",
+  "placement": {
+    "biome_tags": [
+      "regional_memes:plains",
+      "minecraft:is_hill"
+    ],
+    "tiers": [
+      "rural",
+      "county",
+      "city"
+    ],
+    "weight": 22
+  },
+  "village_names": [
+    "region.regional_memes.beijing.village.1",
+    "region.regional_memes.beijing.village.2"
+  ],
+  "neighbors": [
+    {
+      "region": "regional_memes:hebei",
+      "chunks": 48
+    }
+  ]
+}

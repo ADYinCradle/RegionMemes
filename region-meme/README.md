@@ -1,0 +1,126 @@
+# RegionMeme 地区梗框架
+
+地区由世界数据包注册表同步给客户端。服务器从 `#minecraft:village` 识别村落，玩家进入村庄水平边界外 20 格以内后，服务器从已加载区块的结构引用找到结构起点并登记。村庄记录按维度保存，ID 由结构 ID 和起点区块组成。村民籍贯跟随实体存档，外地籍标记按首次登记时的村子地区计算。客户端配置 `regional_memes-memes-client.toml` 的 `villager_origins` 可设为 `MIGRANTS`、`ALL` 或 `OFF`。
+
+服务端 `regional_memes-memes-server.toml` 的 `enabled = false` 关闭规则及装饰器。要关掉个别条目，在 `disabled_ids` 加入完整 ID，例如 `["regional_memes:r06", "mypack:road_posts"]`。村庄档案和籍贯仍可查询。规则、装饰器和档位表按数据包优先级重新加载。地区属于世界注册表，修改后需要重新打开世界。
+
+## 地区
+
+在 `data/<ns>/regional_memes/region/<id>.json` 写入地区。以下是 `regional_memes:beijing` 的简化示例。
+
+```json
+{
+  "name": "region.regional_memes.beijing",
+  "group": "region.regional_memes.group.north",
+  "villager_prefix": "region.regional_memes.beijing.villager",
+  "placement": {"biome_tags": ["regional_memes:plains"], "tiers": ["rural", "county"], "weight": 22},
+  "village_names": ["region.regional_memes.beijing.village.1"],
+  "neighbors": [{"region": "regional_memes:hebei", "chunks": 48}]
+}
+```
+
+- `placement.biome_tags` 取任一匹配的群系标签，填写标签 ID（无 `#`）。`tiers` 取 `rural`、`county`、`city`。省略或留空表示不限。权重默认 1。
+- `data/<结构命名空间>/regional_memes/village_tier/<结构路径>.json` 写 `{"tier":"county"}`。未映射的带村庄标签的结构一律按农村处理。改档位表影响后续登记的村庄。
+- 地区抽签用世界种子、维度、结构 ID 与起点区块。邻接优先读取种子推演出的周边有效结构起点，使用这些起点独立抽出的基础地区，按最近匹配结果优先。目标地区须满足当前村的群系与档位。无匹配时回退到同档位地区的加权池，再回退到全地区。已登记村庄保留存档中的分配。
+- 每处来源地可写 `migrants` 数组。条目例如 `{"chance":0.12,"destinations":["regional_memes:shanghai"],"tiers":["city"]}`，也可用 `professions` 限定初次登记时的职业。每个来源地取第一条匹配规则，按地区 ID 顺序占用概率区间，剩余概率为本地籍。
+- `name`、`group`、`villager_prefix`、`village_names` 使用语言键。在对应的 `assets/<ns>/lang/zh_cn.json` 与 `en_us.json` 添加文案。
+
+## 梗规则
+
+`data/<ns>/regional_memes/meme/<id>.json` 可以直接写一个步骤，也可以用 `{"steps":[…]}` 组合多个步骤。配置开关、村庄状态和有效村民对按文件 ID 共享。
+
+```json
+{
+  "regions": ["regional_memes:beijing"],
+  "trigger": "trade_open",
+  "when": {"type": "not", "condition": {"type": "residence", "days": 3}},
+  "effects": [
+    {"type": "say", "lines": ["meme.regional_memes.r06.1"]},
+    {"type": "price", "multiplier": 1.5}
+  ]
+}
+```
+
+`regions` 和 `tiers` 筛选村落，`origins` 和 `other_origins` 筛选主说话者和另一位村民的籍贯。空或省略表示不限。`range` 默认 8 格，上限 48。`cooldown` 以 tick 计，`scope` 可设为 `village`、`player`（默认）、`villager` 或无顺序的 `pair`。`once` 取同样的作用域，首次符合条件后保存标记。调整有状态步骤时保留其数组位置，以继续使用之前的首次标记和每日记录。
+
+| 触发 `trigger` | 发生时机 |
+| --- | --- |
+| `enter_village` / `near` | 首次进入村庄检测范围 / 留在附近时每秒检查，可设冷却 |
+| `look` | 准星连续停在同一名可见村民身上，到达 `look_ticks`（默认 40）时触发 |
+| `interact` | 玩家主手右键村民，未交易的村民也可响应 |
+| `trade_open` / `trade_complete` | 准备打开交易 / 原版扣除付款并确认一次成交 |
+| `trade_result` / `restock` | 交易结果槽组装 / 村民补货检查。适用于可重复求值的结果、补货规则 |
+| `sprint_past` | 疾跑或骑马经过村民 |
+| `daily` / `snow` | 玩家在村附近时每个世界日检查一次 / 村中心降雪时每场检查一次 |
+| `break_block` | 村内玩家确实挖走方块后检查 |
+| `villager_pair` | 村内两名村民进入彼此的 `range`。规则可保存配对供后续右键访问 |
+
+| 条件 `when.type` | 参数 |
+| --- | --- |
+| `all` / `any` / `not` | `conditions` 数组 / `condition` 子条件 |
+| `chance` | `chance` 为 0 到 1 |
+| `armor` | `items` 可混用物品 ID 和 `#标签`，`pieces` 缺省为 4 |
+| `held_item` | `items`，`hand` 可设 `main`、`off`、`either` |
+| `residence` | `days`。重生点须在本村，且玩家累计在本村待够每日 24000 tick |
+| `broken_block` / `trade_result` | `blocks` 或 `items`，分别匹配挖掉的方块或原报价的产物 |
+| `remembered` / `active_pair` | 读取指定 `key` 和 `scope` 的记忆 / 正在与另一人配对 |
+| 首次 | 在步骤上用 `once` 指定首次的作用域 |
+
+| 效果 `effects[].type` | 参数 |
+| --- | --- |
+| `say` / `private_message` | `lines` 随机选一句语言键，冒字 `ticks` 默认 60。署名聊天发给 32 格内玩家，私聊只发给触发者 |
+| `trade_dialogue` | `trade_open` 时按顺序播完 `lines` 后开界面，`ticks` 为每句间隔，默认 40。走开会中断 |
+| `price` | `trade_open` 时用 `multiplier` 乘第一格付款的原版实际价格，向上取整并受堆叠上限约束 |
+| `deny_trade` / `no_restock` | 拒绝交易可在 `trade_open` 加 `results` 筛选禁售产物，或用 `ticks` 对触发玩家限时拒绝。停补货使用 `restock` |
+| `replace_result` | `trade_result` 时设 `item`、`count`、`chance`。替换显示在结果槽，当前报价与使用次数的抽签结果保持稳定 |
+| `give_item` / `take_item` / `take_emeralds` | 数量 `count`，给出用 `item`，收取物品用 `items` |
+| `lock_door` | 在 `radius` 内找最近的门，关闭并阻止玩家、AI 和红石在 `ticks` 内开门 |
+| `set_block` / `remove_block` | 在触发位置加 `x`、`y`、`z` 偏移，放置用 `block` |
+| `spawn_villager` / `remove_villager` | 刷出位置可偏移，移走使用目标选择 |
+| `fight_player` | 村民用游戏伤害追打触发者，至半血或到达 `ticks` 即停 |
+| `activate_pair` / `angry` / `jostle` / `face_player` | 保存配对 `ticks` / 愤怒粒子 / 互顶 / 转向玩家 |
+| `remember` | 保存 `key` 和 `scope`，设 `clear: true` 可清除 |
+
+有村民目标的效果可以填 `target` 为 `speaker`（默认）、`other` 或 `both`。特殊效果写 `{"special":"regional_memes:example"}`，再从 Java 调用 `Meme.registerSpecial(Identifier, Consumer<Meme.Context>)` 注册。上下文包含服务器世界、村庄、玩家、两名村民、位置、挖开的方块和原报价。根据触发类型，实体、方块或报价可能为空。村庄自定义状态可通过 `Village.state(Identifier)` 读取副本并调用 `Village.setState(Identifier, CompoundTag)` 保存。建议特殊效果用独立键，规则引擎用文件 ID 存放自己的状态。
+
+### 交易挂钩
+
+26.3 的 `Villager.updateTrades` 根据职业和等级读取 `villager_trade`，为村民生成原版报价。`Villager.startTrading` 先定价再开界面，框架在入口判定拒绝或排队播对话，在开界面时将原版报价包装成当前玩家的 `MerchantMenu` 报价。原版折扣、付款验证、库存使用次数、经验和交易统计沿用原版处理。补货或职业升级刷新时，`Villager.updateSpecialPrices` 的报价数据包使用同一份会话报价。停补货拦在 `shouldRestock`、`restock` 和离线需求补算 `catchUpDemand`。
+
+`MerchantContainer.updateSellItem` 在组装结果槽时应用概率替换，因此普通点击和 Shift 点击领取同一份结果。`MerchantResultSlot.onTake` 成功付款后调用 `Merchant.notifyTrade`，以此触发成交效果。上海禁售只过滤当前玩家会话中的报价，村民存档仍保留原报价。
+
+## 村庄装饰器
+
+在 `data/<ns>/regional_memes/decoration/<id>.json` 配置装饰器。下面示例会在对应村庄的土路上以 12 格间隔尝试放一个原版方块。
+
+```json
+{
+  "regions": ["regional_memes:henan"],
+  "tiers": ["county"],
+  "type": "road_block",
+  "roads": ["minecraft:dirt_path"],
+  "block": "minecraft:cobblestone_wall",
+  "interval": 12
+}
+```
+
+- `replace` 匹配 `from` 列表，自地表至 `depth` 格深处替换为 `block`。选择器支持 `#方块标签`，`chance` 可用于稀疏替换。
+- `road_block`、`road_template`、`road_pit` 在显露的路面按 `interval` 取点。默认路面是土径。模板用 `template` 填结构资源 ID；挖坑用 `depth` 控制深度。
+- `template` 可在村中心加偏移放模板。 `random_block` 可用 `chance` 散放 `block`。上述放置支持 `x/y/z`。
+- 默认每村每区块执行一次，`daily: true` 按世界日清除该日进度。服务器只处理已加载区块，模板所覆盖的区块及边缘须先加载。装饰动作按村庄、数据 ID 和区块保存进度。当前内置数据没有启用任何实际村庄装饰。
+
+## 调试与 Java 接口
+
+OP 可用 `/regional_memes village` 查看脚下村庄，`/regional_memes village list` 列出本维度记录，`/regional_memes village set regional_memes:beijing` 修改地区及村名。已登记的村民保留籍贯。`/regional_memes meme trigger regional_memes:r06` 调试一个规则，检查条件并执行第一个可用步骤。交易类步骤用最近村民的首个报价作预览。挖掘类条件仍需挖掘事件提供方块。
+
+对外调用入口为 `dev.regionalmemes.RegionalMemes`。
+
+```java
+static Optional<Village> villageAt(ServerLevel level, BlockPos pos)
+static Optional<Identifier> regionOf(Villager villager)
+static Optional<Region> region(HolderLookup.Provider registries, Identifier id)
+```
+
+`villageAt` 使用村庄的水平投影，也可查询村庄下方的方块。`Village.name()` 返回可本地化的村名，另有 `id()`、`region()`、`tier()`、`center()`、`bounds()` 和 `registeredAt()`。`regionOf` 在服务器查询时可为位于已登记村庄中的村民补写籍贯，客户端查询返回同步数据。
+
+三条内置样板的中文台词来自批准稿。北京住满三个游戏日后，现有折扣继续生效。上海都市的顾客若穿全套铁甲、钻石甲、下界合金甲或这三档的混搭，并且手里没有泥土、小麦或锄头，可按原价交易。手持金或钻石物品会在换装后收到「先生」台词。武汉配对持续 160 tick，拉架后由两名村民分别对该玩家拒绝交易 24000 tick，期间拒绝记录跟随村民存档。

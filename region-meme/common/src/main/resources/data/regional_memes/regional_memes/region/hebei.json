@@ -1,0 +1,18 @@
+{
+  "name": "region.regional_memes.hebei",
+  "group": "region.regional_memes.group.north",
+  "villager_prefix": "region.regional_memes.hebei.villager",
+  "placement": {
+    "biome_tags": [
+      "regional_memes:plains",
+      "regional_memes:farmland",
+      "minecraft:is_hill"
+    ],
+    "tiers": [],
+    "weight": 11
+  },
+  "village_names": [
+    "region.regional_memes.hebei.village.1",
+    "region.regional_memes.hebei.village.2"
+  ]
+}

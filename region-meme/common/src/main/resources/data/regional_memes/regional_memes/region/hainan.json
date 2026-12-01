@@ -1,0 +1,16 @@
+{
+  "name": "region.regional_memes.hainan",
+  "group": "region.regional_memes.group.south",
+  "villager_prefix": "region.regional_memes.hainan.villager",
+  "placement": {
+    "biome_tags": [
+      "regional_memes:warm"
+    ],
+    "tiers": [],
+    "weight": 15
+  },
+  "village_names": [
+    "region.regional_memes.hainan.village.1",
+    "region.regional_memes.hainan.village.2"
+  ]
+}

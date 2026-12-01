@@ -1,0 +1,28 @@
+{
+  "name": "region.regional_memes.putian",
+  "group": "region.regional_memes.group.south",
+  "villager_prefix": "region.regional_memes.putian.villager",
+  "placement": {
+    "biome_tags": [
+      "regional_memes:warm",
+      "minecraft:is_beach"
+    ],
+    "tiers": [],
+    "weight": 7
+  },
+  "village_names": [
+    "region.regional_memes.putian.village.1",
+    "region.regional_memes.putian.village.2"
+  ],
+  "migrants": [
+    {
+      "chance": 0.3,
+      "professions": [
+        "minecraft:cleric"
+      ]
+    },
+    {
+      "chance": 0.015
+    }
+  ]
+}

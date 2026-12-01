@@ -1,0 +1,27 @@
+{
+  "regions": [
+    "regional_memes:beijing"
+  ],
+  "trigger": "trade_open",
+  "when": {
+    "type": "not",
+    "condition": {
+      "type": "residence",
+      "days": 3
+    }
+  },
+  "effects": [
+    {
+      "type": "say",
+      "lines": [
+        "meme.regional_memes.r06.1",
+        "meme.regional_memes.r06.2",
+        "meme.regional_memes.r06.3"
+      ]
+    },
+    {
+      "type": "price",
+      "multiplier": 1.5
+    }
+  ]
+}

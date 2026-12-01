@@ -1,0 +1,17 @@
+{
+  "name": "region.regional_memes.qingdao",
+  "group": "region.regional_memes.group.north",
+  "villager_prefix": "region.regional_memes.qingdao.villager",
+  "placement": {
+    "biome_tags": [
+      "minecraft:is_beach",
+      "minecraft:is_river"
+    ],
+    "tiers": [],
+    "weight": 13
+  },
+  "village_names": [
+    "region.regional_memes.qingdao.village.1",
+    "region.regional_memes.qingdao.village.2"
+  ]
+}

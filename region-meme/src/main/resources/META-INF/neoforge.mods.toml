@@ -9,6 +9,9 @@ description="从橡树上找知了猴，把食材包成桌饺，或在熏干架�
 [[accessTransformers]]
 file="META-INF/accesstransformer.cfg"
 
+[[mixins]]
+config="regional_memes.humor.mixins.json"
+
 [[dependencies.${mod_id}]]
 modId="neoforge"
 type="required"
