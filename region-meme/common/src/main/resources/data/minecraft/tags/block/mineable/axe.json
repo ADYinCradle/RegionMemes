@@ -1,6 +1,9 @@
 {
   "replace": false,
   "values": [
-    "regional_memes:drying_rack"
+    "regional_memes:drying_rack",
+    "regional_memes:cooking_table",
+    "regional_memes:cutting_board",
+    "regional_memes:brewing_barrel"
   ]
 }

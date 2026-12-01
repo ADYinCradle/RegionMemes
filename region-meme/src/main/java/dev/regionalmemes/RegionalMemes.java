@@ -2,19 +2,25 @@ package dev.regionalmemes;
 
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
+import dev.regionalmemes.cooking.BrewingBarrelBlock;
+import dev.regionalmemes.cooking.BrewingBarrelBlockEntity;
+import dev.regionalmemes.cooking.DishBonus;
+import dev.regionalmemes.cooking.Kitchen;
+import dev.regionalmemes.drying.DryingRackBlock;
+import dev.regionalmemes.drying.DryingRackBlockEntity;
 import dev.regionalmemes.dumpling.TableDumplingBlock;
 import dev.regionalmemes.dumpling.TableDumplingBlockEntity;
 import dev.regionalmemes.dumpling.TableDumplingRecipe;
-import dev.regionalmemes.drying.DryingRackBlock;
-import dev.regionalmemes.drying.DryingRackBlockEntity;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.tags.TagKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BlockItem;
@@ -22,7 +28,10 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.Consumables;
 import net.minecraft.world.item.component.ItemContainerContents;
+import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
@@ -52,6 +61,8 @@ public final class RegionalMemes {
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, MOD_ID);
     private static final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZERS =
             DeferredRegister.create(Registries.RECIPE_SERIALIZER, MOD_ID);
+    private static final TagKey<Item> INGREDIENT_ITEMS = itemTag("creative_tabs/ingredients");
+    private static final TagKey<Item> FUNCTIONAL_BLOCK_ITEMS = itemTag("creative_tabs/functional_blocks");
 
     private static final DeferredItem<Item> CICADA_NYMPH = ITEMS.registerSimpleItem("cicada_nymph",
             properties -> properties.component(DataComponents.FOOD,
@@ -73,7 +84,28 @@ public final class RegionalMemes {
             properties -> properties.food(new FoodProperties.Builder().nutrition(5).saturationModifier(0.6F).build()));
     public static final DeferredItem<Item> CURED_MEAT = ITEMS.registerSimpleItem("cured_meat",
             properties -> properties.food(new FoodProperties.Builder().nutrition(7).saturationModifier(0.8F).build()));
-    private static final DeferredItem<Item> RAT = ITEMS.registerSimpleItem("rat");
+    public static final DeferredItem<Item> DIPPING_SAUCE = ITEMS.registerSimpleItem("dipping_sauce");
+    public static final DeferredItem<Item> SAN_ZHI = ITEMS.registerSimpleItem("san_zhi", properties -> properties
+            .food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.6F).alwaysEdible().build(),
+                    Consumables.defaultFood().onConsume(new DishBonus(Attributes.MAX_HEALTH, 2)).build())
+            .component(DataComponents.LORE, new ItemLore(List.of(Component.translatable("tooltip.regional_memes.san_zhi")))));
+    public static final DeferredItem<Item> FRIED_CICADA = ITEMS.registerSimpleItem("fried_cicada",
+            properties -> properties.food(new FoodProperties.Builder().nutrition(5).saturationModifier(0.6F).build()));
+    public static final DeferredItem<Item> SOYBEAN_PASTE = ITEMS.registerSimpleItem("soybean_paste",
+            properties -> properties.food(new FoodProperties.Builder().nutrition(2).saturationModifier(0.3F).build()));
+    public static final DeferredItem<Item> SEED_OIL = ITEMS.registerSimpleItem("seed_oil",
+            properties -> properties.stacksTo(16).craftRemainder(Items.GLASS_BOTTLE));
+    private static final DeferredItem<Item> RAT = ITEMS.registerSimpleItem("rat", properties -> properties
+            .component(DataComponents.LORE, new ItemLore(List.of(Component.translatable("tooltip.regional_memes.rat")))));
+    public static final DeferredItem<Item> SOYBEAN = ITEMS.registerSimpleItem("soybean");
+    public static final DeferredItem<Item> SOY_SAUCE = ITEMS.registerSimpleItem("soy_sauce");
+    public static final DeferredItem<Item> VINEGAR = ITEMS.registerSimpleItem("vinegar");
+    public static final DeferredBlock<BrewingBarrelBlock> BREWING_BARREL = BLOCKS.registerBlock("brewing_barrel",
+            BrewingBarrelBlock::new, properties -> properties.strength(2.5F).sound(SoundType.WOOD));
+    public static final DeferredItem<BlockItem> BREWING_BARREL_ITEM = ITEMS.registerSimpleBlockItem(BREWING_BARREL);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BrewingBarrelBlockEntity>>
+            BREWING_BARREL_ENTITY = BLOCK_ENTITIES.register("brewing_barrel",
+                    () -> new BlockEntityType<>(BrewingBarrelBlockEntity::new, BREWING_BARREL.get()));
     public static final DeferredBlock<DryingRackBlock> DRYING_RACK = BLOCKS.registerBlock("drying_rack",
             DryingRackBlock::new, properties -> properties.strength(2.0F).sound(SoundType.WOOD).noOcclusion());
     public static final DeferredItem<BlockItem> DRYING_RACK_ITEM = ITEMS.registerSimpleBlockItem(DRYING_RACK);
@@ -82,10 +114,12 @@ public final class RegionalMemes {
                     () -> new BlockEntityType<>(DryingRackBlockEntity::new, DRYING_RACK.get()));
 
     public RegionalMemes(IEventBus modBus) {
+        Kitchen.register(modBus);
         registerRegion("shandong", CICADA_NYMPH);
         registerRegion("northeast", STINKY_FISH);
         registerRegion("hunan", CURED_MEAT);
         registerRegion("guangdong", RAT);
+        registerCategory("kitchenware", DRYING_RACK_ITEM, "creative_tabs/kitchenware");
         REGION_TABS.register(modBus);
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
@@ -96,8 +130,16 @@ public final class RegionalMemes {
         NeoForge.EVENT_BUS.addListener(RegionalMemes::showDumplingFilling);
     }
 
+    private static TagKey<Item> itemTag(String path) {
+        return TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(MOD_ID, path));
+    }
+
     private static void registerRegion(String region, DeferredItem<?> icon) {
-        TagKey<Item> contents = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(MOD_ID, "regions/" + region));
+        registerCategory(region, icon, "regions/" + region);
+    }
+
+    private static void registerCategory(String region, DeferredItem<?> icon, String tagPath) {
+        TagKey<Item> contents = itemTag(tagPath);
         REGION_TABS.register(region, () -> CreativeModeTab.builder()
                 .title(Component.translatable("itemGroup.regional_memes." + region))
                 .icon(icon::toStack)
@@ -108,16 +150,24 @@ public final class RegionalMemes {
 
     private static void addToCreativeTab(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey().equals(CreativeModeTabs.INGREDIENTS)) {
-            event.accept(CICADA_NYMPH);
+            addTaggedItems(event, INGREDIENT_ITEMS);
         }
         if (event.getTabKey().equals(CreativeModeTabs.FOOD_AND_DRINKS)) {
             event.accept(TABLE_DUMPLING_ITEM);
             event.accept(STINKY_FISH);
             event.accept(CURED_MEAT);
+            event.accept(SAN_ZHI);
+            event.accept(FRIED_CICADA);
+            event.accept(SOYBEAN_PASTE);
         }
         if (event.getTabKey().equals(CreativeModeTabs.FUNCTIONAL_BLOCKS)) {
-            event.accept(DRYING_RACK_ITEM);
+            addTaggedItems(event, FUNCTIONAL_BLOCK_ITEMS);
         }
+    }
+
+    private static void addTaggedItems(BuildCreativeModeTabContentsEvent event, TagKey<Item> contents) {
+        event.getParameters().holders().lookupOrThrow(Registries.ITEM).get(contents)
+                .ifPresent(items -> items.forEach(item -> event.accept(item.value())));
     }
 
     private static void showDumplingFilling(ItemTooltipEvent event) {

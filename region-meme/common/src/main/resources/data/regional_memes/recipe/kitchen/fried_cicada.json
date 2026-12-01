@@ -1,0 +1,10 @@
+{
+  "type": "regional_memes:cooking",
+  "technique": "fry",
+  "ingredient": "regional_memes:cicada_nymph",
+  "seasoning": "regional_memes:seed_oil",
+  "duration": 80,
+  "result": {
+    "id": "regional_memes:fried_cicada"
+  }
+}

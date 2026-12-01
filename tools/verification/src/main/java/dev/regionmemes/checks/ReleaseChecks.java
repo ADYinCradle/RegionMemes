@@ -2,8 +2,10 @@ package dev.regionmemes.checks;
 
 import dev.beatjap.Beatjap;
 import dev.regionalmemes.RegionalMemes;
-import dev.regionalmemes.drying.DryingRackBlock;
+import dev.regionalmemes.cooking.BrewingBarrelBlock.Stage;
+import dev.regionalmemes.cooking.BrewingBarrelBlock;
 import dev.regionalmemes.drying.DryingRackBlock.Load;
+import dev.regionalmemes.drying.DryingRackBlock;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -14,10 +16,12 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -26,6 +30,9 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -42,6 +49,9 @@ public final class ReleaseChecks {
         tests.register("rack_cycle", () -> ReleaseChecks::cycle);
         tests.register("ingredients_and_drops", () -> ReleaseChecks::ingredients);
         tests.register("creative_and_recipe", () -> ReleaseChecks::creativeAndRecipe);
+        tests.register("guangdong_cooking", () -> CookingChecks::cook);
+        tests.register("regional_kitchen", () -> RegionalKitchenChecks::run);
+        tests.register("barrel_brewing", () -> ReleaseChecks::barrelBrewing);
         tests.register("infantry_combat", () -> ReleaseChecks::infantryCombat);
         tests.register(bus);
     }
@@ -77,13 +87,13 @@ public final class ReleaseChecks {
         level.getBlockState(absolute).useItemOn(player.getMainHandItem(), level, player, InteractionHand.MAIN_HAND, hit);
     }
 
-    private static void reload(GameTestHelper test, BlockPos relative) {
+    static void reload(GameTestHelper test, BlockPos relative) {
         var level = test.getLevel();
         var pos = test.absolutePos(relative);
         var original = level.getBlockEntity(pos);
         var saved = original.saveWithFullMetadata(level.registryAccess());
         var restored = BlockEntity.loadStatic(pos, level.getBlockState(pos), saved, level.registryAccess());
-        test.assertTrue(restored != null, "Saved rack failed to load");
+        test.assertTrue(restored != null, "Saved block entity failed to load");
         level.removeBlockEntity(pos);
         level.setBlockEntity(restored);
     }
@@ -175,10 +185,17 @@ public final class ReleaseChecks {
     private static void creativeAndRecipe(GameTestHelper test) {
         var level = test.getLevel();
         var parameters = new CreativeModeTab.ItemDisplayParameters(level.enabledFeatures(), false, level.registryAccess());
-        checkTab(test, parameters, "shandong", List.of("cicada_nymph"));
-        checkTab(test, parameters, "northeast", List.of("table_dumpling", "stinky_fish", "drying_rack"));
-        checkTab(test, parameters, "hunan", List.of("cured_meat", "drying_rack"));
-        checkTab(test, parameters, "guangdong", List.of("rat"));
+        checkTab(test, parameters, "shandong", List.of("cicada_nymph", "fried_cicada"));
+        checkTab(test, parameters, "northeast", List.of("table_dumpling", "stinky_fish", "soybean_paste"));
+        checkTab(test, parameters, "hunan", List.of("cured_meat"));
+        checkTab(test, parameters, "guangdong", List.of("rat", "dipping_sauce", "san_zhi", "soybean", "soy_sauce", "vinegar"));
+        checkTab(test, parameters, "kitchenware", List.of("cooking_table", "cutting_board", "seasoning_bowl", "drying_rack", "wok", "brewing_barrel"));
+        var ingredients = BuiltInRegistries.CREATIVE_MODE_TAB.getValueOrThrow(CreativeModeTabs.INGREDIENTS);
+        ingredients.buildContents(parameters);
+        for (var item : List.of(RegionalMemes.SOYBEAN, RegionalMemes.SOY_SAUCE, RegionalMemes.VINEGAR)) {
+            test.assertTrue(ingredients.getDisplayItems().stream().anyMatch(stack -> stack.is(item.get())),
+                    "Missing from vanilla Ingredients: " + item.getId());
+        }
         var rat = BuiltInRegistries.ITEM.getOptional(Identifier.fromNamespaceAndPath(RegionalMemes.MOD_ID, "rat")).orElseThrow();
         var ratStack = new ItemStack(rat);
         test.assertTrue(rat.getClass() == Item.class && !ratStack.has(DataComponents.FOOD) && !ratStack.has(DataComponents.CONSUMABLE),
@@ -188,11 +205,84 @@ public final class ReleaseChecks {
                 new ItemStack(Blocks.OAK_PLANKS), ItemStack.EMPTY, new ItemStack(Blocks.BIRCH_PLANKS)));
         var recipe = level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, grid, level).orElseThrow();
         test.assertTrue(recipe.value().assemble(grid).is(RegionalMemes.DRYING_RACK_ITEM.get()), "Rack recipe");
+        var barrelGrid = CraftingInput.of(2, 1, List.of(new ItemStack(Blocks.BIRCH_SLAB), new ItemStack(Blocks.BARREL)));
+        var barrelRecipe = level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, barrelGrid, level).orElseThrow();
+        test.assertTrue(barrelRecipe.value().assemble(barrelGrid).is(RegionalMemes.BREWING_BARREL_ITEM.get()), "Brewing barrel recipe");
         for (Item food : List.of(RegionalMemes.CURED_MEAT.get(), RegionalMemes.STINKY_FISH.get())) {
             var stack = new ItemStack(food);
             test.assertTrue(stack.has(DataComponents.FOOD) && stack.has(DataComponents.CONSUMABLE), "Inedible " + food);
         }
         test.succeed();
+    }
+
+    private static void barrelBrewing(GameTestHelper test) {
+        var player = test.makeMockPlayer(GameType.SURVIVAL);
+        var soy = new BlockPos(0, 1, 0);
+        var wheat = soy.above(2);
+        var spare = soy.above(4);
+        checkSoybeanDrop(test);
+        for (var pos : List.of(soy, wheat, spare)) {
+            test.setBlock(pos, RegionalMemes.BREWING_BARREL.get());
+        }
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.WHEAT_SEEDS));
+        use(test, player, wheat);
+        test.assertTrue(player.getMainHandItem().getCount() == 1
+                && test.getBlockState(wheat).getValue(BrewingBarrelBlock.STAGE) == Stage.EMPTY, "Barrel accepted seeds");
+
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(RegionalMemes.SOYBEAN.get(), 2));
+        use(test, player, soy);
+        use(test, player, soy);
+        test.assertTrue(player.getMainHandItem().getCount() == 1, "Barrel must consume one soybean per batch");
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.WHEAT));
+        use(test, player, wheat);
+        test.assertTrue(player.getMainHandItem().isEmpty(), "Barrel did not take the wheat");
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.WHEAT));
+        use(test, player, spare);
+        reload(test, soy);
+
+        test.runAfterDelay(BrewingBarrelBlock.BREWING_TICKS - 2, () -> {
+            use(test, player, soy);
+            test.assertTrue(test.getBlockState(soy).getValue(BrewingBarrelBlock.STAGE) == Stage.BREWING
+                    && player.getInventory().countItem(RegionalMemes.SOY_SAUCE.get()) == 0, "Collected soy sauce early");
+        });
+        test.runAfterDelay(BrewingBarrelBlock.BREWING_TICKS + 2, () -> {
+            test.assertTrue(test.getBlockState(wheat).getValue(BrewingBarrelBlock.STAGE) == Stage.READY, "Wheat did not finish");
+            reload(test, wheat);
+            use(test, player, wheat);
+            use(test, player, wheat);
+            use(test, player, soy);
+            use(test, player, soy);
+            test.assertTrue(player.getInventory().countItem(RegionalMemes.SOY_SAUCE.get()) == 1
+                    && player.getInventory().countItem(RegionalMemes.VINEGAR.get()) == 1, "Wrong condiment yields");
+            test.getLevel().destroyBlock(test.absolutePos(spare), true);
+            test.assertItemEntityCountIs(RegionalMemes.VINEGAR.get(), spare, 1, 1);
+            test.assertItemEntityNotPresent(Items.WHEAT, spare, 1);
+
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.WHEAT));
+            use(test, player, soy);
+            test.getLevel().destroyBlock(test.absolutePos(soy), true);
+            test.assertItemEntityCountIs(Items.WHEAT, soy, 1, 1);
+            test.assertItemEntityCountIs(RegionalMemes.BREWING_BARREL_ITEM.get(), soy, 1, 1);
+            test.succeed();
+        });
+    }
+
+    private static void checkSoybeanDrop(GameTestHelper test) {
+        var level = test.getLevel();
+        var grass = Blocks.SHORT_GRASS;
+        var table = level.getServer().reloadableRegistries().getLootTable(grass.getLootTable().orElseThrow());
+        var params = new LootParams.Builder(level)
+                .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(test.absolutePos(BlockPos.ZERO)))
+                .withParameter(LootContextParams.BLOCK_STATE, grass.defaultBlockState())
+                .withParameter(LootContextParams.TOOL, ItemStack.EMPTY)
+                .create(LootContextParamSets.BLOCK);
+        var random = RandomSource.create(14);
+        for (int roll = 0; roll < 128; roll++) {
+            if (table.getRandomItems(params, random).stream().anyMatch(stack -> stack.is(RegionalMemes.SOYBEAN.get()))) {
+                return;
+            }
+        }
+        test.fail("No survival source of soybeans in short grass loot");
     }
 
     private static void checkTab(GameTestHelper test, CreativeModeTab.ItemDisplayParameters parameters, String region, List<String> ids) {

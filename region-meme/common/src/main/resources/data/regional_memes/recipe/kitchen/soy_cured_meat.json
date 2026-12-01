@@ -1,0 +1,20 @@
+{
+  "type": "regional_memes:cooking",
+  "technique": "dry",
+  "ingredient": "#regional_memes:drying_meat",
+  "seasoning": "regional_memes:soybean_paste",
+  "duration": 200,
+  "result": {
+    "id": "regional_memes:cured_meat",
+    "components": {
+      "minecraft:potion_contents": {
+        "custom_effects": [
+          {
+            "id": "minecraft:haste",
+            "duration": 600
+          }
+        ]
+      }
+    }
+  }
+}

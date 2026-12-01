@@ -1,0 +1,14 @@
+{
+  "values": [
+    "minecraft:honey_bottle",
+    {
+      "id": "regional_memes:soy_sauce",
+      "required": false
+    },
+    {
+      "id": "regional_memes:vinegar",
+      "required": false
+    },
+    "regional_memes:soybean_paste"
+  ]
+}

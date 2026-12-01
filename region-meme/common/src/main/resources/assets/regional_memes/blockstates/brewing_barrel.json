@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "stage=empty": { "model": "regional_memes:block/guangdong/brewing_barrel" },
+    "stage=brewing": { "model": "regional_memes:block/guangdong/brewing_barrel_closed" },
+    "stage=ready": { "model": "regional_memes:block/guangdong/brewing_barrel_ready" }
+  }
+}
