@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "beatjap:block/city_road_patched_asphalt"
+      },
+      {
+        "model": "beatjap:block/city_road_patched_asphalt_b"
+      },
+      {
+        "model": "beatjap:block/city_road_patched_asphalt_c"
+      },
+      {
+        "model": "beatjap:block/city_road_patched_asphalt_d"
+      }
+    ]
+  }
+}
