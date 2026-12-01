@@ -1,0 +1,7 @@
+{
+  "regions": ["regional_memes:henan"],
+  "trigger": "entity_near_village",
+  "entities": ["minecraft:player"],
+  "range": 50,
+  "effects": [{"special": "regional_memes:ransom_chest"}]
+}

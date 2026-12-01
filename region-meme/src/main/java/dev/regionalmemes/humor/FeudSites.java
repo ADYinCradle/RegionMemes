@@ -363,7 +363,7 @@ final class FeudSites {
         if (!standing(level, pos)) return null;
         var villager = EntityTypes.VILLAGER.spawn(level, pos, EntitySpawnReason.COMMAND);
         if (villager != null) {
-            Humor.setOrigin(villager, region, migrant);
+            Humor.setOrigin(villager, new Humor.Origin(region, migrant));
             villager.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
         }
         return villager;

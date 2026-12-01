@@ -1,7 +1,12 @@
 package dev.beatjapgun.armory;
 
+import dev.beatjapgun.industry.FittingItems;
+import dev.beatjapgun.industry.GunTierEffects;
+import dev.beatjapgun.industry.MaterialTier;
+import dev.beatjapgun.industry.WorkshopPlating;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -9,16 +14,29 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 public final class WorkshopMenu extends AbstractContainerMenu {
     public static final int ASSEMBLE = 0;
+    public static final int PLATE = 1, STRIP_GUN = 2, STRIP_FITTING = 3;
+    public static final int PREVIOUS_BLANK = 4, NEXT_BLANK = 5;
+    private static final int MAKE_BLANK_START = NEXT_BLANK + 1;
     public static final int MAX_SLOTS = 4;
-    public static final int INVENTORY_START = 1 + MAX_SLOTS;
+    public static final int PLATING_FITTING = 1 + MAX_SLOTS, PLATING_MATERIAL = PLATING_FITTING + 1;
+    public static final int BARREL = PLATING_MATERIAL + 1, RECEIVER = BARREL + 1, STOCK = RECEIVER + 1;
+    public static final int INVENTORY_START = STOCK + 1;
     public static final int HOTBAR_START = INVENTORY_START + 27;
+    private static final List<WeaponBody> PARTS_BLANKS = List.of(WeaponBody.HANYANG_88, WeaponBody.LIAO13_RIFLE,
+            WeaponBody.ZHONGZHENG_RIFLE, WeaponBody.BAYI_CARBINE, WeaponBody.C96,
+            WeaponBody.BERGMANN_MP18, WeaponBody.CZECH_ZB26);
     private final SimpleContainer work = new SimpleContainer(1);
     private final SimpleContainer loose = new SimpleContainer(MAX_SLOTS);
+    private final SimpleContainer plating = new SimpleContainer(2);
+    private final SimpleContainer parts = new SimpleContainer(3);
+    private final DataSlot blankSelection;
     private final ContainerLevelAccess access;
     private final Player owner;
 
@@ -35,21 +53,99 @@ public final class WorkshopMenu extends AbstractContainerMenu {
         for (int i = 0; i < MAX_SLOTS; i++) {
             addSlot(new FittingSlot(i, 19 + 24 * (i % 2), 82 + 24 * (i / 2)));
         }
+        addSlot(new Slot(plating, 0, 239, 155) {
+            @Override public boolean mayPlace(ItemStack stack) { return stack.is(Armory.FITTINGS); }
+            @Override public int getMaxStackSize() { return 1; }
+        });
+        addSlot(new Slot(plating, 1, 275, 155) {
+            @Override public boolean mayPlace(ItemStack stack) { return WorkshopPlating.isMaterial(stack); }
+        });
+        addSlot(new PartSlot(BARREL, Armory.GUN_BARREL.get(), 121, 66));
+        addSlot(new PartSlot(RECEIVER, Armory.GUN_RECEIVER.get(), 175, 66));
+        addSlot(new PartSlot(STOCK, Armory.GUN_STOCK.get(), 229, 66));
+        blankSelection = addDataSlot(DataSlot.standalone());
         addStandardInventorySlots(inventory, 72, 155);
     }
 
     public static int slotFor(int index) { return 1 + index; }
     public ItemStack workpiece() { return work.getItem(0); }
     public WeaponBody body() { return Armory.bodyOf(workpiece()); }
+    public ItemStack platingFitting() { return plating.getItem(0); }
+    private boolean hasPlatingFitting() { return platingFitting().getCount() == 1 && platingFitting().is(Armory.FITTINGS); }
+    public boolean canPlate() {
+        return hasPlatingFitting() && WorkshopPlating.nextTier(MaterialTier.of(platingFitting()), plating.getItem(1)) != null;
+    }
+    public boolean canStripGun() {
+        return workpiece().getItem() instanceof HistoricGun && MaterialTier.of(workpiece()) != MaterialTier.FACTORY;
+    }
+    public boolean canStripFitting() { return hasPlatingFitting() && MaterialTier.of(platingFitting()) != MaterialTier.FACTORY; }
+
+    public WeaponBody blankBody() { return PARTS_BLANKS.get(blankSelection.get()); }
+    public static int makeBlankButton(WeaponBody body) { return MAKE_BLANK_START + body.ordinal(); }
+    public boolean blankNeedsStock() { return blankBody().type != WeaponBody.GunType.PISTOL; }
+    public boolean blankNeedsBlueprint() {
+        return blankBody() == WeaponBody.BERGMANN_MP18 || blankBody() == WeaponBody.CZECH_ZB26;
+    }
+
+    public boolean canMakeBlank() {
+        var barrel = getSlot(BARREL).getItem();
+        var receiver = getSlot(RECEIVER).getItem();
+        var blueprint = blankNeedsBlueprint() ? blankBody().id() : null;
+        return workpiece().isEmpty() && barrel.is(Armory.GUN_BARREL.get()) && receiver.is(Armory.GUN_RECEIVER.get())
+                && Objects.equals(blueprint, receiver.get(Armory.BLUEPRINT_GUN.get()))
+                && (!blankNeedsStock() || getSlot(STOCK).getItem().is(Armory.GUN_STOCK.get()));
+    }
+
     public WorkshopModule fitting(int index) { return Armory.moduleOf(getSlot(slotFor(index)).getItem()); }
     public List<GunLoadout.Fitting> fittings() {
         var result = new ArrayList<GunLoadout.Fitting>();
         var body = body();
         if (body != null) for (int i = 0; i < body.slotCount; i++) {
-            var part = fitting(i);
-            if (part != null) result.add(new GunLoadout.Fitting(i, part));
+            var stack = getSlot(slotFor(i)).getItem();
+            var part = Armory.moduleOf(stack);
+            if (part != null) result.add(new GunLoadout.Fitting(i, part, MaterialTier.of(stack)));
         }
         return result;
+    }
+
+    public boolean starLimitReached() { return hasStarOutside(-1); }
+
+    private boolean hasStarOutside(int position) {
+        var target = workpiece();
+        List<GunLoadout.Fitting> installed;
+        if (target.getItem() instanceof HistoricGun) {
+            if (MaterialTier.of(target) == MaterialTier.STAR) return true;
+            installed = GunLoadout.of(target).fittings();
+        } else installed = fittings();
+        return installed.stream().anyMatch(fitting -> fitting.slot() != position && fitting.tier() == MaterialTier.STAR);
+    }
+
+    public ItemStack previewGun() {
+        var body = body();
+        if (body == null) return ItemStack.EMPTY;
+        var preview = workpiece().getItem() instanceof HistoricGun ? workpiece().copy() : assembleBlank(body);
+        GunLoadout.syncModelData(preview);
+        return preview;
+    }
+
+    private ItemStack assembleBlank(WeaponBody body) {
+        var result = new ItemStack(Armory.gun(body));
+        for (var fitting : fittings())
+            GunLoadout.of(result).changeModule(result, body, fitting.slot(), fitting.part(), fitting.tier());
+        return result;
+    }
+
+    private final class PartSlot extends Slot {
+        private final Item item;
+
+        PartSlot(int index, Item item, int x, int y) {
+            super(parts, index - BARREL, x, y);
+            this.item = item;
+        }
+
+        @Override public boolean isActive() { return workpiece().isEmpty(); }
+        @Override public boolean mayPickup(Player player) { return isActive(); }
+        @Override public boolean mayPlace(ItemStack stack) { return isActive() && stack.is(item); }
     }
 
     // On a blank these are real, uncommitted items. On an existing gun its saved loadout owns them.
@@ -67,13 +163,16 @@ public final class WorkshopMenu extends AbstractContainerMenu {
         }
         @Override public boolean mayPickup(Player player) { return isActive(); }
         @Override public boolean mayPlace(ItemStack stack) {
-            var module = Armory.moduleOf(stack);
-            return isActive() && module != null;
+            return isActive() && Armory.moduleOf(stack) != null
+                    && (MaterialTier.of(stack) != MaterialTier.STAR || !hasStarOutside(position));
         }
         @Override public ItemStack getItem() {
             if (!(workpiece().getItem() instanceof HistoricGun)) return super.getItem();
-            var module = GunLoadout.of(workpiece()).installed(position);
-            return module == null ? ItemStack.EMPTY : new ItemStack(Armory.module(module));
+            var fitting = GunLoadout.of(workpiece()).fittingAt(position);
+            if (fitting == null) return ItemStack.EMPTY;
+            var stack = new ItemStack(Armory.module(fitting.part()));
+            FittingItems.setTier(stack, fitting.tier());
+            return stack;
         }
         @Override public ItemStack remove(int count) {
             if (!(workpiece().getItem() instanceof HistoricGun)) return super.remove(count);
@@ -91,9 +190,11 @@ public final class WorkshopMenu extends AbstractContainerMenu {
             }
             if (!isActive()) return;
             var previous = GunLoadout.of(target);
+            var installed = previous.fittingAt(position);
             var next = Armory.moduleOf(stack);
-            if (previous.installed(position) == next) return;
-            var changed = previous.changeModule(target, gun.body, position, next);
+            var tier = MaterialTier.of(stack);
+            if (installed == null ? next == null : installed.part() == next && installed.tier() == tier) return;
+            var changed = previous.changeModule(target, gun.body, position, next, tier);
             int refund = previous.rounds() - changed.rounds();
             if (refund > 0 && owner.level() instanceof ServerLevel)
                 WorkshopInventory.give(owner, new ItemStack(Armory.AMMO.get(), refund));
@@ -121,7 +222,16 @@ public final class WorkshopMenu extends AbstractContainerMenu {
         if (player.level() instanceof ServerLevel) {
             clearContainer(player, work);
             returnLoose(player);
+            clearContainer(player, plating);
+            clearContainer(player, parts);
         }
+    }
+
+    private static int partSlot(ItemStack stack) {
+        if (stack.is(Armory.GUN_BARREL.get())) return BARREL;
+        if (stack.is(Armory.GUN_RECEIVER.get())) return RECEIVER;
+        if (stack.is(Armory.GUN_STOCK.get())) return STOCK;
+        return -1;
     }
 
     @Override public ItemStack quickMoveStack(Player player, int index) {
@@ -130,23 +240,25 @@ public final class WorkshopMenu extends AbstractContainerMenu {
         var stack = slot.getItem();
         if (stack.isEmpty() || !slot.mayPickup(player)) return ItemStack.EMPTY;
         var original = stack.copy();
+        int partSlot = partSlot(stack);
         boolean moved;
         if (index < INVENTORY_START) {
             moved = moveItemStackTo(stack, INVENTORY_START, slots.size(), true);
         } else if (Armory.bodyOf(stack) != null) {
             if (!workpiece().isEmpty()) return ItemStack.EMPTY;
             moved = moveItemStackTo(stack, 0, 1, false);
+        } else if (Armory.moduleOf(stack) != null && body() != null) {
+            moved = moveItemStackTo(stack, slotFor(0), slotFor(body().slotCount), false);
+        } else if (stack.is(Armory.FITTINGS)) {
+            moved = moveItemStackTo(stack, PLATING_FITTING, PLATING_FITTING + 1, false);
+        } else if (WorkshopPlating.isMaterial(stack)) {
+            moved = moveItemStackTo(stack, PLATING_MATERIAL, PLATING_MATERIAL + 1, false);
+        } else if (partSlot >= 0 && getSlot(partSlot).mayPlace(stack)) {
+            moved = moveItemStackTo(stack, partSlot, partSlot + 1, false);
+        } else if (index < HOTBAR_START) {
+            moved = moveItemStackTo(stack, HOTBAR_START, slots.size(), false);
         } else {
-            var module = Armory.moduleOf(stack);
-            if (module != null) {
-                var body = body();
-                if (body == null) return ItemStack.EMPTY;
-                moved = moveItemStackTo(stack, slotFor(0), slotFor(body.slotCount), false);
-            } else if (index < HOTBAR_START) {
-                moved = moveItemStackTo(stack, HOTBAR_START, slots.size(), false);
-            } else {
-                moved = moveItemStackTo(stack, INVENTORY_START, HOTBAR_START, false);
-            }
+            moved = moveItemStackTo(stack, INVENTORY_START, HOTBAR_START, false);
         }
         if (!moved) return ItemStack.EMPTY;
         if (stack.isEmpty()) slot.setByPlayer(ItemStack.EMPTY);
@@ -157,19 +269,49 @@ public final class WorkshopMenu extends AbstractContainerMenu {
     }
 
     @Override public boolean clickMenuButton(Player player, int button) {
-        var body = body();
-        if (button != ASSEMBLE || !(player.level() instanceof ServerLevel) || !stillValid(player)
-                || body == null || !getCarried().isEmpty()) return false;
-        var source = work.removeItemNoUpdate(0);
-        var result = source;
-        if (!(source.getItem() instanceof HistoricGun)) {
-            result = new ItemStack(Armory.gun(body));
-            for (int i = 0; i < body.slotCount; i++) {
-                var module = Armory.moduleOf(loose.removeItemNoUpdate(i));
-                if (module != null) GunLoadout.of(result).changeModule(result, body, i, module);
+        if (!(player.level() instanceof ServerLevel level) || !stillValid(player) || !getCarried().isEmpty()) return false;
+        switch (button) {
+            case ASSEMBLE -> {
+                var body = body();
+                if (body == null) return false;
+                boolean finished = workpiece().getItem() instanceof HistoricGun;
+                var result = finished ? workpiece() : assembleBlank(body);
+                work.removeItemNoUpdate(0);
+                if (!finished) loose.clearContent();
+                setCarried(result);
+            }
+            case PLATE -> {
+                if (!hasPlatingFitting()) return false;
+                var tier = WorkshopPlating.nextTier(MaterialTier.of(platingFitting()), plating.getItem(1));
+                if (tier == null) return false;
+                FittingItems.setTier(platingFitting(), tier);
+                plating.removeItem(1, 1);
+            }
+            case STRIP_GUN -> {
+                if (!canStripGun()) return false;
+                GunTierEffects.apply(workpiece(), MaterialTier.FACTORY, level.registryAccess());
+                work.setChanged();
+            }
+            case STRIP_FITTING -> {
+                if (!canStripFitting()) return false;
+                FittingItems.setTier(platingFitting(), MaterialTier.FACTORY);
+                plating.setChanged();
+            }
+            case PREVIOUS_BLANK, NEXT_BLANK -> {
+                if (!workpiece().isEmpty()) return false;
+                int step = button == PREVIOUS_BLANK ? -1 : 1;
+                blankSelection.set(Math.floorMod(blankSelection.get() + step, PARTS_BLANKS.size()));
+            }
+            default -> {
+                var blank = blankBody();
+                if (button != makeBlankButton(blank) || !canMakeBlank()) return false;
+                var result = new ItemStack(Armory.blank(blank));
+                getSlot(BARREL).remove(1);
+                getSlot(RECEIVER).remove(1);
+                if (blankNeedsStock()) getSlot(STOCK).remove(1);
+                setCarried(result);
             }
         }
-        setCarried(result);
         broadcastChanges();
         return true;
     }

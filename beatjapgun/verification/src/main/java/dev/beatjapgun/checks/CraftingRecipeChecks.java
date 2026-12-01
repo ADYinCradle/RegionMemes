@@ -1,0 +1,139 @@
+package dev.beatjapgun.checks;
+
+import dev.beatjapgun.BeatjapGun;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.MapItem;
+import net.minecraft.world.item.component.WrittenBookContent;
+import net.minecraft.world.item.crafting.*;
+import net.minecraft.world.item.crafting.display.ShapedCraftingRecipeDisplay;
+import net.minecraft.world.item.crafting.display.ShapelessCraftingRecipeDisplay;
+import net.minecraft.world.item.crafting.display.SlotDisplayContext;
+import net.minecraft.world.level.block.entity.BannerPatternLayers;
+import net.minecraft.world.level.block.entity.BannerPatterns;
+
+final class CraftingRecipeChecks {
+    static void collisions(GameTestHelper test) {
+        var level = test.getLevel();
+        var crafting = new LinkedHashMap<Identifier, CraftingRecipe>();
+        for (var holder : level.recipeAccess().getRecipes()) {
+            if (holder.value() instanceof CraftingRecipe recipe && recipe.getType() == RecipeType.CRAFTING) {
+                crafting.put(holder.id().identifier(), recipe);
+            }
+        }
+        var modRecipes = crafting.entrySet().stream()
+                .filter(entry -> entry.getKey().getNamespace().equals(BeatjapGun.MOD_ID)).toList();
+        var machines = List.of("steel_furnace", "machine_lathe", "ammo_press").stream()
+                .map(path -> Identifier.fromNamespaceAndPath(BeatjapGun.MOD_ID, path)).toList();
+        for (var id : machines) {
+            test.assertTrue(crafting.get(id) instanceof ShapedRecipe, "Missing shaped machine recipe " + id);
+        }
+
+        for (var entry : modRecipes) {
+            var id = entry.getKey();
+            var recipe = entry.getValue();
+            for (var input : inputs(test, id, recipe)) {
+                var matches = crafting.entrySet().stream().filter(other -> other.getValue().matches(input, level))
+                        .map(other -> other.getKey()).toList();
+                test.assertTrue(matches.equals(List.of(id)), id + " input matches " + matches);
+                if (machines.contains(id)) {
+                    var result = recipe.assemble(input);
+                    test.assertTrue(result.getCount() == 1 && id.equals(BuiltInRegistries.ITEM.getKey(result.getItem())),
+                            id + " must craft one matching machine");
+                }
+            }
+        }
+
+        var vanillaRecipes = crafting.entrySet().stream()
+                .filter(entry -> entry.getKey().getNamespace().equals("minecraft")).toList();
+        test.assertTrue(!vanillaRecipes.isEmpty(), "No vanilla crafting recipes loaded");
+        for (var vanilla : vanillaRecipes) {
+            for (var input : inputs(test, vanilla.getKey(), vanilla.getValue())) {
+                var matches = modRecipes.stream().filter(entry -> entry.getValue().matches(input, level))
+                        .map(entry -> entry.getKey()).toList();
+                test.assertTrue(matches.isEmpty(), vanilla.getKey() + " input also matches " + matches);
+            }
+        }
+        test.succeed();
+    }
+
+    private static List<CraftingInput> inputs(GameTestHelper test, Identifier id, CraftingRecipe recipe) {
+        var level = test.getLevel();
+        var context = SlotDisplayContext.fromLevel(level);
+        var inputs = new ArrayList<CraftingInput>();
+        for (var display : recipe.display()) {
+            if (display instanceof ShapedCraftingRecipeDisplay shaped) {
+                var slots = shaped.ingredients().stream().map(slot -> slot.resolveForFirstStack(context)).toList();
+                var input = CraftingInput.of(shaped.width(), shaped.height(), slots);
+                inputs.add(input);
+                var mirrored = new ArrayList<>(slots);
+                for (int row = 0; row < shaped.height(); row++) {
+                    Collections.reverse(mirrored.subList(row * shaped.width(), (row + 1) * shaped.width()));
+                }
+                var reflected = CraftingInput.of(shaped.width(), shaped.height(), mirrored);
+                if (!input.equals(reflected) && recipe.matches(reflected, level)) inputs.add(reflected);
+            } else if (display instanceof ShapelessCraftingRecipeDisplay shapeless) {
+                inputs.add(grid(shapeless.ingredients().stream().map(slot -> slot.resolveForFirstStack(context)).toList()));
+            }
+        }
+        if (inputs.isEmpty()) inputs.add(specialInput(id, recipe, level));
+        for (var input : inputs) {
+            test.assertTrue(recipe.matches(input, level), "Representative input does not match " + id);
+        }
+        return inputs;
+    }
+
+    private static CraftingInput specialInput(Identifier id, CraftingRecipe recipe, ServerLevel level) {
+        return switch (recipe) {
+            case BannerDuplicateRecipe ignored -> {
+                var blank = new ItemStack(BuiltInRegistries.ITEM.getValue(id.withPath(path -> path.replace("_duplicate", ""))));
+                var patterned = blank.copy();
+                var patterns = level.registryAccess().lookupOrThrow(Registries.BANNER_PATTERN);
+                patterned.set(DataComponents.BANNER_PATTERNS, new BannerPatternLayers.Builder()
+                        .add(patterns.getOrThrow(BannerPatterns.STRIPE_CENTER), DyeColor.RED).build());
+                yield grid(List.of(patterned, blank));
+            }
+            case BookCloningRecipe ignored -> {
+                var written = new ItemStack(Items.WRITTEN_BOOK);
+                written.set(DataComponents.WRITTEN_BOOK_CONTENT, WrittenBookContent.EMPTY);
+                yield grid(List.of(written, new ItemStack(Items.WRITABLE_BOOK)));
+            }
+            case DecoratedPotRecipe ignored -> grid(Items.AIR, Items.BRICK, Items.AIR,
+                    Items.BRICK, Items.AIR, Items.BRICK, Items.AIR, Items.BRICK, Items.AIR);
+            case FireworkRocketRecipe ignored -> grid(Items.PAPER, Items.GUNPOWDER);
+            case FireworkStarRecipe ignored -> grid(Items.GUNPOWDER, Items.DYE.red());
+            case FireworkStarFadeRecipe ignored -> grid(Items.FIREWORK_STAR, Items.DYE.red());
+            case MapExtendingRecipe ignored -> {
+                var slots = new ArrayList<>(Collections.nCopies(9, new ItemStack(Items.PAPER)));
+                slots.set(4, MapItem.create(level, 0, 0, (byte) 0, false, false));
+                yield grid(slots);
+            }
+            case RepairItemRecipe ignored -> grid(Items.IRON_PICKAXE, Items.IRON_PICKAXE);
+            case ShieldDecorationRecipe ignored -> grid(Items.SHIELD, Items.BANNER.white());
+            default -> throw new IllegalStateException("No representative crafting input for " + id);
+        };
+    }
+
+    private static CraftingInput grid(Item... items) {
+        return grid(Arrays.stream(items).map(item -> item == Items.AIR ? ItemStack.EMPTY : new ItemStack(item)).toList());
+    }
+
+    private static CraftingInput grid(List<ItemStack> items) {
+        var slots = new ArrayList<>(items);
+        while (slots.size() < 9) slots.add(ItemStack.EMPTY);
+        return CraftingInput.of(3, 3, slots);
+    }
+}

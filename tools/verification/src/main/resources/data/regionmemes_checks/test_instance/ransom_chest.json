@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "structure": "regionmemes_checks:release_check_arena",
+  "function": "regionmemes_checks:ransom_chest",
+  "max_ticks": 45
+}

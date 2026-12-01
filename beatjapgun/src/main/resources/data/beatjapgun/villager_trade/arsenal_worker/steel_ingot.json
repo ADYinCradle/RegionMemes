@@ -1,0 +1,6 @@
+{
+  "wants": {"id": "minecraft:emerald", "count": 2},
+  "gives": {"id": "beatjapgun:steel_ingot"},
+  "max_uses": 12,
+  "xp": 1
+}

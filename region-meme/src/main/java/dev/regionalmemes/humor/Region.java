@@ -38,16 +38,20 @@ public record Region(String name, String group, String villagerPrefix, Placement
         @Override public String getSerializedName() { return id; }
     }
 
-    public record Placement(List<Identifier> biomeTags, List<Tier> tiers, int weight) {
+    public record Placement(List<Identifier> biomeTags, List<Tier> tiers, int weight, boolean requireBiome) {
         static final Codec<Placement> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Identifier.CODEC.listOf().optionalFieldOf("biome_tags", List.of()).forGetter(Placement::biomeTags),
                 Tier.CODEC.listOf().optionalFieldOf("tiers", List.of()).forGetter(Placement::tiers),
-                Codec.intRange(1, 10000).optionalFieldOf("weight", 1).forGetter(Placement::weight)
+                Codec.intRange(1, 10000).optionalFieldOf("weight", 1).forGetter(Placement::weight),
+                Codec.BOOL.optionalFieldOf("require_biome", false).forGetter(Placement::requireBiome)
         ).apply(i, Placement::new));
 
         boolean matches(Holder<Biome> biome, Tier tier) {
-            return (tiers.isEmpty() || tiers.contains(tier))
-                    && (biomeTags.isEmpty() || biomeTags.stream().anyMatch(id -> biome.is(TagKey.create(Registries.BIOME, id))));
+            return (tiers.isEmpty() || tiers.contains(tier)) && matchesBiome(biome);
+        }
+
+        boolean matchesBiome(Holder<Biome> biome) {
+            return biomeTags.isEmpty() || biomeTags.stream().anyMatch(id -> biome.is(TagKey.create(Registries.BIOME, id)));
         }
     }
 
@@ -62,9 +66,9 @@ public record Region(String name, String group, String villagerPrefix, Placement
     }
 
     public record Migrant(double chance, List<Identifier> destinations, List<Tier> tiers, List<Identifier> professions,
-                          Optional<Identifier> meme) {
+                          Optional<Identifier> rule, List<String> roles, Optional<Identifier> meme) {
         public Migrant(double chance, List<Identifier> destinations, List<Tier> tiers, List<Identifier> professions) {
-            this(chance, destinations, tiers, professions, Optional.empty());
+            this(chance, destinations, tiers, professions, Optional.empty(), List.of(), Optional.empty());
         }
 
         static final Codec<Migrant> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -72,7 +76,16 @@ public record Region(String name, String group, String villagerPrefix, Placement
                 Identifier.CODEC.listOf().optionalFieldOf("destinations", List.of()).forGetter(Migrant::destinations),
                 Tier.CODEC.listOf().optionalFieldOf("tiers", List.of()).forGetter(Migrant::tiers),
                 Identifier.CODEC.listOf().optionalFieldOf("professions", List.of()).forGetter(Migrant::professions),
+                Identifier.CODEC.optionalFieldOf("rule").forGetter(Migrant::rule),
+                Codec.STRING.listOf().optionalFieldOf("roles", List.of()).forGetter(Migrant::roles),
                 Identifier.CODEC.optionalFieldOf("meme").forGetter(Migrant::meme)
         ).apply(i, Migrant::new));
+
+        boolean matches(Village village, Identifier profession) {
+            return rule.map(Humor::active).orElse(true) && meme.map(Humor::enabled).orElse(true)
+                    && (destinations.isEmpty() || destinations.contains(village.region()))
+                    && (tiers.isEmpty() || tiers.contains(village.tier()))
+                    && (professions.isEmpty() || professions.contains(profession));
+        }
     }
 }

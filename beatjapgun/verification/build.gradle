@@ -12,13 +12,22 @@ def distribution = file("../build/libs/BeatjapGun-${gun.mod_version}.jar")
 dependencies { compileOnly files(distribution) }
 
 def withBeatjap = providers.gradleProperty('withBeatjap').isPresent()
+def withWorld = providers.gradleProperty('withWorld').isPresent()
 def testMods = [distribution]
 if (withBeatjap) {
     def infantry = new Properties()
     file('../../beatjap/gradle.properties').withInputStream { infantry.load(it) }
     testMods.add(file("../../beatjap/build/libs/Beatjap-${infantry.mod_version}.jar"))
 }
-def output = withBeatjap ? layout.buildDirectory.dir('with-beatjap') : layout.buildDirectory
+if (withWorld) {
+    def world = new Properties()
+    file('../../beatjap-world/gradle.properties').withInputStream { world.load(it) }
+    testMods.add(file("../../beatjap-world/build/libs/BeatjapWorld-${world.mod_version}.jar"))
+}
+def variants = []
+if (withBeatjap) variants.add('with-beatjap')
+if (withWorld) variants.add('with-world')
+def output = variants ? layout.buildDirectory.dir(variants.join('/')) : layout.buildDirectory
 def runDir = output.map { it.dir('run') }
 def serverReport = output.map { it.file('gametest.xml') }
 def clientReport = output.map { it.file('client-check.txt') }
@@ -57,13 +66,16 @@ tasks.named('downloadAssets') {
 }
 tasks.named('runGameTestServer') {
     dependsOn stageGun
+    timeout = java.time.Duration.ofMinutes(5)
     doFirst { java.nio.file.Files.deleteIfExists(serverReport.get().asFile.toPath()) }
     doLast {
         def suite = new groovy.xml.XmlSlurper().parse(serverReport.get().asFile)
         def passed = suite.depthFirst().findAll {
             it.name() == 'testcase' && !it.children().any { child -> child.name() in ['failure', 'error', 'skipped'] }
         }.collect { it.@name.text() }
-        ['armory_assembly', 'armory_fittings', 'armory_cycle', 'scoped_fittings', 'legacy_saves', 'shot_damage', 'industry_materials'].each {
+        def required = ['armory_assembly', 'armory_fittings', 'armory_cycle', 'scoped_fittings', 'legacy_saves', 'shot_damage', 'industry_materials', 'gun_tiers', 'steel_furnace_smelts', 'steel_furnace_no_zinc', 'ammo_press_redstone', 'ammo_press_iron_fallback', 'lathe_barrel', 'lathe_blueprint', 'lathe_template', 'fitting_tiers', 'crafting_recipe_collisions', 'gun_smithing', 'workshop_plating', 'arsenal_worker_furnace', 'workshop_parts']
+        if (withWorld) required.add('arsenal_settlements')
+        required.each {
             if (!passed.contains("beatjapgun_checks:" + it)) throw new GradleException("Missing successful test " + it)
         }
     }
@@ -72,7 +84,9 @@ tasks.named('runClientCheck') {
     dependsOn stageGun
     doFirst { java.nio.file.Files.deleteIfExists(clientReport.get().asFile.toPath()) }
     doLast {
-        if (!clientReport.get().asFile.getText('UTF-8').contains('PASS: blank-driven workshop'))
-            throw new GradleException('BeatjapGun client verification did not finish')
+        def report = clientReport.get().asFile.getText('UTF-8')
+        ['blank-driven workshop', 'steel furnace screen', 'ammo press screen', 'machine lathe screen'].each {
+            if (!report.contains('PASS: ' + it)) throw new GradleException('Missing successful client check: ' + it)
+        }
     }
 }

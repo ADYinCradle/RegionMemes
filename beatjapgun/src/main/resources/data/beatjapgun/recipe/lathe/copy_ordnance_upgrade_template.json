@@ -1,0 +1,15 @@
+{
+  "type": "beatjapgun:lathe",
+  "input": {
+    "ingredient": "#c:ingots/steel",
+    "count": 7
+  },
+  "copy_base": {
+    "ingredient": "#c:storage_blocks/iron",
+    "count": 1
+  },
+  "result": {
+    "id": "beatjapgun:ordnance_upgrade_template",
+    "count": 2
+  }
+}

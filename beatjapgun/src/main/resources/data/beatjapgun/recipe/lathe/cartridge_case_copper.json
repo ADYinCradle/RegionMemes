@@ -1,0 +1,11 @@
+{
+  "type": "beatjapgun:lathe",
+  "input": {
+    "ingredient": "#c:ingots/copper",
+    "count": 1
+  },
+  "result": {
+    "id": "beatjapgun:cartridge_case",
+    "count": 8
+  }
+}

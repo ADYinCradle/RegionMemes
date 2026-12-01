@@ -1,0 +1,10 @@
+{
+  "regions": ["regional_memes:guangxi"],
+  "trigger": "interact",
+  "cooldown": 200,
+  "when": {"type": "all", "conditions": [
+    {"type": "survival_player"},
+    {"type": "chance", "chance": 0.2}
+  ]},
+  "effects": [{"special": "regional_memes:nanning_invitation"}]
+}

@@ -1,0 +1,11 @@
+{
+  "neoforge:conditions": [
+    { "type": "neoforge:mod_loaded", "modid": "beatjapgun" }
+  ],
+  "type": "minecraft:function",
+  "environment": "regionmemes_checks:industrial_sabotage",
+  "structure": "regionmemes_checks:industrial_sabotage_arena",
+  "function": "regionmemes_checks:industrial_sabotage",
+  "sky_access": true,
+  "max_ticks": 800
+}

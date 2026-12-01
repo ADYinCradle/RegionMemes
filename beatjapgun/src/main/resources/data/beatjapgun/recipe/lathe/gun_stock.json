@@ -1,0 +1,11 @@
+{
+  "type": "beatjapgun:lathe",
+  "input": {
+    "ingredient": "#minecraft:logs",
+    "count": 1
+  },
+  "result": {
+    "id": "beatjapgun:gun_stock",
+    "count": 2
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": { "type": "neoforge:tag_empty", "tag": "c:ingots/zinc" }
+    }
+  ],
+  "type": "beatjapgun:steel_smelting",
+  "first": { "ingredient": "#c:ingots/copper", "count": 1 },
+  "second": { "ingredient": "#c:ingots/zinc", "count": 1 },
+  "result": { "id": "beatjapgun:brass_ingot", "count": 2 },
+  "cookingtime": 200
+}

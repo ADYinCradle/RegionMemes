@@ -10,6 +10,10 @@
     "tiers": [],
     "weight": 13
   },
+  "migrants": [
+    {"chance": 0.10, "tiers": ["county", "city"]},
+    {"chance": 0.035, "tiers": ["rural"]}
+  ],
   "village_names": [
     "region.regional_memes.xinhua.village.1",
     "region.regional_memes.xinhua.village.2"

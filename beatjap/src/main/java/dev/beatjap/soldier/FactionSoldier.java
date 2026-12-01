@@ -41,6 +41,7 @@ import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
+import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -67,6 +68,7 @@ public class FactionSoldier extends PathfinderMob {
     private List<UUID> squadRoster = List.of();
     private @Nullable UUID battleId;
     private @Nullable BlockPos battleTarget;
+    private @Nullable UUID battleCaptive;
     private @Nullable BlockPos guardPost;
     private int noticeExpires;
     private @Nullable EntitySpawnReason creationReason;
@@ -192,6 +194,34 @@ public class FactionSoldier extends PathfinderMob {
         battleTarget = target.immutable();
     }
 
+    public boolean isBattleSapper() {
+        return faction == SoldierFaction.RI && battleId != null && getOwnerId() == null
+                && isSquadMember() && squadRoster.getLast().equals(getUUID());
+    }
+
+    boolean hasTakenBattleCaptive() {
+        return battleCaptive != null;
+    }
+
+    void recordBattleCaptive(Villager worker) {
+        battleCaptive = worker.getUUID();
+    }
+
+    @Nullable Villager findBattleCaptive(ServerLevel level) {
+        return battleCaptive != null && level.getEntity(battleCaptive) instanceof Villager villager
+                && villager.isAlive() && villager.getLeashHolder() == this ? villager : null;
+    }
+
+    public void releaseBattleCaptive(ServerLevel level) {
+        if (battleCaptive == null || !(level.getEntity(battleCaptive) instanceof Villager villager)) return;
+        if (villager.getLeashHolder() == this) {
+            villager.removeLeash();
+        } else if (villager.getLeashData() != null && villager.getLeashData().delayedLeashInfo != null
+                && villager.getLeashData().delayedLeashInfo.left().filter(getUUID()::equals).isPresent()) {
+            villager.setLeashData(null);
+        }
+    }
+
     public void setSpawnUnit(Identifier unit) {
         entityData.set(UNIT, unit.toString());
     }
@@ -232,6 +262,7 @@ public class FactionSoldier extends PathfinderMob {
         if (battleId != null && battleTarget != null) {
             output.store("battle_id", UUIDUtil.CODEC, battleId);
             output.store("battle_target", BlockPos.CODEC, battleTarget);
+            output.storeNullable("battle_captive", UUIDUtil.CODEC, battleCaptive);
         }
         UUID owner = getOwnerId();
         if (owner != null) {
@@ -252,6 +283,7 @@ public class FactionSoldier extends PathfinderMob {
         squadRoster = input.read("squad_roster", SQUAD_ROSTER).filter(roster -> roster.contains(getUUID())).orElse(List.of());
         battleId = input.read("battle_id", UUIDUtil.CODEC).orElse(null);
         battleTarget = input.read("battle_target", BlockPos.CODEC).orElse(null);
+        battleCaptive = input.read("battle_captive", UUIDUtil.CODEC).orElse(null);
         entityData.set(OWNER, input.read("owner", UUIDUtil.CODEC).map(EntityReference::of));
         guardPost = getOwnerId() == null ? null : input.read("guard_post", BlockPos.CODEC).orElse(null);
         if (creationReason == null) {
@@ -278,6 +310,7 @@ public class FactionSoldier extends PathfinderMob {
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(1, new RecruitMovementGoal(this));
+        this.goalSelector.addGoal(1, new BattleSapperGoal(this));
         this.registerAttackGoals();
         this.goalSelector.addGoal(6, new SquadMarchGoal(this));
         this.goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 1.0) {
@@ -336,6 +369,7 @@ public class FactionSoldier extends PathfinderMob {
         boolean owned = getOwnerId() != null;
         return (!owned || !isAlliedTo(target) && (guardPost == null
                         || guardPost.closerToCenterThan(target.position(), RecruitMovementGoal.GUARD_RADIUS)))
+                && (faction != SoldierFaction.RI || battleId == null || !BattleSapperGoal.isArsenalWorker(target))
                 && (!(target instanceof AbstractVillager) || owned || isSquadMember())
                 && (!(target instanceof FactionSoldier soldier) || getCombatFaction().isEnemyOf(soldier.getCombatFaction()))
                 && super.canAttack(target)

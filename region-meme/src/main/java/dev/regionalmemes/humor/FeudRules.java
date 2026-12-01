@@ -50,30 +50,30 @@ final class FeudRules {
 
     static void register() {
         Meme.registerSpecial(Humor.id("return_to_quarter"), FeudRules::returnToQuarter);
-        Meme.registerConfiguredSpecial(Humor.id("levy_crops"), json -> {
+        Meme.registerConfigured(Humor.id("levy_crops"), json -> {
             String line = json.string("line");
             return context -> FeudHarvest.collect(context, line);
         });
         Meme.registerSpecial(Humor.id("receive_crops"), FeudRules::capitalTick);
-        Meme.registerConfiguredSpecial(Humor.id("inspect_at_checkpoint"), json -> {
+        Meme.registerConfigured(Humor.id("inspect_at_checkpoint"), json -> {
             int delay = json.integer("ticks", 200, 1, 1200);
             int cooldown = json.integer("cooldown", 1200, 1, 24000);
             String line = json.string("line");
             String notice = json.string("notice");
             return context -> inspect(context, delay, cooldown, line, notice);
         });
-        Meme.registerConfiguredSpecial(Humor.id("excavate_relic"), json -> {
+        Meme.registerConfigured(Humor.id("excavate_relic"), json -> {
             var params = new Excavation(json.id("template"), json.number("chance", .02, 0, 1),
                     json.number("tomb_chance", .005, 0, 1), json.string("line"));
             return context -> excavate(context, params);
         });
         Meme.registerSpecial(Humor.id("ripen_mangoes"), FeudRules::ripen);
-        Meme.registerConfiguredSpecial(Humor.id("take_mango"), json -> {
+        Meme.registerConfigured(Humor.id("take_mango"), json -> {
             String thief = json.string("thief_line");
             String owner = json.string("owner_line");
             return context -> sendTourist(context, thief, owner);
         });
-        Meme.registerConfiguredSpecial(Humor.id("offer_interaction"), json -> {
+        Meme.registerConfigured(Humor.id("offer_interaction"), json -> {
             var item = Meme.item(json.id("item"));
             int duration = json.integer("ticks", 300, 20, 1200);
             int speech = json.integer("speech_ticks", 100, 20, 1200);

@@ -1,6 +1,9 @@
 {
   "replace": false,
   "values": [
-    "regional_memes:manhole_shield"
+    "regional_memes:manhole_shield",
+    "regional_memes:goods_crate",
+    "regional_memes:scam_note",
+    "regional_memes:scrap_iron"
   ]
 }

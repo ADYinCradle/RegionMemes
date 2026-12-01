@@ -1,8 +1,15 @@
 package dev.beatjapgun.armory.client;
 
 import dev.beatjapgun.armory.*;
+import dev.beatjapgun.industry.MaterialTier;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.function.IntSupplier;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
@@ -18,7 +25,8 @@ public final class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> 
     private static final int PAPER = 0xff091a29, GRID = 0xff172d40, GRID_MAJOR = 0xff284153;
     private static final int FRAME = 0xff41677b, WELL = 0xff0b2032, INK = 0xffe8f4f1, MUTED = 0xffb2d2dc;
     private static final int MINT = 0xff83cb93, GOLD = 0xffe8d69e, VANILLA_TEXT = 0xff404040;
-    private Button assemble;
+    private Button assemble, plate, stripGun, stripFitting;
+    private Button previousBlank, nextBlank, makeBlank;
 
     public WorkshopScreen(WorkshopMenu menu, Inventory inv, Component title) {
         super(menu, inv, title, WIDTH, HEIGHT);
@@ -29,15 +37,42 @@ public final class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> 
 
     @Override protected void init() {
         super.init();
-        assemble = addRenderableWidget(Button.builder(label("assemble"), b -> {
-            if (minecraft.gameMode != null) minecraft.gameMode.handleInventoryButtonClick(menu.containerId, WorkshopMenu.ASSEMBLE);
-        }).bounds(leftPos + 216, topPos + 134, 80, 19).build());
+        assemble = action("assemble", WorkshopMenu.ASSEMBLE, 216, 134, 80);
+        stripGun = action("strip_gun", WorkshopMenu.STRIP_GUN, 130, 134, 80);
+        plate = action("plate", WorkshopMenu.PLATE, 233, 177, 64);
+        stripFitting = action("strip_fitting", WorkshopMenu.STRIP_FITTING, 233, 198, 64);
+        previousBlank = action(Component.literal("<"), () -> WorkshopMenu.PREVIOUS_BLANK, 86, 28, 19);
+        nextBlank = action(Component.literal(">"), () -> WorkshopMenu.NEXT_BLANK, 261, 28, 19);
+        makeBlank = action(label("make_blank"), () -> WorkshopMenu.makeBlankButton(menu.blankBody()), 135, 108, 96);
+        previousBlank.setTooltip(Tooltip.create(label("previous_blank")));
+        nextBlank.setTooltip(Tooltip.create(label("next_blank")));
+        plate.setTooltip(Tooltip.create(label("plating_path")));
+        stripGun.setTooltip(Tooltip.create(label("strip_hint")));
+        stripFitting.setTooltip(Tooltip.create(label("strip_hint")));
         refreshAction();
     }
 
+    private Button action(String key, int id, int x, int y, int width) {
+        return action(label(key), () -> id, x, y, width);
+    }
+
+    private Button action(Component name, IntSupplier id, int x, int y, int width) {
+        return addRenderableWidget(Button.builder(name, b -> {
+            if (minecraft.gameMode != null) minecraft.gameMode.handleInventoryButtonClick(menu.containerId, id.getAsInt());
+        }).bounds(leftPos + x, topPos + y, width, 19).build());
+    }
+
     private void refreshAction() {
-        assemble.active = menu.body() != null && menu.getCarried().isEmpty();
+        boolean free = menu.getCarried().isEmpty();
+        assemble.active = free && menu.body() != null;
         assemble.setMessage(label(menu.workpiece().getItem() instanceof HistoricGun ? "retrieve" : "assemble"));
+        plate.active = free && menu.canPlate();
+        stripGun.active = free && menu.canStripGun();
+        stripFitting.active = free && menu.canStripFitting();
+        boolean parts = menu.workpiece().isEmpty();
+        previousBlank.visible = nextBlank.visible = makeBlank.visible = parts;
+        previousBlank.active = nextBlank.active = parts && free;
+        makeBlank.active = parts && free && menu.canMakeBlank();
     }
 
     @Override protected void containerTick() {
@@ -89,8 +124,7 @@ public final class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> 
             g.fill(35, 49, 43, 51, FRAME);
         }
         if (body == null) {
-            centered(g, label("place_blank"), 176, 65, INK);
-            centered(g, label("refit_hint"), 176, 82, MUTED);
+            extractParts(g);
         } else {
             centered(g, label("fittings"), 39, 68, MUTED);
             for (int i = 0; i < body.slotCount; i++) {
@@ -106,11 +140,46 @@ public final class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> 
                 }
             }
             WorkshopDrawing.draw(g, body, menu.fittings(), 81, 47, 192, 58);
+            if (menu.starLimitReached()) {
+                var carried = menu.getCarried();
+                boolean rejected = hoveredSlot != null && hoveredSlot.isActive()
+                        && hoveredSlot.index > 0 && hoveredSlot.index < WorkshopMenu.PLATING_FITTING
+                        && Armory.moduleOf(carried) != null && MaterialTier.of(carried) == MaterialTier.STAR
+                        && !hoveredSlot.mayPlace(carried);
+                centered(g, label("star_limit"), 183, 117, rejected ? 0xfff18d86 : GOLD);
+            }
         }
+        var preview = label("gun_preview");
+        g.text(font, preview, 37 - font.width(preview) / 2, 141, VANILLA_TEXT, false);
+        g.fill(8, 154, 66, 216, WELL);
+        g.outline(8, 154, 58, 62, FRAME);
+        if (body != null) {
+            g.pose().pushMatrix();
+            g.pose().translate(13, 161);
+            g.pose().scale(3);
+            g.item(menu.previewGun(), 0, 0);
+            g.pose().popMatrix();
+        }
+        socketFrame(g, menu.getSlot(WorkshopMenu.PLATING_FITTING), true);
+        socketFrame(g, menu.getSlot(WorkshopMenu.PLATING_MATERIAL), true);
+    }
+
+    private void extractParts(GuiGraphicsExtractor g) {
+        centered(g, menu.blankBody().title(), 183, 34, INK);
+        var barrel = menu.getSlot(WorkshopMenu.BARREL);
+        var receiver = menu.getSlot(WorkshopMenu.RECEIVER);
+        var stock = menu.getSlot(WorkshopMenu.STOCK);
+        centered(g, label("parts_barrel"), barrel.x + 8, 52, MUTED);
+        centered(g, label("parts_receiver"), receiver.x + 8, 52, MUTED);
+        centered(g, label("parts_stock"), stock.x + 8, 52, menu.blankNeedsStock() ? MUTED : FRAME);
+        socketFrame(g, barrel, true);
+        socketFrame(g, receiver, true);
+        socketFrame(g, stock, menu.blankNeedsStock());
+        centered(g, label(menu.blankNeedsBlueprint() ? "parts_blueprint_receiver" : "parts_plain_receiver"), 183, 92, MUTED);
     }
 
     @Override protected void renderSlotContents(GuiGraphicsExtractor g, ItemStack stack, Slot slot, @Nullable String count) {
-        if (slot.index > 0 && slot.index < WorkshopMenu.INVENTORY_START) {
+        if (slot.index > 0 && slot.index < WorkshopMenu.PLATING_FITTING) {
             var part = Armory.moduleOf(stack);
             if (part != null) {
                 WorkshopDrawing.drawSlot(g, part, slot.x, slot.y);
@@ -156,8 +225,24 @@ public final class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> 
     @Override protected void extractTooltip(GuiGraphicsExtractor g, int mx, int my) {
         super.extractTooltip(g, mx, my);
         if (hoveredSlot == null || hoveredSlot.hasItem() || !menu.getCarried().isEmpty()) return;
-        if (hoveredSlot.index == 0) g.setTooltipForNextFrame(font, label("place_blank"), mx, my);
-        if (hoveredSlot.index > 0 && hoveredSlot.index < WorkshopMenu.INVENTORY_START && hoveredSlot.isActive())
+        if (hoveredSlot.index == 0)
+            g.setTooltipForNextFrame(font, List.of(label("place_blank"), label("refit_hint")), Optional.empty(), mx, my);
+        if (hoveredSlot.index > 0 && hoveredSlot.index < WorkshopMenu.PLATING_FITTING && hoveredSlot.isActive())
             g.setTooltipForNextFrame(font, label("fitting_hint"), mx, my);
+        if (hoveredSlot.index == WorkshopMenu.PLATING_FITTING)
+            g.setTooltipForNextFrame(font, label("plating_fitting_hint"), mx, my);
+        if (hoveredSlot.index == WorkshopMenu.PLATING_MATERIAL)
+            g.setTooltipForNextFrame(font, label("plating_material_hint"), mx, my);
+        if (hoveredSlot.index == WorkshopMenu.STOCK && !menu.blankNeedsStock())
+            g.setTooltipForNextFrame(font, label("parts_no_stock"), mx, my);
+    }
+
+    @Override protected List<Component> getTooltipFromContainerItem(ItemStack stack) {
+        var lines = super.getTooltipFromContainerItem(stack);
+        if (!stack.is(Armory.FITTINGS)) return lines;
+        var tier = Component.translatable("material_tier.beatjapgun." + MaterialTier.of(stack).getSerializedName());
+        var tooltip = new ArrayList<>(lines);
+        tooltip.add(1, Component.translatable("armory.beatjapgun.material_tier", tier).withStyle(ChatFormatting.GRAY));
+        return tooltip;
     }
 }
