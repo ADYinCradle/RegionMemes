@@ -1,12 +1,10 @@
-"""Paint HD details in the classic player UV space.
+"""Paint clean, 2x soldier skins in the classic player UV space.
 
-Coordinates are in 64x64 texel units. Paint on a 4x grid and area-sample each
-UV face for 2x, so a fractional stroke doesn't jump to a full-width texel.
-The classic atlas preserves silhouettes and equipment outside the pilot.
+Coordinates are local to each UV face, in 64x64 atlas units. Geometry is
+drawn at 4x and area-sampled per face. Use half units for crisp 128px pixels.
 """
 
 import math
-import random
 from functools import cache
 
 from PIL import Image, ImageDraw
@@ -48,80 +46,67 @@ class Panel:
         self.draw.ellipse((*self.xy(x - radius, y - radius), *self.xy(x + radius, y + radius)),
                           fill=color)
 
-    def material(self, color, start=0, stop=None):
-        """Broad lighting across a cloth, skin, or leather panel."""
+    def bitmap(self, x, y, rows, color):
+        """Stamp '#' pixels from a 128px mask at a half-unit-aligned position."""
+        for row, pattern in enumerate(rows):
+            for col, mark in enumerate(pattern):
+                if mark == "#":
+                    left, top = x + col / 2, y + row / 2
+                    self.rect((left, top, left + 0.5, top + 0.5), color)
+
+    def fill(self, color, start=0, stop=None):
+        """Fill a horizontal region with a flat, face-toned color."""
         stop = self.height if stop is None else stop
-        first, last = self.xy(0, start)[1], self.xy(0, stop)[1]
-        pixels = self.image.load()
-        for y in range(first, last):
-            v = (y - first + 0.5) / (last - first)
-            for x in range(self.image.width):
-                u = (x + 0.5) / self.image.width
-                light = 13 * math.sin(math.pi * u) - 5 * u - 10 * v
-                pixels[x, y] = (*shade(color, round(self.tone + light)), 255)
+        self.rect((0, start, self.width, stop), shade(color, self.tone))
+
+    def fabric(self, color, start=0, stop=None):
+        """Lay down cloth with a shoulder light and a single shaded fold."""
+        stop = self.height if stop is None else stop
+        w = self.width
+        self.fill(color, start, stop)
+        edge = stop - 1 / self.scale
+        self.polygon(((0, start), (w * 0.74, start), (w * 0.40, start + 0.55),
+                      (0, start + 0.80)), shade(color, self.tone + 8))
+        self.polygon(((w - 0.5, start), (w, start), (w, edge),
+                      (w - 1.25, edge), (w - 0.75, (start + stop) / 2)),
+                     shade(color, self.tone - 9))
 
 
-def add_grain(face, rng, cloth):
-    """Keep detail within opaque pixels so it cannot expand overlay shapes."""
-    pixels = face.load()
-    for y in range(face.height):
-        for x in range(face.width):
-            red, green, blue, alpha = pixels[x, y]
-            if alpha:
-                weave = (2 if (x + y) % 2 else -2) if cloth else 0
-                offset = rng.randint(-3, 3) + weave
-                pixels[x, y] = tuple(max(0, min(255, c + offset))
-                                     for c in (red, green, blue)) + (alpha,)
+def paint_face(panel, skin, hair, expression="neutral"):
+    """Draw the classic block eyebrows, eyes and mouth on flat skin."""
+    panel.fill(skin)
+    panel.fill(hair, stop=2)
+    panel.rect((0, 2, 1, 2.5), shade(hair, panel.tone))
+    panel.rect((7, 2, 8, 2.5), shade(hair, panel.tone))
+
+    for x in (1, 5):
+        panel.rect((x, 3, x + 2, 3.5), shade(hair, 13))
+        if expression == "stern":
+            inner = 2.5 if x == 1 else 5
+            panel.rect((inner, 3.5, inner + 0.5, 4), shade(hair, 13))
+        panel.rect((x, 4, x + 1, 5), shade(skin, 37))
+        panel.rect((x + 1, 4, x + 2, 5), shade(hair, 5))
+        panel.rect((x + 1, 4, x + 1.5, 4.5), shade(skin, 22))
+    panel.rect((3, 6, 5, 6.5), shade(skin, -39))
 
 
-def paint_face(panel, skin, hair, expression):
-    panel.material(skin)
-    panel.polygon(((0, 0), (7.75, 0), (7.75, 2.25), (7, 2.75), (6.5, 1.75),
-                   (2, 1.75), (1, 2.75), (0, 2.5)), shade(hair))
-    panel.polygon(((0, 3), (0.75, 3.75), (0.75, 5.5), (2.15, 7.25), (2.5, 7.75),
-                   (0, 7.75)), shade(skin, -19))
-    panel.polygon(((7.75, 3), (7.25, 4.25), (7.15, 5.65), (6.05, 7.1), (5.75, 7.75),
-                   (7.75, 7.75)), shade(skin, -20))
-    panel.polygon(((0.8, 5.15), (2.2, 4.65), (3, 5.15), (2.5, 5.9), (1.3, 5.9)), shade(skin, 10))
-    panel.polygon(((5.05, 5.1), (6.1, 4.65), (7.05, 5.15), (6.65, 5.85), (5.6, 5.75)), shade(skin, 4))
-
-    for x, direction in ((1.0, 1), (7.0, -1)):
-        brow_tip = 3.65 if expression == "stern" else 3.4
-        panel.line(((x, 3.55), (x + 0.55 * direction, 3.25),
-                    (x + 2 * direction, brow_tip)), shade(hair, 13), 0.35)
-        panel.line(((x + 0.25 * direction, 4.1), (x + 1.75 * direction, 4.2)),
-                   shade(hair, 24))
-        panel.line(((x + 0.45 * direction, 4.4), (x + 1.65 * direction, 4.4)), shade(skin, 32))
-        panel.dot(x + 1.19 * direction, 4.25, 0.24, shade(hair))
-
-    panel.polygon(((3.75, 4.35), (3.35, 5.55), (3.9, 5.8), (4.22, 5.3)), shade(skin, 23))
-    panel.line(((4.35, 4.75), (4.65, 5.65), (4.2, 5.8)), shade(skin, -26))
-    if expression == "stern":
-        panel.line(((2.65, 5.85), (2.5, 6.25)), shade(skin, -16))
-        panel.line(((5.15, 5.85), (5.45, 6.25)), shade(skin, -16))
-    panel.line(((2.9, 6.65), (3.55, 6.45), (4.4, 6.45), (5.05, 6.63)), shade("815746"))
-    panel.line(((3.45, 6.95), (4.5, 6.95)), shade(skin, 9))
-    panel.line(((2.5, 7.65), (3.35, 7.35), (4.7, 7.35), (5.5, 7.65)), shade(skin, -9))
-
-
-def paint_head(head, spec, camp):
-    paint_face(head["front"], spec.skin, spec.hair, "stern" if camp == "gong" else "neutral")
+def paint_head(head, skin, hair, expression="neutral"):
+    """Paint all head faces, with the original flat hairline and ears."""
+    paint_face(head["front"], skin, hair, expression)
     for side in ("right", "left", "back"):
         panel = head[side]
-        panel.material(spec.skin)
-        if side == "back":
-            panel.material(spec.hair, stop=5.9)
-            panel.line(((0.25, 5.75), (2, 5.55), (3.8, 6), (5.6, 5.55), (7.75, 5.75)),
-                       shade(spec.hair, -8))
-            continue
-        ear = 6.1 if side == "right" else 1.9
-        panel.material(spec.hair, stop=3.75)
-        panel.dot(ear, 4.55, 0.63, shade(spec.skin, -7))
-        panel.line(((ear - 0.25, 4.25), (ear + 0.3, 4.55), (ear + 0.1, 4.9)), shade(spec.skin, 12))
-    head["top"].material(spec.hair)
+        panel.fill(skin)
+        panel.fill(hair, stop=6 if side == "back" else 4)
+        if side != "back":
+            x = 1 if side == "left" else 6
+            panel.rect((x, 4, x + 1, 5.5), shade(skin, panel.tone + 8))
+            panel.rect((x + 0.5, 5, x + 1, 5.5), shade(skin, panel.tone - 10))
+    head["top"].fill(hair)
+    head["bottom"].fill(skin)
 
 
 def radial_mark(panel, x, y, points, radius, inner, color):
+    """Draw a cap badge or rank star centered at x, y."""
     vertices = []
     for i in range(points * 2):
         angle = math.pi * (i / points - 0.5)
@@ -130,93 +115,112 @@ def radial_mark(panel, x, y, points, radius, inner, color):
     panel.polygon(vertices, shade(color))
 
 
-def paint_hat(hat, spec, camp):
-    if camp == "guo":
-        # Keep the M35 shell and side decal footprint from the original UV.
-        for side, panel in hat.items():
-            if side == "bottom":
-                continue
-            panel.line(((0.75, 1.25), (2.5, 0.5), (5.25, 0.5), (7.25, 1.35)),
-                       shade(spec.cap, 18), 0.45)
-            if side == "left":
-                panel.polygon(((1.0, 0.1), (3.75, 0.1), (3.65, 1.95), (2.4, 2.85), (1.1, 1.95)),
-                              shade("344b60"))
-                radial_mark(panel, 2.45, 1.27, 12, 0.87, 0.5, "e0dcc4")
-                panel.dot(2.45, 1.27, 0.4, shade("f1ead7"))
-        return
+def paint_helmet(hat, color):
+    """Draw the M35 shell and its blue-and-white left-side decal."""
+    hat["top"].fabric(color)
+    for side in ("right", "front", "left", "back"):
+        panel = hat[side]
+        panel.rect((0, 0, 8, 8), (0, 0, 0, 0))
+        rim = 3 if side == "front" else 4
+        panel.fill(color, stop=rim)
+        if side == "right":
+            panel.rect((6, 3, 8, 4), (0, 0, 0, 0))
+        elif side == "left":
+            panel.rect((0, 3, 2, 4), (0, 0, 0, 0))
+        panel.line(((0.5, 1.25), (2, 0.5), (5.5, 0.5), (7.5, 1.25)),
+                   shade(color, panel.tone + 16), 0.5)
+        start, end = (2, 8) if side == "left" else (0, 6) if side == "right" else (0, 8)
+        panel.rect((start, rim - 0.5, end, rim), shade(color, panel.tone - 19))
+    left = hat["left"]
+    left.polygon(((1, 0.25), (4.05, 0.25), (3.95, 1.95), (2.55, 2.85), (1.1, 1.95)),
+                 shade("23384d"))
+    left.polygon(((1.25, 0.5), (3.8, 0.5), (3.65, 1.78), (2.55, 2.53), (1.4, 1.78)),
+                 shade("3d5b7b"))
+    radial_mark(left, 2.55, 1.45, 12, 1.02, 0.52, "f1e7cb")
+    left.dot(2.55, 1.45, 0.40, shade("f2e8cd"))
 
+
+def paint_field_cap(hat, color, *, badge="buttons", neck_flap=None):
+    """Draw a three-texel cap with a star or twin buttons and optional flap."""
     for side, panel in hat.items():
         if side == "bottom":
             continue
-        panel.material(spec.cap, stop=8 if side == "top" else 3)
+        panel.rect((0, 0, 8, 8), (0, 0, 0, 0))
+        panel.fabric(color, stop=8 if side == "top" else 3)
         if side == "top":
-            panel.line(((3.75, 0.4), (3.75, 7.6)), shade(spec.cap, 13))
+            panel.line(((4, 0.5), (4, 7.5)), shade(color, panel.tone - 10))
             continue
-        panel.line(((0, 2.25), (8, 2.25)), shade(spec.cap, panel.tone - 8))
-        panel.line(((0, 2.75), (8, 2.75)), shade(spec.cap, panel.tone - 29))
+        panel.rect((0, 2, 8, 2.5), shade(color, panel.tone + 5))
+        panel.rect((0, 2.5, 8, 3), shade(color, panel.tone - 23))
         if side == "back":
-            panel.line(((3.75, 0), (4.25, 2.5)), shade(spec.cap, -16))
-            panel.line(((3.25, 1.5), (4.65, 2.25)), shade(spec.cap, 14))
+            panel.line(((4, 0), (4, 2)), shade(color, panel.tone - 14))
 
     front = hat["front"]
-    front.line(((1, 2.45), (2.5, 2.85), (5.25, 2.85), (7, 2.45)), shade(spec.cap, -33), 0.45)
-    if camp == "ri":
-        radial_mark(front, 3.8, 1.2, 5, 1.11, 0.51, "d3b877")
+    front.rect((1.5, 2, 6.5, 2.5), shade(color, -6))
+    if badge == "star":
+        star = ("..#..", "..#..", "#####", ".###.", ".#.#.")
+        front.bitmap(2.5, 0.5, star, shade("6b5739"))
+        front.bitmap(2.5, 0, star, shade("e1c284"))
+    elif badge == "buttons":
+        for x in (3.35, 4.65):
+            button(front, x, 1.25, "555d55", 0.32)
+    if neck_flap:
         back = hat["back"]
-        back.material(spec.neck_flap, start=3)
-        for x in (0.8, 2.7, 4.65, 6.7):
-            back.line(((x, 3.2), (x - 0.15, 5.55), (x + 0.15, 7.75)), shade(spec.neck_flap, -24), 0.35)
-            back.line(((x + 0.4, 3.4), (x + 0.55, 7.35)), shade(spec.neck_flap, 9))
-        back.line(((0, 7.6), (8, 7.6)), shade(spec.neck_flap, -24))
+        back.fill(neck_flap, start=3)
+        for x, drift in ((1.4, -0.5), (3.9, 0.1), (6.4, 0.4)):
+            back.polygon(((x, 3), (x + 0.35, 3), (x + drift + 0.52, 7.7),
+                          (x + drift, 7.7)), shade(neck_flap, back.tone - 13))
+            back.line(((x + 0.55, 3), (x + drift + 0.75, 7.5)), shade(neck_flap, back.tone + 6))
+        back.rect((0, 7.5, 8, 8), shade(neck_flap, back.tone - 11))
         for side, x in (("left", 5), ("right", 0)):
             panel = hat[side]
             panel.polygon(((x, 3), (x + 2.75, 3), (x + 2.55, 7.45),
-                           (x + 0.3, 7.75)), shade(spec.neck_flap, panel.tone))
-            panel.line(((x + 1.4, 3), (x + 1.15, 7.45)), shade(spec.neck_flap, -17))
-    else:
-        for x in (3.54, 4.2):
-            button(front, x, 1.5, "565b52", 0.17)
+                           (x + 0.3, 7.75)), shade(neck_flap, panel.tone))
+            edge = x + 1.5
+            panel.line(((edge, 3), (edge - 0.15, 7.45)), shade(neck_flap, panel.tone - 13))
 
 
 def button(panel, x, y, color, radius=0.21, tone=0):
+    """Paint a rimmed stud with one highlight."""
     panel.dot(x, y + 0.12, radius, shade(color, tone - 27))
     panel.dot(x, y, radius, shade(color, tone))
     panel.line(((x - radius / 2, y - 0.14), (x, y - 0.14)), shade(color, tone + 28))
 
 
 def pocket(panel, x, y, width, height, cloth, hardware):
+    """Paint a sewn patch pocket and its pointed flap."""
     right, bottom = x + width, y + height
     panel.polygon(((x, y), (right, y), (right, bottom - 0.3), (right - 0.4, bottom),
                    (x + 0.35, bottom), (x, bottom - 0.3)), shade(cloth, -12))
     panel.line(((x + 0.23, y + 1), (x + 0.23, bottom - 0.35),
                 (x + 0.6, bottom - 0.2), (right - 0.4, bottom - 0.2)), shade(cloth, 11))
     panel.polygon(((x - 0.12, y), (right + 0.1, y), (right + 0.1, y + 0.62),
-                   (x + width / 2, y + 1.08), (x - 0.12, y + 0.62)), shade(cloth, 15))
+                   (x + width / 2, y + 1.08), (x - 0.12, y + 0.62)), shade(cloth, 18))
     panel.line(((x, y + 0.1), (right, y + 0.1)), shade(cloth, 24))
     panel.line(((x, y + 0.65), (x + width / 2, y + 1.02), (right, y + 0.65)), shade(cloth, -19))
     button(panel, x + width / 2, y + 0.52, hardware, 0.16)
 
 
 def paint_tunic(body, spec, camp):
+    """Paint the basic tunic, including the placket and two or four pockets."""
     cloth = spec.cloth
     hardware = {"ri": "8d7951", "guo": "9b845f", "gong": "555c57", "wei": "94754e"}[camp]
     for side, panel in body.items():
-        panel.material(cloth)
+        panel.fabric(cloth)
         if side in ("top", "bottom"):
             continue
         tone = panel.tone
         panel.line(((0.2, 11.3), (panel.width - 0.25, 11.3)), shade(cloth, tone - 18))
-        panel.line(((0.2, 11.0), (panel.width - 0.25, 11.0)), shade(cloth, tone + 9))
-        for y in (6.3, 9.8):
-            panel.line(((0, y), (0.85, y + 0.3), (1.6, y + 0.2)), shade(cloth, tone - 5))
-            panel.line(((panel.width - 1.3, y + 0.45), (panel.width, y)), shade(cloth, tone + 11))
+        panel.line(((0.2, 11.0), (panel.width - 0.25, 11.0)), shade(cloth, tone + 7))
+        if side in ("left", "right"):
+            panel.line(((0, 6.3), (0.8, 6.65), (1.5, 6.65)), shade(cloth, tone - 7))
     front = body["front"]
-    front.line(((3.55, 0), (3.55, 11)), shade(cloth, -23))
-    front.line(((4.3, 1.3), (4.3, 11)), shade(cloth, 18))
+    front.rect((3.5, 0, 4.5, 11), shade(cloth, 6))
+    front.line(((3.5, 0), (3.5, 11)), shade(cloth, -16))
     front.polygon(((1.15, 0), (3.47, 0), (3.65, 1.2), (2.15, 1.7), (1.1, 0.7)), shade(cloth, 15))
     front.polygon(((4.35, 0), (6.8, 0), (6.85, 0.7), (5.8, 1.7), (4.25, 1.2)), shade(cloth, 9))
     for y in (2.1, 4.1, 6.1, 9.8, 10.8):
-        button(front, 3.9, y, hardware)
+        button(front, 3.95, y, hardware, 0.24)
     for x in (0.4, 5.05):
         pocket(front, x, 2.72, 2.55, 2.9, cloth, hardware)
         if spec.pockets == 4:
@@ -226,41 +230,82 @@ def paint_tunic(body, spec, camp):
     back.line(((4, 1.6), (4, 11.15)), shade(cloth, -21))
     back.line(((4.35, 1.6), (4.35, 11.15)), shade(cloth, 7))
     back.polygon(((0, 6.4), (2.2, 7.25), (3.6, 7.25), (1.1, 6.15)), shade(cloth, -12))
+    for x in (1.0, 1.75, 6.2, 6.95):
+        back.line(((x, 10.65), (x + 0.3, 10.65)), shade(cloth, back.tone + 5))
 
 
 def buckle(panel, y, metal="ad9463"):
-    panel.rect((3.15, y, 4.85, y + 1), shade(metal, -28))
-    panel.rect((3.4, y + 0.2, 4.6, y + 0.8), shade("604934"))
-    panel.line(((3.15, y), (4.62, y), (4.62, y + 0.65)), shade(metal, 18))
-    panel.line(((3.4, y + 0.5), (4.35, y + 0.5)), shade(metal))
+    """Paint a framed brass buckle centered on the front belt."""
+    panel.rect((3, y, 5, y + 1.5), shade(metal, -31))
+    panel.rect((3, y, 5, y + 0.5), shade(metal, 18))
+    panel.rect((3.5, y + 0.5, 4.5, y + 1), shade("514032"))
+    panel.rect((4, y + 0.5, 4.5, y + 1), shade(metal))
 
 
 def paint_belt(body, style):
-    top = 7.5 if style in ("wide", "sam_browne") else 7.83
+    """Wrap a leather belt around the torso and add its buckle and sling."""
+    top = 7.25 if style in ("wide", "sam_browne") else 7.5
     for side in ("front", "back", "left", "right"):
         panel = body[side]
         tone = panel.tone
         panel.rect((0, top, panel.width, 8.75), shade("6b5035", tone))
         panel.line(((0, top), (panel.width, top)), shade("947452", tone))
         panel.line(((0, 8.55), (panel.width, 8.55)), shade("48372a", tone))
-        for x in (0.5, 2.5, 5.6, 7.35):
-            panel.line(((x, top + 0.25), (x + 0.2, top + 0.25)), shade("9f7c55", tone))
     if style == "sam_browne":
-        strap(body["front"], ((1.2, 0), (5.95, 7.8)))
-        strap(body["back"], ((6.8, 0), (2.05, 7.8)))
-    buckle(body["front"], 7.64 if top < 7.8 else 7.83)
+        shoulder_strap(body, 1.2, 5.95, 7.8)
+    buckle(body["front"], 7.25 if top < 7.5 else 7.5)
 
 
 def strap(panel, points, color="71543a", width=0.56):
+    """Trace a strap along a sequence of local points with a lit edge."""
     panel.line(points, shade(color, -25), width + 0.25)
     panel.line(points, shade(color, panel.tone), width)
     panel.line(tuple((x - 0.18, y) for x, y in points), shade(color, panel.tone + 22))
 
 
+def shoulder_strap(body, shoulder, hip, y, color="71543a", width=0.56):
+    """Route one strap from the front around the shoulder and down the back."""
+    strap(body["front"], ((shoulder, 0), (hip, y)), color, width)
+    strap(body["top"], ((shoulder, 0), (shoulder, 4)), color, width)
+    strap(body["back"], ((8 - shoulder, 0), (8 - hip, y)), color, width)
+
+
+def ammo_pouch(panel, x, y, width, height, leather="745336", hardware="b49262"):
+    """Paint a leather ammunition case with a separate rounded flap."""
+    r, b = x + width, y + height
+    tone = panel.tone
+    panel.polygon(((x, y + 0.45), (x + 0.4, y), (r - 0.4, y), (r, y + 0.45),
+                   (r, b - 0.45), (r - 0.45, b), (x + 0.45, b), (x, b - 0.35)),
+                  shade(leather, tone - 29))
+    panel.rect((x + 0.25, y + 0.65, r - 0.3, b - 0.25), shade(leather, tone))
+    panel.polygon(((x, y + 0.35), (x + 0.4, y), (r - 0.4, y), (r, y + 0.35),
+                   (r - 0.22, y + 0.95), (r - 0.65, y + 1.3),
+                   (x + 0.52, y + 1.3), (x + 0.12, y + 0.95)),
+                  shade(leather, tone + 21))
+    panel.line(((x + 0.48, y + 1.4), (r - 0.55, y + 1.4)), shade(leather, tone - 24))
+    button(panel, x + width / 2, y + 1.04, hardware, 0.25, tone)
+
+
+def grenade(panel, x, y):
+    """Paint the silhouette of a belt-hung stick grenade with wood and metal."""
+    tone = panel.tone
+    panel.rect((x - 0.5, y + 0.75, x + 0.5, y + 3.5), shade("674833", tone))
+    panel.rect((x - 0.5, y + 1, x, y + 3.5), shade("a9794b", tone))
+    panel.rect((x - 0.5, y + 3.25, x + 0.5, y + 3.5), shade("44392f", tone))
+    panel.polygon(((x - 0.45, y), (x + 0.45, y), (x + 0.78, y + 0.35),
+                   (x + 0.78, y + 1.4), (x - 0.78, y + 1.4), (x - 0.78, y + 0.35)),
+                  shade("34372c", tone))
+    panel.rect((x - 0.5, y + 0.25, x + 0.5, y + 0.55), shade("929272", tone))
+    panel.rect((x - 0.75, y + 0.9, x + 0.75, y + 1.15), shade("69624b", tone))
+
+
 def paint_field_pack(body):
+    """Paint a two-strap infantry pack with canvas flap and rear pouches."""
     front, back = body["front"], body["back"]
     for x, bend in ((0.96, 0.2), (7.02, -0.2)):
-        strap(front, ((x - 0.2, 0), (x, 2), (x + bend, 4.1), (x, 7.7)))
+        strap(front, ((x, 0), (x, 2), (x + bend, 4.1), (x, 7.7)))
+        strap(body["top"], ((x, 0), (x, 4)))
+        strap(back, ((x, 0), (x, 2)))
         front.rect((x - 0.37, 5.45, x + 0.38, 6.25), shade("b29561"))
         front.rect((x - 0.16, 5.65, x + 0.17, 6.08), shade("574432"))
     back.polygon(((0.6, 2), (1.4, 1.2), (6.55, 1.2), (7.35, 2),
@@ -273,39 +318,94 @@ def paint_field_pack(body):
     for x in (1.7, 6.25):
         strap(back, ((x, 1.25), (x + 0.1, 7.95)))
         button(back, x, 5.8, "b39762")
-    pocket(back, 4.85, 7.75, 2.5, 2.9, "576051", "9a936c")
-    pocket(back, 0.42, 7.9, 2.2, 2.7, "786945", "ab915c")
+    ammo_pouch(back, 4.85, 7.75, 2.5, 2.9, "5d6452", "9a936c")
+    ammo_pouch(back, 0.42, 7.9, 2.2, 2.7, "80704a", "ab915c")
 
 
-def paint_kit(body, camp):
-    front, back = body["front"], body["back"]
-    if camp == "ri":
-        pocket(front, 0.22, 7.55, 2.55, 3.1, "6c5036", "ae8b58")
-        pocket(back, 5.05, 7.35, 2.5, 3.55, "70664b", "a29062")
-        return
-    if camp == "guo":
-        paint_field_pack(body)
-        return
-    strap(front, ((7.45, 0.05), (7.18, 4), (7.63, 7.65)))
-    strap(back, ((0.58, 0), (1, 3.2), (2.37, 8.1)))
-    pocket(back, 0.25, 7.12, 4.15, 4.4, "74513a", "b18b60")
-    pocket(body["left"], 2.15, 7.6, 1.78, 3.85, "6e4e36", "b18b60")
-    front.line(((2.65, 1.55), (3.25, 4.55), (4.65, 4.55), (5.3, 1.55)), shade("4c4a3d"))
-    front.rect((2.75, 4.6, 5.12, 5.1), shade("4b534e"))
-    for x in (3.22, 4.66):
-        front.rect((x - 0.45, 4.5, x + 0.48, 6.05), shade("323834"))
-        front.line(((x - 0.2, 4.8), (x - 0.2, 5.6)), shade("64706a"))
-        front.line(((x - 0.37, 5.85), (x + 0.4, 5.85)), shade("78847e"))
+def binoculars(panel, x=4, y=4.25):
+    """Paint the neck cord, bridge and paired barrels of binoculars."""
+    panel.line(((x - 1.55, 1.35), (x - 1.35, 3.35), (x - 0.95, y + 0.5)),
+               shade("484842"), 0.4)
+    panel.line(((x + 1.55, 1.35), (x + 1.35, 3.35), (x + 0.95, y + 0.5)),
+               shade("484842"), 0.4)
+    panel.rect((x - 1, y + 0.75, x + 1, y + 1.25), shade("35403a"))
+    for offset in (-1, 1):
+        center = x + offset
+        panel.rect((center - 0.42, y, center + 0.42, y + 0.65), shade("353c39"))
+        panel.polygon(((center - 0.5, y + 0.55), (center + 0.5, y + 0.55),
+                       (center + 0.7, y + 1.95), (center + 0.48, y + 2.15),
+                       (center - 0.48, y + 2.15), (center - 0.7, y + 1.95)),
+                      shade("303936"))
+        panel.line(((center - 0.32, y + 0.65), (center - 0.4, y + 1.55)), shade("778478"), 0.5)
+        panel.rect((center - 0.5, y + 1.75, center + 0.5, y + 2), shade("9da89c"))
+
+
+def map_case(body, leather="79573d"):
+    """Hang a flat map case across the left hip and rear of the torso."""
+    shoulder_strap(body, 7.1, 6.0, 7.9, width=0.72)
+    back = body["back"]
+    back.polygon(((0, 7.15), (4.05, 7.15), (4.23, 10.25),
+                  (3.6, 11.25), (0, 11.25)), shade(leather, -29))
+    back.rect((0, 7.4, 3.85, 10.95), shade(leather))
+    back.polygon(((0, 7.15), (4.12, 7.15), (4.07, 8.55),
+                  (3.6, 8.9), (0, 8.95)), shade(leather, 26))
+    back.rect((0, 7.25, 3.65, 7.6), shade(leather, 41))
+    back.line(((0, 9.05), (3.7, 8.95)), shade(leather, -22))
+    for x in (0.95, 3.13):
+        strap(back, ((x, 8.1), (x, 10.38)), width=0.4)
+        button(back, x, 9.3, "bc9c70", 0.25)
+    flank = body["left"]
+    flank.rect((2.85, 7.15, 4, 11.25), shade(leather, flank.tone - 20))
+    flank.rect((2.85, 7.15, 4, 8.9), shade(leather, flank.tone + 18))
 
 
 def paint_stock_holster(body, leg):
+    """Hang a C96 wooden stock holster from the right belt to the outer thigh."""
     strap(body["right"], ((1.7, 8.1), (1.65, 11.8)))
-    for side, x in (("front", 0.9), ("right", 1.9), ("back", 3.1)):
+    clip = body["right"]
+    clip.rect((1.25, 9.25, 2.25, 9.85), shade("ad8c60", clip.tone))
+    for side, x, lean in (("front", 0.65, 0.26), ("right", 1.65, 0.48), ("back", 3.38, -0.22)):
         panel = leg[side]
-        panel.polygon(((x - 0.8, 0), (x + 0.45, 0), (x + 0.58, 2.65),
-                       (x + 0.3, 4.8), (x - 0.43, 5.2), (x - 0.72, 3.75)), shade("765036", panel.tone))
-        panel.line(((x - 0.5, 0), (x - 0.35, 3.8)), shade("aa7750", panel.tone))
-        panel.line(((x - 0.55, 1.45), (x + 0.48, 1.45)), shade("4f382b", panel.tone))
+        tone = panel.tone
+        panel.polygon(((x - 0.8, 0), (x + 0.65, 0), (x + 0.75, 1.6),
+                       (x + lean + 0.45, 4.7), (x + lean, 5.15),
+                       (x + lean - 0.45, 4.75), (x - 0.75, 2.2)),
+                      shade("56392a", tone))
+        panel.polygon(((x - 0.5, 0.15), (x + 0.45, 0.15), (x + 0.49, 1.7),
+                       (x + lean + 0.25, 4.58), (x + lean - 0.12, 4.83),
+                       (x - 0.45, 2.33)), shade("9c6842", tone))
+        panel.line(((x - 0.37, 0.3), (x - 0.32, 2), (x + lean - 0.17, 4.2)),
+                   shade("be8b5b", tone))
+        panel.rect((x - 0.7, 1, x + 0.6, 1.52), shade("49392d", tone))
+
+
+def paint_rifleman(parts):
+    """Fit the Japanese rifleman's front and rear ammunition cases."""
+    body = parts["body"]
+    ammo_pouch(body["front"], 0.18, 7.4, 2.62, 3.45)
+    ammo_pouch(body["back"], 5.0, 7.25, 2.68, 3.55, "807454")
+
+
+def paint_central_pack(parts):
+    """Fit the Central Army infantryman's pack and belt accessory."""
+    body = parts["body"]
+    paint_field_pack(body)
+    grenade(body["front"], 6.83, 8.12)
+
+
+def paint_company_kit(parts):
+    """Fit the company commander's folio, binoculars, and stock holster."""
+    body = parts["body"]
+    map_case(body)
+    binoculars(body["front"])
+    paint_stock_holster(body, parts["right_leg"])
+
+
+HD_KITS = {
+    ("ri", "rifleman", None): paint_rifleman,
+    ("guo", None, "field_pack"): paint_central_pack,
+    ("gong", "gong_captain", None): paint_company_kit,
+}
 
 
 # Type 98 references: JACAR A03022207000; AWM C965835 and REL29275.
@@ -323,6 +423,7 @@ NATIONALIST_TABS = {"private": (1, 0), "sergeant": (2, 1), "captain": (3, 2),
 
 
 def rank_style(camp, unit, spec):
+    """Resolve the faction's tab palette, trim and rank marks."""
     if camp == "ri" and spec.collar_rank in JAPANESE_TABS:
         rank = spec.collar_rank
         count, braid, border = JAPANESE_TABS[rank]
@@ -354,6 +455,7 @@ def rank_style(camp, unit, spec):
 
 
 def rank_tabs(panel, camp, style):
+    """Place a mirrored pair of tabs with the specified rank marks."""
     ground, metal, count, stripes, tape, points = style
     for mirror in (False, True):
         def x_at(x):
@@ -369,81 +471,119 @@ def rank_tabs(panel, camp, style):
         for y in stripes:
             panel.line(((x_at(1.23), y + 0.13), (x_at(3.14), y + 0.13 + slant)), shade(tape, -29))
         for i in range(count):
-            x = 2.17 + (i - (count - 1) / 2) * 0.62
-            radial_mark(panel, x_at(x), 0.68 + slant * (x - 1) / 2,
-                        points, 0.49 if count == 1 else 0.27, 0.18, metal)
+            x = 2.25 + (i - (count - 1) / 2) * 0.62
+            radial_mark(panel, x_at(x), 0.8 + slant * (x - 1) / 2,
+                        points, 0.65 if count == 1 else 0.29, 0.27 if count == 1 else 0.16, metal)
 
 
-def paint_arm(panel, side, spec, tailored):
-    cloth = spec.cloth
-    if tailored:
-        panel.material(cloth, stop=10)
-        panel.material(spec.skin, start=10)
-        panel.line(((0.25, 1), (0.6, 4.5), (0.4, 8.65)), shade(cloth, panel.tone - 16))
-        panel.line(((0.7, 0.8), (1, 4), (0.85, 7.75)), shade(cloth, panel.tone + 10))
-        panel.line(((1.3, 6.75), (2.15, 7.3), (3.65, 7.35)), shade(cloth, panel.tone - 11))
-        panel.line(((0.6, 11.6), (1.35, 11.2), (2.5, 11.3)), shade(spec.skin, panel.tone - 16))
-    panel.line(((0, 9.25), (4, 9.25)), shade(cloth, panel.tone - 13))
-    panel.line(((0, 9.55), (4, 9.55)), shade(cloth, panel.tone + 13))
-    if side in ("front", "back"):
-        button(panel, 3.4, 9.4, cloth, 0.16, tone=-12)
+def paint_arm(arm, cloth, skin):
+    """Paint a plain sleeve, cuff, and flat hand."""
+    arm["top"].fabric(cloth)
+    arm["bottom"].fill(skin)
+    for side in ("right", "front", "left", "back"):
+        panel = arm[side]
+        tone = panel.tone
+        panel.fabric(cloth, stop=10)
+        panel.fill(skin, start=10)
+        panel.line(((0.5, 1), (0.76, 4.75), (0.5, 8.6)), shade(cloth, tone - 12))
+        panel.line(((1.25, 6.65), (2.25, 7), (3.45, 6.95)), shade(cloth, tone - 9))
+        panel.rect((0, 9, 4, 9.5), shade(cloth, tone + 7))
+        panel.rect((0, 9.5, 4, 10), shade(cloth, tone - 16))
+        if side in ("front", "back"):
+            button(panel, 3.25, 9.25, cloth, 0.22, tone=-15)
 
 
-def paint_foot(panel, side, spec, start):
-    shoe, tone = spec.shoes, panel.tone
-    panel.material(shoe, start=start)
-    panel.line(((0, start + 0.2), (4, start + 0.2)), shade(shoe, tone - 17))
+def paint_boot(panel, side, shoe, start=10):
+    """Paint a shoe or tall boot with toe cap, seams, and sole."""
+    tone = panel.tone
+    panel.fill(shoe, start=start)
+    panel.rect((0, start, 4, start + 0.5), shade(shoe, tone - 8))
     if side == "front":
-        panel.line(((0.45, 11), (1.2, 10.85), (2.8, 10.85), (3.55, 11)), shade(shoe, tone + 24))
-        panel.line(((1.35, start + 0.35), (2.65, start + 0.35)), shade(shoe, tone + 17))
-        panel.line(((1.48, start + 0.65), (2.5, start + 0.68)), shade(shoe, tone + 30))
+        panel.rect((0.5, 11, 3.5, 11.5), shade(shoe, tone + 20))
+        panel.rect((1.5, 10.5, 2.5, 11), shade(shoe, tone + 12))
     elif side == "back":
-        panel.line(((1.9, start + 0.3), (1.85, 11.1)), shade(shoe, tone - 12))
-        panel.line(((2.2, start + 0.3), (2.1, 11.1)), shade(shoe, tone + 15))
+        panel.line(((2, start + 0.5), (2, 11.25)), shade(shoe, tone + 14))
     else:
-        panel.line(((0.3, 10.9), (1.15, 10.68), (2.58, 10.68), (3.75, 10.4)), shade(shoe, tone + 15))
-    panel.line(((0, 11.35), (4, 11.35)), shade(shoe, tone + 13))
-    panel.rect((0, 11.55, 4, 12), shade(shoe, tone - 21))
+        panel.line(((0.3, 11.15), (1.35, 10.7), (3.5, 10.75)), shade(shoe, tone + 14))
+    panel.rect((0, 11.5, 4, 12), shade(shoe, tone - 21))
 
 
-def paint_legs(legs, spec, tailored):
-    for index, side in enumerate(("right", "front", "left", "back")):
-        panel = legs[side]
+def paint_puttees(panel, color, quarter, start=4, stop=10):
+    """Draw one quarter of a continuous spiral wrap from start to stop."""
+    box = (0, round(start * panel.scale), panel.image.width, round(stop * panel.scale))
+    band = Panel(panel.image.crop(box), panel.scale, panel.tone)
+    band.fill(color)
+    pitch = 1.43
+    for turn in range(-1, math.ceil(band.height / pitch)):
+        y = (turn + quarter / 4) * pitch + 0.42
+        for shift, light, width in ((0, -21, 0.38), (0.43, 12, 0.25)):
+            band.line(((0, y + shift), (band.width, y + shift + pitch / 4)),
+                      shade(color, panel.tone + light), width)
+    band.rect((0, 0, band.width, 0.5), shade(color, panel.tone + 7))
+    panel.image.paste(band.image, box[:2])
+
+
+def paint_legs(leg, spec):
+    """Finish one standard trouser leg with wraps or boots from its spec."""
+    boot_start = 10
+    if spec.tall_boots or spec.legwear in ("boots", "riding_boots"):
+        boot_start = 4
+    elif spec.boots:
+        boot_start = 5
+    leg["top"].fabric(spec.trousers)
+    for quarter, side in enumerate(("right", "front", "left", "back")):
+        panel = leg[side]
         color, tone = spec.trousers, panel.tone
-        if tailored:
-            panel.material(color, stop=4)
-            panel.line(((0.7, 0), (1.1, 1.6), (0.65, 3.75)), shade(color, tone - 15))
-            panel.line(((2, 0.55), (2.75, 1.8), (2.65, 3.65)), shade(color, tone + 12))
-        if spec.puttees:
-            wrap = spec.puttees
-            panel.material(wrap, start=4, stop=10)
-            # Four faces are successive quarters of one continuous wrap.
-            for y in (4.22, 5.67, 7.12, 8.57, 10.02):
-                y0 = y + index * 1.45 / 4
-                for delta, color in ((0, shade(wrap, tone - 20)), (0.26, shade(wrap, tone + 14))):
-                    for x in range(4 * panel.scale):
-                        v = y0 + (x / (4 * panel.scale)) * (1.45 / 4) + delta
-                        if 4 <= v < 10:
-                            panel.rect((x / panel.scale, v, (x + 1) / panel.scale,
-                                        min(10, v + 0.2)), color)
-            panel.line(((0, 4.05), (4, 4.05)), shade(wrap, tone + 7))
-        boot_start = 4 if spec.tall_boots or spec.legwear in ("boots", "riding_boots") else 5 if spec.boots else 10
-        if spec.legwear != "sandals":
-            paint_foot(panel, side, spec, boot_start)
-    if spec.legwear != "sandals":
-        bottom = legs["bottom"]
-        bottom.material(spec.shoes)
-        for y in (0.65, 1.65, 2.65, 3.55):
-            bottom.line(((0.55, y), (3.4, y)), shade(spec.shoes, -25))
+        panel.fabric(color)
+        panel.line(((0.75, 0), (1, 1.5), (0.65, 3.65)), shade(color, tone - 13))
+        panel.line(((2, 1.1), (2.75, 1.65), (2.55, 3.4)), shade(color, tone + 9))
+        if spec.puttees and boot_start == 10:
+            paint_puttees(panel, spec.puttees, quarter)
+        paint_boot(panel, side, spec.shoes, boot_start)
+    bottom = leg["bottom"]
+    bottom.fill(spec.shoes)
+    for y in (0.75, 1.75, 2.75, 3.55):
+        bottom.line(((0.55, y), (3.4, y)), shade(spec.shoes, -25))
 
 
-def paint_armband(panel):
-    # The existing characters remain wrapped over the three exposed sleeve faces.
-    panel.line(((0, 2), (4, 2)), shade("d2cfb4", panel.tone))
-    panel.line(((0, 7.75), (4, 7.75)), shade("9e9e87", panel.tone))
+# The full inscription fits the outside face of the sleeve in one view.
+BALU_GLYPH = (
+    "..#..#..",
+    "..#..#..",
+    ".#....#.",
+    "#......#",
+    "........",
+    "###..#..",
+    "#.#..###",
+    "###.#.#.",
+    ".#...#..",
+    "##..#.#.",
+    ".#...###",
+    "##...#.#",
+    "###..###",
+)
 
 
-def refine_skin(base, camp, unit, spec, scale, uv, tones, *, pilot, rank):
+def paint_armband(sleeve, glyph, ink="44453d", cloth="cfccb6"):
+    """Paint a wrap with an eight-pixel-wide inscription on its outside face."""
+    top, bottom = 1.5, 9.5
+    if len(glyph) > 14 or any(len(row) != 8 or set(row) - {".", "#"} for row in glyph):
+        raise ValueError("HD armband needs up to 14 rows of eight '.' or '#' pixels")
+    for side in ("right", "front", "left", "back"):
+        panel = sleeve[side]
+        panel.rect((0, 0, 4, panel.height), (0, 0, 0, 0))
+        panel.rect((0, 2.5, 4, 7.5), shade(cloth, panel.tone - 16))
+        panel.rect((0, 7.5, 4, 8), shade(cloth, panel.tone - 27))
+    outer = sleeve["left"]
+    outer.fill(cloth, top, bottom)
+    outer.rect((0, top, 4, top + 0.5), shade(cloth, outer.tone + 14))
+    outer.rect((0, bottom - 0.5, 4, bottom), shade(cloth, outer.tone - 23))
+    start = top + ((16 - len(glyph)) // 2) / 2
+    outer.bitmap(0, start, glyph, shade(ink, outer.tone))
+
+
+def refine_skin(base, camp, unit, spec, scale, uv, tones, *, rank, paint_details=None):
+    """Repaint supported parts, then compose the HD atlas face by face."""
     paint_scale = 4
     canvas = base.resize((64 * paint_scale, 64 * paint_scale), Image.Resampling.NEAREST)
     panels = {}
@@ -453,34 +593,37 @@ def refine_skin(base, camp, unit, spec, scale, uv, tones, *, pilot, rank):
             scaled = tuple(value * paint_scale for value in box)
             panels[part][side] = Panel(canvas.crop(scaled), paint_scale, tones[side])
 
-    tailored = pilot or (not any((spec.jacket, spec.outerwear, spec.civilian, spec.patchwork,
-                                  spec.kit, spec.back_gear, spec.binoculars, spec.holster)))
-    if pilot:
-        paint_head(panels["head"], spec, camp)
-        paint_hat(panels["hat"], spec, camp)
-    elif not (spec.civilian or spec.sunglasses or spec.kit == "respirator"
-              or spec.headgear == "helmet" or unit == "ri_colonel"):
-        paint_face(panels["head"]["front"], spec.skin, spec.hair, "neutral")
+    kit = HD_KITS.get((camp, spec.kit, spec.back_gear))
+    plain_cloth = not any((spec.jacket, spec.outerwear, spec.civilian, spec.patchwork))
+    legacy_gear = spec.holster or spec.binoculars or ((spec.kit or spec.back_gear) and not kit)
+    if not (spec.civilian or spec.sunglasses or spec.kit in ("respirator", "colonel")
+            or spec.headgear == "helmet"):
+        paint_head(panels["head"], spec.skin, spec.hair, "stern" if spec.kit == "gong_captain" else "neutral")
+    hat = panels["hat"]
+    if spec.headwear == "m35":
+        paint_helmet(hat, spec.cap)
+    elif spec.headgear == "field":
+        paint_field_cap(hat, spec.cap, badge="star", neck_flap=spec.neck_flap)
+    elif spec.cap and not (spec.headgear or spec.headwear) and spec.cap_style == "field":
+        paint_field_cap(hat, spec.cap)
     body = panels["body"]
-    if tailored:
+    if plain_cloth and (paint_details or not legacy_gear):
         paint_tunic(body, spec, camp)
         if spec.belt:
             paint_belt(body, spec.belt)
-    if pilot:
-        paint_kit(body, camp)
+        for limb in ("right", "left"):
+            if not spec.gloves:
+                paint_arm(panels[f"{limb}_arm"], spec.cloth, spec.skin)
+            if not spec.breeches and spec.legwear in (None, "boots", "riding_boots"):
+                paint_legs(panels[f"{limb}_leg"], spec)
+        if kit:
+            kit(panels)
     if rank:
         rank_tabs(body["front"], camp, rank)
-
-    for limb in ("right", "left"):
-        for side in ("front", "back", "left", "right"):
-            if not (spec.jacket or spec.outerwear or spec.gloves or spec.civilian):
-                paint_arm(panels[f"{limb}_arm"][side], side, spec, tailored)
-        paint_legs(panels[f"{limb}_leg"], spec, tailored)
-    if spec.armband:
-        for side in ("front", "back", "left"):
-            paint_armband(panels["left_sleeve"][side])
-    if pilot and camp == "gong":
-        paint_stock_holster(body, panels["right_leg"])
+    if camp == "gong" and unit.startswith("balu_") and spec.armband:
+        paint_armband(panels["left_sleeve"], BALU_GLYPH, spec.armband_ink)
+    if paint_details:
+        paint_details(panels, spec)
 
     image = Image.new("RGBA", (64 * scale, 64 * scale))
     for part, sides in uv.items():
@@ -489,7 +632,5 @@ def refine_skin(base, camp, unit, spec, scale, uv, tones, *, pilot, rank):
             if scale < paint_scale:
                 width, height = (box[2] - box[0]) * scale, (box[3] - box[1]) * scale
                 face = face.resize((width, height), Image.Resampling.BOX)
-            rng = random.Random(f"beatjap/soldier/hd/{camp}/{unit}/{part}/{side}/{scale}")
-            add_grain(face, rng, cloth=part != "head")
             image.paste(face, (box[0] * scale, box[1] * scale))
     return image
