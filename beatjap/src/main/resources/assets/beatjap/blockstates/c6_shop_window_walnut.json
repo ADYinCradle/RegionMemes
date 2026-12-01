@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "beatjap:block/c6_shop_window_walnut"
+    },
+    "facing=west": {
+      "model": "beatjap:block/c6_shop_window_walnut",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "beatjap:block/c6_shop_window_walnut",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "beatjap:block/c6_shop_window_walnut",
+      "y": 270
+    }
+  }
+}

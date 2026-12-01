@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/door_bottom_left",
+  "textures": {
+    "bottom": "beatjap:block/c6_glazed_wood_door_bottom",
+    "top": "beatjap:block/c6_glazed_wood_door_top"
+  }
+}

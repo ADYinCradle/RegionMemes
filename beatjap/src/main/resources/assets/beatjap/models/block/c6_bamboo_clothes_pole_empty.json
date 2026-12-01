@@ -1,0 +1,79 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": true,
+  "textures": {
+    "particle": "#shaft",
+    "shaft": "beatjap:block/c6_bamboo_pole_shaft",
+    "end": "beatjap:block/c6_bamboo_pole_end"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        11.4,
+        7.35
+      ],
+      "to": [
+        16,
+        12.7,
+        8.65
+      ],
+      "faces": {
+        "north": {
+          "texture": "#shaft",
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#shaft",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#end",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#end",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#shaft",
+          "uv": [
+            0,
+            0,
+            16,
+            5
+          ]
+        },
+        "down": {
+          "texture": "#shaft",
+          "uv": [
+            0,
+            11,
+            16,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}
