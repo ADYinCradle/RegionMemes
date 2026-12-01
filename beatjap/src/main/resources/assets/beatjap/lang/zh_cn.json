@@ -136,5 +136,14 @@
   "block.beatjap.bund_verdigris_tiles_stairs": "铜绿瓦楼梯",
   "block.beatjap.bund_verdigris_tiles_slab": "铜绿瓦半砖",
   "block.beatjap.bund_slate_tiles_stairs": "深灰石板瓦楼梯",
-  "block.beatjap.bund_slate_tiles_slab": "深灰石板瓦半砖"
+  "block.beatjap.bund_slate_tiles_slab": "深灰石板瓦半砖",
+  "block.beatjap.city_road_asphalt": "柏油路（新）",
+  "block.beatjap.city_road_patched_asphalt": "柏油路（旧补丁）",
+  "block.beatjap.city_road_granite_setts": "弹格路",
+  "block.beatjap.city_road_concrete_pavers": "水泥人行道方砖",
+  "block.beatjap.city_road_granite_curb": "花岗岩路缘石",
+  "block.beatjap.city_road_cast_iron_grate": "铸铁雨水篦子",
+  "block.beatjap.city_road_asphalt_tram_straight": "电车轨道（嵌柏油直）",
+  "block.beatjap.city_road_asphalt_tram_corner": "电车轨道（嵌柏油弯）",
+  "block.beatjap.city_road_granite_tram_straight": "电车轨道（嵌弹格直）"
 }

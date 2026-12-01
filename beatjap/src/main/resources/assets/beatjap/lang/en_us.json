@@ -136,5 +136,14 @@
   "block.beatjap.bund_verdigris_tiles_stairs": "Verdigris Tile Stairs",
   "block.beatjap.bund_verdigris_tiles_slab": "Verdigris Tile Slab",
   "block.beatjap.bund_slate_tiles_stairs": "Dark Slate Tile Stairs",
-  "block.beatjap.bund_slate_tiles_slab": "Dark Slate Tile Slab"
+  "block.beatjap.bund_slate_tiles_slab": "Dark Slate Tile Slab",
+  "block.beatjap.city_road_asphalt": "Asphalt Road",
+  "block.beatjap.city_road_patched_asphalt": "Patched Asphalt Road",
+  "block.beatjap.city_road_granite_setts": "Granite Sett Road",
+  "block.beatjap.city_road_concrete_pavers": "Concrete Sidewalk Pavers",
+  "block.beatjap.city_road_granite_curb": "Granite Curb",
+  "block.beatjap.city_road_cast_iron_grate": "Cast-iron Drain Grate",
+  "block.beatjap.city_road_asphalt_tram_straight": "Asphalt Tram Track",
+  "block.beatjap.city_road_asphalt_tram_corner": "Asphalt Tram Curve",
+  "block.beatjap.city_road_granite_tram_straight": "Granite Sett Tram Track"
 }
