@@ -303,5 +303,12 @@
   "block.beatjap.c6_rickshaw_open": "Open rickshaw",
   "block.beatjap.c6_rickshaw_half_hood": "Half-hood rickshaw",
   "block.beatjap.c6_bamboo_clothes_pole_empty": "Bamboo clothes pole · bare",
-  "block.beatjap.c6_bamboo_clothes_pole_hung": "Bamboo clothes pole · laundry"
+  "block.beatjap.c6_bamboo_clothes_pole_hung": "Bamboo clothes pole · laundry",
+  "entity.beatjap.o4_military_dog_blackback": "Black-Backed Military Dog",
+  "entity.beatjap.o4_military_dog_dark_brown": "Dark Brown Military Dog",
+  "entity.beatjap.o4_military_horse_chestnut": "Red Bay Military Horse",
+  "entity.beatjap.o4_military_horse_dark_brown": "Dark Brown Military Horse",
+  "entity.beatjap.o4_pack_mule": "Pack Mule",
+  "entity.beatjap.o4_yellow_cattle": "Yellow Cattle",
+  "entity.beatjap.o4_water_buffalo": "Water Buffalo"
 }

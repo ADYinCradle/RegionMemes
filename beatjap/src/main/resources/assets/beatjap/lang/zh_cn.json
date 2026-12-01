@@ -303,5 +303,12 @@
   "block.beatjap.c6_rickshaw_open": "黄包车静态摆件（敞篷）",
   "block.beatjap.c6_rickshaw_half_hood": "黄包车静态摆件（半篷）",
   "block.beatjap.c6_bamboo_clothes_pole_empty": "晾衣竹竿（空）",
-  "block.beatjap.c6_bamboo_clothes_pole_hung": "晾衣竹竿（挂衣）"
+  "block.beatjap.c6_bamboo_clothes_pole_hung": "晾衣竹竿（挂衣）",
+  "entity.beatjap.o4_military_dog_blackback": "军犬（黑背）",
+  "entity.beatjap.o4_military_dog_dark_brown": "军犬（深褐）",
+  "entity.beatjap.o4_military_horse_chestnut": "军马（枣红）",
+  "entity.beatjap.o4_military_horse_dark_brown": "军马（深棕）",
+  "entity.beatjap.o4_pack_mule": "驮骡",
+  "entity.beatjap.o4_yellow_cattle": "黄牛",
+  "entity.beatjap.o4_water_buffalo": "水牛"
 }
