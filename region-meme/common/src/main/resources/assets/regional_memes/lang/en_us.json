@@ -23,5 +23,11 @@
   "item.regional_memes.laohuo_soup": "Slow-simmered Soup",
   "item.regional_memes.jianshouqing_stir_fry": "Bolete and Pork Stir-Fry",
   "item.regional_memes.qin_brick": "Qin Brick",
-  "item.regional_memes.mango": "Mango"
+  "item.regional_memes.mango": "Mango",
+  "block.regional_memes.cracked_stone_brick_wall_block": "Fissured Stone Bricks",
+  "block.regional_memes.cracked_plank_wall_block": "Split Oak Planks",
+  "block.regional_memes.fake_id_graffiti": "Permit and Seal Graffiti",
+  "block.regional_memes.mango_leaves": "Mango Leaves",
+  "block.regional_memes.mango_fruit_leaves": "Fruiting Mango Leaves",
+  "block.regional_memes.pottery_jar": "Pottery Jar"
 }

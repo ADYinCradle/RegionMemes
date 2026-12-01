@@ -23,5 +23,11 @@
   "item.regional_memes.laohuo_soup": "老火汤",
   "item.regional_memes.jianshouqing_stir_fry": "见手青炒肉",
   "item.regional_memes.qin_brick": "秦砖",
-  "item.regional_memes.mango": "芒果"
+  "item.regional_memes.mango": "芒果",
+  "block.regional_memes.cracked_stone_brick_wall_block": "开裂的石砖",
+  "block.regional_memes.cracked_plank_wall_block": "开裂的木板",
+  "block.regional_memes.fake_id_graffiti": "办证刻章喷字",
+  "block.regional_memes.mango_leaves": "芒果树叶",
+  "block.regional_memes.mango_fruit_leaves": "挂果的芒果树叶",
+  "block.regional_memes.pottery_jar": "陶罐"
 }
