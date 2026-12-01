@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "beatjap:block/shikumen_red_brick"
+      },
+      {
+        "model": "beatjap:block/shikumen_red_brick_2"
+      },
+      {
+        "model": "beatjap:block/shikumen_red_brick_3"
+      },
+      {
+        "model": "beatjap:block/shikumen_red_brick_4"
+      }
+    ]
+  }
+}
