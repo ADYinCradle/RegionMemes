@@ -134,5 +134,7 @@
   "item.beatjap.douli_hat.tooltip": "A broad-brimmed woven bamboo hat.",
   "item.beatjap.dogfur_hat.tooltip": "A winter hat with fur earflaps.",
   "item.beatjap.gm30_gas_mask.tooltip": "A respirator with circular lenses and a filter canister.",
-  "item.beatjap.bangdream_guitar_rifle_case.tooltip": "A guitar case with a shoulder strap."
+  "item.beatjap.bangdream_guitar_rifle_case.tooltip": "A guitar case with a shoulder strap.",
+  "block.beatjap.field_telephone": "Field Telephone",
+  "block.beatjap.field_telegraph_set": "Field Telegraph Set"
 }

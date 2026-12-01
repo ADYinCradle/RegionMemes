@@ -1,0 +1,172 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.beatjap.type90",
+        "texture_width": 64,
+        "texture_height": 64
+      },
+      "bones": [
+        {
+          "name": "head",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -4.28,
+                4.52,
+                -4.3
+              ],
+              "size": [
+                8.56,
+                4.1,
+                8.6
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    1,
+                    1
+                  ],
+                  "uv_size": [
+                    9,
+                    4
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    12,
+                    1
+                  ],
+                  "uv_size": [
+                    9,
+                    4
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    23,
+                    1
+                  ],
+                  "uv_size": [
+                    9,
+                    4
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    34,
+                    1
+                  ],
+                  "uv_size": [
+                    9,
+                    4
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    45,
+                    1
+                  ],
+                  "uv_size": [
+                    9,
+                    9
+                  ]
+                },
+                "down": {
+                  "uv": [
+                    10,
+                    21
+                  ],
+                  "uv_size": [
+                    -9,
+                    -9
+                  ]
+                }
+              }
+            },
+            {
+              "origin": [
+                -4.5,
+                4.32,
+                -4.57
+              ],
+              "size": [
+                9,
+                0.7,
+                9.14
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    12,
+                    12
+                  ],
+                  "uv_size": [
+                    9,
+                    1
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    23,
+                    12
+                  ],
+                  "uv_size": [
+                    9,
+                    1
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    34,
+                    12
+                  ],
+                  "uv_size": [
+                    9,
+                    1
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    45,
+                    12
+                  ],
+                  "uv_size": [
+                    9,
+                    1
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    1,
+                    23
+                  ],
+                  "uv_size": [
+                    9,
+                    9
+                  ]
+                },
+                "down": {
+                  "uv": [
+                    21,
+                    32
+                  ],
+                  "uv_size": [
+                    -9,
+                    -9
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

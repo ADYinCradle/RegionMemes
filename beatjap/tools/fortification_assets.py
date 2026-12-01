@@ -3,6 +3,7 @@
 import json
 import math
 import random
+from argparse import ArgumentParser
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
@@ -86,19 +87,50 @@ def sandbag_tiles():
     return side, top
 
 
+def burlap_tiles():
+    shadow, seam, fold, cloth, light, stitch = (
+        "#69563b", "#826b49", "#9b8259", "#ae956b", "#bca378", "#cbb488",
+    )
+    side = Image.new("RGB", (16, 16), cloth)
+    draw = ImageDraw.Draw(side)
+    for y, joint in ((0, 8), (8, 4)):
+        draw.line((0, y, 15, y), fill=fold)
+        draw.line((0, y + 1, 15, y + 1), fill=light)
+        draw.line((0, y + 6, 15, y + 6), fill=fold)
+        draw.line((0, y + 7, 15, y + 7), fill=seam)
+        draw.line((joint, y, joint + 1, y + 2, joint + 1, y + 5, joint, y + 7), fill=shadow)
+        draw.line((joint + 2, y + 2, joint + 2, y + 5), fill=light)
+        draw.point([(joint + 2, y + 2), (joint + 2, y + 4)], fill=stitch)
+    for x, y, length in ((1, 3, 4), (11, 4, 3), (7, 11, 5), (11, 13, 4), (0, 12, 3)):
+        draw.line((x, y, x + length - 1, y), fill=fold)
+        draw.line((x, y - 1, x + length - 2, y - 1), fill=light)
+
+    top = Image.new("RGB", (16, 16), cloth)
+    draw = ImageDraw.Draw(top)
+    draw.line((0, 0, 15, 0, 15, 15), fill=fold)
+    draw.line((0, 0, 0, 15, 14, 15), fill=light)
+    draw.line((8, 0, 8, 5, 9, 6, 9, 10, 8, 11, 8, 15), fill=seam)
+    draw.line((9, 1, 9, 5, 10, 6, 10, 10, 9, 11, 9, 14), fill=light)
+    draw.point([(9, 2), (10, 6), (10, 9), (9, 13)], fill=stitch)
+    for x, y, length in ((2, 3, 4), (11, 4, 3), (2, 9, 5), (11, 11, 3), (3, 13, 4)):
+        draw.line((x, y, x + length - 1, y), fill=fold)
+        draw.line((x + 1, y - 1, x + length - 1, y - 1), fill=light)
+    return side, top
+
+
 def wire_tile():
     image = Image.new("RGBA", (16, 16))
     draw = ImageDraw.Draw(image)
-    for offset in (-7, 0, 7, 14):
-        draw.line((0, 1 + offset, 15, 10 + offset), fill=(170, 174, 159))
-        draw.line((0, 9 + offset, 15, offset), fill=(128, 136, 126))
-    for y in range(16):
-        for x in range(16):
-            if image.getpixel((x, y))[3] and (x + 2 * y) % 5 == 0:
-                draw.point((x, y), fill=(204, 204, 184))
-    for x, y in ((2, 2), (7, 5), (13, 8), (2, 9), (7, 12), (13, 15)):
-        draw.line((x - 1, y + 1, x + 1, y - 1), fill=(153, 128, 96))
-        draw.point((x, y), fill=(223, 211, 177))
+    shade, iron, light, knot = "#646961", "#8d9388", "#b3b7a8", "#c4c7b7"
+    for start, end in (((0, 4), (12, 13)), ((5, 2), (15, 9)),
+                       ((0, 11), (10, 3)), ((5, 13), (15, 5))):
+        draw.line((start, end), fill=shade)
+    for y in (1, 7, 14):
+        draw.line((0, y, 3, y, 5, y + 1, 10, y + 1, 12, y, 15, y), fill=iron)
+        draw.line((5, y + 1, 8, y + 1), fill=light)
+    for x, y in ((3, 1), (12, 1), (6, 8), (13, 7), (3, 14), (10, 15)):
+        draw.line((x - 1, y + 1, x + 1, y - 1), fill=iron)
+        draw.point((x, y), fill=knot)
     return image
 
 
@@ -184,7 +216,9 @@ def radio_tiles():
 
 
 def textures():
+    # Half slabs retain their existing textures. The full block has its own face tiles.
     bag_side, bag_top = sandbag_tiles()
+    burlap_side, burlap_top = burlap_tiles()
     crate_front, crate_side, crate_lid = crate_tiles()
     hatch_panel, hatch_edge = hatch_tiles()
     radio_case, radio_front = radio_tiles()
@@ -200,6 +234,7 @@ def textures():
         draw.rectangle(bounds, outline=(112, 79, 48))
     return {
         "sandbag_side": bag_side, "sandbag_top": bag_top,
+        "sandbag_burlap_side": burlap_side, "sandbag_burlap_top": burlap_top,
         "barbed_wire": wire_tile(),
         "ammo_crate_front": crate_front, "ammo_crate_side": crate_side, "ammo_crate_lid": crate_lid,
         "cheval_de_frise_stake": stake, "cheval_de_frise_beam": beam,
@@ -239,11 +274,21 @@ def bag_course(bottom):
     return parts
 
 
+def sandbag_model():
+    burlap = {"side": "sandbag_burlap_side", "top": "sandbag_burlap_top"}
+    lower = dict.fromkeys(SIDES, face("side", [0, 8, 16, 16]))
+    upper = dict.fromkeys(SIDES, face("side", [0, 0, 16, 8]))
+    return model(burlap, [
+        box([0, 0, 0], [16, 8, 16], "top", lower),
+        box([.5, 8, .5], [15.5, 16, 15.5], "top", upper),
+    ])
+
+
 def wire_model():
     cards = []
     for start, end, directions in (
-        ([0.8, 0, 8], [15.2, 16, 8], ("north", "south")),
-        ([8, 0, 0.8], [8, 16, 15.2], ("west", "east")),
+        ([0.4, 0, 8], [15.6, 16, 8], ("north", "south")),
+        ([8, 0, 0.4], [8, 16, 15.6], ("west", "east")),
     ):
         cards.append({
             "from": start, "to": end,
@@ -301,7 +346,7 @@ def block_models():
     crate_faces = {**dict.fromkeys(("north", "south"), face("front")),
                    **dict.fromkeys(("up", "down"), face("lid"))}
     return {
-        "sandbag": model(burlap, bag_course(0) + bag_course(8)),
+        "sandbag": sandbag_model(),
         "sandbag_slab": model(burlap, bag_course(0)),
         "sandbag_slab_top": model(burlap, bag_course(8)),
         "barbed_wire": wire_model(),
@@ -449,15 +494,20 @@ def make_preview(models, tiles):
     sheet.save(output)
 
 
-def main():
+def main(pilot=False):
     tiles = textures()
     models = block_models()
+    if pilot:
+        tiles = {name: tiles[name] for name in ("sandbag_burlap_side", "sandbag_burlap_top", "barbed_wire")}
+        models = {name: models[name] for name in ("sandbag", "barbed_wire")}
     for name, texture in tiles.items():
         path = ASSETS / f"textures/block/{name}.png"
         path.parent.mkdir(parents=True, exist_ok=True)
         texture.save(path)
     for name, block in models.items():
         put_json(ASSETS / f"models/block/{name}.json", block)
+    if pilot:
+        return
     for name, states in blockstates().items():
         put_json(ASSETS / f"blockstates/{name}.json", {"variants": states})
         put_json(ASSETS / f"items/{name}.json",
@@ -471,4 +521,6 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--pilot", action="store_true", help="Only generate the full sandbag and barbed wire.")
+    main(pilot=parser.parse_args().pilot)

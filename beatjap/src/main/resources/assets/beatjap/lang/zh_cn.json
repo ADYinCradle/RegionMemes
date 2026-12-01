@@ -134,5 +134,7 @@
   "item.beatjap.douli_hat.tooltip": "宽檐竹编斗笠。",
   "item.beatjap.dogfur_hat.tooltip": "带护耳的皮毛冬帽。",
   "item.beatjap.gm30_gas_mask.tooltip": "装有圆形镜片和滤罐的防毒面具。",
-  "item.beatjap.bangdream_guitar_rifle_case.tooltip": "带肩带的吉他盒。"
+  "item.beatjap.bangdream_guitar_rifle_case.tooltip": "带肩带的吉他盒。",
+  "block.beatjap.field_telephone": "野战电话机",
+  "block.beatjap.field_telegraph_set": "野战电报机"
 }
