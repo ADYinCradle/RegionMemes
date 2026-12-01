@@ -1,12 +1,15 @@
-"""Generate three Beatjap paintings from fixed ImageGen and glyph sources.
+"""Generate Beatjap paintings from fixed ImageGen and glyph sources.
 
 Run with Python 3.10+ and Pillow 12: python -I beatjap/tools/user_poster_assets.py
 Use --prepare-sources to rebuild the small sources from _art_drafts/ and the
 two Noto SC fonts in --font-dir (Windows Fonts by default).
+Use --prepare-yachiyo to rebuild only Yachiyo's sources from her cutout and
+the same fonts.
 """
 
 import argparse
 import json
+import math
 import os
 from dataclasses import dataclass
 from pathlib import Path
@@ -21,13 +24,13 @@ WORKTREE = TOOLS.parents[1]
 RESOURCES = TOOLS.parent / "src/main/resources"
 SOURCES = TOOLS / "poster_sources"
 GLYPH_SOURCE = SOURCES / "user_poster_glyphs.png"
+YACHIYO_GLYPH_SOURCE = SOURCES / "yachiyo_poster_glyphs.png"
 BLOCK_PIXELS = 32
 GLYPH_CELL = 32
 
 legacy = run_path(str(TOOLS / "poster_assets.py"))
 paper_grain = legacy["paper_grain"]
 pixel_palette = legacy["pixel_palette"]
-write_json = legacy["write_json"]
 
 
 @dataclass(frozen=True)
@@ -54,28 +57,31 @@ LETTERING = {
     "concert_note": Lettering(("慰问公演",), SANS, 700, 12),
     "subtitle": Lettering(("爹，我是刘璐啊",), SANS, 650, 16),
 }
-GLYPH_ROWS = {style: row * GLYPH_CELL for row, style in enumerate(LETTERING)}
+YACHIYO_LETTERING = {
+    "title": Lettering(("月見八千代",), SERIF, 900, 17),
+    "note": Lettering(("慰问直播",), SANS, 700, 12),
+}
 
 
-def prepare_glyphs(font_dir):
-    columns = max(len(spec.glyphs) for spec in LETTERING.values())
-    atlas = Image.new("L", (columns * GLYPH_CELL, len(LETTERING) * GLYPH_CELL))
+def prepare_glyphs(font_dir, lettering, path):
+    columns = max(len(spec.glyphs) for spec in lettering.values())
+    atlas = Image.new("L", (columns * GLYPH_CELL, len(lettering) * GLYPH_CELL))
     draw = ImageDraw.Draw(atlas)
     half = GLYPH_CELL // 2
-    for style, spec in LETTERING.items():
+    for row, spec in enumerate(lettering.values()):
         font = ImageFont.truetype(str(font_dir / spec.face), spec.size)
         font.set_variation_by_axes([spec.weight])
         for column, char in enumerate(spec.glyphs):
-            center = (column * GLYPH_CELL + half, GLYPH_ROWS[style] + half)
+            center = (column * GLYPH_CELL + half, row * GLYPH_CELL + half)
             draw.text(center, char, anchor="mm", font=font, fill=255)
-    atlas.save(GLYPH_SOURCE, optimize=True)
+    atlas.save(path, optimize=True)
 
 
-def letter(image, atlas, style, x, y, ink, *, line=0, right=False):
-    spec = LETTERING[style]
+def letter(image, atlas, style, x, y, ink, *, line=0, right=False, lettering=LETTERING):
+    spec = lettering[style]
     text = spec.lines[line]
     step = spec.size + spec.tracking
-    top = GLYPH_ROWS[style]
+    top = tuple(lettering).index(style) * GLYPH_CELL
     mask = Image.new("L", ((len(text) - 1) * step + GLYPH_CELL, GLYPH_CELL))
     for index, char in enumerate(text):
         left = spec.glyphs.index(char) * GLYPH_CELL
@@ -135,7 +141,7 @@ def newspaper(image, glyphs):
     letter(image, glyphs, "location", 48, 72, "#38291d")
 
 
-def concert(image, glyphs):
+def concert_frame(image):
     draw = ImageDraw.Draw(image)
     draw.rectangle((0, 0, 95, 127), outline="#713037")
     draw.rectangle((3, 24, 92, 113), outline="#792f3a")
@@ -143,8 +149,18 @@ def concert(image, glyphs):
         draw.line((left, 12, right, 12), fill="#9f4c4e")
     draw.line((8, 120, 38, 120), fill="#9f4c4e")
     paper_grain(image, seed=1912, strength=6)
+
+
+def concert(image, glyphs):
+    concert_frame(image)
     letter(image, glyphs, "concert_title", 48, 13, "#6e252f")
     letter(image, glyphs, "concert_note", 89, 120, "#61232b", right=True)
+
+
+def yachiyo_concert(image, glyphs):
+    concert_frame(image)
+    letter(image, glyphs, "title", 48, 13, "#6e252f", lettering=YACHIYO_LETTERING)
+    letter(image, glyphs, "note", 89, 120, "#61232b", right=True, lettering=YACHIYO_LETTERING)
 
 
 def film_still(image, glyphs):
@@ -155,11 +171,15 @@ def film_still(image, glyphs):
     letter(image, glyphs, "subtitle", 64, 86, "#fffaf1")
 
 
+MIKU = Poster("senbonzakura_miku_poster", (3, 4), "千本桜", "Senbonzakura",
+              (4, 25, 92, 113), "#eec3a9", concert, colors=42)
+YACHIYO = Poster("yachiyo_army_poster", MIKU.blocks, "月見八千代", "Yachiyo Runami",
+                 MIKU.art_box, MIKU.paper, yachiyo_concert, colors=42)
+
 POSTERS = (
     Poster("huayuankou_free_swim_poster", (3, 4), "花园口号外", "Huayuankou Extra",
            (6, 81, 90, 123), "#e4c997", newspaper, colors=22),
-    Poster("senbonzakura_miku_poster", (3, 4), "千本桜", "Senbonzakura",
-           (4, 25, 92, 113), "#eec3a9", concert, colors=42),
+    MIKU,
     Poster("daddy_im_liulu_poster", (4, 3), "爹，我是刘璐啊", "Dad, It's Me, Liu Lu!",
            (2, 2, 126, 77), "#24201d", film_still, colors=44, centering=(0.5, 0.3)),
 )
@@ -174,7 +194,38 @@ def prepare_sources(font_dir):
                                tuple(3 * length for length in poster.art_size),
                                method=Image.Resampling.LANCZOS, centering=poster.centering)
         art.save(poster.source, optimize=True)
-    prepare_glyphs(font_dir)
+    prepare_glyphs(font_dir, LETTERING, GLYPH_SOURCE)
+
+
+def prepare_yachiyo(font_dir):
+    draft = WORKTREE / "_art_drafts" / f"{YACHIYO.name}.png"
+    width, height = (3 * length for length in YACHIYO.art_size)
+    with Image.open(draft) as source:
+        figure = ImageOps.exif_transpose(source).convert("RGBA")
+    figure = figure.crop(figure.getbbox())
+    figure.thumbnail((width - 10, height - 10), Image.Resampling.LANCZOS)
+
+    art = Image.new("RGB", (width, height), "#edba9f")
+    draw = ImageDraw.Draw(art)
+    hub_x, hub_y = width * 0.51, height * 0.59
+    reach = 2 * max(width, height)
+    for ray in range(16):
+        start = (ray + 0.15) * math.tau / 16
+        end = start + math.tau / 32
+        draw.polygon(((hub_x, hub_y),
+                      (hub_x + reach * math.cos(start), hub_y + reach * math.sin(start)),
+                      (hub_x + reach * math.cos(end), hub_y + reach * math.sin(end))),
+                     fill="#b34b52")
+
+    # A separate moon in the open space above the left shoulder.
+    draw.ellipse((22, 21, 94, 93), fill="#d2997d")
+    draw.ellipse((25, 23, 91, 89), fill="#fae3bc")
+    draw.ellipse((38, 40, 60, 55), fill="#efcfa7")
+    draw.ellipse((55, 54, 79, 73), fill="#f2d5ae")
+    draw.ellipse((39, 67, 48, 76), fill="#eed0a9")
+    art.paste(figure, ((width - figure.width) // 2, (height - figure.height) // 2), figure)
+    art.save(YACHIYO.source, optimize=True)
+    prepare_glyphs(font_dir, YACHIYO_LETTERING, YACHIYO_GLYPH_SOURCE)
 
 
 def render(poster, glyphs):
@@ -187,6 +238,18 @@ def render(poster, glyphs):
     return image
 
 
+def write_json(path, data):
+    contents = (json.dumps(data, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    if path.exists():
+        previous = path.read_bytes()
+        if b"\r\n" in previous:
+            contents = contents.replace(b"\n", b"\r\n")
+        if contents == previous:
+            return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(contents)
+
+
 def write_painting_data():
     variant_dir = RESOURCES / "data/beatjap/painting_variant"
     tag_path = RESOURCES / "data/minecraft/tags/painting_variant/placeable.json"
@@ -195,7 +258,7 @@ def write_painting_data():
     languages = (json.loads(language_path.read_text(encoding="utf-8"))
                  if language_path.exists() else {"zh_cn": {}, "en_us": {}})
     added = False
-    for poster in POSTERS:
+    for poster in (*POSTERS, YACHIYO):
         asset_id = f"beatjap:{poster.name}"
         width, height = poster.blocks
         write_json(variant_dir / f"{poster.name}.json", {
@@ -220,7 +283,7 @@ def write_painting_data():
     write_json(language_path, languages)
 
 
-def save_preview(images):
+def save_preview(images, filename):
     scale = 4
     padding = gap = 24
     width = sum(image.width * scale for image in images) + gap * (len(images) - 1)
@@ -234,7 +297,7 @@ def save_preview(images):
         draw.rectangle((x - 1, y - 1, x + large.width, y + large.height), outline="#6e6050")
         preview.paste(large, (x, y))
         x += large.width + gap
-    path = WORKTREE / "_preview/user_posters.png"
+    path = WORKTREE / "_preview" / filename
     path.parent.mkdir(parents=True, exist_ok=True)
     preview.save(path)
 
@@ -242,20 +305,26 @@ def save_preview(images):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--prepare-sources", action="store_true")
+    parser.add_argument("--prepare-yachiyo", action="store_true")
     parser.add_argument("--font-dir", type=Path, default=Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts")
     args = parser.parse_args()
     if args.prepare_sources:
         prepare_sources(args.font_dir)
+    if args.prepare_yachiyo:
+        prepare_yachiyo(args.font_dir)
 
     texture_dir = RESOURCES / "assets/beatjap/textures/painting"
-    images = []
+    images = {}
     with Image.open(GLYPH_SOURCE) as glyphs:
         for poster in POSTERS:
-            image = render(poster, glyphs)
-            image.save(texture_dir / f"{poster.name}.png")
-            images.append(image)
+            images[poster.name] = render(poster, glyphs)
+    with Image.open(YACHIYO_GLYPH_SOURCE) as glyphs:
+        images[YACHIYO.name] = render(YACHIYO, glyphs)
+    for name, image in images.items():
+        image.save(texture_dir / f"{name}.png")
     write_painting_data()
-    save_preview(images)
+    save_preview([images[poster.name] for poster in POSTERS], "user_posters.png")
+    save_preview([images[MIKU.name], images[YACHIYO.name]], "yachiyo_poster.png")
 
 
 if __name__ == "__main__":

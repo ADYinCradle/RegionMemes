@@ -1,0 +1,13 @@
+{
+  "asset_id": "beatjap:yachiyo_army_poster",
+  "author": {
+    "color": "gray",
+    "translate": "painting.beatjap.yachiyo_army_poster.author"
+  },
+  "height": 4,
+  "title": {
+    "color": "yellow",
+    "translate": "painting.beatjap.yachiyo_army_poster.title"
+  },
+  "width": 3
+}
