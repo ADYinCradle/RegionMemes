@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "beatjap:block/e3_white_sand_corner"
+    },
+    "facing=west": {
+      "model": "beatjap:block/e3_white_sand_corner",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "beatjap:block/e3_white_sand_corner",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "beatjap:block/e3_white_sand_corner",
+      "y": 270
+    }
+  }
+}

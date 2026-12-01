@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "beatjap:item/e3_white_sand_corner"
+  }
+}

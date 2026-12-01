@@ -1,0 +1,213 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "#torii_stone",
+    "torii_stone": "beatjap:block/e3_torii_stone"
+  },
+  "elements": [
+    {
+      "from": [
+        1.5,
+        0,
+        1.5
+      ],
+      "to": [
+        14.5,
+        3,
+        14.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#torii_stone",
+          "uv": [
+            0,
+            2,
+            13,
+            5
+          ]
+        },
+        "south": {
+          "texture": "#torii_stone",
+          "uv": [
+            0,
+            2,
+            13,
+            5
+          ]
+        },
+        "west": {
+          "texture": "#torii_stone",
+          "uv": [
+            0,
+            2,
+            13,
+            5
+          ]
+        },
+        "east": {
+          "texture": "#torii_stone",
+          "uv": [
+            0,
+            2,
+            13,
+            5
+          ]
+        },
+        "up": {
+          "texture": "#torii_stone",
+          "uv": [
+            0,
+            0,
+            13,
+            13
+          ]
+        },
+        "down": {
+          "texture": "#torii_stone",
+          "uv": [
+            0,
+            0,
+            13,
+            13
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        3,
+        3
+      ],
+      "to": [
+        13,
+        6,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#torii_stone",
+          "uv": [
+            1,
+            5,
+            11,
+            8
+          ]
+        },
+        "south": {
+          "texture": "#torii_stone",
+          "uv": [
+            1,
+            5,
+            11,
+            8
+          ]
+        },
+        "west": {
+          "texture": "#torii_stone",
+          "uv": [
+            1,
+            5,
+            11,
+            8
+          ]
+        },
+        "east": {
+          "texture": "#torii_stone",
+          "uv": [
+            1,
+            5,
+            11,
+            8
+          ]
+        },
+        "up": {
+          "texture": "#torii_stone",
+          "uv": [
+            1,
+            1,
+            11,
+            11
+          ]
+        },
+        "down": {
+          "texture": "#torii_stone",
+          "uv": [
+            1,
+            1,
+            11,
+            11
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        4.5,
+        6,
+        4.5
+      ],
+      "to": [
+        11.5,
+        16,
+        11.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#torii_stone",
+          "uv": [
+            0,
+            5,
+            7,
+            15
+          ]
+        },
+        "south": {
+          "texture": "#torii_stone",
+          "uv": [
+            0,
+            5,
+            7,
+            15
+          ]
+        },
+        "west": {
+          "texture": "#torii_stone",
+          "uv": [
+            0,
+            5,
+            7,
+            15
+          ]
+        },
+        "east": {
+          "texture": "#torii_stone",
+          "uv": [
+            0,
+            5,
+            7,
+            15
+          ]
+        },
+        "up": {
+          "texture": "#torii_stone",
+          "uv": [
+            0,
+            5,
+            7,
+            15
+          ]
+        },
+        "down": {
+          "texture": "#torii_stone",
+          "uv": [
+            0,
+            5,
+            7,
+            15
+          ]
+        }
+      }
+    }
+  ]
+}

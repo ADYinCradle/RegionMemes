@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "beatjap:block/e3_shide"
+    },
+    "facing=west": {
+      "model": "beatjap:block/e3_shide",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "beatjap:block/e3_shide",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "beatjap:block/e3_shide",
+      "y": 270
+    }
+  }
+}
