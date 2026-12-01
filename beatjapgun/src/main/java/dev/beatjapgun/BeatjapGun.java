@@ -2,6 +2,7 @@ package dev.beatjapgun;
 
 import dev.beatjapgun.armory.Armory;
 import dev.beatjapgun.industry.GunTierEffects;
+import dev.beatjapgun.industry.SteelFurnaceBlock;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -15,5 +16,6 @@ public final class BeatjapGun {
         Armory.register(items, bus);
         GunTierEffects.register(bus);
         items.register(bus);
+        SteelFurnaceBlock.register(bus);
     }
 }

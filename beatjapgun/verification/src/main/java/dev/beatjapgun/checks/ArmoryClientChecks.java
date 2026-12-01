@@ -4,6 +4,9 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.NativeImage;
 import dev.beatjapgun.armory.*;
 import dev.beatjapgun.armory.client.WorkshopScreen;
+import dev.beatjapgun.industry.SteelFurnaceBlock;
+import dev.beatjapgun.industry.SteelFurnaceBlockEntity;
+import dev.beatjapgun.industry.client.SteelFurnaceScreen;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
@@ -30,6 +33,7 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
@@ -44,7 +48,7 @@ import net.neoforged.neoforge.common.NeoForge;
 
 @EventBusSubscriber(modid = "beatjapgun_checks", value = Dist.CLIENT)
 public final class ArmoryClientChecks {
-    private enum Stage { TITLE, WORLD, OPEN, PREVIEW, BARE, SINGLE, FIT, BENCH_PICTURE, SCALED, TAKE, RETURN,
+    private enum Stage { TITLE, WORLD, FURNACE, OPEN, PREVIEW, BARE, SINGLE, FIT, BENCH_PICTURE, SCALED, TAKE, RETURN,
         LOAD, AIM, HOLD, HAND_PICTURE, INVENTORY_PICTURE, IRON_SIGHTS, PISTOL, SHIELD, SHIELD_FIRE, SAVING }
     private static Stage stage = Stage.TITLE;
     private static Path report;
@@ -57,6 +61,23 @@ public final class ArmoryClientChecks {
     private static final int PREVIEW_BLANKS = WorkshopMenu.INVENTORY_START + 24;
     private static final int[] SOURCE = {3, 4, 1, 6, 5};
     private static final EnumMap<WorkshopModule, byte[]> singlePixels = new EnumMap<>(WorkshopModule.class);
+
+    private static void openSteelFurnace(Minecraft client) {
+        var id = client.player.getUUID();
+        var server = client.getSingleplayerServer();
+        stage = Stage.FURNACE;
+        server.execute(() -> {
+            var player = server.getPlayerList().getPlayer(id);
+            var pos = player.blockPosition().offset(-1, 0, 0);
+            var level = player.level();
+            level.setBlockAndUpdate(pos, SteelFurnaceBlock.BLOCK.get().defaultBlockState());
+            var furnace = (SteelFurnaceBlockEntity) level.getBlockEntity(pos);
+            furnace.setItem(SteelFurnaceBlockEntity.INPUT_LEFT, new ItemStack(Items.IRON_INGOT));
+            furnace.setItem(SteelFurnaceBlockEntity.INPUT_RIGHT, new ItemStack(Items.COAL));
+            furnace.setItem(SteelFurnaceBlockEntity.FUEL, new ItemStack(Items.CHARCOAL));
+            player.openMenu(furnace);
+        });
+    }
 
     private static void openWorkshop(Minecraft client) {
         var id = client.player.getUUID();
@@ -107,7 +128,16 @@ public final class ArmoryClientChecks {
         if (player==null || client.gameMode==null) return;
         switch (stage) {
             case WORLD -> {
-                if (client.gui.screen() == null && client.getSingleplayerServer() != null) openWorkshop(client);
+                if (client.gui.screen() == null && client.getSingleplayerServer() != null) openSteelFurnace(client);
+            }
+            case FURNACE -> {
+                if (!(client.gui.screen() instanceof SteelFurnaceScreen screen)) return;
+                var menu = screen.getMenu();
+                if (menu.heat() <= 0 || menu.progress() <= 0) return;
+                if (menu.getSlot(SteelFurnaceBlockEntity.OUTPUT).mayPlace(new ItemStack(Items.IRON_INGOT))
+                        || client.getModelManager().getItemModel(SteelFurnaceBlock.ITEM.getId()) instanceof MissingItemModel)
+                    throw new AssertionError("Steel furnace output slot or item model is invalid");
+                openWorkshop(client);
             }
             case OPEN -> {
                 if (!(client.gui.screen() instanceof WorkshopScreen) || ++frames<6) return;
@@ -321,7 +351,8 @@ public final class ArmoryClientChecks {
                 client.options.keyUse.setDown(false);
                 try {
                     Files.writeString(report,"PASS: blank-driven workshop, vector fittings at two GUI scales, baked models, "
-                            + "reload and melee bindings, scope and iron sights, automatic reload, semi-automatic fire, and one-handed shield fire.\n");
+                            + "reload and melee bindings, scope and iron sights, automatic reload, semi-automatic fire, "
+                            + "one-handed shield fire, and the steel furnace screen.\n");
                 } catch (Exception e) { throw new IllegalStateException(e); }
                 client.stop();
                 stage=Stage.SAVING;
