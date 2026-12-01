@@ -397,5 +397,14 @@
   "block.beatjap.n2_bone_soil_charred": "白骨土（焦骨）",
   "block.beatjap.n2_relic_layer": "遗物散落薄层",
   "block.beatjap.n2_broken_stake": "残木桩",
-  "block.beatjap.n2_memorial_stele": "纪念石碑"
+  "block.beatjap.n2_memorial_stele": "纪念石碑",
+  "block.beatjap.street_lamp_single": "单头铸铁路灯",
+  "block.beatjap.street_lamp_bund_double": "外滩双头铸铁路灯",
+  "block.beatjap.street_utility_pole": "木电线杆杆身",
+  "block.beatjap.street_utility_crossarm": "木电线杆横担瓷瓶",
+  "block.beatjap.street_hydrant": "红色消防栓",
+  "block.beatjap.street_post_box": "邮筒",
+  "block.beatjap.street_iron_fence": "铸铁尖头围栏",
+  "block.beatjap.street_booth_window": "巡捕岗亭窗口",
+  "block.beatjap.street_booth_roof": "巡捕岗亭顶盖"
 }

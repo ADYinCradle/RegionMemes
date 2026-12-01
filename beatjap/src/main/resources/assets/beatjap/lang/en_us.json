@@ -397,5 +397,14 @@
   "block.beatjap.n2_bone_soil_charred": "Charred Bone Soil",
   "block.beatjap.n2_relic_layer": "Scattered Relics",
   "block.beatjap.n2_broken_stake": "Broken Stake",
-  "block.beatjap.n2_memorial_stele": "Memorial Stele"
+  "block.beatjap.n2_memorial_stele": "Memorial Stele",
+  "block.beatjap.street_lamp_single": "Cast-Iron Street Lamp",
+  "block.beatjap.street_lamp_bund_double": "Bund Double Street Lamp",
+  "block.beatjap.street_utility_pole": "Wood Utility Pole",
+  "block.beatjap.street_utility_crossarm": "Utility Crossarm with Insulators",
+  "block.beatjap.street_hydrant": "Red Fire Hydrant",
+  "block.beatjap.street_post_box": "Green Post Box",
+  "block.beatjap.street_iron_fence": "Spearhead Iron Fence",
+  "block.beatjap.street_booth_window": "Patrol Booth Window",
+  "block.beatjap.street_booth_roof": "Patrol Booth Roof"
 }
