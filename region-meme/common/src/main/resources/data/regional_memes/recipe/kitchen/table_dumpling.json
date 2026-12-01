@@ -1,0 +1,10 @@
+{
+  "type": "regional_memes:cooking",
+  "technique": "boil",
+  "ingredient": "regional_memes:raw_dumpling",
+  "seasoning": "minecraft:water_bucket",
+  "duration": 80,
+  "result": {
+    "id": "regional_memes:table_dumpling"
+  }
+}

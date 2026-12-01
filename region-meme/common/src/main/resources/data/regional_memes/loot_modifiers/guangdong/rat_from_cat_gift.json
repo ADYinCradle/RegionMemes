@@ -1,0 +1,5 @@
+{
+  "type": "neoforge:add_table",
+  "condition": { "type": "neoforge:loot_table_id", "loot_table_id": "minecraft:gameplay/cat_morning_gift" },
+  "table": "regional_memes:guangdong/rat_from_cat_gift"
+}

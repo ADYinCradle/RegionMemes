@@ -1,0 +1,30 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "calcite": "minecraft:block/calcite",
+    "bricks": "minecraft:block/bricks",
+    "particle": "minecraft:block/calcite"
+  },
+  "elements": [
+    {
+      "from": [0.0, 0, 0.0], "to": [16.0, 1, 16.0],
+      "faces": {"up": {"texture": "#calcite"}, "down": {"texture": "#calcite"}, "north": {"texture": "#calcite"}, "east": {"texture": "#calcite"}, "south": {"texture": "#calcite"}, "west": {"texture": "#calcite"}}
+    },
+    {
+      "from": [0.0, 1, 0.0], "to": [16.0, 3, 1.0],
+      "faces": {"up": {"texture": "#bricks"}, "down": {"texture": "#bricks"}, "north": {"texture": "#bricks"}, "east": {"texture": "#bricks"}, "south": {"texture": "#bricks"}, "west": {"texture": "#bricks"}}
+    },
+    {
+      "from": [0.0, 1, 15.0], "to": [16.0, 3, 16.0],
+      "faces": {"up": {"texture": "#bricks"}, "down": {"texture": "#bricks"}, "north": {"texture": "#bricks"}, "east": {"texture": "#bricks"}, "south": {"texture": "#bricks"}, "west": {"texture": "#bricks"}}
+    },
+    {
+      "from": [0.0, 1, 1.0], "to": [1.0, 3, 15.0],
+      "faces": {"up": {"texture": "#bricks"}, "down": {"texture": "#bricks"}, "north": {"texture": "#bricks"}, "east": {"texture": "#bricks"}, "south": {"texture": "#bricks"}, "west": {"texture": "#bricks"}}
+    },
+    {
+      "from": [15.0, 1, 1.0], "to": [16.0, 3, 15.0],
+      "faces": {"up": {"texture": "#bricks"}, "down": {"texture": "#bricks"}, "north": {"texture": "#bricks"}, "east": {"texture": "#bricks"}, "south": {"texture": "#bricks"}, "west": {"texture": "#bricks"}}
+    }
+  ]
+}

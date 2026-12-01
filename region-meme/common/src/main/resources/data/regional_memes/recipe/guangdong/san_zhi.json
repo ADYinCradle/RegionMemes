@@ -1,0 +1,10 @@
+{
+  "type": "regional_memes:cooking",
+  "technique": "dip",
+  "ingredient": "regional_memes:washed_rat",
+  "seasoning": "regional_memes:dipping_sauce",
+  "duration": 40,
+  "result": {
+    "id": "regional_memes:san_zhi"
+  }
+}

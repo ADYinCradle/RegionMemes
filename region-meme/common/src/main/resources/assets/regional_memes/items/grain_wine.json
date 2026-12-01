@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "regional_memes:item/grain_wine",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 15389844
+      }
+    ]
+  }
+}

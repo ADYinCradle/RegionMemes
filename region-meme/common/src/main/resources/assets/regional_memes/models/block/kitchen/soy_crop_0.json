@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/crop",
+  "textures": {
+    "crop": "regional_memes:block/kitchen/soy_stage_0"
+  }
+}

@@ -1,6 +1,10 @@
 {
-  "replace": false,
   "values": [
-    "regional_memes:rat"
+    "regional_memes:rat",
+    "regional_memes:dipping_sauce",
+    "regional_memes:san_zhi",
+    "regional_memes:soybean",
+    "regional_memes:soy_sauce",
+    "regional_memes:vinegar"
   ]
 }

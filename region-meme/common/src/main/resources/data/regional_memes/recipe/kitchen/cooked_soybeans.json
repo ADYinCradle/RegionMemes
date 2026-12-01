@@ -1,0 +1,12 @@
+{
+  "type": "regional_memes:cooking",
+  "technique": "boil",
+  "ingredient": "regional_memes:soaked_soybeans",
+  "ingredient_count": 4,
+  "seasoning": "minecraft:water_bucket",
+  "duration": 120,
+  "result": {
+    "id": "regional_memes:cooked_soybeans",
+    "count": 4
+  }
+}

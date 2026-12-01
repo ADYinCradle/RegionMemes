@@ -1,0 +1,9 @@
+{
+  "type": "regional_memes:cooking",
+  "technique": "acetify",
+  "ingredient": "regional_memes:grain_wine",
+  "duration": 300,
+  "result": {
+    "id": "regional_memes:vinegar_mash"
+  }
+}

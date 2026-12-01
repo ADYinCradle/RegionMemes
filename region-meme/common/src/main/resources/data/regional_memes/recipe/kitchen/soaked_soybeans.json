@@ -1,0 +1,9 @@
+{
+  "type": "regional_memes:cooking",
+  "technique": "soak",
+  "ingredient": "regional_memes:soybean",
+  "duration": 80,
+  "result": {
+    "id": "regional_memes:soaked_soybeans"
+  }
+}

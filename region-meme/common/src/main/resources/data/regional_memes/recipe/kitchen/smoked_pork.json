@@ -1,0 +1,9 @@
+{
+  "type": "regional_memes:cooking",
+  "technique": "smoke",
+  "ingredient": "regional_memes:salted_pork",
+  "duration": 240,
+  "result": {
+    "id": "regional_memes:smoked_pork"
+  }
+}

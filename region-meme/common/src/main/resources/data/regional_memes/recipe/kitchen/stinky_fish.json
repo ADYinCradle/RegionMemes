@@ -1,0 +1,10 @@
+{
+  "type": "regional_memes:cooking",
+  "technique": "braise",
+  "ingredient": "regional_memes:soaked_cod",
+  "seasoning": "regional_memes:soybean_paste",
+  "duration": 120,
+  "result": {
+    "id": "regional_memes:stinky_fish"
+  }
+}

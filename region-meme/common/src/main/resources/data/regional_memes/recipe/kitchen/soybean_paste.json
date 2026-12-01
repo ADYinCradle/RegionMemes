@@ -1,0 +1,11 @@
+{
+  "type": "regional_memes:cooking",
+  "technique": "ferment",
+  "ingredient": "regional_memes:mature_bean_brick",
+  "seasoning": "regional_memes:brine_bucket",
+  "duration": 600,
+  "result": {
+    "id": "regional_memes:soybean_paste",
+    "count": 2
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "regional_memes:item/cooked_soybeans",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 14654809
+      }
+    ]
+  }
+}

@@ -11,15 +11,21 @@ const label = (id) => lang["item.regional_memes." + id] ?? lang["block.regional_
 const itemIds = readdirSync(new URL(assets + "/items/", root)).filter(f => f.endsWith(".json"))
     .map(f => f.slice(0, -5)).sort();
 const regionDir = data + "/tags/item/regions/";
-const regions = new Map(readdirSync(new URL(regionDir, root)).sort().map(file => {
+const categories = new Map(readdirSync(new URL(regionDir, root)).sort().map(file => {
     const name = lang["itemGroup.regional_memes." + file.slice(0, -5)];
     if (!name) throw new Error("分类缺少中文名称 " + file);
     return [name, json(regionDir + file).values];
 }));
+const generalTabs = data + "/tags/item/creative_tabs/";
+categories.set(lang["itemGroup.regional_memes.kitchenware"], json(generalTabs + "kitchenware.json").values);
+categories.set("原材料", json(generalTabs + "ingredients.json").values);
+const functional = json(generalTabs + "functional_blocks.json").values.flatMap(id =>
+    id.startsWith("#regional_memes:") ? json(data + "/tags/item/" + id.slice("#regional_memes:".length) + ".json").values : [id]);
+categories.set("功能方块", functional);
 const lines = ["# RegionMeme 内容清单", "", "| 物品 | 创造物品栏分类 | 获取命令 |", "| --- | --- | --- |"];
 for (const id of itemIds) {
     if (!label(id)) throw new Error("物品缺少中文名称 " + id);
-    const tabs = [...regions].filter(([, ids]) => ids.includes("regional_memes:" + id)).map(([name]) => name);
+    const tabs = [...categories].filter(([, ids]) => ids.includes("regional_memes:" + id)).map(([name]) => name);
     if (!tabs.length) throw new Error("未归类的物品 " + id);
     lines.push(`| [${label(id)}](${assets}/items/${id}.json) | ${tabs.join("、")} | \`/give @s regional_memes:${id}\` |`);
 }
@@ -30,13 +36,39 @@ const grid = pattern.map(row => "| " + [...row].map(c => c === " " ? "空" : mat
 lines.push("", "## 熏干架", "", "在工作台按下图摆放，可合成 1 个熏干架。", "",
     "| 左 | 中 | 右 |", "| --- | --- | --- |", ...grid, "",
     `[工作台配方](${rackRecipe})`, "",
-    "| 放上架的食材 | 产物 | 游戏读取的食材标签 |", "| --- | --- | --- |");
-for (const [kind, output] of [["fish", "stinky_fish"], ["meat", "cured_meat"]]) {
-    const path = data + "/tags/item/drying_" + kind + ".json";
-    const tags = json(path).values.map(t => "`" + t + "`").join("、");
-    lines.push(`| ${kind === "fish" ? "鱼" : "肉"} × 1 | ${label(output)} × 1 | ${tags} · [标签文件](${path}) |`);
+    "生鳕鱼上架风干。盐腌猪肉需要下方的营火烟，豆麦坯和酱块可在架上熟成。加工途中拆架会掉回投入的食材。", "");
+const actions = {
+    mix: "调味钵 · 调汁", grind: "调味钵 · 研磨", dip: "案板 · 装盘", wrap: "案板 · 包馅",
+    knead: "案板 · 和面", roll: "案板 · 擀皮", shape: "案板 · 捣制", dry: "熏干架 · 晾制",
+    smoke: "熏干架 · 烟熏", fry: "炒锅 · 油炸", boil: "汤锅 · 水煮", braise: "汤锅 · 酱焖",
+    press: "手动压榨机", wash: "沥水篮 · 清洗", soak: "沥水篮 · 浸泡", cure: "酿造桶 · 盐腌",
+    ferment: "酿造桶 · 发酵", acetify: "酿造桶 · 透气醋化",
+};
+const vanilla = {
+    wheat: "小麦", cod: "生鳕鱼", porkchop: "生猪排", water_bucket: "水桶", glass_bottle: "玻璃瓶",
+    pumpkin_seeds: "南瓜种子", glow_berries: "发光浆果", honey_bottle: "蜂蜜瓶",
+};
+function ingredient(id) {
+    if (Array.isArray(id)) return id.map(ingredient).join("、") + "任选";
+    const [ns, key] = id.split(":");
+    if (ns === "#regional_memes") {
+        const members = json(data + "/tags/item/" + key + ".json").values;
+        return ingredient(members.map(v => typeof v === "string" ? v : v.id));
+    }
+    if (ns === "regional_memes") return label(key) ?? id;
+    return ns === "minecraft" ? vanilla[key] ?? id : id;
 }
-lines.push("", "右键挂上一份食材，约 10 秒后再次右键收取。中途拆架会掉回原食材，熏好后拆架会掉落成品。", "");
+lines.push("## 厨房工艺", "", "| 厨具与工艺 | 主料 | 辅料 | 成品 | 游戏用时 |", "| --- | --- | --- | --- | --- |");
+for (const dir of ["kitchen", "guangdong", "barrel_brewing"]) {
+    const folder = data + "/recipe/" + dir + "/";
+    for (const file of readdirSync(new URL(folder, root)).sort()) {
+        const recipe = json(folder + file);
+        if (recipe.type !== "regional_memes:cooking") continue;
+        const extra = recipe.seasoning ? ingredient(recipe.seasoning) : recipe.technique === "wrap" ? "任意可食用馅料" : "—";
+        lines.push(`| ${actions[recipe.technique]} | ${ingredient(recipe.ingredient)} × ${recipe.ingredient_count ?? 1} | ${extra} | [${ingredient(recipe.result.id)}](${folder + file}) × ${recipe.result.count ?? 1} | ${recipe.duration / 20} 秒 |`);
+    }
+}
+lines.push("", "沥水篮每批可放 1 至 4 份同种食材，消耗相邻盛水炼药锅的一格水。烟熏、油炸、煮制和醋化只累计满足条件的游戏刻。", "");
 const catalog = new URL("内容清单.md", root);
 const expected = lines.join("\n");
 if (process.argv[2] === "--write") {

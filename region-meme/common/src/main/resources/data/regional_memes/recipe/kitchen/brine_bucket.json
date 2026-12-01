@@ -1,0 +1,11 @@
+{
+  "type": "regional_memes:cooking",
+  "technique": "mix",
+  "ingredient": "regional_memes:salt",
+  "seasoning": "minecraft:water_bucket",
+  "duration": 40,
+  "pack_in_seasoning": true,
+  "result": {
+    "id": "regional_memes:brine_bucket"
+  }
+}

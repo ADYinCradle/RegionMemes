@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "structure": "regionmemes_checks:food_production",
+  "function": "regionmemes_checks:six_menu_chains",
+  "max_ticks": 9000
+}

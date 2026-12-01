@@ -1,7 +1,7 @@
 {
   "type": "minecraft:function",
   "environment": "minecraft:default",
-  "structure": "minecraft:empty",
+  "structure": "regionmemes_checks:kitchen",
   "function": "regionmemes_checks:ingredients_and_drops",
-  "max_ticks": 40
+  "max_ticks": 180
 }

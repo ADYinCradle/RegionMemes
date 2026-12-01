@@ -1,0 +1,20 @@
+{
+  "type": "regional_memes:cooking",
+  "technique": "smoke",
+  "ingredient": "regional_memes:salted_pork",
+  "seasoning": "regional_memes:soybean_paste",
+  "duration": 240,
+  "result": {
+    "id": "regional_memes:smoked_pork",
+    "components": {
+      "minecraft:potion_contents": {
+        "custom_effects": [
+          {
+            "id": "minecraft:haste",
+            "duration": 600
+          }
+        ]
+      }
+    }
+  }
+}
