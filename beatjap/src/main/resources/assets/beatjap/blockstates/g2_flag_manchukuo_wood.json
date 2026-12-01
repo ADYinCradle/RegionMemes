@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "beatjap:block/g2_flag_manchukuo_wood"
+    },
+    "facing=west": {
+      "model": "beatjap:block/g2_flag_manchukuo_wood",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "beatjap:block/g2_flag_manchukuo_wood",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "beatjap:block/g2_flag_manchukuo_wood",
+      "y": 270
+    }
+  }
+}
