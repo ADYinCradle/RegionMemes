@@ -1,0 +1,13 @@
+{
+  "asset_id": "beatjap:senbonzakura_miku_poster",
+  "author": {
+    "color": "gray",
+    "translate": "painting.beatjap.senbonzakura_miku_poster.author"
+  },
+  "height": 4,
+  "title": {
+    "color": "yellow",
+    "translate": "painting.beatjap.senbonzakura_miku_poster.title"
+  },
+  "width": 3
+}
