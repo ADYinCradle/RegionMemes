@@ -271,5 +271,14 @@
   "block.beatjap.blockhouse_booth_plank_wall": "Guard Booth Plank Wall",
   "block.beatjap.blockhouse_booth_window": "Guard Booth Window",
   "block.beatjap.blockhouse_booth_iron_roof": "Sloped Sheet-Iron Roof",
-  "block.beatjap.blockhouse_rusted_iron_roof": "Rusted Sheet-Iron Roof"
+  "block.beatjap.blockhouse_rusted_iron_roof": "Rusted Sheet-Iron Roof",
+  "block.beatjap.g3_plaque_chamber_of_commerce": "Chamber of Commerce Plaque",
+  "block.beatjap.g3_plaque_county_government": "County Government Plaque",
+  "block.beatjap.g3_plaque_security_corps": "Security Corps Plaque",
+  "block.beatjap.g3_plaque_pharmacy": "Pharmacy Plaque",
+  "block.beatjap.g3_plaque_teahouse": "Teahouse Plaque",
+  "block.beatjap.g3_plaque_pawnshop": "Pawnshop Plaque",
+  "block.beatjap.g3_notice_government": "Government Notice Board",
+  "block.beatjap.g3_notice_wanted": "Wanted Notice Board",
+  "block.beatjap.g3_notice_donations": "Anti-Japanese Resistance Donation Board"
 }

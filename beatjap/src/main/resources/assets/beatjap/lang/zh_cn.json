@@ -271,5 +271,14 @@
   "block.beatjap.blockhouse_booth_plank_wall": "岗亭木板墙",
   "block.beatjap.blockhouse_booth_window": "岗亭窗口",
   "block.beatjap.blockhouse_booth_iron_roof": "铁皮斜顶",
-  "block.beatjap.blockhouse_rusted_iron_roof": "锈铁皮屋顶"
+  "block.beatjap.blockhouse_rusted_iron_roof": "锈铁皮屋顶",
+  "block.beatjap.g3_plaque_chamber_of_commerce": "商會匾額",
+  "block.beatjap.g3_plaque_county_government": "縣政府匾額",
+  "block.beatjap.g3_plaque_security_corps": "保安團匾額",
+  "block.beatjap.g3_plaque_pharmacy": "藥局匾額",
+  "block.beatjap.g3_plaque_teahouse": "茶樓匾額",
+  "block.beatjap.g3_plaque_pawnshop": "當鋪匾額",
+  "block.beatjap.g3_notice_government": "政府告示布告欄",
+  "block.beatjap.g3_notice_wanted": "通緝令布告欄",
+  "block.beatjap.g3_notice_donations": "抗日募捐榜布告欄"
 }
