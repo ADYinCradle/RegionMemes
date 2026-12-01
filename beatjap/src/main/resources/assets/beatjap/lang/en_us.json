@@ -310,5 +310,10 @@
   "entity.beatjap.o4_military_horse_dark_brown": "Dark Brown Military Horse",
   "entity.beatjap.o4_pack_mule": "Pack Mule",
   "entity.beatjap.o4_yellow_cattle": "Yellow Cattle",
-  "entity.beatjap.o4_water_buffalo": "Water Buffalo"
+  "entity.beatjap.o4_water_buffalo": "Water Buffalo",
+  "entity.beatjap.p2_peddler": "Peddler",
+  "entity.beatjap.p2_shopkeeper": "Shopkeeper",
+  "entity.beatjap.p2_bookkeeper": "Bookkeeper",
+  "entity.beatjap.p2_teahouse_white": "Teahouse Attendant",
+  "entity.beatjap.p2_teahouse_gray": "Teahouse Attendant"
 }

@@ -310,5 +310,10 @@
   "entity.beatjap.o4_military_horse_dark_brown": "军马（深棕）",
   "entity.beatjap.o4_pack_mule": "驮骡",
   "entity.beatjap.o4_yellow_cattle": "黄牛",
-  "entity.beatjap.o4_water_buffalo": "水牛"
+  "entity.beatjap.o4_water_buffalo": "水牛",
+  "entity.beatjap.p2_peddler": "货郎",
+  "entity.beatjap.p2_shopkeeper": "掌柜",
+  "entity.beatjap.p2_bookkeeper": "账房先生",
+  "entity.beatjap.p2_teahouse_white": "茶馆伙计",
+  "entity.beatjap.p2_teahouse_gray": "茶馆伙计"
 }
