@@ -1,0 +1,15 @@
+{
+  "type": "beatjapgun:lathe",
+  "input": {
+    "ingredient": "#c:ingots/steel",
+    "count": 1
+  },
+  "blueprint": "bergmann_mp18",
+  "result": {
+    "id": "beatjapgun:gun_receiver",
+    "count": 1,
+    "components": {
+      "beatjapgun:blueprint_gun": "bergmann_mp18"
+    }
+  }
+}

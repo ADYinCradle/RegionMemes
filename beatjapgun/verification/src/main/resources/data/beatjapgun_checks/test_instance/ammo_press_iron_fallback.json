@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "structure": "minecraft:empty",
+  "function": "beatjapgun_checks:ammo_press_iron_fallback",
+  "max_ticks": 20
+}

@@ -38,10 +38,10 @@ final class HumorCoreCheck {
         test.assertTrue(village.region().equals(assigned) && Villages.assign(level, id).orElseThrow().equals(assigned),
                 "Region changed when the same start was registered");
         test.assertTrue(RegionalMemes.villageAt(level, pos).orElseThrow() == village, "Could not look up the registered village");
-        test.assertTrue(village.setRegion(level, Humor.id("beijing")), "Could not configure the Beijing trade scenario");
-
+        test.assertTrue(village.setRegion(level, Humor.id("hebei")), "Could not configure a visiting merchant");
         Villager villager = test.spawnWithNoFreeWill(EntityTypes.VILLAGER, new BlockPos(2, 2, 2));
         var origin = RegionalMemes.regionOf(villager).orElseThrow();
+        test.assertTrue(village.setRegion(level, Humor.id("beijing")), "Could not configure the Beijing trade scenario");
         var data = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
         villager.saveWithoutId(data);
         var restored = EntityTypes.VILLAGER.create(level, EntitySpawnReason.COMMAND);

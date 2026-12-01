@@ -1,6 +1,11 @@
 package dev.beatjapgun;
 
 import dev.beatjapgun.armory.Armory;
+import dev.beatjapgun.industry.GunTierEffects;
+import dev.beatjapgun.industry.SteelFurnaceBlock;
+import dev.beatjapgun.industry.AmmoPressBlock;
+import dev.beatjapgun.industry.MachineLathe;
+import dev.beatjapgun.industry.FittingItems;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -12,6 +17,11 @@ public final class BeatjapGun {
     public BeatjapGun(IEventBus bus) {
         var items = DeferredRegister.createItems(MOD_ID);
         Armory.register(items, bus);
+        GunTierEffects.register(bus);
+        AmmoPressBlock.register(bus);
+        MachineLathe.register(bus);
         items.register(bus);
+        SteelFurnaceBlock.register(bus);
+        bus.addListener(FittingItems::setDefaults);
     }
 }

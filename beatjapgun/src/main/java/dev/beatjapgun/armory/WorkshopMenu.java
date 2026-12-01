@@ -1,5 +1,7 @@
 package dev.beatjapgun.armory;
 
+import dev.beatjapgun.industry.FittingItems;
+import dev.beatjapgun.industry.MaterialTier;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.server.level.ServerLevel;
@@ -46,8 +48,9 @@ public final class WorkshopMenu extends AbstractContainerMenu {
         var result = new ArrayList<GunLoadout.Fitting>();
         var body = body();
         if (body != null) for (int i = 0; i < body.slotCount; i++) {
-            var part = fitting(i);
-            if (part != null) result.add(new GunLoadout.Fitting(i, part));
+            var stack = getSlot(slotFor(i)).getItem();
+            var part = Armory.moduleOf(stack);
+            if (part != null) result.add(new GunLoadout.Fitting(i, part, MaterialTier.of(stack)));
         }
         return result;
     }
@@ -72,8 +75,11 @@ public final class WorkshopMenu extends AbstractContainerMenu {
         }
         @Override public ItemStack getItem() {
             if (!(workpiece().getItem() instanceof HistoricGun)) return super.getItem();
-            var module = GunLoadout.of(workpiece()).installed(position);
-            return module == null ? ItemStack.EMPTY : new ItemStack(Armory.module(module));
+            var fitting = GunLoadout.of(workpiece()).fittingAt(position);
+            if (fitting == null) return ItemStack.EMPTY;
+            var stack = new ItemStack(Armory.module(fitting.part()));
+            FittingItems.setTier(stack, fitting.tier());
+            return stack;
         }
         @Override public ItemStack remove(int count) {
             if (!(workpiece().getItem() instanceof HistoricGun)) return super.remove(count);
@@ -91,9 +97,11 @@ public final class WorkshopMenu extends AbstractContainerMenu {
             }
             if (!isActive()) return;
             var previous = GunLoadout.of(target);
+            var installed = previous.fittingAt(position);
             var next = Armory.moduleOf(stack);
-            if (previous.installed(position) == next) return;
-            var changed = previous.changeModule(target, gun.body, position, next);
+            var tier = MaterialTier.of(stack);
+            if (installed == null ? next == null : installed.part() == next && installed.tier() == tier) return;
+            var changed = previous.changeModule(target, gun.body, position, next, tier);
             int refund = previous.rounds() - changed.rounds();
             if (refund > 0 && owner.level() instanceof ServerLevel)
                 WorkshopInventory.give(owner, new ItemStack(Armory.AMMO.get(), refund));
@@ -165,8 +173,9 @@ public final class WorkshopMenu extends AbstractContainerMenu {
         if (!(source.getItem() instanceof HistoricGun)) {
             result = new ItemStack(Armory.gun(body));
             for (int i = 0; i < body.slotCount; i++) {
-                var module = Armory.moduleOf(loose.removeItemNoUpdate(i));
-                if (module != null) GunLoadout.of(result).changeModule(result, body, i, module);
+                var stack = loose.removeItemNoUpdate(i);
+                var module = Armory.moduleOf(stack);
+                if (module != null) GunLoadout.of(result).changeModule(result, body, i, module, MaterialTier.of(stack));
             }
         }
         setCarried(result);

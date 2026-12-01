@@ -27,7 +27,7 @@ final class HumorTradeCheck {
         var level = test.getLevel();
         var relative = new BlockPos(2, 2, 2);
         var pos = test.absolutePos(relative);
-        var id = new Village.Id(Identifier.withDefaultNamespace("village_plains"), ChunkPos.containing(pos));
+        var id = new Village.Id(Identifier.withDefaultNamespace("village_savanna"), ChunkPos.containing(pos)); // own id: see HumorTalkCheck
         var village = Villages.get(level).register(level, id,
                 BoundingBox.fromCorners(pos.offset(-1, -1, -1), pos.offset(2, 2, 2))).orElseThrow();
         test.assertTrue(village.setRegion(level, Humor.id("qingdao")), "Could not set up a Qingdao village");

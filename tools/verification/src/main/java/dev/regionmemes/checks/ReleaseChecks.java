@@ -67,6 +67,7 @@ public final class ReleaseChecks {
         tests.register("fake_pass", () -> FakePassCheck::run);
         tests.register("humor_core", () -> HumorCoreCheck::run);
         tests.register("humor_trade", () -> HumorTradeCheck::run);
+        tests.register("humor_talk", () -> HumorTalkCheck::run);
         tests.register(bus);
     }
 
