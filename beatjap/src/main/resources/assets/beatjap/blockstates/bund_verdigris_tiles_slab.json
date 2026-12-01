@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "beatjap:block/bund_verdigris_tiles_slab"
+    },
+    "type=double": {
+      "model": "beatjap:block/bund_verdigris_tiles"
+    },
+    "type=top": {
+      "model": "beatjap:block/bund_verdigris_tiles_slab_top"
+    }
+  }
+}

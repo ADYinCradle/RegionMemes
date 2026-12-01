@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "beatjap:block/bund_pilaster_shaft"
+    },
+    "facing=west": {
+      "model": "beatjap:block/bund_pilaster_shaft",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "beatjap:block/bund_pilaster_shaft",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "beatjap:block/bund_pilaster_shaft",
+      "y": 270
+    }
+  }
+}

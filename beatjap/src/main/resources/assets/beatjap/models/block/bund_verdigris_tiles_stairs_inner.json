@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "top": "beatjap:block/bund_verdigris_tiles",
+    "bottom": "beatjap:block/bund_verdigris_tiles",
+    "side": "beatjap:block/bund_verdigris_eave"
+  }
+}
