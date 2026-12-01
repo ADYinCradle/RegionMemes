@@ -773,6 +773,10 @@ def draw_satchel(parts, kit):
         "medical_bag": ("b3a68a", "8d806a"),
         "dispatch_bag": ("94825b", "887550"),
     }[kit]
+    draw_hip_satchel(parts, color, strap)
+
+
+def draw_hip_satchel(parts, color, strap):
     draw_shoulder_sling(parts, strap)
     body = parts["body"]
     for side, x in (("front", 5), ("back", 0)):
@@ -823,6 +827,78 @@ def draw_rifle_sling(parts):
     draw.line((0, 10, 2, 11), fill=shade("38352c"))
 
 
+def draw_stick_grenade(face, side, x, y):
+    draw = ImageDraw.Draw(face)
+    tone = TONE[side]
+    draw.point((x + 1, y - 1), fill=shade("514735", tone))
+    draw.rectangle((x, y, x + 1, y + 1), fill=shade("50533c", tone))
+    draw.point((x, y), fill=shade("777960", tone))
+    draw.line((x + 1, y + 2, x + 1, y + 4), fill=shade("9a7048", tone))
+    draw.point((x + 1, y + 4), fill=shade("5c4937", tone))
+
+
+def draw_rifleman_kit(parts):
+    draw_rifle_sling(parts)
+    body = parts["body"]
+    draw_pouch(body["front"], 5, 7, 3, 4, "a29873")
+    draw_pouch(body["left"], 0, 7, 2, 4, "928865")
+    draw_stick_grenade(body["front"], "front", 0, 7)
+
+
+def draw_squad_leader_kit(parts):
+    draw_shoulder_sling(parts, "846c4e")
+    body = parts["body"]
+    for x, y in ((1, 1), (2, 3), (3, 5), (4, 7)):
+        draw_pouch(body["front"], x, y, 2, 2, "a8976d")
+    draw_stick_grenade(body["front"], "front", 0, 7)
+    draw_stick_grenade(body["front"], "front", 6, 6)
+    draw_stick_grenade(body["back"], "back", 4, 7)
+
+
+def draw_c96_stock(parts):
+    body, leg = parts["body"], parts["right_leg"]
+    draw_holster(body, leg)
+    profile = ImageDraw.Draw(body["right"])
+    profile.line((1, 9, 2, 9), fill=shade("886343"))
+    profile.line((2, 10, 3, 11), fill=shade("34332d"))
+    # Keep enough of the wood stock visible when the arm covers the hip.
+    for side, inner, outer in (("front", 1, 0), ("back", 2, 3)):
+        draw = ImageDraw.Draw(leg[side])
+        draw.line((inner, 0, inner, 3), fill=shade("9a6943", TONE[side]))
+        draw.point((outer, 0), fill=shade("44372b", TONE[side]))
+
+
+def draw_platoon_leader_kit(parts):
+    draw_hip_satchel(parts, "a39e7c", "9b906c")
+    draw_c96_stock(parts)
+
+
+def draw_captain_kit(parts):
+    draw_c96_stock(parts)
+    body = parts["body"]
+    draw_binoculars(body["front"])
+    front = ImageDraw.Draw(body["front"])
+    for x in (2, 5):
+        front.point((x, 4), fill=shade("5f695e"))
+        front.point((x, 6), fill=shade("788680"))
+    # Hang the folio toward the back so both lower tunic pockets remain visible.
+    strap = "69513b"
+    front.line((7, 0, 7, 7), fill=shade(strap, TONE["front"]))
+    ImageDraw.Draw(body["top"]).line((7, 0, 7, 3), fill=shade(strap, TONE["top"]))
+    back = ImageDraw.Draw(body["back"])
+    back.line((0, 0, 2, 7), fill=shade(strap, TONE["back"]), width=2)
+    back.line((0, 0, 2, 7), fill=shade("8c6d4c"))
+    back.polygon(((0, 7), (4, 7), (4, 10), (3, 11), (0, 11)), fill=shade("6e4b34"))
+    back.rectangle((0, 7, 4, 8), fill=shade("a27a53"))
+    back.line((0, 9, 3, 9), fill=shade("845e40"))
+    for x in (1, 3):
+        back.line((x, 8, x, 10), fill=shade("563e31"))
+        back.point((x, 9), fill=shade("ba986a"))
+    side = ImageDraw.Draw(body["left"])
+    side.rectangle((2, 7, 3, 11), fill=shade("63452f"))
+    side.line((2, 7, 3, 7), fill=shade("9b7550"))
+
+
 def draw_red_scarf(parts):
     front = ImageDraw.Draw(parts["body"]["front"])
     front.line((1, 0, 3, 2, 4, 2, 6, 0), fill=shade("b74843"), width=2)
@@ -868,6 +944,10 @@ KITS = {
     "bandolier": draw_bandolier,
     "twin_holsters": draw_twin_holsters,
     "rifle_sling": draw_rifle_sling,
+    "gong_rifleman": draw_rifleman_kit,
+    "gong_squad_leader": draw_squad_leader_kit,
+    "gong_platoon_leader": draw_platoon_leader_kit,
+    "gong_captain": draw_captain_kit,
     "red_scarf": draw_red_scarf,
     "apron_and_pot": draw_apron_and_pot,
 }
