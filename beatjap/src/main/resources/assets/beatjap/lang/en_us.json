@@ -155,5 +155,9 @@
   "block.beatjap.f1_concrete_machine_gun_slit": "Concrete Machine-Gun Slit",
   "block.beatjap.f1_concrete_rifle_slit": "Concrete Rifle Slit",
   "block.beatjap.f1_blue_brick_machine_gun_slit": "Blue-Brick Machine-Gun Slit",
-  "block.beatjap.f1_blue_brick_rifle_slit": "Blue-Brick Rifle Slit"
+  "block.beatjap.f1_blue_brick_rifle_slit": "Blue-Brick Rifle Slit",
+  "entity.beatjap.north_farmer_a": "North China Farmer",
+  "entity.beatjap.north_farmer_b": "North China Farmer",
+  "entity.beatjap.north_farmwife_a": "North China Farm Woman",
+  "entity.beatjap.north_farmwife_b": "North China Farm Woman"
 }
