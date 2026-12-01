@@ -13,5 +13,16 @@
   "block.beatjap.ammo_crate": "Wooden Ammo Crate",
   "block.beatjap.cheval_de_frise": "Wooden Cheval de Frise",
   "block.beatjap.tunnel_hatch": "Tunnel Hatch",
-  "block.beatjap.radio": "Vacuum Tube Radio"
+  "block.beatjap.radio": "Vacuum Tube Radio",
+  "entity.beatjap.central_soldier": "German-equipped Central Army Soldier",
+  "entity.beatjap.central_squad_leader": "Central Army Squad Leader",
+  "entity.beatjap.central_captain": "Central Army Company Commander",
+  "entity.beatjap.central_colonel": "Central Army Regimental Commander",
+  "entity.beatjap.central_general": "Central Army Corps Commander",
+  "entity.beatjap.sichuan_soldier": "Sichuan Army Soldier",
+  "entity.beatjap.dadao_soldier": "29th Army Dadao Trooper",
+  "entity.beatjap.northeast_army": "Northeast Army Soldier",
+  "entity.beatjap.expedition_soldier": "Chinese Expeditionary Force Soldier",
+  "entity.beatjap.military_police": "Military Policeman",
+  "entity.beatjap.juntong_agent": "Juntong Agent"
 }

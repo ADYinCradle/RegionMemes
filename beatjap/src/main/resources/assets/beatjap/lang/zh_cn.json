@@ -13,5 +13,16 @@
   "block.beatjap.ammo_crate": "木制弹药箱",
   "block.beatjap.cheval_de_frise": "木制拒马",
   "block.beatjap.tunnel_hatch": "地道入口",
-  "block.beatjap.radio": "老式电子管收音机"
+  "block.beatjap.radio": "老式电子管收音机",
+  "entity.beatjap.central_soldier": "中央军德械师士兵",
+  "entity.beatjap.central_squad_leader": "中央军德械师班长",
+  "entity.beatjap.central_captain": "中央军德械师连长",
+  "entity.beatjap.central_colonel": "中央军德械师团长",
+  "entity.beatjap.central_general": "中央军军长",
+  "entity.beatjap.sichuan_soldier": "川军士兵",
+  "entity.beatjap.dadao_soldier": "二十九军大刀队队员",
+  "entity.beatjap.northeast_army": "东北军士兵",
+  "entity.beatjap.expedition_soldier": "中国远征军士兵",
+  "entity.beatjap.military_police": "宪兵",
+  "entity.beatjap.juntong_agent": "军统特务"
 }
