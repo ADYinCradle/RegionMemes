@@ -8,6 +8,7 @@ import dev.regionalmemes.dumpling.TableDumplingRecipe;
 import dev.regionalmemes.drying.DryingRackBlock;
 import dev.regionalmemes.drying.DryingRackBlockEntity;
 import dev.regionalmemes.humor.Humor;
+import dev.regionalmemes.humor.RecentEvents;
 import dev.regionalmemes.humor.Region;
 import dev.regionalmemes.humor.Village;
 import java.util.List;
@@ -72,6 +73,10 @@ public final class RegionalMemes {
 
     public static Optional<Region> region(HolderLookup.Provider registries, Identifier id) {
         return Humor.region(registries, id);
+    }
+
+    public static void recordRecentEvent(ServerLevel level, Identifier event, String name) {
+        RecentEvents.record(level, event, name);
     }
 
     private static final int CICADA_DROP_ROLL = 20;

@@ -16,6 +16,20 @@ public final class GunReleaseChecks {
         tests.register("legacy_saves", () -> ArmoryChecks::legacySaves);
         tests.register("shot_damage", () -> ArmoryChecks::shotDamage);
         tests.register("industry_materials", () -> IndustryChecks::materials);
+        tests.register("gun_tiers", () -> GunTierChecks::tiers);
+        tests.register("steel_furnace_smelts", () -> SteelFurnaceChecks::smelts);
+        tests.register("steel_furnace_no_zinc", () -> SteelFurnaceChecks::noZinc);
+        tests.register("ammo_press_redstone", () -> AmmoPressChecks::redstone);
+        tests.register("ammo_press_iron_fallback", () -> AmmoPressChecks::ironFallback);
+        tests.register("lathe_barrel", () -> LatheChecks::barrel);
+        tests.register("lathe_blueprint", () -> LatheChecks::blueprint);
+        tests.register("lathe_template", () -> LatheChecks::template);
+        tests.register("fitting_tiers", () -> IndustryChecks::fittingTiers);
+        tests.register("crafting_recipe_collisions", () -> CraftingRecipeChecks::collisions);
+        tests.register("gun_smithing", () -> SmithingChecks::upgrades);
+        tests.register("workshop_plating", () -> WorkshopPlatingChecks::plating);
+        tests.register("arsenal_worker_furnace", () -> ArsenalWorkerChecks::furnace);
+        tests.register("arsenal_settlements", () -> ArsenalSettlementChecks::generate);
         tests.register(bus);
     }
 }

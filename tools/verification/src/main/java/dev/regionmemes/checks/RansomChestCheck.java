@@ -26,7 +26,7 @@ final class RansomChestCheck {
         // The arena's barrier ceiling would hide the grass from the surface heightmap.
         test.setBlock(spot.above(2), Blocks.AIR);
         var target = test.absolutePos(spot);
-        var id = new Village.Id(Identifier.withDefaultNamespace("village_plains"), ChunkPos.containing(target));
+        var id = new Village.Id(Identifier.parse("regionmemes_checks:ransom_chest_fixture"), ChunkPos.containing(target)); // own id: see HumorTalkCheck
         var village = Villages.get(level).register(level, id, BoundingBox.fromCorners(target.below(), target.above())).orElseThrow();
         test.assertTrue(village.setRegion(level, Humor.id("henan")), "Could not configure the Zhumadian scenario");
 

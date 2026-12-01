@@ -4,8 +4,18 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.NativeImage;
 import dev.beatjapgun.armory.*;
 import dev.beatjapgun.armory.client.WorkshopScreen;
+import dev.beatjapgun.industry.AmmoPressBlock;
+import dev.beatjapgun.industry.AmmoPressBlockEntity;
+import dev.beatjapgun.industry.AmmoPressScreen;
+import dev.beatjapgun.industry.MachineLathe;
+import dev.beatjapgun.industry.SteelFurnaceBlock;
+import dev.beatjapgun.industry.SteelFurnaceBlockEntity;
+import dev.beatjapgun.industry.client.LatheScreen;
+import dev.beatjapgun.industry.client.SteelFurnaceScreen;
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.util.Arrays;
 import java.util.List;
 import java.util.EnumMap;
@@ -17,11 +27,15 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.client.renderer.item.MissingItemModel;
 import net.minecraft.client.renderer.item.TrackingItemStackRenderState;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
@@ -44,8 +58,9 @@ import net.neoforged.neoforge.common.NeoForge;
 
 @EventBusSubscriber(modid = "beatjapgun_checks", value = Dist.CLIENT)
 public final class ArmoryClientChecks {
-    private enum Stage { TITLE, WORLD, OPEN, PREVIEW, BARE, SINGLE, FIT, BENCH_PICTURE, SCALED, TAKE, RETURN,
-        LOAD, AIM, HOLD, HAND_PICTURE, INVENTORY_PICTURE, IRON_SIGHTS, PISTOL, SHIELD, SHIELD_FIRE, SAVING }
+    private enum Stage { TITLE, WORLD, FURNACE, PRESS_OPEN, PRESS_SELECTED, PRESS_OUTPUT, LATHE, LATHE_SELECTED,
+        OPEN, PREVIEW, BARE, SINGLE, FIT, BENCH_PICTURE, SCALED, TAKE, RETURN, LOAD, AIM, HOLD,
+        HAND_PICTURE, INVENTORY_PICTURE, IRON_SIGHTS, PISTOL, SHIELD, SHIELD_FIRE, SAVING }
     private static Stage stage = Stage.TITLE;
     private static Path report;
     private static final List<WeaponBody> PREVIEWS = List.of(WeaponBody.C96, WeaponBody.BAYI_CARBINE, WeaponBody.TYPE_38);
@@ -55,8 +70,57 @@ public final class ArmoryClientChecks {
     private static final List<WorkshopModule> PARTS = List.of(WorkshopModule.BUDDY_PORTRAIT, WorkshopModule.EXTENDED_MAGAZINE,
             WorkshopModule.SCOPE, WorkshopModule.CALIBRATION_SCREW, WorkshopModule.QUICK_RELEASE);
     private static final int PREVIEW_BLANKS = WorkshopMenu.INVENTORY_START + 24;
+    private static final int ACP_CALIBER = 4;
+    private static final int LATHE_RECIPE = 5;
     private static final int[] SOURCE = {3, 4, 1, 6, 5};
     private static final EnumMap<WorkshopModule, byte[]> singlePixels = new EnumMap<>(WorkshopModule.class);
+
+    private static void openSteelFurnace(Minecraft client) {
+        var id = client.player.getUUID();
+        var server = client.getSingleplayerServer();
+        stage = Stage.FURNACE;
+        server.execute(() -> {
+            var player = server.getPlayerList().getPlayer(id);
+            var pos = player.blockPosition().offset(-1, 0, 0);
+            var level = player.level();
+            level.setBlockAndUpdate(pos, SteelFurnaceBlock.BLOCK.get().defaultBlockState());
+            var furnace = (SteelFurnaceBlockEntity) level.getBlockEntity(pos);
+            furnace.setItem(SteelFurnaceBlockEntity.INPUT_LEFT, new ItemStack(Items.IRON_INGOT));
+            furnace.setItem(SteelFurnaceBlockEntity.INPUT_RIGHT, new ItemStack(Items.COAL));
+            furnace.setItem(SteelFurnaceBlockEntity.FUEL, new ItemStack(Items.CHARCOAL));
+            player.openMenu(furnace);
+        });
+    }
+
+    private static void openAmmoPress(Minecraft client) {
+        var id = client.player.getUUID();
+        var server = client.getSingleplayerServer();
+        stage = Stage.PRESS_OPEN;
+        server.execute(() -> {
+            var player = server.getPlayerList().getPlayer(id);
+            var pos = player.blockPosition().offset(-2, 0, 0);
+            var level = player.level();
+            level.setBlockAndUpdate(pos, AmmoPressBlock.BLOCK.get().defaultBlockState());
+            var press = (AmmoPressBlockEntity) level.getBlockEntity(pos);
+            press.setItem(AmmoPressBlockEntity.CASES, Armory.CARTRIDGE_CASE.toStack(16));
+            press.setItem(AmmoPressBlockEntity.POWDER, new ItemStack(Items.GUNPOWDER, 3));
+            press.setItem(AmmoPressBlockEntity.METAL, new ItemStack(Items.IRON_NUGGET, 2));
+            player.openMenu(press);
+        });
+    }
+
+    private static void openLathe(Minecraft client) {
+        var id = client.player.getUUID();
+        var server = client.getSingleplayerServer();
+        stage = Stage.LATHE;
+        server.execute(() -> {
+            var player = server.getPlayerList().getPlayer(id);
+            var pos = player.blockPosition().offset(2, 0, 0);
+            var level = player.level();
+            level.setBlockAndUpdate(pos, MachineLathe.BLOCK.get().defaultBlockState());
+            player.openMenu(level.getBlockState(pos).getMenuProvider(level, pos));
+        });
+    }
 
     private static void openWorkshop(Minecraft client) {
         var id = client.player.getUUID();
@@ -97,8 +161,8 @@ public final class ArmoryClientChecks {
             stage = Stage.WORLD;
             report = Path.of(System.getProperty("beatjapgun.checkReport"));
             client.options.pauseOnLostFocus = false;
-            var settings = new LevelSettings("workshop", GameType.SURVIVAL, LevelSettings.DifficultySettings.DEFAULT,
-                    true, WorldDataConfiguration.DEFAULT);
+            var settings = new LevelSettings("workshop", GameType.SURVIVAL,
+                    new LevelSettings.DifficultySettings(Difficulty.PEACEFUL, false, false), true, WorldDataConfiguration.DEFAULT);
             client.createWorldOpenFlows().createFreshLevel("workshop-" + UUID.randomUUID(), settings,
                     WorldOptions.testWorldWithRandomSeed(), WorldPresets::createTestWorldDimensions, client.gui.screen());
             return;
@@ -107,13 +171,62 @@ public final class ArmoryClientChecks {
         if (player==null || client.gameMode==null) return;
         switch (stage) {
             case WORLD -> {
-                if (client.gui.screen() == null && client.getSingleplayerServer() != null) openWorkshop(client);
+                if (client.gui.screen() == null && client.getSingleplayerServer() != null) openSteelFurnace(client);
+            }
+            case FURNACE -> {
+                if (!(client.gui.screen() instanceof SteelFurnaceScreen screen)) return;
+                var menu = screen.getMenu();
+                if (menu.heat() <= 0 || menu.progress() <= 0) return;
+                if (menu.getSlot(SteelFurnaceBlockEntity.OUTPUT).mayPlace(new ItemStack(Items.IRON_INGOT))
+                        || client.getModelManager().getItemModel(SteelFurnaceBlock.ITEM.getId()) instanceof MissingItemModel)
+                    throw new AssertionError("Steel furnace output slot or item model is invalid");
+                pass("steel furnace screen, synced heat and progress.");
+                openAmmoPress(client);
+            }
+            case PRESS_OPEN -> {
+                if (!(client.gui.screen() instanceof AmmoPressScreen screen)) return;
+                click(screen, 63, 61);
+                stage = Stage.PRESS_SELECTED;
+            }
+            case PRESS_SELECTED -> {
+                if (!(client.gui.screen() instanceof AmmoPressScreen screen) || screen.getMenu().selection() != ACP_CALIBER)
+                    return;
+                var action = find(screen, Component.translatable("container.beatjapgun.ammo_press.press"));
+                if (action == null) throw new AssertionError("Missing ammo press action");
+                if (!action.active) return;
+                click(screen, 152, 61);
+                stage = Stage.PRESS_OUTPUT;
+            }
+            case PRESS_OUTPUT -> {
+                if (!(client.gui.screen() instanceof AmmoPressScreen screen)) return;
+                var output = screen.getMenu().getSlot(AmmoPressBlockEntity.OUTPUT).getItem();
+                if (output.isEmpty()) return;
+                if (!output.is(BuiltInRegistries.ITEM.getValue(Armory.id("ammo_45_acp"))) || output.getCount() != 32)
+                    throw new AssertionError("Ammo press must sync 32 rounds of .45 ACP");
+                pass("ammo press screen, selected .45 ACP and synced 32 rounds.");
+                openLathe(client);
+            }
+            case LATHE -> {
+                if (!(client.gui.screen() instanceof LatheScreen screen)) return;
+                var menu = screen.getMenu();
+                if (menu.recipes().size() <= LATHE_RECIPE || menu.selectedRecipeIndex() >= 0)
+                    throw new AssertionError("The lathe must open with its recipes and no selection");
+                click(screen, 68, 44);
+                stage = Stage.LATHE_SELECTED;
+            }
+            case LATHE_SELECTED -> {
+                if (!(client.gui.screen() instanceof LatheScreen screen)
+                        || screen.getMenu().selectedRecipeIndex() != LATHE_RECIPE) return;
+                pass("machine lathe screen, synced recipes and server-confirmed selection.");
+                openWorkshop(client);
             }
             case OPEN -> {
                 if (!(client.gui.screen() instanceof WorkshopScreen) || ++frames<6) return;
                 var menu = (WorkshopMenu)player.containerMenu;
-                if (menu.body()!=null || menu.slots.subList(1,WorkshopMenu.INVENTORY_START).stream().anyMatch(s -> s.isActive()))
-                    throw new AssertionError("Empty board must have no fitting slots");
+                if (menu.body()!=null || menu.slots.subList(1,WorkshopMenu.PLATING_FITTING).stream().anyMatch(s -> s.isActive()))
+                    throw new AssertionError("Empty board must have no installation slots");
+                if (!menu.getSlot(WorkshopMenu.PLATING_FITTING).isActive() || !menu.getSlot(WorkshopMenu.PLATING_MATERIAL).isActive())
+                    throw new AssertionError("Plating inputs must be accessible without a gun");
                 verifyModels(client);
                 stage=Stage.SAVING;
                 picture(client,"armory-workshop-empty.png",() -> {
@@ -319,10 +432,9 @@ public final class ArmoryClientChecks {
                     return;
                 }
                 client.options.keyUse.setDown(false);
-                try {
-                    Files.writeString(report,"PASS: blank-driven workshop, vector fittings at two GUI scales, baked models, "
-                            + "reload and melee bindings, scope and iron sights, automatic reload, semi-automatic fire, and one-handed shield fire.\n");
-                } catch (Exception e) { throw new IllegalStateException(e); }
+                pass("blank-driven workshop, vector fittings at two GUI scales, baked models, "
+                        + "reload and melee bindings, scope and iron sights, automatic reload, semi-automatic fire, "
+                        + "and one-handed shield fire.");
                 client.stop();
                 stage=Stage.SAVING;
             }
@@ -330,7 +442,23 @@ public final class ArmoryClientChecks {
         }
     }
 
-    private static Button find(WorkshopScreen screen, Component label) {
+    private static void pass(String result) {
+        try {
+            Files.writeString(report, "PASS: " + result + "\n", StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+        } catch (IOException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private static void click(AbstractContainerScreen<?> screen, int x, int y) {
+        var event = new MouseButtonEvent(screen.getLeftPos() + x, screen.getTopPos() + y,
+                new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0));
+        if (!screen.mouseClicked(event, false))
+            throw new AssertionError(screen.getClass().getSimpleName() + " did not accept the click at " + x + ", " + y);
+        screen.mouseReleased(event);
+    }
+
+    private static Button find(AbstractContainerScreen<?> screen, Component label) {
         for (var child:screen.children()) if (child instanceof Button b && b.visible &&
                 b.getMessage().getString().strip().equals(label.getString())) return b;
         return null;

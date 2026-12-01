@@ -3,6 +3,7 @@ package dev.regionalmemes.humor;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
+import java.util.Optional;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
@@ -57,12 +58,22 @@ public record Region(String name, String group, String villagerPrefix, Placement
         ).apply(i, Neighbor::new));
     }
 
-    public record Migrant(double chance, List<Identifier> destinations, List<Tier> tiers, List<Identifier> professions) {
+    public record Migrant(double chance, List<Identifier> destinations, List<Tier> tiers, List<Identifier> professions,
+                          Optional<Identifier> rule, List<String> roles) {
         static final Codec<Migrant> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.doubleRange(0, 1).fieldOf("chance").forGetter(Migrant::chance),
                 Identifier.CODEC.listOf().optionalFieldOf("destinations", List.of()).forGetter(Migrant::destinations),
                 Tier.CODEC.listOf().optionalFieldOf("tiers", List.of()).forGetter(Migrant::tiers),
-                Identifier.CODEC.listOf().optionalFieldOf("professions", List.of()).forGetter(Migrant::professions)
+                Identifier.CODEC.listOf().optionalFieldOf("professions", List.of()).forGetter(Migrant::professions),
+                Identifier.CODEC.optionalFieldOf("rule").forGetter(Migrant::rule),
+                Codec.STRING.listOf().optionalFieldOf("roles", List.of()).forGetter(Migrant::roles)
         ).apply(i, Migrant::new));
+
+        boolean matches(Village village, Identifier profession) {
+            return rule.map(id -> Humor.enabled(id) && HumorData.memes.containsKey(id)).orElse(true)
+                    && (destinations.isEmpty() || destinations.contains(village.region()))
+                    && (tiers.isEmpty() || tiers.contains(village.tier()))
+                    && (professions.isEmpty() || professions.contains(profession));
+        }
     }
 }

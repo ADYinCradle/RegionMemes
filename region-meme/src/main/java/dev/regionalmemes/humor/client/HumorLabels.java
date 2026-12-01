@@ -32,8 +32,11 @@ public final class HumorLabels {
         var config = Humor.LABELS.get();
         var origin = Humor.origin(villager).filter(value ->
                         config == Humor.Labels.ALL || config == Humor.Labels.MIGRANTS && value.migrant())
-                .flatMap(value -> Humor.region(villager.level().registryAccess(), value.region())).map(Region::displayName)
-                .map(component -> Component.translatable("meme.regional_memes.origin", component).withStyle(ChatFormatting.GRAY))
+                .flatMap(value -> Humor.region(villager.level().registryAccess(), value.region()).map(Region::displayName)
+                        .map(name -> value.visibleRole().<Component>map(role -> Component.translatable(
+                                "meme.regional_memes.origin_role", name, Component.translatable(role))).orElseGet(() ->
+                                Component.translatable("meme.regional_memes.origin", name))))
+                .map(component -> component.copy().withStyle(ChatFormatting.GRAY))
                 .orElse(null);
         var speech = HumorSpeech.current(villager).orElse(null);
         state.setRenderData(TEXT, origin == null && speech == null ? null : new Text(origin, speech));

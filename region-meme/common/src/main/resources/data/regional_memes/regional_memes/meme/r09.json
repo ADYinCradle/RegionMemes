@@ -1,0 +1,39 @@
+{
+  "steps": [
+    {
+      "regions": ["regional_memes:shandong"],
+      "trigger": "job_site",
+      "when": {
+        "type": "not",
+        "condition": {
+          "type": "any",
+          "conditions": [
+            {"type": "profession", "ids": ["minecraft:farmer"]},
+            {"type": "block", "blocks": ["minecraft:lectern"]}
+          ]
+        }
+      },
+      "effects": [{"type": "deny_job_site"}]
+    },
+    {
+      "regions": ["regional_memes:shandong"],
+      "adult": true,
+      "trigger": "villager_tick",
+      "scope": "villager",
+      "cooldown": 80,
+      "when": {"type": "not", "condition": {"type": "profession", "ids": ["minecraft:farmer"]}},
+      "effects": [{"special": "regional_memes:gather_at_lectern"}]
+    },
+    {
+      "regions": ["regional_memes:shandong"],
+      "adult": true,
+      "trigger": "enter_village",
+      "inside": true,
+      "range": 24,
+      "cooldown": 2400,
+      "effects": [
+        {"type": "follow_player", "ticks": 40, "lines": ["meme.regional_memes.r09.1", "meme.regional_memes.r09.2", "meme.regional_memes.r09.3"]}
+      ]
+    }
+  ]
+}

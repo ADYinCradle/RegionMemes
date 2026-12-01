@@ -7,6 +7,7 @@ import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
@@ -26,13 +27,24 @@ public final class HumorSpeech {
     static void register(IEventBus bus) { ATTACHMENTS.register(bus); }
 
     public static void say(ServerLevel level, Villager villager, String key, int ticks) {
-        var line = Component.translatable(key);
+        say(level, villager, Component.translatable(key), ticks);
+    }
+
+    static void say(ServerLevel level, Villager villager, Component line, int ticks) {
         ((IAttachmentHolder) villager).setData(SPEECH, new Speech(line, level.getGameTime() + ticks));
         var name = Humor.regionOf(villager).flatMap(id -> Humor.region(level.registryAccess(), id)).map(Region::signature)
                 .orElseGet(villager::getDisplayName);
+        chat(level, villager, name, line);
+    }
+
+    static void playerChat(ServerLevel level, ServerPlayer player, String key) {
+        chat(level, player, player.getDisplayName(), Component.translatable(key));
+    }
+
+    private static void chat(ServerLevel level, net.minecraft.world.entity.Entity speaker, Component name, Component line) {
         var message = Component.translatable("meme.regional_memes.chat", name, line);
         for (var player : level.players()) {
-            if (player.distanceToSqr(villager) <= 32 * 32) player.sendSystemMessage(message);
+            if (player.distanceToSqr(speaker) <= 32 * 32) player.sendSystemMessage(message);
         }
     }
 

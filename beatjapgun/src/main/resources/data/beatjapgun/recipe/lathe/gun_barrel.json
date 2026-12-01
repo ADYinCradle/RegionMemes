@@ -1,0 +1,11 @@
+{
+  "type": "beatjapgun:lathe",
+  "input": {
+    "ingredient": "#c:ingots/steel",
+    "count": 1
+  },
+  "result": {
+    "id": "beatjapgun:gun_barrel",
+    "count": 1
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "origins": ["regional_memes:fujian", "regional_memes:putian"],
+  "trigger": "villager_tick",
+  "when": {"type": "time", "start": 13000, "end": 22000},
+  "effects": [{"special": "regional_memes:fujian_departure", "chance": 0.05, "days": 3, "line": "meme.regional_memes.r16.departure"}]
+}

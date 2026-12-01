@@ -1,0 +1,8 @@
+{
+  "type": "beatjapgun:gun_tier_upgrade",
+  "template": "minecraft:netherite_upgrade_smithing_template",
+  "base": "#beatjapgun:upgradeable_guns",
+  "addition": "#c:ingots/netherite",
+  "from": ["diamond"],
+  "to": "netherite"
+}

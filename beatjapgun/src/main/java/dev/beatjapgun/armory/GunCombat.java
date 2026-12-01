@@ -1,5 +1,6 @@
 package dev.beatjapgun.armory;
 
+import dev.beatjapgun.industry.MaterialTier;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.core.Holder;
@@ -62,7 +63,14 @@ public final class GunCombat {
         return entity == null ? block : entity;
     }
 
-    static Vec3 spread(Vec3 look, double degrees, RandomSource random) {
+    static Armory.ShotRecoil recoil(WeaponBody body, MaterialTier tier) {
+        float scale = body == WeaponBody.TYPE_38 ? .7F : 1F;
+        if (tier == MaterialTier.NETHERITE || tier == MaterialTier.STAR) scale *= .85F;
+        return new Armory.ShotRecoil(body.type.recoilPitch * scale, body.type.recoilYaw * scale);
+    }
+
+    static Vec3 spread(Vec3 look, double degrees, MaterialTier tier, RandomSource random) {
+        if (tier == MaterialTier.DIAMOND || tier == MaterialTier.NETHERITE || tier == MaterialTier.STAR) degrees *= .9;
         Vec3 side = look.cross(Math.abs(look.y) > .99 ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0)).normalize();
         Vec3 up = side.cross(look);
         double cos = 1 - random.nextDouble() * (1 - Math.cos(Math.toRadians(degrees)));
@@ -84,7 +92,7 @@ public final class GunCombat {
         return base * falloff * multiplier;
     }
 
-    static void hit(ServerLevel level, Player shooter, WeaponBody body, GunLoadout load, Vec3 eye, EntityHitResult hit) {
+    static void hit(ServerLevel level, Player shooter, WeaponBody body, GunLoadout load, Vec3 eye, EntityHitResult hit, double range) {
         var target = hit.getEntity();
         if (target instanceof Player other && !shooter.canHarmPlayer(other)) return;
         var living = target instanceof LivingEntity entity ? entity : null;
@@ -102,7 +110,6 @@ public final class GunCombat {
         var source = new Gunshot(level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(SHOT),
                 shooter, helmet, fastBossHit);
         // The trace caps range. Clamp floating-point error at the endpoint.
-        double range = load.range(body);
         double distance = Math.min(eye.distanceTo(hit.getLocation()), range);
         if (target.hurtServer(level, source, damage(load.damage(body, target), distance, range, headshot, boss, helmet))) {
             if (fastBossHit) BOSS_HITS.put(living, now + 4);

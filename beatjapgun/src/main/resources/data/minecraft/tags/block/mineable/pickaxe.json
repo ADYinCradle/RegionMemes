@@ -3,6 +3,9 @@
   "values": [
     "beatjapgun:maxim_type24",
     "beatjapgun:type92_hmg",
-    "beatjapgun:mortar_82"
+    "beatjapgun:mortar_82",
+    "beatjapgun:steel_furnace",
+    "beatjapgun:ammo_press",
+    "beatjapgun:machine_lathe"
   ]
 }

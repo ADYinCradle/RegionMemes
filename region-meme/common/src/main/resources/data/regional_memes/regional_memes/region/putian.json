@@ -16,12 +16,6 @@
   ],
   "migrants": [
     {
-      "chance": 0.3,
-      "professions": [
-        "minecraft:cleric"
-      ]
-    },
-    {
       "chance": 0.015
     }
   ]
