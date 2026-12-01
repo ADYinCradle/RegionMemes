@@ -13,16 +13,24 @@ OUTPUT = Path(__file__).resolve().parents[1] / "src/main/resources/data/beatjap_
 SEED = 5023
 
 
-def rural_plaza(rng):
-    plaza = Template((9, 2, 9))
-    for x in range(9):
-        for z in range(9):
+def rural_plaza(rng, *, large=False):
+    size = 13 if large else 9
+    center = size // 2
+    plaza = Template((size, 2, size))
+    for x in range(size):
+        for z in range(size):
             paving = "minecraft:gravel" if rng.randrange(4) == 0 else "minecraft:cobblestone"
             plaza.block((x, 0, z), paving)
-    plaza.block((4, 0, 4), "minecraft:polished_andesite")
-    plaza.jigsaw((8, 1, 4), "east_up", name="beatjap_world:rural/plaza",
+    plaza.block((center, 0, center), "minecraft:polished_andesite")
+    plaza.jigsaw((size - 1, 1, center), "east_up", name="beatjap_world:rural/plaza",
                  target="beatjap_world:rural/road", pool="beatjap_world:rural/roads",
                  final_state="minecraft:structure_void")
+    if large:
+        plaza.jigsaw((0, 1, center), "west_up", name="beatjap_world:rural/plaza",
+                     target="beatjap_world:rural/road", pool="beatjap_world:rural/roads",
+                     final_state="minecraft:structure_void")
+        plaza.jigsaw((center, 1, 0), "north_up", name="beatjap_world:rural/plaza",
+                     target="beatjap_world:arsenal/village", pool="beatjap_world:arsenal/village")
     return plaza
 
 
@@ -53,8 +61,9 @@ def house(entrance, walls, roof):
     return home
 
 
-def county_walls():
-    walls = Template((96, 5, 96))
+def county_walls(*, arsenal=False):
+    # An interior jigsaw piece must fit inside the parent bounding box.
+    walls = Template((96, 8 if arsenal else 5, 96))
     for x in range(96):
         for z in range(96):
             walls.block((x, 0, z), "minecraft:cobblestone")
@@ -66,6 +75,9 @@ def county_walls():
     for x, z in ((35, 36), (35, 59), (55, 36), (55, 59)):
         walls.jigsaw((x, 1, z), "east_up", name="beatjap_world:county/lot",
                      target="beatjap_world:county/house", pool="beatjap_world:county/houses")
+    if arsenal:
+        walls.jigsaw((44, 1, 47), "east_up", name="beatjap_world:county/lot",
+                     target="beatjap_world:arsenal/county", pool="beatjap_world:arsenal/county")
     return walls
 
 

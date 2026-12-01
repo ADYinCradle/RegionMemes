@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "SPS",
+    "IAI",
+    "DDD"
+  ],
+  "key": {
+    "S": "#c:ingots/steel",
+    "P": "minecraft:piston",
+    "I": "#c:ingots/iron",
+    "A": "minecraft:anvil",
+    "D": "minecraft:deepslate_bricks"
+  },
+  "result": {
+    "id": "beatjapgun:ammo_press",
+    "count": 1
+  }
+}

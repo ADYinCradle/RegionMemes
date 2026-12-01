@@ -65,6 +65,7 @@ class Template:
     def __init__(self, size: tuple[int, int, int]):
         self.size = size
         self._blocks = {}
+        self._entities = []
 
     def block(self, pos, block_id, *, properties=None, nbt=None):
         """Set or replace a block, optionally with block state properties and entity NBT."""
@@ -79,6 +80,15 @@ class Template:
         self.block(pos, "minecraft:jigsaw", properties={"orientation": orientation}, nbt={
             "id": "minecraft:jigsaw", "name": name, "target": target, "pool": pool,
             "final_state": final_state, "joint": joint,
+        })
+
+    def entity(self, block_pos, nbt):
+        """Place an entity at the horizontal center of its local block."""
+        x, y, z = block_pos
+        self._entities.append({
+            "blockPos": NbtList(int, block_pos),
+            "pos": NbtList(float, (x + 0.5, float(y), z + 0.5)),
+            "nbt": nbt,
         })
 
     def write(self, path: Path):
@@ -107,5 +117,5 @@ class Template:
             "size": NbtList(int, self.size),
             "palette": NbtList(dict, tuple(palette)),
             "blocks": NbtList(dict, tuple(blocks)),
-            "entities": NbtList(dict, ()),
+            "entities": NbtList(dict, tuple(self._entities)),
         })

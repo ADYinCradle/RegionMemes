@@ -1,0 +1,23 @@
+{
+  "steps": [
+    {
+      "regions": ["regional_memes:guangdong"],
+      "trigger": "natural_spawn",
+      "entities": ["minecraft:cat", "minecraft:wolf", "minecraft:parrot"],
+      "range": 48,
+      "effects": [{"type": "deny_spawn"}]
+    },
+    {
+      "regions": ["regional_memes:guangdong"],
+      "trigger": "entity_near_village",
+      "entities": ["minecraft:cat", "minecraft:wolf", "minecraft:parrot", "minecraft:player"],
+      "range": 0,
+      "effects": [{"special": "regional_memes:pet_overnight"}]
+    },
+    {
+      "regions": ["regional_memes:guangdong"],
+      "trigger": "trade_open",
+      "effects": [{"special": "regional_memes:butcher_soup"}]
+    }
+  ]
+}

@@ -230,7 +230,7 @@ public final class Armory {
             text.add(Component.translatable("armory.beatjapgun.controls", Component.keybind("key.attack"),
                     Component.keybind("key.use"), Component.keybind(RELOAD_KEY), Component.keybind(MELEE_KEY)).withStyle(ChatFormatting.GRAY));
             text.add(Component.translatable("armory.beatjapgun.stats", displayNumber(gun.body.damage), gun.body.interval,
-                    displayNumber(state.range(gun.body))).withStyle(ChatFormatting.GRAY));
+                    displayNumber(state.range(gun.body, MaterialTier.of(stack)))).withStyle(ChatFormatting.GRAY));
             for (int slot = 0; slot < gun.body.slotCount; slot++) {
                 var mod = state.installed(slot);
                 text.add(Component.translatable("armory.beatjapgun.socket_row", slot + 1,
@@ -284,10 +284,11 @@ public final class Armory {
             var hand = HistoricGun.heldGunHand(player);
             if (hand == null || packet.slot() != (hand == InteractionHand.MAIN_HAND
                     ? player.getInventory().getSelectedSlot() : -1)) return;
-            if (!(player.getItemInHand(hand).getItem() instanceof HistoricGun gun)
-                    || !HistoricGun.shoot(player, packet.pitch(), packet.yaw(), packet.stoppedSprint())) return;
-            float scale = gun.body == WeaponBody.TYPE_38 ? .7F : 1F;
-            PacketDistributor.sendToPlayer(player, new ShotRecoil(gun.body.type.recoilPitch * scale, gun.body.type.recoilYaw * scale));
+            var stack = player.getItemInHand(hand);
+            if (!(stack.getItem() instanceof HistoricGun gun)) return;
+            var tier = MaterialTier.of(stack);
+            if (HistoricGun.shoot(player, packet.pitch(), packet.yaw(), packet.stoppedSprint()))
+                PacketDistributor.sendToPlayer(player, GunCombat.recoil(gun.body, tier));
         });
         registrar.playToClient(ShotRecoil.TYPE, ShotRecoil.CODEC);
         registrar.playToServer(MeleeRequest.TYPE, StreamCodec.unit(MeleeRequest.INSTANCE),

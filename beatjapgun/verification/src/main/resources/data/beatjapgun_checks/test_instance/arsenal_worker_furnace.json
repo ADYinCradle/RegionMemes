@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "beatjapgun_checks:arsenal_workday",
+  "structure": "beatjapgun_checks:arsenal_worker_arena",
+  "function": "beatjapgun_checks:arsenal_worker_furnace",
+  "max_ticks": 1500
+}
