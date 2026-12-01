@@ -464,5 +464,13 @@
   "block.beatjap.t5_paifang_eave": "Paifang Crown Eave",
   "block.beatjap.t5_paifang_plaque": "Paifang Fortune Plaque",
   "block.beatjap.t5_stage_curtain": "Opera Stage Curtain",
-  "block.beatjap.t5_carved_screen": "Carved Lattice Screen"
+  "block.beatjap.t5_carved_screen": "Carved Lattice Screen",
+  "block.beatjap.f4_olive_canvas_wall": "Olive Canvas Wall",
+  "block.beatjap.f4_olive_canvas_roof": "Olive Canvas Roof",
+  "block.beatjap.f4_white_canvas_wall": "White Canvas Wall",
+  "block.beatjap.f4_white_canvas_roof": "White Canvas Roof",
+  "block.beatjap.f4_sand_table": "Tactical Sand Table",
+  "block.beatjap.f4_medical_chest": "Medical Chest",
+  "block.beatjap.f4_field_cot": "Field Cot and Stretcher",
+  "block.beatjap.f4_reloading_bench": "Ammunition Reloading Bench"
 }
