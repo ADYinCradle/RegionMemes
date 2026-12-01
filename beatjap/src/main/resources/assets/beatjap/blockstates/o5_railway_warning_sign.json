@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "beatjap:block/o5_railway_warning_sign",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "beatjap:block/o5_railway_warning_sign",
+      "y": 270
+    },
+    "facing=south": {
+      "model": "beatjap:block/o5_railway_warning_sign"
+    },
+    "facing=west": {
+      "model": "beatjap:block/o5_railway_warning_sign",
+      "y": 90
+    }
+  }
+}

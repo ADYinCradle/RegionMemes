@@ -1,0 +1,36 @@
+{
+  "variants": {
+    "axis=z": [
+      {
+        "model": "beatjap:block/o5_ballast_crossing_0"
+      },
+      {
+        "model": "beatjap:block/o5_ballast_crossing_1"
+      },
+      {
+        "model": "beatjap:block/o5_ballast_crossing_2"
+      },
+      {
+        "model": "beatjap:block/o5_ballast_crossing_3"
+      }
+    ],
+    "axis=x": [
+      {
+        "model": "beatjap:block/o5_ballast_crossing_0",
+        "y": 90
+      },
+      {
+        "model": "beatjap:block/o5_ballast_crossing_1",
+        "y": 90
+      },
+      {
+        "model": "beatjap:block/o5_ballast_crossing_2",
+        "y": 90
+      },
+      {
+        "model": "beatjap:block/o5_ballast_crossing_3",
+        "y": 90
+      }
+    ]
+  }
+}

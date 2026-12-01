@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "beatjap:block/o5_semaphore_signal",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "beatjap:block/o5_semaphore_signal",
+      "y": 270
+    },
+    "facing=south": {
+      "model": "beatjap:block/o5_semaphore_signal"
+    },
+    "facing=west": {
+      "model": "beatjap:block/o5_semaphore_signal",
+      "y": 90
+    }
+  }
+}
