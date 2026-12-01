@@ -42,7 +42,13 @@ public final class SoldierSquads {
     }
 
     private static void tick(LevelTickEvent.Post event) {
-        if (!(event.getLevel() instanceof ServerLevel level) || !allowsPatrols(level)
+        if (!(event.getLevel() instanceof ServerLevel level)) {
+            return;
+        }
+        if (level == level.getServer().overworld() && level.getGameTime() % 200 == 0) {
+            PatrolPasses.prune(level);
+        }
+        if (!allowsPatrols(level)
                 || level.getGameTime() % SquadConfig.CHECK_INTERVAL.get() != 0
                 || level.getOverworldClockTime() < 24000L * (SquadConfig.FIRST_DAY.get() - 1)
                 || !level.getGameRules().get(GameRules.SPAWN_MOBS) || !level.getGameRules().get(GameRules.SPAWN_MONSTERS)) {

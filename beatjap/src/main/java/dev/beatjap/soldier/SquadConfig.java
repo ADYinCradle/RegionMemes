@@ -17,6 +17,9 @@ final class SquadConfig {
     static final ModConfigSpec.IntValue PLAYER_CAP;
     static final ModConfigSpec.IntValue SERVER_CAP;
     static final ModConfigSpec.IntValue DESPAWN_DISTANCE;
+    static final ModConfigSpec.DoubleValue FAKE_PASS_DETECTION_CHANCE;
+    static final ModConfigSpec.IntValue FAKE_PASS_COOLDOWN_TICKS;
+    static final ModConfigSpec.BooleanValue FAKE_PASS_CONFISCATE;
 
     static {
         var builder = new ModConfigSpec.Builder();
@@ -38,6 +41,12 @@ final class SquadConfig {
                 .defineInRange("max_squads_server", 8, 0, 256);
         DESPAWN_DISTANCE = builder.comment("Block distance from all active players at which unnamed members despawn.")
                 .defineInRange("despawn_distance", 128, 16, 1024);
+        FAKE_PASS_DETECTION_CHANCE = builder.comment("Chance that a Japanese patrol sees through a fake pass per encounter.")
+                .defineInRange("fake_pass_detection_chance", 0.30, 0.0, 1.0);
+        FAKE_PASS_COOLDOWN_TICKS = builder.comment("Minimum ticks between checks by the same patrol for one player. 6000 ticks = 5 minutes.")
+                .defineInRange("fake_pass_cooldown_ticks", 6000, 1, Integer.MAX_VALUE);
+        FAKE_PASS_CONFISCATE = builder.comment("Remove one carried fake pass when a patrol sees through it.")
+                .define("fake_pass_confiscate", false);
         SPEC = builder.build();
     }
 

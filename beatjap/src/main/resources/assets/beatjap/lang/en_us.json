@@ -443,5 +443,8 @@
   "entity.beatjap.p3_qipao_blue": "Woman in Qipao",
   "entity.beatjap.p3_qipao_red": "Woman in Qipao",
   "entity.beatjap.p3_qipao_green": "Woman in Qipao",
-  "entity.beatjap.p3_rickshaw_puller": "Rickshaw Puller"
+  "entity.beatjap.p3_rickshaw_puller": "Rickshaw Puller",
+  "item.beatjap.liangmin_pass_fake": "Good Citizen Pass",
+  "item.beatjap.liangmin_pass_fake.tooltip": "Xinhua Print Shop: IDs, diplomas, Good Citizen Passes. You name it, we make it.",
+  "message.beatjap.liangmin_pass_fake.detected": "This Good Citizen Pass is fake! The person in the photo is twenty years older than you!"
 }

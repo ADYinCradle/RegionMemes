@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:function",
+  "environment": "regionmemes_checks:fake_pass",
+  "structure": "regionmemes_checks:japanese_squad_arena",
+  "function": "regionmemes_checks:fake_pass",
+  "sky_access": true,
+  "max_ticks": 400
+}
