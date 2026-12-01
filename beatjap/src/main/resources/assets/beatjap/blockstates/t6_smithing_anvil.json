@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "beatjap:block/t6_smithing_anvil"
+    },
+    "facing=west": {
+      "model": "beatjap:block/t6_smithing_anvil",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "beatjap:block/t6_smithing_anvil",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "beatjap:block/t6_smithing_anvil",
+      "y": 270
+    }
+  }
+}
