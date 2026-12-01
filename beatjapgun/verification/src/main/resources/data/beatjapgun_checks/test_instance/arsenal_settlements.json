@@ -1,0 +1,10 @@
+{
+  "neoforge:conditions": [
+    { "type": "neoforge:mod_loaded", "modid": "beatjap_world" }
+  ],
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "structure": "minecraft:empty",
+  "function": "beatjapgun_checks:arsenal_settlements",
+  "max_ticks": 100
+}

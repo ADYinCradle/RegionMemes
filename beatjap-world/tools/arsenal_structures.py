@@ -15,14 +15,14 @@ from PIL import Image, ImageDraw
 # Isolated Python does not put the script directory on sys.path.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from humor_v3_structures import Structure, preview_font
+from generate_templates import county_walls, rural_plaza
 from structure_nbt import NbtList
 
 
 MODULE = Path(__file__).resolve().parents[1]
-OUTPUT = MODULE / "src/main/resources/data/beatjap_world/structure/arsenal"
+OUTPUT = MODULE / "src/main/resources/datapacks/arsenal/data/beatjap_world/structure"
 PREVIEW = MODULE.parent / "_preview/gi-a6-arsenal-structures.png"
 CLIENT_JAR = Path.home() / ".gradle/caches/neoformruntime/artifacts/minecraft_26.3_client.jar"
-USE_PLACEHOLDERS = True
 SEED = 5023
 SIGN_TEXT = "修械所"
 DIRECTIONS = ("north", "east", "south", "west")
@@ -79,16 +79,22 @@ def fit_out(building, stations, placeholders):
         building.block(pos, block_id, properties=state)
 
 
-def county_sign(building, placeholders):
-    if placeholders:
-        # Vanilla 26.3 sign lines are text-component compounds, as in igloo/bottom.
-        lines = NbtList(dict, tuple({"text": line} for line in ("", SIGN_TEXT, "", "")))
-        building.put(5, 3, 8, "spruce_wall_sign", facing="south", waterlogged="false", nbt={
-            "id": "minecraft:sign",
-            "front_text": {"messages": lines, "filtered_messages": lines, "color": "black"},
+def county_sign(building):
+    # Vanilla 26.3 sign lines are text-component compounds, as in igloo/bottom.
+    lines = NbtList(dict, tuple({"text": line} for line in ("", SIGN_TEXT, "", "")))
+    building.put(5, 3, 8, "spruce_wall_sign", facing="south", waterlogged="false", nbt={
+        "id": "minecraft:sign",
+        "front_text": {"messages": lines, "filtered_messages": lines, "color": "black"},
+    })
+
+
+def arsenal_workers(building, *positions):
+    for pos in positions:
+        building.entity(pos, {
+            "id": "minecraft:villager",
+            "VillagerData": {"type": "minecraft:plains", "profession": "beatjapgun:arsenal_worker", "level": 1},
+            "Xp": 1,  # Keep the novice profession while the villager claims a machine.
         })
-    else:
-        building.block((5, 3, 8), "beatjap:arsenal_sign_xiexiesuo", properties={"facing": "south"})
 
 
 def arsenal_county(placeholders):
@@ -115,7 +121,7 @@ def arsenal_county(placeholders):
     for x in (3, 5, 7):
         building.pane(x, 2, 1, "west", "east")
     door(building, 5, 7)
-    county_sign(building, placeholders)
+    county_sign(building)
 
     # The eaves rise half a block per course. The ridge timber supports the pendant.
     building.box((1, 4, 1), (9, 5, 7), "air")
@@ -134,6 +140,9 @@ def arsenal_county(placeholders):
     for x, z in ((3, 2), (7, 2), (3, 5)):
         building.put(x, 1, z, "chest", facing="south", type="single", waterlogged="false",
                      nbt={"id": "minecraft:chest"})
+    building.jigsaw((5, 1, 8), "south_up", name="beatjap_world:arsenal/county")
+    if not placeholders:
+        arsenal_workers(building, (4, 1, 2), (7, 1, 3))
     return building
 
 
@@ -167,6 +176,10 @@ def arsenal_village(placeholders):
     building.put(3, 3, 3, "lantern", hanging="true", waterlogged="false")
 
     fit_out(building, VILLAGE_STATIONS, placeholders)
+    building.put(3, 0, 6, "packed_mud")
+    building.jigsaw((3, 1, 6), "south_up", name="beatjap_world:arsenal/village")
+    if not placeholders:
+        arsenal_workers(building, (3, 1, 3))
     return building
 
 
@@ -421,17 +434,22 @@ def render_contact_sheet(buildings, jar):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--placeholders", action=argparse.BooleanOptionalAction, default=USE_PLACEHOLDERS,
+    parser.add_argument("--placeholders", action=argparse.BooleanOptionalAction, default=False,
                         help="use vanilla substitutes in the NBT (the preview always shows substitutes)")
+    parser.add_argument("--preview", action=argparse.BooleanOptionalAction, default=True,
+                        help="render the contact sheet")
     parser.add_argument("--client-jar", type=Path, default=CLIENT_JAR,
                         help="26.3 Minecraft client jar used to render the preview")
     args = parser.parse_args()
     builders = (arsenal_county, arsenal_village)
     buildings = [build(args.placeholders) for build in builders]
-    previews = buildings if args.placeholders else [build(True) for build in builders]
-    render_contact_sheet(previews, args.client_jar)
+    if args.preview:
+        previews = buildings if args.placeholders else [build(True) for build in builders]
+        render_contact_sheet(previews, args.client_jar)
     for build, building in zip(builders, buildings):
-        building.write(OUTPUT / f"{build.__name__}.nbt")
+        building.write(OUTPUT / "arsenal" / f"{build.__name__}.nbt")
+    county_walls(arsenal=True).write(OUTPUT / "county/walls_arsenal.nbt")
+    rural_plaza(Random(SEED), large=True).write(OUTPUT / "rural/plaza_large.nbt")
 
 
 if __name__ == "__main__":

@@ -29,6 +29,7 @@ public final class GunReleaseChecks {
         tests.register("gun_smithing", () -> SmithingChecks::upgrades);
         tests.register("workshop_plating", () -> WorkshopPlatingChecks::plating);
         tests.register("arsenal_worker_furnace", () -> ArsenalWorkerChecks::furnace);
+        tests.register("arsenal_settlements", () -> ArsenalSettlementChecks::generate);
         tests.register(bus);
     }
 }
