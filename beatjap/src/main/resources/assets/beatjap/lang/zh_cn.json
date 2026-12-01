@@ -587,5 +587,17 @@
   "block.beatjap.t4_cloth_shop_banner": "布招幌",
   "block.beatjap.t4_paper_lantern": "油纸灯笼（素）",
   "block.beatjap.t4_paper_lantern_marked": "油纸灯笼（字号）",
-  "block.beatjap.t4_wall_kerosene_lantern": "壁挂马灯"
+  "block.beatjap.t4_wall_kerosene_lantern": "壁挂马灯",
+  "block.beatjap.c5_neon_dance_hall": "舞厅霓虹灯牌",
+  "block.beatjap.c5_neon_department_store": "百货霓虹灯牌",
+  "block.beatjap.c5_neon_pharmacy": "药房霓虹灯牌",
+  "block.beatjap.c5_neon_cigarettes": "香烟霓虹灯牌",
+  "block.beatjap.c5_neon_theatre": "戏院霓虹灯牌",
+  "block.beatjap.c5_neon_inn": "旅社霓虹灯牌",
+  "block.beatjap.c5_bank_sign": "银行招牌",
+  "block.beatjap.c5_trade_house_sign": "洋行招牌",
+  "block.beatjap.c5_silk_shop_sign": "绸布庄招牌",
+  "block.beatjap.c5_teahouse_sign": "茶楼招牌",
+  "block.beatjap.c5_newspaper_sign": "报馆招牌",
+  "block.beatjap.c5_dispensary_sign": "药局招牌"
 }

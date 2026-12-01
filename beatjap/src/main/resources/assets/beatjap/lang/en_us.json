@@ -587,5 +587,17 @@
   "block.beatjap.t4_cloth_shop_banner": "Cloth Shop Banner",
   "block.beatjap.t4_paper_lantern": "Plain Oil-Paper Lantern",
   "block.beatjap.t4_paper_lantern_marked": "Lettered Oil-Paper Lantern",
-  "block.beatjap.t4_wall_kerosene_lantern": "Wall-Mounted Kerosene Lantern"
+  "block.beatjap.t4_wall_kerosene_lantern": "Wall-Mounted Kerosene Lantern",
+  "block.beatjap.c5_neon_dance_hall": "Dance Hall Neon Sign",
+  "block.beatjap.c5_neon_department_store": "Department Store Neon Sign",
+  "block.beatjap.c5_neon_pharmacy": "Pharmacy Neon Sign",
+  "block.beatjap.c5_neon_cigarettes": "Cigarette Shop Neon Sign",
+  "block.beatjap.c5_neon_theatre": "Theatre Neon Sign",
+  "block.beatjap.c5_neon_inn": "Inn Neon Sign",
+  "block.beatjap.c5_bank_sign": "Bank Plaque",
+  "block.beatjap.c5_trade_house_sign": "Trading House Plaque",
+  "block.beatjap.c5_silk_shop_sign": "Silk and Cloth Shop Sign",
+  "block.beatjap.c5_teahouse_sign": "Teahouse Sign",
+  "block.beatjap.c5_newspaper_sign": "Newspaper Office Sign",
+  "block.beatjap.c5_dispensary_sign": "Dispensary Sign"
 }
