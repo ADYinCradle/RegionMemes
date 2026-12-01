@@ -16,6 +16,8 @@ public final class GunReleaseChecks {
         tests.register("legacy_saves", () -> ArmoryChecks::legacySaves);
         tests.register("shot_damage", () -> ArmoryChecks::shotDamage);
         tests.register("industry_materials", () -> IndustryChecks::materials);
+        tests.register("ammo_press_redstone", () -> AmmoPressChecks::redstone);
+        tests.register("ammo_press_iron_fallback", () -> AmmoPressChecks::ironFallback);
         tests.register(bus);
     }
 }

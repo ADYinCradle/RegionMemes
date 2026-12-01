@@ -129,5 +129,12 @@
   "item.beatjapgun.gun_stock": "枪托",
   "item.beatjapgun.cartridge_case": "弹壳",
   "item.beatjapgun.gun_blueprint": "枪械蓝图",
-  "item.beatjapgun.ordnance_upgrade_template": "兵工改装模板"
+  "item.beatjapgun.ordnance_upgrade_template": "兵工改装模板",
+  "block.beatjapgun.ammo_press": "装弹机",
+  "ammo_press.beatjapgun.cases": "弹壳",
+  "ammo_press.beatjapgun.powder": "火药",
+  "ammo_press.beatjapgun.metal": "铅／铁粒",
+  "ammo_press.beatjapgun.output": "产出",
+  "ammo_press.beatjapgun.press": "压制",
+  "ammo_press.beatjapgun.materials": "16 枚弹壳、3 份火药，以及 1 枚铅锭或 2 枚铁粒"
 }

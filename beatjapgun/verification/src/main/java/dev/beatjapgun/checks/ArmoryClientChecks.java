@@ -4,6 +4,9 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.NativeImage;
 import dev.beatjapgun.armory.*;
 import dev.beatjapgun.armory.client.WorkshopScreen;
+import dev.beatjapgun.industry.AmmoPressBlock;
+import dev.beatjapgun.industry.AmmoPressBlockEntity;
+import dev.beatjapgun.industry.AmmoPressScreen;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
@@ -19,6 +22,7 @@ import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.renderer.item.MissingItemModel;
 import net.minecraft.client.renderer.item.TrackingItemStackRenderState;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
@@ -44,7 +48,7 @@ import net.neoforged.neoforge.common.NeoForge;
 
 @EventBusSubscriber(modid = "beatjapgun_checks", value = Dist.CLIENT)
 public final class ArmoryClientChecks {
-    private enum Stage { TITLE, WORLD, OPEN, PREVIEW, BARE, SINGLE, FIT, BENCH_PICTURE, SCALED, TAKE, RETURN,
+    private enum Stage { TITLE, WORLD, PRESS_OPEN, PRESS_OUTPUT, OPEN, PREVIEW, BARE, SINGLE, FIT, BENCH_PICTURE, SCALED, TAKE, RETURN,
         LOAD, AIM, HOLD, HAND_PICTURE, INVENTORY_PICTURE, IRON_SIGHTS, PISTOL, SHIELD, SHIELD_FIRE, SAVING }
     private static Stage stage = Stage.TITLE;
     private static Path report;
@@ -57,6 +61,23 @@ public final class ArmoryClientChecks {
     private static final int PREVIEW_BLANKS = WorkshopMenu.INVENTORY_START + 24;
     private static final int[] SOURCE = {3, 4, 1, 6, 5};
     private static final EnumMap<WorkshopModule, byte[]> singlePixels = new EnumMap<>(WorkshopModule.class);
+
+    private static void openAmmoPress(Minecraft client) {
+        var id = client.player.getUUID();
+        var server = client.getSingleplayerServer();
+        stage = Stage.PRESS_OPEN;
+        server.execute(() -> {
+            var player = server.getPlayerList().getPlayer(id);
+            var pos = player.blockPosition().offset(-2,0,0);
+            var level = player.level();
+            level.setBlockAndUpdate(pos, AmmoPressBlock.BLOCK.get().defaultBlockState());
+            var press = (AmmoPressBlockEntity)level.getBlockEntity(pos);
+            press.setItem(AmmoPressBlockEntity.CASES, new ItemStack(Armory.CARTRIDGE_CASE.get(),16));
+            press.setItem(AmmoPressBlockEntity.POWDER, new ItemStack(Items.GUNPOWDER,3));
+            press.setItem(AmmoPressBlockEntity.METAL, new ItemStack(Items.IRON_NUGGET,2));
+            player.openMenu(press);
+        });
+    }
 
     private static void openWorkshop(Minecraft client) {
         var id = client.player.getUUID();
@@ -107,7 +128,24 @@ public final class ArmoryClientChecks {
         if (player==null || client.gameMode==null) return;
         switch (stage) {
             case WORLD -> {
-                if (client.gui.screen() == null && client.getSingleplayerServer() != null) openWorkshop(client);
+                if (client.gui.screen() == null && client.getSingleplayerServer() != null) openAmmoPress(client);
+            }
+            case PRESS_OPEN -> {
+                if (!(client.gui.screen() instanceof AmmoPressScreen screen)) return;
+                var label = Component.translatable("ammo_press.beatjapgun.press");
+                var action = find(screen, label);
+                if (action == null || !action.active) return;
+                press(screen, Component.literal(".45 ACP"));
+                press(screen, label);
+                stage = Stage.PRESS_OUTPUT;
+            }
+            case PRESS_OUTPUT -> {
+                if (!(client.gui.screen() instanceof AmmoPressScreen screen)) return;
+                var output = screen.getMenu().getSlot(AmmoPressBlockEntity.OUTPUT).getItem();
+                if (output.isEmpty()) return;
+                if (!output.is(BuiltInRegistries.ITEM.getValue(Armory.id("ammo_45_acp"))) || output.getCount() != 32)
+                    throw new AssertionError("Ammo press must sync the selected caliber and the 32-round output");
+                openWorkshop(client);
             }
             case OPEN -> {
                 if (!(client.gui.screen() instanceof WorkshopScreen) || ++frames<6) return;
@@ -321,7 +359,8 @@ public final class ArmoryClientChecks {
                 client.options.keyUse.setDown(false);
                 try {
                     Files.writeString(report,"PASS: blank-driven workshop, vector fittings at two GUI scales, baked models, "
-                            + "reload and melee bindings, scope and iron sights, automatic reload, semi-automatic fire, and one-handed shield fire.\n");
+                            + "reload and melee bindings, scope and iron sights, automatic reload, semi-automatic fire, "
+                            + "one-handed shield fire, and ammo press menu.\n");
                 } catch (Exception e) { throw new IllegalStateException(e); }
                 client.stop();
                 stage=Stage.SAVING;
@@ -330,7 +369,7 @@ public final class ArmoryClientChecks {
         }
     }
 
-    private static Button find(WorkshopScreen screen, Component label) {
+    private static Button find(AbstractContainerScreen<?> screen, Component label) {
         for (var child:screen.children()) if (child instanceof Button b && b.visible &&
                 b.getMessage().getString().strip().equals(label.getString())) return b;
         return null;
@@ -341,7 +380,7 @@ public final class ArmoryClientChecks {
         client.gameMode.handleContainerInput(id,from,0,ContainerInput.PICKUP,player);
         client.gameMode.handleContainerInput(id,to,0,ContainerInput.PICKUP,player);
     }
-    private static void press(WorkshopScreen screen,Component label) {
+    private static void press(AbstractContainerScreen<?> screen,Component label) {
         var button=find(screen,label);
         if (button==null || !button.active) throw new AssertionError("Disabled or absent button "+label);
         button.onPress(new KeyEvent(InputConstants.KEY_SPACE,0,0));

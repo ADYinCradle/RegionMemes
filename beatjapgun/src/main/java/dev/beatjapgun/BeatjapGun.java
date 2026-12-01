@@ -1,6 +1,7 @@
 package dev.beatjapgun;
 
 import dev.beatjapgun.armory.Armory;
+import dev.beatjapgun.industry.AmmoPressBlock;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -12,6 +13,7 @@ public final class BeatjapGun {
     public BeatjapGun(IEventBus bus) {
         var items = DeferredRegister.createItems(MOD_ID);
         Armory.register(items, bus);
+        AmmoPressBlock.register(bus);
         items.register(bus);
     }
 }
