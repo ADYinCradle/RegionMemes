@@ -120,5 +120,21 @@
   "block.beatjap.city_wall_gate_middle_left": "包铁城门板（左中）",
   "block.beatjap.city_wall_gate_middle_right": "包铁城门板（右中）",
   "block.beatjap.city_wall_gate_lower_left": "包铁城门板（左下）",
-  "block.beatjap.city_wall_gate_lower_right": "包铁城门板（右下）"
+  "block.beatjap.city_wall_gate_lower_right": "包铁城门板（右下）",
+  "block.beatjap.bund_granite_rough": "粗面花岗岩基座",
+  "block.beatjap.bund_granite_smooth": "光面花岗岩基座",
+  "block.beatjap.bund_granite_belt": "带腰线花岗岩基座",
+  "block.beatjap.bund_pilaster_base": "古典壁柱柱础",
+  "block.beatjap.bund_pilaster_shaft": "古典壁柱柱身",
+  "block.beatjap.bund_pilaster_capital": "古典壁柱柱头",
+  "block.beatjap.bund_iron_window": "方格铁框窗身",
+  "block.beatjap.bund_iron_window_arch": "铁框窗半圆拱顶",
+  "block.beatjap.bund_verdigris_tiles": "铜绿瓦",
+  "block.beatjap.bund_slate_tiles": "深灰石板瓦",
+  "block.beatjap.bund_clock_dial": "大钟表盘",
+  "block.beatjap.bund_granite_damaged": "破损花岗岩基座",
+  "block.beatjap.bund_verdigris_tiles_stairs": "铜绿瓦楼梯",
+  "block.beatjap.bund_verdigris_tiles_slab": "铜绿瓦半砖",
+  "block.beatjap.bund_slate_tiles_stairs": "深灰石板瓦楼梯",
+  "block.beatjap.bund_slate_tiles_slab": "深灰石板瓦半砖"
 }

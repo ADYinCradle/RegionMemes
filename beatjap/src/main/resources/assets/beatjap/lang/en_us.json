@@ -120,5 +120,21 @@
   "block.beatjap.city_wall_gate_middle_left": "Iron-Clad Gate (Middle Left)",
   "block.beatjap.city_wall_gate_middle_right": "Iron-Clad Gate (Middle Right)",
   "block.beatjap.city_wall_gate_lower_left": "Iron-Clad Gate (Lower Left)",
-  "block.beatjap.city_wall_gate_lower_right": "Iron-Clad Gate (Lower Right)"
+  "block.beatjap.city_wall_gate_lower_right": "Iron-Clad Gate (Lower Right)",
+  "block.beatjap.bund_granite_rough": "Rough Granite Plinth",
+  "block.beatjap.bund_granite_smooth": "Smooth Granite Plinth",
+  "block.beatjap.bund_granite_belt": "Banded Granite Plinth",
+  "block.beatjap.bund_pilaster_base": "Pilaster Base",
+  "block.beatjap.bund_pilaster_shaft": "Fluted Pilaster Shaft",
+  "block.beatjap.bund_pilaster_capital": "Pilaster Capital",
+  "block.beatjap.bund_iron_window": "Iron Grid Window",
+  "block.beatjap.bund_iron_window_arch": "Arched Iron Fanlight",
+  "block.beatjap.bund_verdigris_tiles": "Verdigris Roof Tiles",
+  "block.beatjap.bund_slate_tiles": "Dark Slate Roof Tiles",
+  "block.beatjap.bund_clock_dial": "Tower Clock Dial",
+  "block.beatjap.bund_granite_damaged": "Chipped Granite Plinth",
+  "block.beatjap.bund_verdigris_tiles_stairs": "Verdigris Tile Stairs",
+  "block.beatjap.bund_verdigris_tiles_slab": "Verdigris Tile Slab",
+  "block.beatjap.bund_slate_tiles_stairs": "Dark Slate Tile Stairs",
+  "block.beatjap.bund_slate_tiles_slab": "Dark Slate Tile Slab"
 }
