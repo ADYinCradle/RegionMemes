@@ -97,5 +97,6 @@
   "item.beatjapgun.shanxi_vinegar_molotov": "Shanxi Aged Vinegar Molotov",
   "item.beatjapgun.shanxi_vinegar_molotov.tooltip": "Too acidic. Eats bunker steel on contact. Save the rest for dipping dumplings.",
   "item.beatjapgun.douzhi_gas_bomb": "Old Beijing Douzhi Gas Bomb",
-  "item.beatjapgun.douzhi_gas_bomb.tooltip": "The Japanese troops thought it was a bioattack. Beijing soldier: “Just needs a couple of fried dough rings.”"
+  "item.beatjapgun.douzhi_gas_bomb.tooltip": "The Japanese troops thought it was a bioattack. Beijing soldier: “Just needs a couple of fried dough rings.”",
+  "entity.beatjapgun.type97_chiha": "Type 97 Chi-Ha (Early)"
 }

@@ -81,5 +81,10 @@
   "item.beatjap.jianshouqing_can": "Canned Yunnan Blue-Staining Boletes",
   "item.beatjap.jianshouqing_can.tooltip": "Don’t eat it undercooked. Eat it and every Japanese soldier on-screen turns into a tiny dancer.",
   "item.beatjap.m35_helmet": "M35 Steel Helmet",
-  "item.beatjap.type90_helmet": "Type 90 Steel Helmet"
+  "item.beatjap.type90_helmet": "Type 90 Steel Helmet",
+  "item.beatjap.douli_hat": "Bamboo Rain Hat",
+  "item.beatjap.dogfur_hat": "Dog-Fur Hat",
+  "item.beatjap.gm30_gas_mask": "GM30 Gas Mask",
+  "entity.beatjap.ri_miku": "Miku in Uniform",
+  "entity.beatjap.wei_laotie": "Manchukuo Army \"Laotie\""
 }

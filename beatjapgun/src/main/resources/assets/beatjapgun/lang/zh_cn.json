@@ -97,5 +97,6 @@
   "item.beatjapgun.shanxi_vinegar_molotov": "山西老陈醋燃烧瓶",
   "item.beatjapgun.shanxi_vinegar_molotov.tooltip": "酸度超标，碉堡钢板当场腐蚀。剩下的留着蘸饺子。",
   "item.beatjapgun.douzhi_gas_bomb": "老北京豆汁儿毒气弹",
-  "item.beatjapgun.douzhi_gas_bomb.tooltip": "鬼子以为遭了生化袭击。北京兵：就差俩焦圈。"
+  "item.beatjapgun.douzhi_gas_bomb.tooltip": "鬼子以为遭了生化袭击。北京兵：就差俩焦圈。",
+  "entity.beatjapgun.type97_chiha": "九七式中战车（早期型）"
 }
