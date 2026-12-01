@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "beatjap:block/t6_lion_left"
+    },
+    "facing=west": {
+      "model": "beatjap:block/t6_lion_left",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "beatjap:block/t6_lion_left",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "beatjap:block/t6_lion_left",
+      "y": 270
+    }
+  }
+}
