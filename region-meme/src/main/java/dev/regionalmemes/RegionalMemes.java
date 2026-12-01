@@ -9,6 +9,9 @@ import dev.regionalmemes.drying.DryingRackBlock;
 import dev.regionalmemes.drying.DryingRackBlockEntity;
 import dev.regionalmemes.guangdong.GuangdongCooking;
 import java.util.List;
+import dev.regionalmemes.guangdong.BarrelBrewingRecipe;
+import dev.regionalmemes.guangdong.BrewingBarrelBlock;
+import dev.regionalmemes.guangdong.BrewingBarrelBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
@@ -27,6 +30,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -55,6 +59,10 @@ public final class RegionalMemes {
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, MOD_ID);
     private static final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZERS =
             DeferredRegister.create(Registries.RECIPE_SERIALIZER, MOD_ID);
+    private static final DeferredRegister<RecipeType<?>> RECIPE_TYPES =
+            DeferredRegister.create(Registries.RECIPE_TYPE, MOD_ID);
+    private static final TagKey<Item> INGREDIENT_ITEMS = itemTag("creative_tabs/ingredients");
+    private static final TagKey<Item> FUNCTIONAL_BLOCK_ITEMS = itemTag("creative_tabs/functional_blocks");
 
     private static final DeferredItem<Item> CICADA_NYMPH = ITEMS.registerSimpleItem("cicada_nymph",
             properties -> properties.component(DataComponents.FOOD,
@@ -78,6 +86,17 @@ public final class RegionalMemes {
             properties -> properties.food(new FoodProperties.Builder().nutrition(7).saturationModifier(0.8F).build()));
     private static final DeferredItem<Item> RAT = ITEMS.registerSimpleItem("rat", properties -> properties
             .component(DataComponents.LORE, new ItemLore(List.of(Component.translatable("tooltip.regional_memes.rat")))));
+    public static final DeferredItem<Item> SOYBEAN = ITEMS.registerSimpleItem("soybean");
+    public static final DeferredItem<Item> SOY_SAUCE = ITEMS.registerSimpleItem("soy_sauce");
+    public static final DeferredItem<Item> VINEGAR = ITEMS.registerSimpleItem("vinegar");
+    public static final DeferredBlock<BrewingBarrelBlock> BREWING_BARREL = BLOCKS.registerBlock("brewing_barrel",
+            BrewingBarrelBlock::new, properties -> properties.strength(2.5F).sound(SoundType.WOOD));
+    public static final DeferredItem<BlockItem> BREWING_BARREL_ITEM = ITEMS.registerSimpleBlockItem(BREWING_BARREL);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BrewingBarrelBlockEntity>>
+            BREWING_BARREL_ENTITY = BLOCK_ENTITIES.register("brewing_barrel",
+                    () -> new BlockEntityType<>(BrewingBarrelBlockEntity::new, BREWING_BARREL.get()));
+    public static final DeferredHolder<RecipeType<?>, RecipeType<BarrelBrewingRecipe>> BARREL_BREWING =
+            RECIPE_TYPES.register("barrel_brewing", id -> RecipeType.simple(id));
     public static final DeferredBlock<DryingRackBlock> DRYING_RACK = BLOCKS.registerBlock("drying_rack",
             DryingRackBlock::new, properties -> properties.strength(2.0F).sound(SoundType.WOOD).noOcclusion());
     public static final DeferredItem<BlockItem> DRYING_RACK_ITEM = ITEMS.registerSimpleBlockItem(DRYING_RACK);
@@ -95,14 +114,21 @@ public final class RegionalMemes {
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
         BLOCK_ENTITIES.register(modBus);
+        RECIPE_TYPES.register(modBus);
+        RECIPE_SERIALIZERS.register("barrel_brewing", () -> BarrelBrewingRecipe.SERIALIZER);
         RECIPE_SERIALIZERS.register(modBus);
+        modBus.addListener(BarrelBrewingRecipe::registerInputs);
         modBus.addListener(RegionalMemes::addToCreativeTab);
         NeoForge.EVENT_BUS.addListener(RegionalMemes::addCicadaDrop);
         NeoForge.EVENT_BUS.addListener(RegionalMemes::showDumplingFilling);
     }
 
+    private static TagKey<Item> itemTag(String path) {
+        return TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(MOD_ID, path));
+    }
+
     private static void registerRegion(String region, DeferredItem<?> icon) {
-        TagKey<Item> contents = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(MOD_ID, "regions/" + region));
+        TagKey<Item> contents = itemTag("regions/" + region);
         REGION_TABS.register(region, () -> CreativeModeTab.builder()
                 .title(Component.translatable("itemGroup.regional_memes." + region))
                 .icon(icon::toStack)
@@ -113,7 +139,7 @@ public final class RegionalMemes {
 
     private static void addToCreativeTab(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey().equals(CreativeModeTabs.INGREDIENTS)) {
-            event.accept(CICADA_NYMPH);
+            addTaggedItems(event, INGREDIENT_ITEMS);
         }
         if (event.getTabKey().equals(CreativeModeTabs.FOOD_AND_DRINKS)) {
             event.accept(TABLE_DUMPLING_ITEM);
@@ -121,8 +147,13 @@ public final class RegionalMemes {
             event.accept(CURED_MEAT);
         }
         if (event.getTabKey().equals(CreativeModeTabs.FUNCTIONAL_BLOCKS)) {
-            event.accept(DRYING_RACK_ITEM);
+            addTaggedItems(event, FUNCTIONAL_BLOCK_ITEMS);
         }
+    }
+
+    private static void addTaggedItems(BuildCreativeModeTabContentsEvent event, TagKey<Item> contents) {
+        event.getParameters().holders().lookupOrThrow(Registries.ITEM).get(contents)
+                .ifPresent(items -> items.forEach(item -> event.accept(item.value())));
     }
 
     private static void showDumplingFilling(ItemTooltipEvent event) {

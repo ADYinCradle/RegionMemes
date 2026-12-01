@@ -1,0 +1,5 @@
+{
+  "type": "regional_memes:barrel_brewing",
+  "ingredient": "regional_memes:soybean",
+  "result": { "id": "regional_memes:soy_sauce" }
+}
