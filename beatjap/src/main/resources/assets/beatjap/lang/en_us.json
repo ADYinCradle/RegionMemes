@@ -574,5 +574,18 @@
   "item.beatjap.o3_central_reserve_note": "Central Reserve Bank of China Note",
   "item.beatjap.o3_wax_sealed_letter": "Wax-Sealed Letter",
   "item.beatjap.o3_hand_drawn_defense_map": "Hand-Drawn Defense Map",
-  "item.beatjap.o3_field_compass": "Field Compass"
+  "item.beatjap.o3_field_compass": "Field Compass",
+  "block.beatjap.t4_wood_sign_tea": "Tea Sign",
+  "block.beatjap.t4_wood_sign_wine": "Wine Sign",
+  "block.beatjap.t4_wood_sign_pawn": "Pawnshop Sign",
+  "block.beatjap.t4_wood_sign_medicine": "Apothecary Sign",
+  "block.beatjap.t4_wood_sign_cloth": "Cloth Shop Sign",
+  "block.beatjap.t4_wood_sign_rice": "Rice Shop Sign",
+  "block.beatjap.t4_wood_sign_noodles": "Noodle Shop Sign",
+  "block.beatjap.t4_wood_sign_hall": "Dining Hall Sign",
+  "block.beatjap.t4_wine_flag": "Wine Flag",
+  "block.beatjap.t4_cloth_shop_banner": "Cloth Shop Banner",
+  "block.beatjap.t4_paper_lantern": "Plain Oil-Paper Lantern",
+  "block.beatjap.t4_paper_lantern_marked": "Lettered Oil-Paper Lantern",
+  "block.beatjap.t4_wall_kerosene_lantern": "Wall-Mounted Kerosene Lantern"
 }

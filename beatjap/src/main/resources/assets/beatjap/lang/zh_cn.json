@@ -574,5 +574,18 @@
   "item.beatjap.o3_central_reserve_note": "中儲券",
   "item.beatjap.o3_wax_sealed_letter": "蠟封密信",
   "item.beatjap.o3_hand_drawn_defense_map": "手繪布防圖",
-  "item.beatjap.o3_field_compass": "指北針"
+  "item.beatjap.o3_field_compass": "指北針",
+  "block.beatjap.t4_wood_sign_tea": "竖式木招牌（茶）",
+  "block.beatjap.t4_wood_sign_wine": "竖式木招牌（酒）",
+  "block.beatjap.t4_wood_sign_pawn": "竖式木招牌（當）",
+  "block.beatjap.t4_wood_sign_medicine": "竖式木招牌（藥）",
+  "block.beatjap.t4_wood_sign_cloth": "竖式木招牌（布）",
+  "block.beatjap.t4_wood_sign_rice": "竖式木招牌（米）",
+  "block.beatjap.t4_wood_sign_noodles": "竖式木招牌（麵）",
+  "block.beatjap.t4_wood_sign_hall": "竖式木招牌（館）",
+  "block.beatjap.t4_wine_flag": "酒旗",
+  "block.beatjap.t4_cloth_shop_banner": "布招幌",
+  "block.beatjap.t4_paper_lantern": "油纸灯笼（素）",
+  "block.beatjap.t4_paper_lantern_marked": "油纸灯笼（字号）",
+  "block.beatjap.t4_wall_kerosene_lantern": "壁挂马灯"
 }
