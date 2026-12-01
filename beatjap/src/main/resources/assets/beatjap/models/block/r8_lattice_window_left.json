@@ -1,0 +1,82 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "beatjap:block/r8_yaodong_wall_stone",
+    "edge": "beatjap:block/r8_yaodong_wall_stone",
+    "front": "beatjap:block/r8_lattice_window_left"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        12
+      ],
+      "to": [
+        16,
+        16,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#front",
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#front",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#edge",
+          "uv": [
+            0,
+            12,
+            16,
+            15
+          ],
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#edge",
+          "uv": [
+            0,
+            1,
+            16,
+            4
+          ],
+          "cullface": "down"
+        },
+        "west": {
+          "texture": "#edge",
+          "uv": [
+            12,
+            0,
+            15,
+            16
+          ],
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#edge",
+          "uv": [
+            1,
+            0,
+            4,
+            16
+          ],
+          "cullface": "east"
+        }
+      }
+    }
+  ]
+}

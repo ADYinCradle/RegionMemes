@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "beatjap:block/r8_yaodong_wall_stone_damaged"
+      },
+      {
+        "model": "beatjap:block/r8_yaodong_wall_stone_damaged_2"
+      },
+      {
+        "model": "beatjap:block/r8_yaodong_wall_stone_damaged_3"
+      },
+      {
+        "model": "beatjap:block/r8_yaodong_wall_stone_damaged_4"
+      }
+    ]
+  }
+}

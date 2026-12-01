@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "beatjap:block/r8_lattice_window_right",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "beatjap:block/r8_lattice_window_right",
+      "y": 270
+    },
+    "facing=south": {
+      "model": "beatjap:block/r8_lattice_window_right"
+    },
+    "facing=west": {
+      "model": "beatjap:block/r8_lattice_window_right",
+      "y": 90
+    }
+  }
+}

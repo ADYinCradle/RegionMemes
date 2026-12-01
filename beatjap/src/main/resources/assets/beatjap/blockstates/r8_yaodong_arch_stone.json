@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "beatjap:block/r8_yaodong_arch_stone"
+      },
+      {
+        "model": "beatjap:block/r8_yaodong_arch_stone_2"
+      },
+      {
+        "model": "beatjap:block/r8_yaodong_arch_stone_3"
+      }
+    ]
+  }
+}
