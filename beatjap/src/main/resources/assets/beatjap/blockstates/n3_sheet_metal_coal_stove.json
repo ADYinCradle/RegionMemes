@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "beatjap:block/n3_sheet_metal_coal_stove"
+    },
+    "facing=west": {
+      "model": "beatjap:block/n3_sheet_metal_coal_stove",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "beatjap:block/n3_sheet_metal_coal_stove",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "beatjap:block/n3_sheet_metal_coal_stove",
+      "y": 270
+    }
+  }
+}

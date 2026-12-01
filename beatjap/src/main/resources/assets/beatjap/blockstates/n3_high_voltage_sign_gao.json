@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "beatjap:block/n3_high_voltage_sign_gao"
+    },
+    "facing=west": {
+      "model": "beatjap:block/n3_high_voltage_sign_gao",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "beatjap:block/n3_high_voltage_sign_gao",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "beatjap:block/n3_high_voltage_sign_gao",
+      "y": 270
+    }
+  }
+}
