@@ -503,5 +503,17 @@
   "block.beatjap.e1_shoji_lattice_window": "障子（格窗）",
   "block.beatjap.e1_shoji_yukimi": "障子（雪见）",
   "block.beatjap.e1_tatami_horizontal": "榻榻米（横）",
-  "block.beatjap.e1_tatami_vertical": "榻榻米（纵）"
+  "block.beatjap.e1_tatami_vertical": "榻榻米（纵）",
+  "block.beatjap.e2_ibushi_tiles": "熏瓦",
+  "block.beatjap.e2_ibushi_stairs": "熏瓦楼梯",
+  "block.beatjap.e2_ibushi_slab": "熏瓦台阶",
+  "block.beatjap.e2_ibushi_eave": "熏瓦檐口",
+  "block.beatjap.e2_ibushi_ridge": "熏瓦正脊",
+  "block.beatjap.e2_onigawara": "鬼瓦端头",
+  "block.beatjap.e2_machiya_lattice": "町屋格子窗",
+  "block.beatjap.e2_noren_indigo": "藏青暖帘",
+  "block.beatjap.e2_noren_red": "暗红暖帘",
+  "block.beatjap.e2_noren_white": "白暖帘",
+  "block.beatjap.e2_noren_tea": "茶色暖帘",
+  "block.beatjap.e2_paper_lantern": "红白纸灯笼"
 }

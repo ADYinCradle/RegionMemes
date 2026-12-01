@@ -503,5 +503,17 @@
   "block.beatjap.e1_shoji_lattice_window": "Shoji · Lattice Window",
   "block.beatjap.e1_shoji_yukimi": "Shoji · Snow Viewing",
   "block.beatjap.e1_tatami_horizontal": "Tatami · Horizontal",
-  "block.beatjap.e1_tatami_vertical": "Tatami · Vertical"
+  "block.beatjap.e1_tatami_vertical": "Tatami · Vertical",
+  "block.beatjap.e2_ibushi_tiles": "Ibushi Roof Tiles",
+  "block.beatjap.e2_ibushi_stairs": "Ibushi Tile Stairs",
+  "block.beatjap.e2_ibushi_slab": "Ibushi Tile Slab",
+  "block.beatjap.e2_ibushi_eave": "Ibushi Eave",
+  "block.beatjap.e2_ibushi_ridge": "Ibushi Ridge",
+  "block.beatjap.e2_onigawara": "Onigawara Ridge End",
+  "block.beatjap.e2_machiya_lattice": "Machiya Lattice Window",
+  "block.beatjap.e2_noren_indigo": "Indigo Noren",
+  "block.beatjap.e2_noren_red": "Dark Red Noren",
+  "block.beatjap.e2_noren_white": "White Noren",
+  "block.beatjap.e2_noren_tea": "Tea Brown Noren",
+  "block.beatjap.e2_paper_lantern": "Red and White Paper Lantern"
 }
