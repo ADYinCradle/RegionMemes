@@ -1,0 +1,12 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "beatjap:block/t7_arcade_brick_column"
+      },
+      {
+        "model": "beatjap:block/t7_arcade_brick_column_alt"
+      }
+    ]
+  }
+}

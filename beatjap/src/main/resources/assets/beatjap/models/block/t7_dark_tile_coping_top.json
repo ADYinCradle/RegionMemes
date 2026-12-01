@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "side": "beatjap:block/t7_dark_tile_coping_side",
+    "top": "beatjap:block/t7_dark_tile_coping_top",
+    "bottom": "beatjap:block/t7_dark_tile_coping_top"
+  }
+}
