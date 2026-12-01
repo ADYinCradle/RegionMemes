@@ -482,5 +482,15 @@
   "block.beatjap.n3_wooden_bunk": "双层木通铺",
   "block.beatjap.n3_interrogation_table": "审讯桌",
   "block.beatjap.n3_interrogation_chair": "审讯椅",
-  "block.beatjap.n3_sheet_metal_coal_stove": "铁皮煤炉加烟囱管"
+  "block.beatjap.n3_sheet_metal_coal_stove": "铁皮煤炉加烟囱管",
+  "block.beatjap.n4_stone_plinth": "石勒脚",
+  "block.beatjap.n4_arch_window_frame": "拱窗框",
+  "block.beatjap.n4_imperial_facade_stone": "灰石帝冠式立面石",
+  "block.beatjap.n4_entrance_pillar": "门前石柱",
+  "block.beatjap.n4_imperial_facade_stone_damaged": "破损灰石帝冠式立面石",
+  "block.beatjap.n4_imperial_roof_tile": "帝冠式屋瓦",
+  "block.beatjap.n4_imperial_roof_tile_stairs": "帝冠式屋瓦楼梯",
+  "block.beatjap.n4_imperial_roof_tile_slab": "帝冠式屋瓦台阶",
+  "block.beatjap.n4_wang_wall_flag": "汪伪机关挂旗",
+  "block.beatjap.n4_wang_flag_pennant": "汪伪挂旗黄布条"
 }
