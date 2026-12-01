@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "beatjap:block/street_roof_brick_paving",
+    "side": "beatjap:block/street_roof_brick_paving_edge",
+    "bottom": "beatjap:block/street_roof_brick_paving_edge"
+  }
+}

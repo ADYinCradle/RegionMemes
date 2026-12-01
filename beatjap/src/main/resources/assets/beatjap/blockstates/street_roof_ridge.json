@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "axis=z": {
+      "model": "beatjap:block/street_roof_ridge"
+    },
+    "axis=x": {
+      "model": "beatjap:block/street_roof_ridge",
+      "y": 90
+    }
+  }
+}

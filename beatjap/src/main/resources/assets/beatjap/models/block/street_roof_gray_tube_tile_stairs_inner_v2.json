@@ -1,0 +1,6 @@
+{
+  "parent": "beatjap:block/street_roof_gray_tube_tile_stairs_inner",
+  "textures": {
+    "top": "beatjap:block/street_roof_gray_tube_tile_inner_v2"
+  }
+}

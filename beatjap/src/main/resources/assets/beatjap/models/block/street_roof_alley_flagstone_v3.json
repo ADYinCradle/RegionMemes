@@ -1,0 +1,6 @@
+{
+  "parent": "beatjap:block/street_roof_alley_flagstone",
+  "textures": {
+    "top": "beatjap:block/street_roof_alley_flagstone_v3"
+  }
+}

@@ -1,0 +1,163 @@
+{
+  "variants": {
+    "facing=east,type=bottom": [
+      {
+        "model": "beatjap:block/street_roof_gray_tube_tile_slab"
+      },
+      {
+        "model": "beatjap:block/street_roof_gray_tube_tile_slab_v2"
+      },
+      {
+        "model": "beatjap:block/street_roof_gray_tube_tile_slab_v3"
+      }
+    ],
+    "facing=east,type=double": [
+      {
+        "model": "beatjap:block/street_roof_gray_tube_tile"
+      },
+      {
+        "model": "beatjap:block/street_roof_gray_tube_tile_v2"
+      },
+      {
+        "model": "beatjap:block/street_roof_gray_tube_tile_v3"
+      }
+    ],
+    "facing=east,type=top": [
+      {
+        "model": "beatjap:block/street_roof_gray_tube_tile_slab_top"
+      },
+      {
+        "model": "beatjap:block/street_roof_gray_tube_tile_slab_top_v2"
+      },
+      {
+        "model": "beatjap:block/street_roof_gray_tube_tile_slab_top_v3"
+      }
+    ],
+    "facing=south,type=bottom": [
+      {
+        "model": "beatjap:block/street_roof_gray_tube_tile_slab",
+        "y": 90
+      },
+      {
+        "model": "beatjap:block/street_roof_gray_tube_tile_slab_v2",
+        "y": 90
+      },
+      {
+        "model": "beatjap:block/street_roof_gray_tube_tile_slab_v3",
+        "y": 90
+      }
+    ],
+    "facing=south,type=double": [
+      {
+        "model": "beatjap:block/street_roof_gray_tube_tile",
+        "y": 90
+      },
+      {
+        "model": "beatjap:block/street_roof_gray_tube_tile_v2",
+        "y": 90
+      },
+      {
+        "model": "beatjap:block/street_roof_gray_tube_tile_v3",
+        "y": 90
+      }
+    ],
+    "facing=south,type=top": [
+      {
+        "model": "beatjap:block/street_roof_gray_tube_tile_slab_top",
+        "y": 90
+      },
+      {
+        "model": "beatjap:block/street_roof_gray_tube_tile_slab_top_v2",
+        "y": 90
+      },
+      {
+        "model": "beatjap:block/street_roof_gray_tube_tile_slab_top_v3",
+        "y": 90
+      }
+    ],
+    "facing=west,type=bottom": [
+      {
+        "model": "beatjap:block/street_roof_gray_tube_tile_slab",
+        "y": 180
+      },
+      {
+        "model": "beatjap:block/street_roof_gray_tube_tile_slab_v2",
+        "y": 180
+      },
+      {
+        "model": "beatjap:block/street_roof_gray_tube_tile_slab_v3",
+        "y": 180
+      }
+    ],
+    "facing=west,type=double": [
+      {
+        "model": "beatjap:block/street_roof_gray_tube_tile",
+        "y": 180
+      },
+      {
+        "model": "beatjap:block/street_roof_gray_tube_tile_v2",
+        "y": 180
+      },
+      {
+        "model": "beatjap:block/street_roof_gray_tube_tile_v3",
+        "y": 180
+      }
+    ],
+    "facing=west,type=top": [
+      {
+        "model": "beatjap:block/street_roof_gray_tube_tile_slab_top",
+        "y": 180
+      },
+      {
+        "model": "beatjap:block/street_roof_gray_tube_tile_slab_top_v2",
+        "y": 180
+      },
+      {
+        "model": "beatjap:block/street_roof_gray_tube_tile_slab_top_v3",
+        "y": 180
+      }
+    ],
+    "facing=north,type=bottom": [
+      {
+        "model": "beatjap:block/street_roof_gray_tube_tile_slab",
+        "y": 270
+      },
+      {
+        "model": "beatjap:block/street_roof_gray_tube_tile_slab_v2",
+        "y": 270
+      },
+      {
+        "model": "beatjap:block/street_roof_gray_tube_tile_slab_v3",
+        "y": 270
+      }
+    ],
+    "facing=north,type=double": [
+      {
+        "model": "beatjap:block/street_roof_gray_tube_tile",
+        "y": 270
+      },
+      {
+        "model": "beatjap:block/street_roof_gray_tube_tile_v2",
+        "y": 270
+      },
+      {
+        "model": "beatjap:block/street_roof_gray_tube_tile_v3",
+        "y": 270
+      }
+    ],
+    "facing=north,type=top": [
+      {
+        "model": "beatjap:block/street_roof_gray_tube_tile_slab_top",
+        "y": 270
+      },
+      {
+        "model": "beatjap:block/street_roof_gray_tube_tile_slab_top_v2",
+        "y": 270
+      },
+      {
+        "model": "beatjap:block/street_roof_gray_tube_tile_slab_top_v3",
+        "y": 270
+      }
+    ]
+  }
+}
