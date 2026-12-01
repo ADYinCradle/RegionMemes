@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "beatjap:block/n4_stone_plinth_top",
+    "bottom": "beatjap:block/n4_stone_plinth_top",
+    "side": "beatjap:block/n4_stone_plinth"
+  }
+}

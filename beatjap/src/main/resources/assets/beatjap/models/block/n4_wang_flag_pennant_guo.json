@@ -1,0 +1,75 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "cloth": "beatjap:block/n4_wang_flag_pennant_guo",
+    "particle": "#cloth",
+    "tip": "beatjap:block/n4_wang_flag_pennant_tip"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        21,
+        0.5
+      ],
+      "to": [
+        16,
+        29,
+        0.5
+      ],
+      "faces": {
+        "south": {
+          "texture": "#cloth",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "north": {
+          "texture": "#cloth",
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        16,
+        25,
+        0.5
+      ],
+      "to": [
+        32,
+        29,
+        0.5
+      ],
+      "faces": {
+        "south": {
+          "texture": "#tip",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "north": {
+          "texture": "#tip",
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ]
+        }
+      }
+    }
+  ],
+  "ambientocclusion": false
+}

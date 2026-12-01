@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "beatjap:block/n4_imperial_facade_stone_damaged"
+      },
+      {
+        "model": "beatjap:block/n4_imperial_facade_stone_damaged_2"
+      },
+      {
+        "model": "beatjap:block/n4_imperial_facade_stone_damaged_3"
+      }
+    ]
+  }
+}
