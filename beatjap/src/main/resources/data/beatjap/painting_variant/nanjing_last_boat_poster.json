@@ -1,0 +1,13 @@
+{
+  "asset_id": "beatjap:nanjing_last_boat_poster",
+  "author": {
+    "color": "gray",
+    "translate": "painting.beatjap.nanjing_last_boat_poster.author"
+  },
+  "height": 4,
+  "title": {
+    "color": "yellow",
+    "translate": "painting.beatjap.nanjing_last_boat_poster.title"
+  },
+  "width": 4
+}

@@ -1,0 +1,13 @@
+{
+  "asset_id": "beatjap:press_gang_tour_poster",
+  "author": {
+    "color": "gray",
+    "translate": "painting.beatjap.press_gang_tour_poster.author"
+  },
+  "height": 4,
+  "title": {
+    "color": "yellow",
+    "translate": "painting.beatjap.press_gang_tour_poster.title"
+  },
+  "width": 4
+}
