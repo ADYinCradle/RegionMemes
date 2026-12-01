@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "beatjap:block/farm_limewash_slab"
+    },
+    "type=double": {
+      "model": "beatjap:block/farm_limewash"
+    },
+    "type=top": {
+      "model": "beatjap:block/farm_limewash_slab_top"
+    }
+  }
+}
