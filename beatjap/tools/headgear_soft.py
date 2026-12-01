@@ -1,6 +1,8 @@
-"""Build the three soft headgear items and their contact sheet with Pillow."""
+"""Build the three soft headgear items and preview the dog-fur hat with Pillow."""
 
 import json
+import subprocess
+from io import BytesIO
 from math import atan2, ceil, cos, degrees, hypot, radians, sin
 from pathlib import Path
 from random import Random
@@ -34,8 +36,8 @@ GUTTER = 2
 CONTENT = TILE - 2 * GUTTER
 MATERIALS = {
     "bamboo": "bfa366", "bamboo_edge": "b79453", "bamboo_under": "8d7046", "cord": "745940",
-    "cloth": "a18a53", "crown": "ae985f", "fur": "a07348", "fur_side": "996843",
-    "fur_lining": "684b36", "canvas": "565f50", "seal": "3b443b", "steel": "8a8875",
+    "cloth": "a88e54", "crown": "a48d56", "fur": "b08250", "fur_side": "a6794a",
+    "fur_lining": "71533a", "canvas": "565f50", "seal": "3b443b", "steel": "8a8875",
     "lens": "465756", "filter": "606753", "filter_face": "606655", "harness": "57503c",
 }
 SLOTS = {name: divmod(i, ATLAS_SIZE // TILE) for i, name in enumerate(MATERIALS)}
@@ -71,24 +73,46 @@ def paint_atlas():
         elif name == "cord":
             draw.rectangle((0, 0, 27, 6), fill=tone(22))
         elif name == "cloth":
-            draw.rectangle((0, 0, 27, 6), fill=tone(8))
-            draw.rectangle((0, 24, 27, 27), fill=tone(-14))
+            draw.polygon([(0, 0), (27, 0), (27, 4), (13, 8), (0, 7)], fill=tone(8))
+            draw.polygon([(0, 24), (16, 25), (27, 21), (27, 27), (0, 27)], fill=tone(-11))
+            draw.line((13, 0, 13, 27), fill=tone(-21))
+            for y in range(1, CONTENT, 4):
+                draw.line((14, y, 14, y + 1), fill=tone(21))
         elif name == "crown":
-            draw.polygon([(0, 0), (16, 0), (13, 13), (0, 24)], fill=tone(8))
-            draw.polygon([(15, 13), (27, 8), (27, 27), (11, 27)], fill=tone(-9))
-            draw.line((14, 0, 13, 13, 14, 27), fill=tone(-16), width=1)
-        elif name in ("fur", "fur_side"):
-            # Slanted, interlocking patches keep their shape at a few screen pixels.
-            draw.polygon([(0, 0), (15, 0), (13, 6), (18, 4), (14, 12), (7, 15),
-                          (7, 10), (0, 14)], fill=tone(15))
-            draw.polygon([(19, 0), (27, 0), (27, 12), (20, 18), (21, 12),
-                          (15, 16), (18, 8)], fill=tone(8))
-            draw.polygon([(0, 17), (8, 14), (6, 21), (14, 17), (11, 25),
-                          (17, 22), (15, 27), (0, 27)], fill=tone(-19))
-            draw.polygon([(21, 20), (27, 14), (27, 27), (18, 27)], fill=tone(-15))
-            draw.line((3, 6, 7, 3, 11, 3), fill=tone(29), width=2)
-            draw.line((4, 17, 7, 14, 10, 13), fill=tone(15), width=2)
-            draw.line((15, 23, 19, 18, 22, 17), fill=tone(8), width=2)
+            draw.rectangle((0, 0, 13, 13), fill=tone(6))
+            draw.rectangle((14, 14, 27, 27), fill=tone(-8))
+            draw.line((13, 0, 13, 27), fill=tone(-23))
+            draw.line((0, 13, 27, 13), fill=tone(-18))
+            for t in range(1, CONTENT, 4):
+                draw.line((14, t, 14, t + 1), fill=tone(19))
+                draw.line((t, 14, t + 1, 14), fill=tone(19))
+        elif name == "fur":
+            # Wide, stepped clumps across the turned-up brow and neck guard.
+            draw.polygon([(0, 2), (8, 2), (8, 5), (11, 5), (11, 10), (7, 10),
+                          (7, 14), (3, 14), (3, 11), (0, 11)], fill=tone(22))
+            draw.polygon([(19, 4), (25, 4), (25, 8), (27, 8), (27, 14), (22, 14),
+                          (22, 17), (17, 17), (17, 12), (15, 12), (15, 8), (19, 8)],
+                         fill=tone(22))
+            draw.polygon([(0, 20), (4, 20), (4, 16), (10, 16), (10, 19), (14, 19),
+                          (14, 24), (18, 24), (18, 27), (0, 27)], fill=tone(-25))
+            draw.polygon([(23, 20), (27, 20), (27, 27), (20, 27), (20, 23), (23, 23)],
+                         fill=tone(-25))
+            draw.rectangle((3, 4, 6, 6), fill=tone(42))
+            draw.rectangle((20, 7, 23, 9), fill=tone(42))
+        elif name == "fur_side":
+            # The wider side faces use compact patches and only a few pale tips.
+            draw.polygon([(0, 0), (10, 0), (10, 3), (13, 3), (13, 7), (8, 7),
+                          (8, 11), (3, 11), (3, 8), (0, 8)], fill=tone(21))
+            draw.polygon([(19, 2), (25, 2), (25, 6), (27, 6), (27, 12), (22, 12),
+                          (22, 15), (17, 15), (17, 12), (14, 12), (14, 8), (19, 8)],
+                         fill=tone(-24))
+            draw.polygon([(4, 13), (10, 13), (10, 16), (14, 16), (14, 21), (9, 21),
+                          (9, 24), (3, 24), (3, 20), (0, 20), (0, 16), (4, 16)],
+                         fill=tone(-24))
+            draw.polygon([(20, 17), (27, 17), (27, 24), (24, 24), (24, 27), (14, 27),
+                          (14, 23), (17, 23), (17, 19), (20, 19)], fill=tone(21))
+            draw.rectangle((3, 2, 6, 3), fill=tone(41))
+            draw.rectangle((20, 19, 23, 20), fill=tone(41))
         elif name == "fur_lining":
             draw.rectangle((0, 0, 27, 7), fill=tone(10))
         elif name == "canvas":
@@ -179,7 +203,8 @@ def strap(start, end, axis, width, thickness, material):
 ROUND = ((-1, -.89, .43), (-.89, -.73, .64), (-.73, -.52, .80),
          (-.52, -.32, .93), (-.32, .32, 1), (.32, .52, .93),
          (.52, .73, .80), (.73, .89, .64), (.89, 1, .43))
-SOFT_SQUARE = ((-1, -.77, .79), (-.77, .77, 1), (.77, 1, .79))
+SOFT_SQUARE = ((-1, -.91, .63), (-.91, -.80, .82), (-.80, -.65, .94),
+               (-.65, .65, 1), (.65, .80, .94), (.80, .91, .82), (.91, 1, .63))
 
 
 def hat_layer(y0, y1, rx, rz, material, top, bottom, *, clear=0, bands=ROUND):
@@ -234,46 +259,60 @@ def douli_hat():
 
 def dogfur_hat():
     elements = []
-    crown = ("crown", (-4.85, -4.70, 4.85, 4.70))
+    crown = ("crown", (-4.78, -4.68, 4.78, 4.68))
+    panels = (-4.78, -10.54, 4.78, -7.05)
     for y0, y1, rx, rz, clear in (
-        (6.47, 8.55, 4.80, 4.62, 4.51), (8.55, 9.18, 4.73, 4.57, 0),
-        (9.18, 9.73, 4.35, 4.20, 0), (9.73, 10.10, 3.82, 3.75, 0),
+        (7.05, 8.51, 4.78, 4.68, 4.51), (8.51, 9.03, 4.73, 4.62, 0),
+        (9.03, 9.52, 4.51, 4.43, 0), (9.52, 9.94, 4.14, 4.09, 0),
+        (9.94, 10.29, 3.64, 3.60, 0), (10.29, 10.54, 2.98, 2.96, 0),
     ):
-        elements += hat_layer(y0, y1, rx, rz, "cloth", crown, "fur_lining",
-                              clear=clear, bands=SOFT_SQUARE)
+        layer = hat_layer(y0, y1, rx, rz, "cloth", crown, "fur_lining",
+                          clear=clear, bands=SOFT_SQUARE)
+        for element in layer:
+            # Keep the stitched panel continuous across all tiers of the dome.
+            x0, _, z0 = (v - 8 for v in element["from"])
+            x1, _, z1 = (v - 8 for v in element["to"])
+            for face, u0, u1 in (("south", x0, x1), ("north", -x1, -x0),
+                                 ("east", -z1, -z0), ("west", z0, z1)):
+                element["faces"][face]["uv"] = planar_uv("cloth", (u0, -y1, u1, -y0), panels)
+        elements += layer
 
-    flap = (-4.82, -8.63, 4.82, -4.92)
-    for y0, y1, x, z in ((4.94, 5.43, 4.18, 5.05), (5.43, 6.06, 4.66, 5.40),
-                         (6.06, 8.12, 4.80, 5.58), (8.12, 8.62, 4.28, 5.28)):
-        front = planar_uv("fur", (-x, -y1, x, -y0), flap)
-        elements.append(box((-x, y0, 4.45), (x, y1, z), "fur_side",
-                            {"south": front, "up": "fur", "down": "fur_lining"}))
+    # The turned-up brow has a solid front face with a narrow bevel at each lip.
+    brow = (-5.24, -8.46, 5.24, -5.10)
+    fur_edge = uv("fur_side", (.26, .16, .57, .44))
+    for y0, y1, half, front in (
+        (5.10, 5.37, 4.96, 5.52), (5.37, 8.21, 5.24, 5.76), (8.21, 8.46, 4.99, 5.56),
+    ):
+        face = planar_uv("fur", (-half, -y1, half, -y0), brow)
+        elements.append(box((-half, y0, 4.38), (half, y1, front), fur_edge,
+                            {"south": face, "down": "fur_lining"}))
 
-    # Each ear flap is thick at the cuff, then tapers to a soft edge by the jaw.
+    # Broad ear flaps hang clear of the cheeks and end just above the chin.
+    ear = (-3.53, -7.53, 4.15, -.30)
     for sign, side in ((1, "east"), (-1, "west")):
-        for y0, y1, z0, z1, reach in (
-            (5.75, 7.23, -4.76, 4.80, 5.37), (4.01, 5.75, -4.17, 4.65, 5.59),
-            (2.08, 4.01, -3.27, 4.32, 5.53), (.64, 2.08, -2.42, 3.94, 5.31),
-            (.13, .64, -1.67, 3.22, 5.03),
+        for y0, y1, z0, z1, inner, outer in (
+            (5.78, 7.53, -4.15, 3.53, 4.32, 5.58),
+            (.78, 5.78, -3.44, 3.20, 4.38, 5.76),
+            (.30, .78, -3.13, 2.89, 4.54, 5.56),
         ):
-            lo, hi = sorted((4.41 * sign, reach * sign))
-            outer = planar_uv("fur_side", (-z1, -y1, -z0, -y0), (-4.80, -7.23, 4.80, -.13))
+            lo, hi = sorted((inner * sign, outer * sign))
+            patch = planar_uv("fur_side", (-z1, -y1, -z0, -y0), ear)
             if sign < 0:
-                outer = [outer[2], outer[1], outer[0], outer[3]]
-            tip = uv("fur", (0, (7.23 - y1) / 7.1, 1, (7.23 - y0) / 7.1))
+                patch = [patch[2], patch[1], patch[0], patch[3]]
+            edge = uv("fur_side", (.46, (7.53 - y1) / 7.23, .66, (7.53 - y0) / 7.23))
             elements.append(box((lo, y0, z0), (hi, y1, z1), "fur_lining",
-                                {side: outer, "up": "fur_side", "south": tip}))
-        # The folded leading edge curves in towards the cheek without hiding the face.
-        for y0, y1, inner, back, front in ((4.01, 5.48, 3.79, 4.13, 4.70),
-                                           (2.18, 4.01, 3.85, 4.04, 4.39),
-                                           (1.12, 2.18, 4.00, 3.81, 4.25)):
-            lo, hi = sorted((inner * sign, 4.77 * sign))
-            tip = uv("fur", (0, (7.23 - y1) / 7.1, 1, (7.23 - y0) / 7.1))
-            elements.append(box((lo, y0, back), (hi, y1, front), "fur_side",
-                                {"south": tip, "down": "fur_lining"}))
-    for y0, y1, half in ((4.67, 5.18, 3.90), (5.18, 7.17, 4.58)):
-        elements.append(box((-half, y0, -5.05), (half, y1, -4.45), "fur_side",
-                            {"down": "fur_lining"}))
+                                {side: patch, "up": fur_edge, "south": edge, "north": edge}))
+        x = 5.04 * sign
+        elements.append(strap((x, -1.31, 2.80), (x, .51, 2.32), "x", .34, .30, "cord"))
+
+    # A shorter, separately hemmed strip guards the back of the neck.
+    guard = (-4.64, -7.41, 4.64, -4.24)
+    for y0, y1, half, rear in (
+        (4.24, 4.55, 4.24, -5.22), (4.55, 7.08, 4.64, -5.47), (7.08, 7.41, 4.46, -5.29),
+    ):
+        face = planar_uv("fur", (-half, -y1, half, -y0), guard)
+        elements.append(box((-half, y0, rear), (half, y1, -4.38), fur_edge,
+                            {"north": face, "down": "fur_lining"}))
     return elements
 
 
@@ -381,9 +420,16 @@ def framed_display(elements, rotation, width, max_scale, lift=0):
 
 
 def write_assets():
-    languages = {"zh_cn": {}, "en_us": {}}
+    def write_if_changed(path, data):
+        try:
+            if json.loads(path.read_bytes()) == data:
+                return
+        except (FileNotFoundError, UnicodeError, json.JSONDecodeError):
+            pass
+        put(path, data)
+
     paint_atlas()
-    for build, chinese, english, _, gui, max_scale in HEADGEAR:
+    for build, _, _, _, gui, max_scale in HEADGEAR:
         name = build.__name__
         parts = build()
         display = {
@@ -396,14 +442,11 @@ def write_assets():
             "firstperson_lefthand": framed_display(parts, [7, -27, 4], 11, .57, 2),
             "head": HEAD,
         }
-        put(ASSETS / f"models/item/{name}.json", {"gui_light": "side",
+        write_if_changed(ASSETS / f"models/item/{name}.json", {"gui_light": "side",
             "textures": {"materials": TEXTURE, "particle": "#materials"},
             "display": display, "elements": parts})
-        put(ASSETS / f"items/{name}.json", {"model": {
+        write_if_changed(ASSETS / f"items/{name}.json", {"model": {
             "type": "minecraft:model", "model": f"beatjap:item/{name}"}})
-        key = f"item.beatjap.{name}"
-        languages["zh_cn"][key], languages["en_us"][key] = chinese, english
-    put(WORKTREE / "_lang_fragment.json", languages)
 
 
 def item_faces(model, atlas):
@@ -534,6 +577,68 @@ def preview():
     print(output.relative_to(WORKTREE))
 
 
+def preview_dogfur():
+    model_path = ASSETS / "models/item/dogfur_hat.json"
+
+    def from_head(path):
+        return subprocess.check_output(["git", "show", f"HEAD:{path.relative_to(WORKTREE).as_posix()}"],
+                                       cwd=WORKTREE)
+
+    new_model = json.loads(model_path.read_text(encoding="utf-8"))
+    old_model = json.loads(from_head(model_path))
+    with Image.open(ATLAS_PATH) as source:
+        atlas = source.convert("RGBA")
+    with Image.open(BytesIO(from_head(ATLAS_PATH))) as source:
+        old_atlas = source.convert("RGBA")
+
+    margin, gap = 24, 12
+    width, height, icon_width = 207, 214, 145
+    columns = [margin + i * (width + gap) for i in range(5)]
+    sheet = Image.new("RGBA", (columns[-1] + icon_width + margin, 620), "#f3efe6")
+    draw = ImageDraw.Draw(sheet)
+    title = ImageFont.load_default(size=31)
+    label = ImageFont.load_default(size=16)
+    small = ImageFont.load_default(size=14)
+    ink, quiet = "#293831", "#526159"
+    draw.text((margin, 16), "RegionMemes / Dog-Fur Hat", font=title, fill=ink)
+    draw.line((margin, 61, sheet.width - margin, 61), fill="#a6a899")
+    for x, name, panel_width in zip(columns, ("Front", "Side", "Back", "45°", "Inventory"),
+                                    (width, width, width, width, icon_width)):
+        draw.text((x + panel_width // 2, 78), name, anchor="mt", font=small, fill=quiet)
+
+    soldier = soldier_faces("wei/wei_soldier")
+    for y, (caption, model, texture) in zip((129, 385), (
+        ("V2", new_model, atlas), ("Previous", old_model, old_atlas),
+    )):
+        draw.text((margin, y - 25), caption, font=label, fill=ink)
+        item = item_faces(model, texture)
+        head = model["display"]["head"]
+        worn = soldier + [(tuple(worn_point(p, head) for p in points), tile) for points, tile in item]
+        for x, (yaw, pitch) in zip(columns, ((0, 0), (90, 0), (180, 0), (45, 17))):
+            draw.rectangle((x, y, x + width - 1, y + height - 1),
+                           fill="#e8e6dd", outline="#d6d8cc")
+            image = render(worn, lambda p: camera(p, radians(yaw), radians(pitch)),
+                           (width - 2, height - 2), (width // 2 - 1, 169), 13.8, 2)
+            sheet.alpha_composite(image, (x + 1, y + 1))
+
+        gui = model["display"]["gui"]
+
+        def gui_camera(point):
+            x, y, z = item_point(point, gui)
+            return x, -y, z
+
+        icon = render(item, gui_camera, (16, 16), (8, 8), 1, 3)
+        x, cy = columns[-1] + icon_width // 2, y + height // 2
+        draw.rectangle((x - 55, cy - 55, x + 54, cy + 54), fill="#bdbeb3", outline="#f5f3e8")
+        draw.line((x - 55, cy + 54, x - 55, cy - 55, x + 54, cy - 55), fill="#8d9386", width=3)
+        sheet.alpha_composite(icon.resize((96, 96), Image.Resampling.NEAREST), (x - 48, cy - 48))
+
+    output = WORKTREE / "_preview/dogfur_hat_v2.png"
+    output.parent.mkdir(parents=True, exist_ok=True)
+    sheet.convert("RGB").save(output)
+    print(output.relative_to(WORKTREE))
+
+
 if __name__ == "__main__":
     write_assets()
-    preview()
+    preview_dogfur()
