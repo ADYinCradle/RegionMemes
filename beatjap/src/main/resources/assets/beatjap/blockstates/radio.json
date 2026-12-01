@@ -1,7 +1,19 @@
 {
   "variants": {
-    "": {
+    "facing=north": {
+      "model": "beatjap:block/radio",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "beatjap:block/radio",
+      "y": 270
+    },
+    "facing=south": {
       "model": "beatjap:block/radio"
+    },
+    "facing=west": {
+      "model": "beatjap:block/radio",
+      "y": 90
     }
   }
 }

@@ -1,5 +1,6 @@
 package dev.beatjap;
 
+import dev.beatjap.content.BeatjapContent;
 import dev.beatjap.soldier.FactionSoldier;
 import dev.beatjap.soldier.HostileSoldier;
 import dev.beatjap.soldier.SoldierFaction;
@@ -45,6 +46,7 @@ public final class Beatjap {
                 JAPANESE_SOLDIER_SPAWN_EGG.getId());
         ENTITIES.register(modBus);
         ITEMS.register(modBus);
+        BeatjapContent.register(modBus);
         modBus.addListener(SoldierUnit::register);
         modBus.addListener(Beatjap::registerEntityAttributes);
         modBus.addListener(Beatjap::addToCreativeTab);
