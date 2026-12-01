@@ -454,5 +454,15 @@
   "block.beatjap.r7_sorghum": "高粱",
   "block.beatjap.r7_corn": "玉米",
   "block.beatjap.r7_rice": "水稻",
-  "block.beatjap.r7_millet": "谷子"
+  "block.beatjap.r7_millet": "谷子",
+  "block.beatjap.t5_red_pillar": "朱红木柱",
+  "block.beatjap.t5_bluestone_base": "青石柱础",
+  "block.beatjap.t5_carved_balustrade": "雕花木栏板",
+  "block.beatjap.t5_cloud_relief": "照壁中心砖雕",
+  "block.beatjap.t5_paifang_pillar": "石牌坊柱",
+  "block.beatjap.t5_paifang_lintel": "石牌坊额枋",
+  "block.beatjap.t5_paifang_eave": "石牌坊顶檐",
+  "block.beatjap.t5_paifang_plaque": "石牌坊匾额心",
+  "block.beatjap.t5_stage_curtain": "戏台幕布",
+  "block.beatjap.t5_carved_screen": "雕花隔扇"
 }

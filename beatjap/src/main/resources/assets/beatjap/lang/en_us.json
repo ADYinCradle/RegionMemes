@@ -454,5 +454,15 @@
   "block.beatjap.r7_sorghum": "Sorghum",
   "block.beatjap.r7_corn": "Corn",
   "block.beatjap.r7_rice": "Paddy Rice",
-  "block.beatjap.r7_millet": "Foxtail Millet"
+  "block.beatjap.r7_millet": "Foxtail Millet",
+  "block.beatjap.t5_red_pillar": "Iron-Red Timber Column",
+  "block.beatjap.t5_bluestone_base": "Bluestone Column Base",
+  "block.beatjap.t5_carved_balustrade": "Carved Timber Balustrade",
+  "block.beatjap.t5_cloud_relief": "Cloud-Scroll Screen Wall Relief",
+  "block.beatjap.t5_paifang_pillar": "Paifang Stone Pier",
+  "block.beatjap.t5_paifang_lintel": "Paifang Carved Lintel",
+  "block.beatjap.t5_paifang_eave": "Paifang Crown Eave",
+  "block.beatjap.t5_paifang_plaque": "Paifang Fortune Plaque",
+  "block.beatjap.t5_stage_curtain": "Opera Stage Curtain",
+  "block.beatjap.t5_carved_screen": "Carved Lattice Screen"
 }
