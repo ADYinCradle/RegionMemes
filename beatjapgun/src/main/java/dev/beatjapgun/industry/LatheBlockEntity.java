@@ -57,6 +57,7 @@ public final class LatheBlockEntity extends BaseContainerBlockEntity implements 
 
     public @Nullable Identifier selectedRecipeId() { return selectedRecipe; }
     int progress() { return progress; }
+    int remainingFuelTicks() { return remainingFuel; }
     boolean isPowered() { return getLevel() instanceof ServerLevel server && server.hasNeighborSignal(worldPosition); }
 
     public boolean selectRecipe(Identifier id) {
@@ -69,7 +70,7 @@ public final class LatheBlockEntity extends BaseContainerBlockEntity implements 
         return true;
     }
 
-    private static @Nullable LatheRecipe findRecipe(RecipeManager recipes, @Nullable Identifier id) {
+    static @Nullable LatheRecipe findRecipe(RecipeManager recipes, @Nullable Identifier id) {
         if (id == null) return null;
         var holder = recipes.byKey(ResourceKey.create(Registries.RECIPE, id)).orElse(null);
         return holder != null && holder.value() instanceof LatheRecipe lathe ? lathe : null;

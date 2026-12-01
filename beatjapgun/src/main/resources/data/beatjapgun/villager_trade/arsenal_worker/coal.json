@@ -1,0 +1,6 @@
+{
+  "wants": {"id": "minecraft:coal", "count": 15},
+  "gives": {"id": "minecraft:emerald"},
+  "max_uses": 16,
+  "xp": 1
+}

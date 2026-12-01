@@ -30,7 +30,8 @@ import net.neoforged.neoforge.common.Tags;
 
 public final class AmmoPressBlockEntity extends BaseContainerBlockEntity implements WorldlyContainer {
     public static final int CASES = 0, POWDER = 1, METAL = 2, OUTPUT = 3;
-    private static final int CASE_COST = 16, POWDER_COST = 3, COOLDOWN = 20;
+    static final int CASE_COST = 16, POWDER_COST = 3;
+    private static final int COOLDOWN = 20;
     private static final TagKey<Item> LEAD_INGOTS = TagKey.create(Registries.ITEM,
             Identifier.fromNamespaceAndPath("c", "ingots/lead"));
     private static final int[] INPUT_SLOTS = {CASES, POWDER, METAL}, OUTPUT_SLOTS = {OUTPUT}, NO_SLOTS = {};
@@ -182,7 +183,7 @@ public final class AmmoPressBlockEntity extends BaseContainerBlockEntity impleme
                 && output.getCount() + batch.getCount() <= getMaxStackSize(batch);
     }
 
-    private static int metalCost(ItemStack stack) {
+    static int metalCost(ItemStack stack) {
         if (stack.is(LEAD_INGOTS)) return 1;
         return stack.is(Tags.Items.NUGGETS_IRON) ? 2 : 0;
     }
