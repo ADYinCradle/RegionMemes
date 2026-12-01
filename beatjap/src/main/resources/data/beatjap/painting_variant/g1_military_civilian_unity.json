@@ -1,0 +1,13 @@
+{
+  "asset_id": "beatjap:g1_military_civilian_unity",
+  "author": {
+    "color": "gray",
+    "translate": "painting.beatjap.g1_military_civilian_unity.author"
+  },
+  "height": 1,
+  "title": {
+    "color": "yellow",
+    "translate": "painting.beatjap.g1_military_civilian_unity.title"
+  },
+  "width": 4
+}

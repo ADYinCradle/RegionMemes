@@ -1,0 +1,70 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "front": "beatjap:block/g1_red_cloth_banner_0",
+    "edge": "beatjap:block/g1_red_cloth_banner_edge",
+    "particle": "#edge"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        1,
+        14.5
+      ],
+      "to": [
+        15,
+        15,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#front",
+          "uv": [
+            1,
+            1,
+            16,
+            15
+          ]
+        },
+        "south": {
+          "texture": "#edge",
+          "uv": [
+            0,
+            1,
+            15,
+            15
+          ]
+        },
+        "east": {
+          "texture": "#edge",
+          "uv": [
+            0,
+            1,
+            1.5,
+            15
+          ]
+        },
+        "up": {
+          "texture": "#edge",
+          "uv": [
+            0,
+            14.5,
+            15,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#edge",
+          "uv": [
+            0,
+            0,
+            15,
+            1.5
+          ]
+        }
+      }
+    }
+  ]
+}

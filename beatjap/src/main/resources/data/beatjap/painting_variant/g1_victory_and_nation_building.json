@@ -1,0 +1,13 @@
+{
+  "asset_id": "beatjap:g1_victory_and_nation_building",
+  "author": {
+    "color": "gray",
+    "translate": "painting.beatjap.g1_victory_and_nation_building.author"
+  },
+  "height": 2,
+  "title": {
+    "color": "yellow",
+    "translate": "painting.beatjap.g1_victory_and_nation_building.title"
+  },
+  "width": 4
+}
