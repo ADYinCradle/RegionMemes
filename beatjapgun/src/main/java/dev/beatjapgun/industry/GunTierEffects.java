@@ -34,6 +34,10 @@ public final class GunTierEffects {
 
     public static void register(IEventBus bus) { COMPONENTS.register(bus); }
 
+    public static double rangeMultiplier(MaterialTier tier) { return 1; }
+
+    public static double reloadMultiplier(MaterialTier tier) { return tier == MaterialTier.GOLD ? .9 : 1; }
+
     public static int maxDamage(WeaponBody body, MaterialTier tier) {
         return switch (tier) {
             case FACTORY -> body.durability;
@@ -75,13 +79,13 @@ public final class GunTierEffects {
         else stack.set(DataComponents.DAMAGE_RESISTANT,
                 new DamageResistant(registries.lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(resistance)));
         if (tier != MaterialTier.STAR) stack.remove(NEXT_REPAIR.get());
-        GunLoadout.of(stack).updateModelData(stack);
+        GunLoadout.syncModelData(stack);
     }
 
     public static void inventoryTick(ItemStack stack, WeaponBody body, ServerLevel level) {
         var tier = MaterialTier.of(stack);
         if (stack.getMaxDamage() != maxDamage(body, tier)) apply(stack, tier, level.registryAccess());
-        else GunLoadout.of(stack).updateModelData(stack);
+        else GunLoadout.syncModelData(stack);
 
         if (tier != MaterialTier.STAR || !stack.isDamaged()) return;
         long now = level.getGameTime();

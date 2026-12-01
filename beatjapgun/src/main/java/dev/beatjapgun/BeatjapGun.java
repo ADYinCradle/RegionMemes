@@ -5,6 +5,7 @@ import dev.beatjapgun.industry.GunTierEffects;
 import dev.beatjapgun.industry.SteelFurnaceBlock;
 import dev.beatjapgun.industry.AmmoPressBlock;
 import dev.beatjapgun.industry.MachineLathe;
+import dev.beatjapgun.industry.FittingItems;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -21,5 +22,6 @@ public final class BeatjapGun {
         MachineLathe.register(bus);
         items.register(bus);
         SteelFurnaceBlock.register(bus);
+        bus.addListener(FittingItems::setDefaults);
     }
 }

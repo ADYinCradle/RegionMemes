@@ -19,6 +19,7 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomModelData;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
@@ -36,6 +37,10 @@ final class GunTierChecks {
         var loadout = new GunLoadout(1, List.of(new GunLoadout.Fitting(0, WorkshopModule.SCOPE, MaterialTier.GOLD),
                 new GunLoadout.Fitting(1, WorkshopModule.SCOPE, MaterialTier.DIAMOND)));
         gun.set(Armory.LOADOUT.get(), loadout);
+        var floats = List.of(.5F);
+        var colors = List.of(0x112233);
+        gun.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(floats, List.of(false, false, true),
+                List.of("factory", "none", "none", "none", "none", "none", "gold", "diamond", "extra"), colors));
         gun.setDamageValue(BODY.durability / 2);
         var enchants = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
         test.assertTrue(enchants.getOrThrow(Enchantments.UNBREAKING).value().isPrimaryItem(gun)
@@ -57,8 +62,9 @@ final class GunTierChecks {
             test.runAfterDelay(2 + i * (BODY.interval + 1), () -> shoot(test, player, shotGun, tier));
         }
         var model = gun.get(DataComponents.CUSTOM_MODEL_DATA);
-        test.assertTrue(model.strings().equals(List.of("star", "none", "none", "diamond", "none", "none"))
-                && model.flags().equals(List.of(true, false)), "Gun tier, highest fitting tier and scope flag drive the model");
+        test.assertTrue(model.strings().equals(List.of("star", "none", "none", "diamond", "none", "none", "gold", "diamond", "extra"))
+                && model.flags().equals(List.of(true, false, true)) && model.floats().equals(floats) && model.colors().equals(colors),
+                "Gun and fitting tiers update their model entries and keep other model data");
         testHazards(test, gun);
     }
 

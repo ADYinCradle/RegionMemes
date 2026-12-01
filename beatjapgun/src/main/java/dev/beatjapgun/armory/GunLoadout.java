@@ -4,6 +4,8 @@ import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import dev.beatjapgun.industry.FittingStats;
+import dev.beatjapgun.industry.GunTierEffects;
 import dev.beatjapgun.industry.MaterialTier;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -12,21 +14,21 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomModelData;
+import org.jspecify.annotations.Nullable;
 
 public record GunLoadout(int rounds, List<Fitting> fittings) {
     public record Fitting(int slot, WorkshopModule part, MaterialTier tier) {
-        public Fitting(int slot, WorkshopModule part) { this(slot, part, MaterialTier.FACTORY); }
-
         private static final Codec<Fitting> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.intRange(0, WorkshopMenu.MAX_SLOTS - 1).fieldOf("slot").forGetter(Fitting::slot),
                 WorkshopModule.CODEC.fieldOf("part").forGetter(Fitting::part),
                 MaterialTier.CODEC.optionalFieldOf("tier", MaterialTier.FACTORY).forGetter(Fitting::tier)
         ).apply(i, Fitting::new));
+
+        public Fitting(int slot, WorkshopModule part) { this(slot, part, MaterialTier.FACTORY); }
     }
+    private static final WorkshopModule[] MODEL_PARTS = WorkshopModule.values();
     public static final GunLoadout EMPTY = new GunLoadout(0, List.of());
-    private static final WorkshopModule[] MODEL_MODULES = WorkshopModule.values();
-    static final CustomModelData FACTORY_MODEL = new CustomModelData(List.of(), List.of(false, false),
-            EMPTY.modelStrings(MaterialTier.FACTORY.getSerializedName()), List.of());
+    static final CustomModelData FACTORY_MODEL = EMPTY.modelData(MaterialTier.FACTORY, CustomModelData.EMPTY, false, false);
     private static final int MAX_ROUNDS = java.util.Arrays.stream(WeaponBody.values())
             .mapToInt(body -> body.capacity + body.slotCount * magazineBonus(body)).max().orElseThrow();
     private static final Codec<GunLoadout> CURRENT = RecordCodecBuilder.<GunLoadout>create(i -> i.group(
@@ -55,9 +57,20 @@ public record GunLoadout(int rounds, List<Fitting> fittings) {
 
     public GunLoadout { fittings = fittings.stream().sorted(Comparator.comparingInt(Fitting::slot)).toList(); }
     public static GunLoadout of(ItemStack stack) { return stack.getOrDefault(Armory.LOADOUT.get(), EMPTY); }
-    public WorkshopModule installed(int slot) {
-        for (var fitting : fittings) if (fitting.slot == slot) return fitting.part;
+    public @Nullable Fitting fittingAt(int slot) {
+        for (var fitting : fittings) if (fitting.slot == slot) return fitting;
         return null;
+    }
+    public @Nullable WorkshopModule installed(int slot) {
+        var fitting = fittingAt(slot);
+        return fitting == null ? null : fitting.part;
+    }
+    public @Nullable MaterialTier highestTier(WorkshopModule part) {
+        MaterialTier highest = null;
+        for (var fitting : fittings) {
+            if (fitting.part == part && (highest == null || fitting.tier.compareTo(highest) > 0)) highest = fitting.tier;
+        }
+        return highest;
     }
     public int count(WorkshopModule part) {
         int count = 0;
@@ -69,10 +82,39 @@ public record GunLoadout(int rounds, List<Fitting> fittings) {
     public int capacity(WeaponBody body) {
         return body.capacity + count(WorkshopModule.EXTENDED_MAGAZINE) * magazineBonus(body);
     }
-    public double range(WeaponBody body) { return body.range * (1 + .25 * count(WorkshopModule.CALIBRATION_SCREW)); }
-    public int reloadTicks(WeaponBody body) { return reloadTicks(body, 1); }
-    int reloadTicks(WeaponBody body, double multiplier) {
-        return Math.max(1, (int)Math.round(body.reloadTicks * Math.pow(.75, count(WorkshopModule.QUICK_RELEASE)) * multiplier));
+    public double range(WeaponBody body) { return range(body, MaterialTier.FACTORY); }
+    public double range(WeaponBody body, MaterialTier bodyTier) {
+        double bonus = 0;
+        for (var fitting : fittings) {
+            if (fitting.part == WorkshopModule.CALIBRATION_SCREW)
+                bonus += FittingStats.of(fitting.tier).calibration().rangeBonus();
+        }
+        return body.range * (1 + bonus) * GunTierEffects.rangeMultiplier(bodyTier);
+    }
+    public int reloadTicks(WeaponBody body) { return reloadTicks(body, MaterialTier.FACTORY); }
+    public int reloadTicks(WeaponBody body, MaterialTier bodyTier) {
+        double multiplier = 1;
+        for (var fitting : fittings) {
+            switch (fitting.part) {
+                case QUICK_RELEASE -> multiplier *= FittingStats.of(fitting.tier).quickReleaseReloadTime();
+                case EXTENDED_MAGAZINE -> multiplier *= FittingStats.of(fitting.tier).magazineReloadTime();
+                default -> {}
+            }
+        }
+        return Math.max(1, (int)Math.round(body.reloadTicks * multiplier * GunTierEffects.reloadMultiplier(bodyTier)));
+    }
+    public double aimTimeMultiplier() {
+        var scope = highestTier(WorkshopModule.SCOPE);
+        double multiplier = scope == null ? 1 : FittingStats.of(scope).scope().aimTime();
+        for (var fitting : fittings) {
+            if (fitting.part == WorkshopModule.CALIBRATION_SCREW)
+                multiplier *= FittingStats.of(fitting.tier).calibration().aimTime();
+        }
+        return multiplier;
+    }
+    public float scopeSwayMultiplier() {
+        var scope = highestTier(WorkshopModule.SCOPE);
+        return scope == null ? 1 : FittingStats.of(scope).scope().sway();
     }
     public float damage(WeaponBody body, Entity target) {
         return target.typeHolder().is(Armory.JAPANESE_FACTION)
@@ -81,54 +123,62 @@ public record GunLoadout(int rounds, List<Fitting> fittings) {
     public void setRounds(ItemStack stack, int amount) {
         stack.set(Armory.LOADOUT.get(), new GunLoadout(amount, fittings));
     }
-    public GunLoadout changeModule(ItemStack stack, WeaponBody body, int slot, WorkshopModule next) {
+    public GunLoadout changeModule(ItemStack stack, WeaponBody body, int slot, @Nullable WorkshopModule next) {
+        return changeModule(stack, body, slot, next, MaterialTier.FACTORY);
+    }
+    public GunLoadout changeModule(ItemStack stack, WeaponBody body, int slot, @Nullable WorkshopModule next, MaterialTier tier) {
         if (slot < 0 || slot >= body.slotCount) throw new IllegalArgumentException("Inactive fitting slot " + slot);
         var changed = new ArrayList<>(fittings);
         changed.removeIf(f -> f.slot == slot);
-        if (next != null) changed.add(new Fitting(slot, next));
+        if (next != null) changed.add(new Fitting(slot, next, tier));
         var state = new GunLoadout(rounds, changed);
         var result = new GunLoadout(Math.min(rounds, state.capacity(body)), changed);
         stack.set(Armory.LOADOUT.get(), result);
-        result.updateModelData(stack);
+        syncModelData(stack);
         return result;
     }
 
-    public void updateModelData(ItemStack stack) {
-        var previous = stack.getOrDefault(DataComponents.CUSTOM_MODEL_DATA, CustomModelData.EMPTY);
+    public static void syncModelData(ItemStack stack) {
         var tier = MaterialTier.of(stack);
-        if (fittings.isEmpty() && tier == MaterialTier.FACTORY && previous == FACTORY_MODEL) return;
-        String bodyTier = tier.getSerializedName();
-        boolean scope = has(WorkshopModule.SCOPE), magazine = has(WorkshopModule.EXTENDED_MAGAZINE);
-        var flags = previous.flags();
-        if (flags.size() >= 2 && flags.get(0) == scope && flags.get(1) == magazine
-                && matchesModelStrings(previous.strings(), bodyTier)) return;
-
-        var updatedFlags = new ArrayList<>(flags);
-        while (updatedFlags.size() < 2) updatedFlags.add(false);
-        updatedFlags.set(0, scope);
-        updatedFlags.set(1, magazine);
-        stack.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(previous.floats(), List.copyOf(updatedFlags),
-                modelStrings(bodyTier), previous.colors()));
-    }
-
-    private boolean matchesModelStrings(List<String> strings, String bodyTier) {
-        if (strings.size() != MODEL_MODULES.length + 1 || !bodyTier.equals(strings.getFirst())) return false;
-        for (var part : MODEL_MODULES) if (!modelTier(part).equals(strings.get(part.ordinal() + 1))) return false;
-        return true;
-    }
-
-    private List<String> modelStrings(String bodyTier) {
-        var strings = new ArrayList<String>(MODEL_MODULES.length + 1);
-        strings.add(bodyTier);
-        for (var part : MODEL_MODULES) strings.add(modelTier(part));
-        return List.copyOf(strings);
+        var model = stack.getOrDefault(DataComponents.CUSTOM_MODEL_DATA, CustomModelData.EMPTY);
+        var strings = model.strings();
+        String tierName = tier.getSerializedName();
+        boolean tierMatches = !strings.isEmpty() && strings.getFirst().equals(tierName);
+        CustomModelData updated;
+        if (stack.getItem() instanceof HistoricGun) {
+            var loadout = of(stack);
+            var flags = model.flags();
+            boolean scoped = loadout.has(WorkshopModule.SCOPE), extended = loadout.has(WorkshopModule.EXTENDED_MAGAZINE);
+            boolean matches = tierMatches && strings.size() >= 1 + MODEL_PARTS.length
+                    && flags.size() >= 2 && flags.get(0) == scoped && flags.get(1) == extended;
+            for (int i = 0; matches && i < MODEL_PARTS.length; i++)
+                matches = strings.get(i + 1).equals(loadout.modelTier(MODEL_PARTS[i]));
+            if (matches) return;
+            updated = loadout.modelData(tier, model, scoped, extended);
+        } else {
+            if (tierMatches) return;
+            var updatedStrings = new ArrayList<>(strings);
+            if (updatedStrings.isEmpty()) updatedStrings.add(tierName);
+            else updatedStrings.set(0, tierName);
+            updated = new CustomModelData(model.floats(), model.flags(), List.copyOf(updatedStrings), model.colors());
+        }
+        stack.set(DataComponents.CUSTOM_MODEL_DATA, updated);
     }
 
     private String modelTier(WorkshopModule part) {
-        MaterialTier highest = null;
-        for (var fitting : fittings) {
-            if (fitting.part == part && (highest == null || fitting.tier.compareTo(highest) > 0)) highest = fitting.tier;
-        }
-        return highest == null ? "none" : highest.getSerializedName();
+        var tier = highestTier(part);
+        return tier == null ? "none" : tier.getSerializedName();
+    }
+
+    private CustomModelData modelData(MaterialTier tier, CustomModelData previous, boolean scoped, boolean extended) {
+        var strings = new ArrayList<String>(1 + MODEL_PARTS.length);
+        strings.add(tier.getSerializedName());
+        for (var part : MODEL_PARTS) strings.add(modelTier(part));
+        if (previous.strings().size() > strings.size())
+            strings.addAll(previous.strings().subList(strings.size(), previous.strings().size()));
+        var flags = new ArrayList<>(List.of(scoped, extended));
+        if (previous.flags().size() > flags.size())
+            flags.addAll(previous.flags().subList(flags.size(), previous.flags().size()));
+        return new CustomModelData(previous.floats(), List.copyOf(flags), List.copyOf(strings), previous.colors());
     }
 }

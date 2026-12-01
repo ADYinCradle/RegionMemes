@@ -230,7 +230,7 @@ public final class Armory {
             text.add(Component.translatable("armory.beatjapgun.controls", Component.keybind("key.attack"),
                     Component.keybind("key.use"), Component.keybind(RELOAD_KEY), Component.keybind(MELEE_KEY)).withStyle(ChatFormatting.GRAY));
             text.add(Component.translatable("armory.beatjapgun.stats", displayNumber(gun.body.damage), gun.body.interval,
-                    displayNumber(state.range(gun.body))).withStyle(ChatFormatting.GRAY));
+                    displayNumber(state.range(gun.body, MaterialTier.of(stack)))).withStyle(ChatFormatting.GRAY));
             for (int slot = 0; slot < gun.body.slotCount; slot++) {
                 var mod = state.installed(slot);
                 text.add(Component.translatable("armory.beatjapgun.socket_row", slot + 1,

@@ -106,7 +106,7 @@ public final class HistoricGun extends Item {
             if (manual) player.sendOverlayMessage(Component.translatable("armory.beatjapgun.no_reserve"));
             return false;
         }
-        int ticks = GunCombat.reloadTicks(gun.body, state, MaterialTier.of(stack));
+        int ticks = state.reloadTicks(gun.body, MaterialTier.of(stack));
         RELOADS.put(player, new Reload(hand, stack, level.getGameTime() + ticks));
         player.sendOverlayMessage(Component.translatable("armory.beatjapgun.reloading", gun.body.title()));
         level.playSound(null, player.blockPosition(), SoundEvents.IRON_TRAPDOOR_OPEN, SoundSource.PLAYERS, 0.45F, 1.6F);
@@ -247,8 +247,9 @@ public final class HistoricGun extends Item {
                       Vec3 look, Vec3 direction) {
         load.setRounds(stack, load.rounds() - 1);
         Vec3 eye = player.getEyePosition();
-        var hit = GunCombat.trace(player, eye, direction, load.range(body));
-        if (hit instanceof EntityHitResult entityHit) GunCombat.hit(level, player, body, load, eye, entityHit);
+        double range = load.range(body, MaterialTier.of(stack));
+        var hit = GunCombat.trace(player, eye, direction, range);
+        if (hit instanceof EntityHitResult entityHit) GunCombat.hit(level, player, body, load, eye, entityHit, range);
         if (hit.getType() != HitResult.Type.MISS) {
             Vec3 end = hit.getLocation();
             level.sendParticles(ParticleTypes.CRIT, end.x, end.y, end.z, 4, .06, .06, .06, .035);
