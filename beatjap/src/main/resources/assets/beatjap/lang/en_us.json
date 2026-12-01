@@ -391,5 +391,11 @@
   "block.beatjap.r8_yaodong_wall_stone_damaged": "Chipped Yaodong Wall Stone",
   "block.beatjap.r8_yaodong_arch_stone_stairs": "Arch Stone Stairs",
   "block.beatjap.r8_yaodong_arch_stone_slab": "Arch Stone Slab",
-  "block.beatjap.r8_yaodong_wall_stone_wall": "Yaodong Stone Wall"
+  "block.beatjap.r8_yaodong_wall_stone_wall": "Yaodong Stone Wall",
+  "block.beatjap.n2_bone_soil_sparse": "Sparse Bone Soil",
+  "block.beatjap.n2_bone_soil_dense": "Dense Bone Soil",
+  "block.beatjap.n2_bone_soil_charred": "Charred Bone Soil",
+  "block.beatjap.n2_relic_layer": "Scattered Relics",
+  "block.beatjap.n2_broken_stake": "Broken Stake",
+  "block.beatjap.n2_memorial_stele": "Memorial Stele"
 }

@@ -391,5 +391,11 @@
   "block.beatjap.r8_yaodong_wall_stone_damaged": "石箍窑石（墙石，破损）",
   "block.beatjap.r8_yaodong_arch_stone_stairs": "石箍窑石（拱券石楼梯）",
   "block.beatjap.r8_yaodong_arch_stone_slab": "石箍窑石（拱券石台阶）",
-  "block.beatjap.r8_yaodong_wall_stone_wall": "石箍窑石（墙石矮墙）"
+  "block.beatjap.r8_yaodong_wall_stone_wall": "石箍窑石（墙石矮墙）",
+  "block.beatjap.n2_bone_soil_sparse": "白骨土（表层散骨）",
+  "block.beatjap.n2_bone_soil_dense": "白骨土（密实骨层）",
+  "block.beatjap.n2_bone_soil_charred": "白骨土（焦骨）",
+  "block.beatjap.n2_relic_layer": "遗物散落薄层",
+  "block.beatjap.n2_broken_stake": "残木桩",
+  "block.beatjap.n2_memorial_stele": "纪念石碑"
 }
