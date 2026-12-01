@@ -227,5 +227,15 @@
   "block.beatjap.yard_stone_roller": "石碾",
   "block.beatjap.yard_stone_mill": "石磨",
   "block.beatjap.yard_earthen_stove": "土灶台",
-  "block.beatjap.yard_reed_granary": "苇席粮囤"
+  "block.beatjap.yard_reed_granary": "苇席粮囤",
+  "block.beatjap.street_roof_main_flagstone": "青石板（主街）",
+  "block.beatjap.street_roof_alley_flagstone": "青石板（小巷）",
+  "block.beatjap.street_roof_brick_paving": "砖铺路",
+  "block.beatjap.street_roof_drain": "路边排水沟",
+  "block.beatjap.street_roof_gray_tube_tile": "灰筒瓦",
+  "block.beatjap.street_roof_gray_tube_tile_stairs": "灰筒瓦楼梯",
+  "block.beatjap.street_roof_gray_tube_tile_slab": "灰筒瓦台阶",
+  "block.beatjap.street_roof_ridge": "正脊",
+  "block.beatjap.street_roof_hip_end": "翘角戗脊端",
+  "block.beatjap.street_roof_eave": "带瓦当的檐口"
 }

@@ -227,5 +227,15 @@
   "block.beatjap.yard_stone_roller": "Stone Roller Mill",
   "block.beatjap.yard_stone_mill": "Hand Quern",
   "block.beatjap.yard_earthen_stove": "Earthen Stove",
-  "block.beatjap.yard_reed_granary": "Reed-Mat Granary"
+  "block.beatjap.yard_reed_granary": "Reed-Mat Granary",
+  "block.beatjap.street_roof_main_flagstone": "Main Street Flagstones",
+  "block.beatjap.street_roof_alley_flagstone": "Alley Flagstones",
+  "block.beatjap.street_roof_brick_paving": "Brick Paving",
+  "block.beatjap.street_roof_drain": "Roadside Drain",
+  "block.beatjap.street_roof_gray_tube_tile": "Gray Tube Tiles",
+  "block.beatjap.street_roof_gray_tube_tile_stairs": "Gray Tube Tile Stairs",
+  "block.beatjap.street_roof_gray_tube_tile_slab": "Gray Tube Tile Slab",
+  "block.beatjap.street_roof_ridge": "Main Roof Ridge",
+  "block.beatjap.street_roof_hip_end": "Upturned Hip Ridge End",
+  "block.beatjap.street_roof_eave": "Medallion Eave"
 }
