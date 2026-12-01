@@ -6,6 +6,7 @@ import dev.beatjapgun.armory.Armory;
 import dev.beatjapgun.armory.GunLoadout;
 import dev.beatjapgun.armory.HistoricGun;
 import dev.beatjapgun.armory.WeaponBody;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
@@ -64,6 +65,10 @@ public final class GunTierEffects {
     }
 
     public static void apply(ItemStack stack, MaterialTier tier, HolderLookup.Provider registries) {
+        apply(stack, tier, registries.lookupOrThrow(Registries.DAMAGE_TYPE));
+    }
+
+    static void apply(ItemStack stack, MaterialTier tier, HolderGetter<DamageType> damageTypes) {
         if (!(stack.getItem() instanceof HistoricGun gun)) throw new IllegalArgumentException("Expected a gun stack");
         if (tier == MaterialTier.FACTORY) stack.remove(Armory.MATERIAL_TIER.get());
         else stack.set(Armory.MATERIAL_TIER.get(), tier);
@@ -77,7 +82,7 @@ public final class GunTierEffects {
         };
         if (resistance == null) stack.remove(DataComponents.DAMAGE_RESISTANT);
         else stack.set(DataComponents.DAMAGE_RESISTANT,
-                new DamageResistant(registries.lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(resistance)));
+                new DamageResistant(damageTypes.getOrThrow(resistance)));
         if (tier != MaterialTier.STAR) stack.remove(NEXT_REPAIR.get());
         GunLoadout.syncModelData(stack);
     }
