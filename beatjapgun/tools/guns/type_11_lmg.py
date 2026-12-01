@@ -3,7 +3,7 @@
 from pathlib import Path
 from runpy import run_path
 
-SPEC = {"gui_scale": .48, "registered": False, "blank_mark": 5}
+SPEC = {"gui_scale": .48, "registered": True, "blank_mark": 5}
 
 # Australian War Memorial RELAWM31060, using the Zhongzheng / Type 38 scale.
 UNITS_PER_MM = 35.41 / 1275

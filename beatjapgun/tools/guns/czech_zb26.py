@@ -1,7 +1,7 @@
 """ZB vz.26 exterior assets for the Nationalist faction (7.92 mm Mauser)."""
 
 SPEC = {
-    "registered": False,
+    "registered": True,
     "gui_scale": .47,
     "blank_mark": 5,
 }

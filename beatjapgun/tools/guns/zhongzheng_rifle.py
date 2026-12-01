@@ -1,6 +1,7 @@
 """Zhongzheng Type 24, with a straight bolt handle and walnut stock."""
 
 SPEC = {
+    "registered": True,
     "gui_scale": .48,
     "tiles": {"zhongzheng_oiled_walnut": ("805337", "wood")},
 }

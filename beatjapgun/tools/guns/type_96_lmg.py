@@ -5,7 +5,7 @@ from pathlib import Path
 from runpy import run_path
 
 
-SPEC = {"gui_scale": .49, "blank_mark": 5, "registered": False}
+SPEC = {"gui_scale": .49, "blank_mark": 5, "registered": True}
 
 # AWM REL44943: 1054 mm overall. Use the Zhongzheng/Type 38 world scale.
 UNITS_PER_MM = 35.41 / 1275

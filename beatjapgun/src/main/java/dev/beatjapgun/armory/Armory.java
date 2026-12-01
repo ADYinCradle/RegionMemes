@@ -2,11 +2,14 @@ package dev.beatjapgun.armory;
 
 import com.mojang.serialization.Codec;
 import dev.beatjapgun.BeatjapGun;
+import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -20,7 +23,11 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ToolMaterial;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
@@ -41,6 +48,12 @@ public final class Armory {
     private static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, BeatjapGun.MOD_ID);
     public static final DeferredBlock<WorkshopBlock> WORKSHOP = BLOCKS.registerBlock("workshop", WorkshopBlock::new,
             p -> p.strength(2.5F).sound(SoundType.WOOD).noOcclusion());
+    private static final DeferredBlock<HeavyWeaponBlock> MAXIM = heavyWeapon("maxim_type24", 4.0F, Shapes.or(
+            Block.box(1, 0, 0, 15, 11, 13), Block.box(5, 11, 0, 11, 19, 16)));
+    private static final DeferredBlock<HeavyWeaponBlock> TYPE_92 = heavyWeapon("type92_hmg", 4.0F, Shapes.or(
+            Block.box(1, 0, 0, 15, 11, 13), Block.box(5, 11, 0, 11, 18, 16)));
+    private static final DeferredBlock<HeavyWeaponBlock> MORTAR = heavyWeapon("mortar_82", 3.5F, Shapes.or(
+            Block.box(3, 0, 4, 13, 3, 16), Block.box(5, 3, 0, 11, 16, 14)));
     public static final DeferredHolder<MenuType<?>,MenuType<WorkshopMenu>> MENU = MENUS.register("workshop",
             () -> new MenuType<>(WorkshopMenu::new, FeatureFlags.VANILLA_SET));
     public static DeferredItem<BlockItem> WORKSHOP_ITEM;
@@ -48,6 +61,8 @@ public final class Armory {
     private static final EnumMap<WeaponBody,DeferredItem<HistoricGun>> GUNS = new EnumMap<>(WeaponBody.class);
     private static final EnumMap<WeaponBody,DeferredItem<Item>> BLANKS = new EnumMap<>(WeaponBody.class);
     private static final EnumMap<WorkshopModule,DeferredItem<Item>> MODULES = new EnumMap<>(WorkshopModule.class);
+    private static final List<DeferredItem<? extends Item>> COMBAT_ITEMS = new ArrayList<>();
+    private static final List<DeferredItem<Item>> ACCESSORIES = new ArrayList<>();
     public static final TagKey<EntityType<?>> JAPANESE_FACTION = TagKey.create(Registries.ENTITY_TYPE, id("japanese_faction"));
     private Armory() {}
 
@@ -55,6 +70,11 @@ public final class Armory {
     public static HistoricGun gun(WeaponBody body) { return GUNS.get(body).get(); }
     public static Item blank(WeaponBody body) { return BLANKS.get(body).get(); }
     public static Item module(WorkshopModule part) { return MODULES.get(part).get(); }
+
+    private static DeferredBlock<HeavyWeaponBlock> heavyWeapon(String id, float hardness, VoxelShape shape) {
+        return BLOCKS.registerBlock(id, p -> new HeavyWeaponBlock(p, shape),
+                p -> p.strength(hardness).sound(SoundType.METAL).noOcclusion());
+    }
 
     public static WeaponBody bodyOf(ItemStack stack) {
         if (stack.isEmpty()) return null;
@@ -78,6 +98,7 @@ public final class Armory {
         for (var part : WorkshopModule.values()) MODULES.put(part, items.registerSimpleItem(part.getSerializedName()));
         AMMO = items.registerSimpleItem("arcade_round");
         WORKSHOP_ITEM = items.registerSimpleBlockItem(WORKSHOP);
+        registerEquipment(items);
         registerSaveAliases(items);
         BLOCKS.register(bus);
         COMPONENTS.register(bus);
@@ -88,14 +109,39 @@ public final class Armory {
         NeoForge.EVENT_BUS.addListener(Armory::tooltip);
     }
 
+    private static void registerEquipment(DeferredRegister.Items items) {
+        for (String name : List.of("bayonet", "bipod", "sling")) ACCESSORIES.add(items.registerSimpleItem(name));
+        for (String name : List.of("mukden_sealed_rifle", "skyward_rifle",
+                "ammo_45_acp", "ammo_65x50_arisaka", "ammo_763_mauser", "ammo_792x57_mauser", "ammo_8x22_nambu",
+                "arisaka_5_round_clip", "mauser_5_round_clip", "thompson_50_round_drum", "zb26_magazine",
+                "mortar_shell_82mm", "type_89_discharger_round",
+                "gyokusai_rebate_tanto", "stick_grenade", "type97_grenade", "satchel_charge", "watermelon_mine", "stone_mine",
+                "shanxi_vinegar_molotov", "douzhi_gas_bomb", "type89_discharger")) {
+            COMBAT_ITEMS.add(items.registerSimpleItem(name));
+        }
+        for (String name : List.of("dadao", "type95_saber")) {
+            COMBAT_ITEMS.add(items.registerSimpleItem(name, p -> p.sword(ToolMaterial.IRON, 3.0F, -2.4F)));
+        }
+        COMBAT_ITEMS.add(items.registerSimpleItem("red_tassel_spear", p -> p.spear(ToolMaterial.IRON,
+                .95F, .95F, .6F, 2.5F, 11.0F, 6.75F, 5.1F, 11.25F, 4.6F)));
+        COMBAT_ITEMS.add(items.registerSimpleItem("bamboo_spear", p -> p.spear(ToolMaterial.WOOD,
+                .65F, .7F, .75F, 5.0F, 14.0F, 10.0F, 5.1F, 15.0F, 4.6F)));
+        COMBAT_ITEMS.add(items.registerSimpleBlockItem(MAXIM));
+        COMBAT_ITEMS.add(items.registerSimpleBlockItem(TYPE_92));
+        COMBAT_ITEMS.add(items.registerSimpleBlockItem(MORTAR));
+    }
+
     private static Identifier oldId(String path) { return Identifier.fromNamespaceAndPath("beatjap", path); }
 
     private static void registerSaveAliases(DeferredRegister.Items items) {
-        // Register the old keys as aliases only. New worlds and resaved stacks use beatjapgun IDs.
-        for (var item : items.getEntries()) {
-            var key = item.getId();
-            if (!key.getPath().equals("buddy_portrait") && !key.getPath().equals("quick_release")
-                    && !key.getPath().equals("calibration_screw")) items.addAlias(oldId(key.getPath()), key);
+        // Only items shipped under beatjap need save aliases.
+        for (var body : List.of(WeaponBody.C96, WeaponBody.BAYI_CARBINE, WeaponBody.TYPE_38, WeaponBody.TYPE_100)) {
+            items.addAlias(oldId(body.id()), GUNS.get(body).getId());
+            items.addAlias(oldId(body.id() + "_blank"), BLANKS.get(body).getId());
+        }
+        for (var item : List.of(AMMO, WORKSHOP_ITEM, MODULES.get(WorkshopModule.SCOPE),
+                MODULES.get(WorkshopModule.EXTENDED_MAGAZINE))) {
+            items.addAlias(oldId(item.getId().getPath()), item.getId());
         }
         Map.of("ember_rune", "blaze_powder", "venom_rune", "spider_eye", "echo_seal", "glow_ink_sac")
                 .forEach((removed, material) -> {
@@ -120,9 +166,11 @@ public final class Armory {
         if (e.getTabKey().equals(CreativeModeTabs.COMBAT)) {
             GUNS.values().forEach(e::accept);
             e.accept(AMMO);
+            COMBAT_ITEMS.forEach(e::accept);
         } else if (e.getTabKey().equals(CreativeModeTabs.INGREDIENTS)) {
             BLANKS.values().forEach(e::accept);
             MODULES.values().forEach(e::accept);
+            ACCESSORIES.forEach(e::accept);
         } else if (e.getTabKey().equals(CreativeModeTabs.FUNCTIONAL_BLOCKS)) e.accept(WORKSHOP_ITEM);
     }
 
@@ -143,6 +191,11 @@ public final class Armory {
             }
         } else {
             for (var part : WorkshopModule.values()) if (stack.is(module(part))) e.getToolTip().add(part.description());
+        }
+        var item = stack.getItem();
+        if (item.builtInRegistryHolder().key().identifier().getNamespace().equals(BeatjapGun.MOD_ID)) {
+            String key = item.getDescriptionId() + ".tooltip";
+            if (Language.getInstance().has(key)) e.getToolTip().add(Component.translatable(key).withStyle(ChatFormatting.GRAY));
         }
     }
 
