@@ -1,0 +1,42 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "cloth": "beatjap:block/n4_wang_flag_pennant_jian",
+    "particle": "#cloth"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        17,
+        0.5
+      ],
+      "to": [
+        16,
+        29,
+        0.5
+      ],
+      "faces": {
+        "south": {
+          "texture": "#cloth",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "north": {
+          "texture": "#cloth",
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ]
+        }
+      }
+    }
+  ],
+  "ambientocclusion": false
+}

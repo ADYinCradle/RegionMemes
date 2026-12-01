@@ -1,0 +1,94 @@
+{
+  "variants": {
+    "facing=south,part=he": {
+      "model": "beatjap:block/n4_wang_flag_pennant_he"
+    },
+    "facing=south,part=ping": {
+      "model": "beatjap:block/n4_wang_flag_pennant_ping"
+    },
+    "facing=south,part=fan": {
+      "model": "beatjap:block/n4_wang_flag_pennant_fan"
+    },
+    "facing=south,part=gong": {
+      "model": "beatjap:block/n4_wang_flag_pennant_gong"
+    },
+    "facing=south,part=jian": {
+      "model": "beatjap:block/n4_wang_flag_pennant_jian"
+    },
+    "facing=south,part=guo": {
+      "model": "beatjap:block/n4_wang_flag_pennant_guo"
+    },
+    "facing=west,part=he": {
+      "model": "beatjap:block/n4_wang_flag_pennant_he",
+      "y": 90
+    },
+    "facing=west,part=ping": {
+      "model": "beatjap:block/n4_wang_flag_pennant_ping",
+      "y": 90
+    },
+    "facing=west,part=fan": {
+      "model": "beatjap:block/n4_wang_flag_pennant_fan",
+      "y": 90
+    },
+    "facing=west,part=gong": {
+      "model": "beatjap:block/n4_wang_flag_pennant_gong",
+      "y": 90
+    },
+    "facing=west,part=jian": {
+      "model": "beatjap:block/n4_wang_flag_pennant_jian",
+      "y": 90
+    },
+    "facing=west,part=guo": {
+      "model": "beatjap:block/n4_wang_flag_pennant_guo",
+      "y": 90
+    },
+    "facing=north,part=he": {
+      "model": "beatjap:block/n4_wang_flag_pennant_he",
+      "y": 180
+    },
+    "facing=north,part=ping": {
+      "model": "beatjap:block/n4_wang_flag_pennant_ping",
+      "y": 180
+    },
+    "facing=north,part=fan": {
+      "model": "beatjap:block/n4_wang_flag_pennant_fan",
+      "y": 180
+    },
+    "facing=north,part=gong": {
+      "model": "beatjap:block/n4_wang_flag_pennant_gong",
+      "y": 180
+    },
+    "facing=north,part=jian": {
+      "model": "beatjap:block/n4_wang_flag_pennant_jian",
+      "y": 180
+    },
+    "facing=north,part=guo": {
+      "model": "beatjap:block/n4_wang_flag_pennant_guo",
+      "y": 180
+    },
+    "facing=east,part=he": {
+      "model": "beatjap:block/n4_wang_flag_pennant_he",
+      "y": 270
+    },
+    "facing=east,part=ping": {
+      "model": "beatjap:block/n4_wang_flag_pennant_ping",
+      "y": 270
+    },
+    "facing=east,part=fan": {
+      "model": "beatjap:block/n4_wang_flag_pennant_fan",
+      "y": 270
+    },
+    "facing=east,part=gong": {
+      "model": "beatjap:block/n4_wang_flag_pennant_gong",
+      "y": 270
+    },
+    "facing=east,part=jian": {
+      "model": "beatjap:block/n4_wang_flag_pennant_jian",
+      "y": 270
+    },
+    "facing=east,part=guo": {
+      "model": "beatjap:block/n4_wang_flag_pennant_guo",
+      "y": 270
+    }
+  }
+}

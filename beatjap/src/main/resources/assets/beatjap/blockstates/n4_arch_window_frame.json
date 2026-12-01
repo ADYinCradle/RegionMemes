@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=south,part=arch": {
+      "model": "beatjap:block/n4_arch_window_frame"
+    },
+    "facing=south,part=jamb": {
+      "model": "beatjap:block/n4_arch_window_frame_jamb"
+    },
+    "facing=west,part=arch": {
+      "model": "beatjap:block/n4_arch_window_frame",
+      "y": 90
+    },
+    "facing=west,part=jamb": {
+      "model": "beatjap:block/n4_arch_window_frame_jamb",
+      "y": 90
+    },
+    "facing=north,part=arch": {
+      "model": "beatjap:block/n4_arch_window_frame",
+      "y": 180
+    },
+    "facing=north,part=jamb": {
+      "model": "beatjap:block/n4_arch_window_frame_jamb",
+      "y": 180
+    },
+    "facing=east,part=arch": {
+      "model": "beatjap:block/n4_arch_window_frame",
+      "y": 270
+    },
+    "facing=east,part=jamb": {
+      "model": "beatjap:block/n4_arch_window_frame_jamb",
+      "y": 270
+    }
+  }
+}

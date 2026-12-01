@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "beatjap:block/n4_imperial_roof_tile"
+    },
+    "facing=south": {
+      "model": "beatjap:block/n4_imperial_roof_tile",
+      "y": 90
+    },
+    "facing=west": {
+      "model": "beatjap:block/n4_imperial_roof_tile",
+      "y": 180
+    },
+    "facing=north": {
+      "model": "beatjap:block/n4_imperial_roof_tile",
+      "y": 270
+    }
+  }
+}
