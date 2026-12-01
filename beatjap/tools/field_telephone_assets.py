@@ -21,22 +21,33 @@ ASSETS = MOD / "src/main/resources/assets/beatjap"
 WORKTREE = MOD.parent
 CLIENT_JAR = Path.home() / ".gradle/caches/neoformruntime/artifacts/minecraft_26.3_client.jar"
 PHONE, TELEGRAPH = "field_telephone", "field_telegraph_set"
-NAMES = {PHONE: ("野战电话机", "Field Telephone"),
-         TELEGRAPH: ("野战电报机", "Field Telegraph Set")}
+NAMES = (PHONE, TELEGRAPH)
 FACES = ("north", "south", "west", "east", "up", "down")
 WOOD = ("#4e3024", "#67422e", "#815637", "#946440", "#ae7950", "#bb8a5a")
 CRATE = ("#483b28", "#645038", "#7b6545", "#8c7450", "#a58b5d", "#b19769")
+BAKELITE = ("#2d2523", "#453531", "#573f36", "#684b3e", "#7b5a48")
+DIAL_EDGE = "#8d8070"
+DIAL_PLATE = "#343236"
+DIAL_HOLE = "#dccba5"
+DIAL_LABEL = "#c1a57b"
 
 
 def put_json(path, data, compact_elements=False):
-    path.parent.mkdir(parents=True, exist_ok=True)
     if compact_elements:
         header = {key: value for key, value in data.items() if key != "elements"}
         elements = ",\n".join("    " + json.dumps(part) for part in data["elements"])
         content = json.dumps(header, indent=2)[:-2] + ',\n  "elements": [\n' + elements + "\n  ]\n}"
     else:
         content = json.dumps(data, indent=2, ensure_ascii=False)
-    path.write_text(content + "\n", encoding="utf-8", newline="\n")
+    content = (content + "\n").encode("utf-8")
+    if path.exists():
+        previous = path.read_bytes()
+        if b"\r\n" in previous:
+            content = content.replace(b"\n", b"\r\n")
+        if content == previous:
+            return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(content)
 
 
 def panel(image, x, y, width, height, palette, rng, seams=()):
@@ -60,6 +71,7 @@ def panel(image, x, y, width, height, palette, rng, seams=()):
 
 
 def make_tiles():
+    """Build the archived phone paint and the telegraph's unchanged atlases."""
     rng = random.Random(92033)
     case = Image.new("RGB", (16, 16), WOOD[1])
     panel(case, 0, 0, 12, 8, WOOD, rng, (4,))
@@ -152,6 +164,41 @@ def make_tiles():
     }
 
 
+def rotary_tiles():
+    dark, shadow, body, warm, edge = BAKELITE
+    case = Image.new("RGB", (16, 16), body)
+    draw = ImageDraw.Draw(case)
+    # Molded case lip above a small strip of muted wooden mounting board.
+    draw.line((0, 0, 15, 0), fill=edge)
+    draw.line((0, 1, 15, 1), fill=warm)
+    draw.rectangle((0, 5, 15, 6), fill=shadow)
+    draw.line((0, 6, 15, 6), fill=dark)
+    draw.rectangle((0, 7, 15, 15), fill="#98704c")
+    draw.line((0, 7, 15, 7), fill="#b0895b")
+    draw.line((0, 15, 15, 15), fill="#745035")
+    for stroke, color in (
+        ((2, 9, 10, 9), "#a47b51"), ((8, 10, 14, 10), "#895f41"),
+        ((1, 12, 7, 12), "#a47b51"), ((5, 14, 13, 14), "#895f41"),
+    ):
+        draw.line(stroke, fill=color)
+
+    deck = Image.new("RGB", (16, 16), body)
+    draw = ImageDraw.Draw(deck)
+    draw.rectangle((0, 0, 15, 11), outline=shadow)
+    draw.line((1, 0, 14, 0), fill=edge)
+    draw.line((0, 1, 0, 9), fill=warm)
+    draw.line((1, 11, 14, 11), fill=dark)
+    # The dark dial and its ten ivory number wells are painted on the sloping shell.
+    draw.ellipse((2, 1, 12, 11), fill=DIAL_EDGE)
+    draw.ellipse((3, 2, 11, 10), fill=DIAL_PLATE)
+    draw.point([(7, 2), (9, 3), (11, 5), (11, 7), (9, 9),
+                (7, 10), (5, 9), (3, 7), (3, 5), (5, 3)], fill=DIAL_HOLE)
+    draw.ellipse((6, 5, 8, 7), fill=DIAL_LABEL)
+    draw.point((7, 5), fill="#d6bc8e")
+    draw.line((11, 9, 12, 8), fill="#a88762")
+    return {PHONE + "_case": case, PHONE + "_deck": deck}
+
+
 def tile(texture, u, v, width, height):
     return {"texture": "#" + texture, "uv": [u, v, u + width, v + height]}
 
@@ -197,7 +244,7 @@ def handset(x, y, z, connected):
     return receiver
 
 
-def telephone(connected):
+def previous_telephone(connected):
     front = tile("case", 0, 0, 12, 8)
     end = tile("case", 0, 8, 10, 8)
     parts = [
@@ -225,6 +272,51 @@ def telephone(connected):
         parts.extend(handset(3.05, 7.05, .4, True))
     else:
         parts.extend(handset(3.05, 8, 4.65, False))
+    return block_model(parts, case=PHONE + "_case", deck=PHONE + "_deck")
+
+
+def rotary_receiver(connected):
+    if connected:
+        parts = [
+            cuboid((13.37, 2.55, 7.05), (14.63, 7.35, 8.25), GRAPHITE, east=RECEIVER),
+            cuboid((13.12, .9, 6.5), (15.08, 2.95, 8.8), GRAPHITE, east=CAP, up=CAP),
+            cuboid((13.12, 6.95, 6.5), (15.08, 9, 8.8), GRAPHITE, east=CAP, up=CAP),
+        ]
+        return [turn(part, "x", 22.5, (14.1, 4.95, 7.65)) for part in parts]
+    return [
+        cuboid((4.15, 7.78, 9.14), (10.95, 8.95, 10.41), GRAPHITE, up=RECEIVER),
+        cuboid((2.58, 7.02, 8.62), (4.82, 8.5, 10.93), GRAPHITE, up=CAP, north=CAP),
+        cuboid((10.28, 7.02, 8.62), (12.52, 8.5, 10.93), GRAPHITE, up=CAP, north=CAP),
+    ]
+
+
+def telephone(connected):
+    shell = tile("case", 0, 0, 16, 7)
+    board = tile("case", 0, 7, 16, 9)
+    board_edge = tile("case", 0, 13, 16, 3)
+    pitch_origin = (7.55, 3.85, 3.23)
+    parts = [
+        cuboid((1.7, 0, 2.2), (14.05, .78, 12.85), board_edge, up=board),
+        cuboid((2.15, .78, 2.74), (12.95, 3.85, 12.05), shell),
+        turn(cuboid((2.3, .6, 3.23), (12.8, 4.02, 10.95), shell,
+                    up=tile("deck", 0, 0, 16, 12)), "x", -22.5, pitch_origin),
+        # Line exits from the rear right and bends back along the mounting board.
+        cuboid((12.95, 1.1, 10.64), (14.42, 1.57, 11.12), GRAPHITE, up=CORD),
+        cuboid((13.96, .91, 11.12), (14.42, 1.57, 13.48), GRAPHITE, up=CORD),
+        cuboid((12.75, 5.36, 7.93), (13.59, 5.86, 8.43), GRAPHITE, up=STEEL),
+    ]
+    # Two forks sit around the neck of the receiver, leaving the dial face clear.
+    for left in (4.92, 9.41):
+        parts.extend((
+            cuboid((left, 6.25, 8.82), (left + .78, 8.04, 9.23), GRAPHITE, up=STEEL),
+            cuboid((left, 6.28, 10.32), (left + .78, 8.04, 10.84), GRAPHITE, up=STEEL),
+        ))
+    lens = tile("fittings", 13, 4 if connected else 0, 3, 3)
+    indicator = cuboid((11.63, 4.01, 3.92), (12.54, 4.23, 4.84), GRAPHITE, up=lens)
+    parts.append(turn(indicator, "x", -22.5, pitch_origin))
+    if connected:
+        indicator["light_emission"] = 15
+    parts.extend(rotary_receiver(connected))
     return block_model(parts, case=PHONE + "_case", deck=PHONE + "_deck")
 
 
@@ -266,6 +358,7 @@ def block_model(parts, **textures):
 
 
 def inventory_icon(name):
+    """Paint the archived phone icon and the unchanged telegraph icon."""
     image = Image.new("RGBA", (16, 16))
     draw = ImageDraw.Draw(image)
     polygon = draw.polygon
@@ -303,12 +396,52 @@ def inventory_icon(name):
     return image
 
 
+def rotary_icon():
+    image = Image.new("RGBA", (16, 16))
+    draw = ImageDraw.Draw(image)
+    dark, shadow, _, warm, edge = BAKELITE
+    draw.line((13, 9, 14, 10, 14, 12, 15, 13), fill="#323432")
+    draw.polygon([(1, 12), (12, 12), (14, 11), (14, 13), (12, 15), (0, 15), (0, 14)],
+                 fill="#5b412e")
+    draw.line((1, 14, 11, 14), fill="#ab8057")
+    draw.line((12, 14, 13, 13), fill="#7a573c")
+
+    draw.polygon([(1, 8), (3, 5), (11, 5), (13, 4), (14, 7), (14, 12),
+                  (12, 14), (1, 14)], fill=dark)
+    draw.polygon([(2, 8), (4, 5), (11, 5), (12, 7), (12, 12),
+                  (11, 13), (2, 13)], fill=warm)
+    draw.line((2, 8, 4, 5, 10, 5), fill=edge)
+    draw.polygon([(13, 7), (13, 11), (12, 12), (12, 8)], fill=shadow)
+    draw.point((12, 7), fill="#687052")
+
+    draw.ellipse((3, 5, 11, 13), fill=DIAL_EDGE)
+    draw.ellipse((4, 6, 10, 12), fill=DIAL_PLATE)
+    draw.point([(7, 6), (9, 7), (10, 8), (10, 10), (9, 11),
+                (7, 12), (5, 11), (4, 10), (4, 8), (5, 7)], fill=DIAL_HOLE)
+    draw.ellipse((6, 8, 8, 10), fill=DIAL_LABEL)
+    draw.point((7, 8), fill="#d6bc8e")
+
+    draw.line((5, 3, 5, 4, 4, 5), fill="#4a4640")
+    draw.line((9, 3, 9, 4, 10, 5), fill="#4a4640")
+    draw.polygon([(1, 3), (2, 2), (4, 1), (5, 2), (9, 2), (10, 1), (12, 2),
+                  (13, 3), (13, 4), (12, 5), (10, 4), (9, 3), (5, 3), (4, 4), (2, 5), (1, 4)],
+                 fill="#282829")
+    draw.line((2, 3, 4, 2, 5, 2, 9, 2, 10, 2, 12, 3), fill="#65615a")
+    draw.point([(2, 4), (12, 4)], fill="#41403e")
+    return image
+
+
 def generate(models, tiles, icons):
     for directory, images in (("block", tiles), ("item", icons)):
         folder = ASSETS / "textures" / directory
         folder.mkdir(parents=True, exist_ok=True)
         for name, image in images.items():
-            image.save(folder / (name + ".png"))
+            path = folder / (name + ".png")
+            buffer = BytesIO()
+            image.save(buffer, format="PNG")
+            content = buffer.getvalue()
+            if not path.exists() or path.read_bytes() != content:
+                path.write_bytes(content)
     for name, model in models.items():
         put_json(ASSETS / "models/block" / (name + ".json"), model, compact_elements=True)
     for name in NAMES:
@@ -326,10 +459,6 @@ def generate(models, tiles, icons):
                  {"model": {"type": "minecraft:model", "model": "beatjap:item/" + name}})
         put_json(ASSETS / "models/item" / (name + ".json"),
                  {"parent": "minecraft:item/generated", "textures": {"layer0": "beatjap:item/" + name}})
-    put_json(WORKTREE / "_lang_fragment.json", {
-        language: {"block.beatjap." + name: labels[index] for name, labels in NAMES.items()}
-        for index, language in enumerate(("zh_cn", "en_us"))
-    })
 
 
 class Preview:
@@ -452,48 +581,54 @@ class Preview:
         entries.extend([
             (self.vanilla_model("block/crafting_table"), (16, 0, 56)),
             (self.vanilla_model("block/lectern"), (4, 0, 29)),
-            (self.vanilla_model("block/barrel"), (45, 0, 62)),
-            (self.vanilla_model("block/lantern"), (45, 16, 62)),
+            (self.vanilla_model("block/jukebox"), (48, 0, 55)),
+            (self.vanilla_model("block/lantern"), (48, 16, 55)),
             (self.steve(), (22, 0, 34)),
-            (models[PHONE], (45, 0, 44)),
-            (models[PHONE + "_connected"], (54, 0, 17)),
-            (models[TELEGRAPH], (27, 0, 9)),
+            (models[PHONE], (16, 16, 55)),
+            (models[PHONE + "_connected"], (53, 0, 25)),
         ])
         scene = Image.new("RGB", (1032, 428), "#333831")
-        self.render(scene, entries, (516 + 80 * 6.2 * math.sqrt(.5), 201), 6.2)
+        scale = 5.8
+        self.render(scene, entries, (516 + 80 * scale * math.sqrt(.5), 225), scale)
         return scene
 
 
-def make_preview(jar, models, tiles, icons):
-    preview = Preview(jar, tiles)
+def make_preview(jar, models, tiles, icon, previous_tiles):
+    current = Preview(jar, tiles)
+    previous = Preview(jar, previous_tiles)
     board = Image.new("RGB", (1080, 790), "#222621")
     draw = ImageDraw.Draw(board)
     title = ImageFont.load_default(size=30)
     heading = ImageFont.load_default(size=21)
     label = ImageFont.load_default(size=15)
     cream = "#f0e8d5"
-    draw.text((24, 17), "Field communications", fill=cream, font=title)
+    draw.text((24, 17), "Field telephone", fill=cream, font=title)
 
-    for index, (name, names) in enumerate(NAMES.items()):
+    for index, (caption, preview, pair, sprite) in enumerate((
+        ("Rotary dial", current, (models[PHONE], models[PHONE + "_connected"]), icon),
+        ("Previous model", previous, tuple(previous_telephone(state) for state in (False, True)),
+         inventory_icon(PHONE)),
+    )):
         x = 24 + index * 524
-        draw.text((x, 69), names[1], fill=cream, font=heading)
-        for connected, state in enumerate(("Disconnected", "Connected")):
-            model = models[name + ("_connected" if connected else "")]
+        draw.text((x, 69), caption, fill=cream, font=heading)
+        for position, (model, state) in enumerate(zip(pair, ("On hook", "Off hook"))):
             card = Image.new("RGB", (195, 172), "#afa78e")
             preview.render(card, [(model, (0, 0, 0))], (209, 121), 9.9)
-            left = x + connected * 203
+            left = x + position * 203
             board.paste(card, (left, 101))
             draw.text((left, 281), state, fill=cream, font=label)
         slot_x = x + 407
         draw.rectangle((slot_x, 101, slot_x + 99, 201), fill="#8b8b8b", outline="#d3d3d3", width=3)
         draw.line((slot_x + 2, 199, slot_x + 2, 103, slot_x + 96, 103), fill="#4c4c4c", width=3)
-        icon = icons[name].resize((80, 80), Image.Resampling.NEAREST)
-        board.paste(icon, (slot_x + 10, 111), icon)
+        enlarged = sprite.resize((80, 80), Image.Resampling.NEAREST)
+        board.paste(enlarged, (slot_x + 10, 111), enlarged)
         draw.text((slot_x, 211), "Inventory", fill=cream, font=label)
+        draw.rectangle((slot_x, 237, slot_x + 19, 256), fill="#8b8b8b", outline="#4c4c4c")
+        board.paste(sprite, (slot_x + 2, 239), sprite)
 
     draw.text((24, 312), "Block scale in Minecraft 26.3", fill=cream, font=heading)
-    board.paste(preview.scene(models), (24, 343))
-    output = WORKTREE / "_preview/field_telephone.png"
+    board.paste(current.scene(models), (24, 343))
+    output = WORKTREE / "_preview/field_telephone_v2.png"
     output.parent.mkdir(parents=True, exist_ok=True)
     board.save(output)
 
@@ -502,16 +637,17 @@ def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--client-jar", type=Path, default=CLIENT_JAR)
     args = parser.parse_args()
-    tiles = make_tiles()
+    previous_tiles = make_tiles()
+    tiles = {**previous_tiles, **rotary_tiles()}
     models = {
         name + ("_connected" if connected else ""): make_model(connected)
         for name, make_model in ((PHONE, telephone), (TELEGRAPH, telegraph))
         for connected in (False, True)
     }
-    icons = {name: inventory_icon(name) for name in NAMES}
+    icons = {PHONE: rotary_icon(), TELEGRAPH: inventory_icon(TELEGRAPH)}
     with ZipFile(args.client_jar) as jar:
         generate(models, tiles, icons)
-        make_preview(jar, models, tiles, icons)
+        make_preview(jar, models, tiles, icons[PHONE], previous_tiles)
 
 
 if __name__ == "__main__":
