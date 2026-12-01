@@ -1,0 +1,29 @@
+{
+  "name": "region.regional_memes.subei",
+  "group": "region.regional_memes.group.south",
+  "villager_prefix": "region.regional_memes.subei.villager",
+  "placement": {
+    "biome_tags": [
+      "regional_memes:plains",
+      "minecraft:is_river",
+      "minecraft:is_beach"
+    ],
+    "tiers": [],
+    "weight": 8
+  },
+  "village_names": [
+    "region.regional_memes.subei.village.1",
+    "region.regional_memes.subei.village.2"
+  ],
+  "migrants": [
+    {
+      "chance": 0.1,
+      "destinations": [
+        "regional_memes:shanghai"
+      ],
+      "tiers": [
+        "city"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "region.regional_memes.guizhou",
+  "group": "region.regional_memes.group.south",
+  "villager_prefix": "region.regional_memes.guizhou.villager",
+  "placement": {
+    "biome_tags": [
+      "minecraft:is_mountain",
+      "minecraft:is_hill"
+    ],
+    "tiers": [],
+    "weight": 20
+  },
+  "village_names": [
+    "region.regional_memes.guizhou.village.1",
+    "region.regional_memes.guizhou.village.2"
+  ]
+}

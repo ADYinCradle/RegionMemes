@@ -1,0 +1,17 @@
+{
+  "name": "region.regional_memes.shaanxi",
+  "group": "region.regional_memes.group.north",
+  "villager_prefix": "region.regional_memes.shaanxi.villager",
+  "placement": {
+    "biome_tags": [
+      "regional_memes:dry",
+      "minecraft:is_hill"
+    ],
+    "tiers": [],
+    "weight": 11
+  },
+  "village_names": [
+    "region.regional_memes.shaanxi.village.1",
+    "region.regional_memes.shaanxi.village.2"
+  ]
+}

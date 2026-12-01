@@ -1,0 +1,21 @@
+{
+  "name": "region.regional_memes.zhejiang",
+  "group": "region.regional_memes.group.south",
+  "villager_prefix": "region.regional_memes.zhejiang.villager",
+  "placement": {
+    "biome_tags": [
+      "minecraft:is_river",
+      "minecraft:is_hill",
+      "minecraft:is_beach"
+    ],
+    "tiers": [
+      "county",
+      "city"
+    ],
+    "weight": 9
+  },
+  "village_names": [
+    "region.regional_memes.zhejiang.village.1",
+    "region.regional_memes.zhejiang.village.2"
+  ]
+}

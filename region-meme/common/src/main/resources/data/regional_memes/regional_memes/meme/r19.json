@@ -1,0 +1,80 @@
+{
+  "steps": [
+    {
+      "regions": [
+        "regional_memes:wuhan"
+      ],
+      "origins": [
+        "regional_memes:wuhan"
+      ],
+      "other_origins": [
+        "regional_memes:wuhan"
+      ],
+      "trigger": "villager_pair",
+      "effects": [
+        {
+          "type": "say",
+          "lines": [
+            "meme.regional_memes.r19.1"
+          ]
+        },
+        {
+          "type": "say",
+          "lines": [
+            "meme.regional_memes.r19.2"
+          ],
+          "target": "other"
+        },
+        {
+          "type": "angry",
+          "target": "both"
+        },
+        {
+          "type": "jostle",
+          "target": "both"
+        },
+        {
+          "type": "activate_pair",
+          "ticks": 160
+        }
+      ],
+      "range": 4,
+      "cooldown": 240,
+      "scope": "pair"
+    },
+    {
+      "regions": [
+        "regional_memes:wuhan"
+      ],
+      "origins": [
+        "regional_memes:wuhan"
+      ],
+      "other_origins": [
+        "regional_memes:wuhan"
+      ],
+      "trigger": "interact",
+      "effects": [
+        {
+          "type": "face_player",
+          "target": "both"
+        },
+        {
+          "type": "say",
+          "lines": [
+            "meme.regional_memes.r19.3"
+          ],
+          "target": "both"
+        },
+        {
+          "type": "deny_trade",
+          "target": "both",
+          "ticks": 24000
+        }
+      ],
+      "when": {
+        "type": "active_pair"
+      },
+      "cooldown": 160
+    }
+  ]
+}

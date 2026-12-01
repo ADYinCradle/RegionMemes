@@ -1,0 +1,20 @@
+{
+  "name": "region.regional_memes.sichuan",
+  "group": "region.regional_memes.group.south",
+  "villager_prefix": "region.regional_memes.sichuan.villager",
+  "placement": {
+    "biome_tags": [
+      "regional_memes:plains",
+      "minecraft:is_hill"
+    ],
+    "tiers": [
+      "rural",
+      "county"
+    ],
+    "weight": 7
+  },
+  "village_names": [
+    "region.regional_memes.sichuan.village.1",
+    "region.regional_memes.sichuan.village.2"
+  ]
+}

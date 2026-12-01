@@ -1,0 +1,9 @@
+{
+  "values": [
+    "#minecraft:is_jungle",
+    "#minecraft:is_savanna",
+    "minecraft:beach",
+    "minecraft:warm_ocean",
+    "minecraft:mangrove_swamp"
+  ]
+}

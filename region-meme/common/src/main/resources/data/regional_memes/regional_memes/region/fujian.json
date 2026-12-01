@@ -1,0 +1,27 @@
+{
+  "name": "region.regional_memes.fujian",
+  "group": "region.regional_memes.group.south",
+  "villager_prefix": "region.regional_memes.fujian.villager",
+  "placement": {
+    "biome_tags": [
+      "regional_memes:warm",
+      "minecraft:is_beach",
+      "minecraft:is_hill"
+    ],
+    "tiers": [],
+    "weight": 5
+  },
+  "village_names": [
+    "region.regional_memes.fujian.village.1",
+    "region.regional_memes.fujian.village.2"
+  ],
+  "migrants": [
+    {
+      "chance": 0.015,
+      "tiers": [
+        "county",
+        "city"
+      ]
+    }
+  ]
+}

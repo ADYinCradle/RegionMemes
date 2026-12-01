@@ -1,0 +1,20 @@
+{
+  "name": "region.regional_memes.jiangsu",
+  "group": "region.regional_memes.group.south",
+  "villager_prefix": "region.regional_memes.jiangsu.villager",
+  "placement": {
+    "biome_tags": [
+      "regional_memes:plains",
+      "minecraft:is_river"
+    ],
+    "tiers": [
+      "county",
+      "city"
+    ],
+    "weight": 8
+  },
+  "village_names": [
+    "region.regional_memes.jiangsu.village.1",
+    "region.regional_memes.jiangsu.village.2"
+  ]
+}

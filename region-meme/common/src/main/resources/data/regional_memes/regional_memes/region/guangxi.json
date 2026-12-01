@@ -1,0 +1,17 @@
+{
+  "name": "region.regional_memes.guangxi",
+  "group": "region.regional_memes.group.south",
+  "villager_prefix": "region.regional_memes.guangxi.villager",
+  "placement": {
+    "biome_tags": [
+      "regional_memes:warm",
+      "minecraft:is_mountain"
+    ],
+    "tiers": [],
+    "weight": 14
+  },
+  "village_names": [
+    "region.regional_memes.guangxi.village.1",
+    "region.regional_memes.guangxi.village.2"
+  ]
+}

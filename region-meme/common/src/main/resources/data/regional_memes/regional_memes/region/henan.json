@@ -1,0 +1,21 @@
+{
+  "name": "region.regional_memes.henan",
+  "group": "region.regional_memes.group.north",
+  "villager_prefix": "region.regional_memes.henan.villager",
+  "placement": {
+    "biome_tags": [
+      "regional_memes:plains",
+      "regional_memes:farmland"
+    ],
+    "tiers": [
+      "rural",
+      "county",
+      "city"
+    ],
+    "weight": 12
+  },
+  "village_names": [
+    "region.regional_memes.henan.village.1",
+    "region.regional_memes.henan.village.2"
+  ]
+}

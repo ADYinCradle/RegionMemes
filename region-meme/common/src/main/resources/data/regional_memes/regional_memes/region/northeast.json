@@ -1,0 +1,25 @@
+{
+  "name": "region.regional_memes.northeast",
+  "group": "region.regional_memes.group.north",
+  "villager_prefix": "region.regional_memes.northeast.villager",
+  "placement": {
+    "biome_tags": [
+      "regional_memes:cold",
+      "minecraft:is_taiga"
+    ],
+    "tiers": [],
+    "weight": 32
+  },
+  "village_names": [
+    "region.regional_memes.northeast.village.1",
+    "region.regional_memes.northeast.village.2"
+  ],
+  "migrants": [
+    {
+      "chance": 0.12,
+      "destinations": [
+        "regional_memes:hainan"
+      ]
+    }
+  ]
+}

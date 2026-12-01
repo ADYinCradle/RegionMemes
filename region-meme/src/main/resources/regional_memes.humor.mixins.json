@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.regionalmemes.humor.mixin",
+  "injectors": {"defaultRequire": 1},
+  "mixins": ["VillagerTradeMixin", "MerchantMenuMixin", "MerchantContainerMixin", "DoorBlockMixin"]
+}
