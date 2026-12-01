@@ -4,14 +4,15 @@ import dev.regionalmemes.RegionalMemes;
 import dev.regionalmemes.guangdong.CookingMenu;
 import dev.regionalmemes.guangdong.CookingRecipe.Technique;
 import dev.regionalmemes.guangdong.GuangdongCooking;
-import java.util.EnumMap;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -22,10 +23,14 @@ public final class CookingScreen extends AbstractContainerScreen<CookingMenu> {
     private static final Identifier WORKBENCH = Identifier.withDefaultNamespace("textures/gui/container/crafting_table.png");
     private static final Identifier SLOT = Identifier.withDefaultNamespace("container/slot");
     private static final int TEXT_COLOR = 0xFF404040;
-    private final EnumMap<Technique, Button> buttons = new EnumMap<>(Technique.class);
+    private static final int PER_PAGE = 6;
+    private Button action;
+    private int page;
 
     public CookingScreen(CookingMenu menu, Inventory inventory, Component title) {
-        super(menu, inventory, title);
+        super(menu, inventory, title, 176, 183);
+        inventoryLabelY = 90;
+        page = menu.tabs().indexOf(menu.currentTab()) / PER_PAGE;
     }
 
     @SubscribeEvent
@@ -36,55 +41,122 @@ public final class CookingScreen extends AbstractContainerScreen<CookingMenu> {
     @Override
     protected void init() {
         super.init();
-        int x = leftPos + 51;
-        for (Technique technique : Technique.values()) {
-            var label = Component.translatable("gui.regional_memes.cooking." + technique.getSerializedName());
-            var button = addRenderableWidget(Button.builder(label, clicked -> {
-                if (minecraft.gameMode != null) {
-                    minecraft.gameMode.handleInventoryButtonClick(menu.containerId, technique.ordinal());
-                }
-            }).bounds(x, topPos + 56, 55, 14).build());
-            button.active = menu.canCook(technique);
-            buttons.put(technique, button);
-            x += 59;
+        boolean paged = menu.tabs().size() > PER_PAGE;
+        int startX = leftPos + (paged ? 18 : 4);
+        if (paged) {
+            pageButton(leftPos, -1, "‹", page > 0);
+            pageButton(leftPos + 160, 1, "›", (page + 1) * PER_PAGE < menu.tabs().size());
         }
+        for (int i = page * PER_PAGE; i < Math.min((page + 1) * PER_PAGE, menu.tabs().size()); i++) {
+            var tab = menu.tabs().get(i);
+            var pos = tab.pos();
+            var name = Component.translatable("gui.regional_memes.cooking.tab", tab.block().getName(), pos.getX(), pos.getY(), pos.getZ());
+            int index = i;
+            var builder = Button.builder(name, b -> send(CookingMenu.tabButton(index)))
+                    .bounds(startX + 23 * (i % PER_PAGE), topPos - 21, 23, 22).tooltip(Tooltip.create(name));
+            var widget = addRenderableWidget(new UtensilTab(builder, new ItemStack(tab.block()), tab.equals(menu.currentTab())));
+            widget.active = !tab.equals(menu.currentTab());
+        }
+        action = addRenderableWidget(Button.builder(actionLabel(), button -> send(CookingMenu.START))
+                .bounds(actionX(), topPos + 62, 68, 18).build());
+        action.active = menu.canStart();
+    }
+
+    private void pageButton(int x, int delta, String glyph, boolean enabled) {
+        var button = addRenderableWidget(Button.builder(Component.literal(glyph), b -> {
+            page += delta;
+            rebuildWidgets();
+        }).bounds(x, topPos - 20, 16, 20).build());
+        button.active = enabled;
+    }
+
+    private Component actionLabel() {
+        String key = menu.currentTab().method() == Technique.MIX ? "mix" : "plate";
+        return label(menu.working() ? key + "_working" : key);
+    }
+
+    private int actionX() {
+        return leftPos + (menu.getSlot(CookingMenu.RETURN_SLOT).isActive() ? 96 : 54);
+    }
+
+    private static Component label(String key) {
+        return Component.translatable("gui.regional_memes.cooking." + key);
+    }
+
+    private void send(int button) {
+        if (minecraft.gameMode != null) minecraft.gameMode.handleInventoryButtonClick(menu.containerId, button);
+    }
+
+    @Override
+    protected boolean hasClickedOutside(double x, double y, int left, int top) {
+        if (x >= left && x < left + imageWidth && y >= top - 21 && y < top) return false;
+        return super.hasClickedOutside(x, y, left, top);
     }
 
     @Override
     protected void containerTick() {
         super.containerTick();
-        buttons.forEach((technique, button) -> button.active = menu.canCook(technique));
+        action.active = menu.canStart();
+        action.setX(actionX());
+        action.setMessage(actionLabel());
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTick);
+    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+        super.extractBackground(g, mouseX, mouseY, partialTick);
         var pipeline = RenderPipelines.GUI_TEXTURED;
-        graphics.blit(pipeline, WORKBENCH, leftPos, topPos, 0, 0, imageWidth, imageHeight, 256, 256);
-        // Extend the workbench's blank header row over its 3x3 grid, preserving the border and inventory.
-        graphics.blit(pipeline, WORKBENCH, leftPos, topPos + 16, 0, 15, imageWidth, 54, imageWidth, 1, 256, 256);
-        for (int index = 0; index < CookingMenu.RESULT_SLOT; index++) {
-            var slot = menu.getSlot(index);
-            graphics.blitSprite(pipeline, SLOT, leftPos + slot.x - 1, topPos + slot.y - 1, 18, 18);
+        g.blit(pipeline, WORKBENCH, leftPos, topPos, 0, 0, imageWidth, 16, 256, 256);
+        g.blit(pipeline, WORKBENCH, leftPos, topPos + 16, 0, 15, imageWidth, 71, imageWidth, 1, 256, 256);
+        g.blit(pipeline, WORKBENCH, leftPos, topPos + 87, 0, 70, imageWidth, 96, 256, 256);
+        for (int i = 0; i < CookingMenu.UTENSIL_SLOTS; i++) {
+            var slot = menu.getSlot(i);
+            if (!slot.isActive()) continue;
+            if (i == CookingMenu.RESULT_SLOT) {
+                g.blit(pipeline, WORKBENCH, leftPos + slot.x - 5, topPos + slot.y - 5, 119, 30, 26, 26, 256, 256);
+            } else {
+                g.blitSprite(pipeline, SLOT, leftPos + slot.x - 1, topPos + slot.y - 1, 18, 18);
+            }
         }
-        var result = menu.getSlot(CookingMenu.RESULT_SLOT);
-        graphics.blit(pipeline, WORKBENCH, leftPos + result.x - 5, topPos + result.y - 5, 119, 30, 26, 26, 256, 256);
-        graphics.blit(pipeline, WORKBENCH, leftPos + 104, topPos + 35, 90, 35, 22, 15, 256, 256);
+        g.blit(pipeline, WORKBENCH, leftPos + 104, topPos + 34, 90, 35, 22, 15, 256, 256);
+        if (menu.working()) {
+            g.fill(leftPos + 103, topPos + 51, leftPos + 126, topPos + 54, 0xFF797979);
+            g.fill(leftPos + 104, topPos + 52, leftPos + 104 + menu.progress(21), topPos + 53, 0xFFF6F6F6);
+        }
     }
 
     @Override
     protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         super.extractLabels(graphics, mouseX, mouseY);
-        slotLabel(graphics, "ingredient", 0);
-        slotLabel(graphics, "seasoning", 1);
-        slotLabel(graphics, "dish", CookingMenu.RESULT_SLOT);
-        graphics.text(font, "+", 56, 38, TEXT_COLOR, false);
-        graphics.text(font, Component.translatable("gui.regional_memes.cooking.technique"), 9, 59, TEXT_COLOR, false);
+        boolean bowl = menu.currentTab().method() == Technique.MIX;
+        slotLabel(graphics, bowl ? "base" : "ingredient", 0);
+        slotLabel(graphics, bowl ? "extra" : "sauce", 1);
+        slotLabel(graphics, bowl ? "sauce" : "dish", CookingMenu.RESULT_SLOT);
+        graphics.text(font, "+", 57, 37, TEXT_COLOR, false);
+        if (menu.getSlot(CookingMenu.RETURN_SLOT).isActive()) {
+            graphics.text(font, label("returns"), 48, 67, TEXT_COLOR, false);
+        }
     }
 
-    private void slotLabel(GuiGraphicsExtractor graphics, String key, int index) {
-        var label = Component.translatable("gui.regional_memes.cooking." + key);
-        int x = menu.getSlot(index).x + 8 - font.width(label) / 2;
-        graphics.text(font, label, x, 20, TEXT_COLOR, false);
+    private void slotLabel(GuiGraphicsExtractor g, String key, int index) {
+        var text = label(key);
+        g.text(font, text, menu.getSlot(index).x + 8 - font.width(text) / 2, 19, TEXT_COLOR, false);
+    }
+
+    private static final class UtensilTab extends Button.Plain {
+        private final ItemStack icon;
+        private final boolean selected;
+
+        UtensilTab(Builder builder, ItemStack icon, boolean selected) {
+            super(builder);
+            this.icon = icon;
+            this.selected = selected;
+        }
+
+        @Override
+        protected void extractContents(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+            extractDefaultSprite(g);
+            g.item(icon, getX() + 4, getY() + 3);
+            if (selected) g.fill(getX() + 3, getY() + 19, getX() + 20, getY() + 21, 0xFFEDEDED);
+        }
     }
 }

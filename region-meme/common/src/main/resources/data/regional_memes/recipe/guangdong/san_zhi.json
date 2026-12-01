@@ -2,6 +2,9 @@
   "type": "regional_memes:cooking",
   "technique": "dip",
   "ingredient": "regional_memes:rat",
-  "seasoning": "#regional_memes:guangdong/dipping_sauces",
-  "result": { "id": "regional_memes:san_zhi" }
+  "seasoning": "regional_memes:dipping_sauce",
+  "duration": 40,
+  "result": {
+    "id": "regional_memes:san_zhi"
+  }
 }

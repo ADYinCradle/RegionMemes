@@ -1,179 +1,225 @@
 package dev.regionalmemes.guangdong;
 
-import dev.regionalmemes.guangdong.CookingRecipe.Technique;
+import io.netty.buffer.ByteBuf;
 import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Prediction;
+import net.minecraft.world.Container;
+import net.minecraft.world.MenuProvider;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipePropertySet;
 import net.minecraft.world.level.Level;
 
 public final class CookingMenu extends AbstractContainerMenu {
     public static final int RESULT_SLOT = 2;
-    private static final int INVENTORY_START = RESULT_SLOT + 1;
-    private static final int HOTBAR_START = INVENTORY_START + 27;
-    private final SimpleContainer table = new SimpleContainer(INVENTORY_START) {
-        @Override
-        public void setChanged() {
-            super.setChanged();
-            updateTechniques();
+    public static final int RETURN_SLOT = 3;
+    public static final int UTENSIL_SLOTS = 4;
+    public static final int START = 0;
+    private static final int HOTBAR_START = UTENSIL_SLOTS + 27;
+
+    public record Tab(BlockPos pos, CookingRecipe.Technique method) {
+        static final StreamCodec<ByteBuf, List<Tab>> LIST_CODEC = StreamCodec.composite(
+                BlockPos.STREAM_CODEC, Tab::pos,
+                ByteBufCodecs.idMapper(i -> CookingRecipe.Technique.values()[i], CookingRecipe.Technique::ordinal), Tab::method,
+                Tab::new).apply(ByteBufCodecs.list());
+
+        public KitchenUtensilBlock block() {
+            return method == CookingRecipe.Technique.MIX ? GuangdongCooking.BOWL.get() : GuangdongCooking.BOARD.get();
         }
-    };
-    private final DataSlot available = DataSlot.standalone();
-    private final ContainerLevelAccess access;
+    }
+
+    private final List<Tab> tabs;
+    private final int selected;
     private final Level level;
-    private RecipeManager lastRecipes;
+    private final Player owner;
+    private final KitchenUtensilEntity anchor;
+    private final KitchenUtensilEntity station;
+    private List<BlockPos> route = List.of();
+    private long nextScan;
+    private final DataSlot available = DataSlot.standalone();
+    private final DataSlot remaining = DataSlot.standalone();
+    private final DataSlot duration = DataSlot.standalone();
 
-    public CookingMenu(int id, Inventory inventory) {
-        this(id, inventory, ContainerLevelAccess.NULL);
+    public CookingMenu(int id, Inventory inventory, RegistryFriendlyByteBuf buffer) {
+        this(id, inventory, null, null, Tab.LIST_CODEC.decode(buffer), buffer.readVarInt());
     }
 
-    public CookingMenu(int id, Inventory inventory, ContainerLevelAccess access) {
+    static CookingMenu openAt(int id, Inventory inventory, KitchenUtensilEntity anchor, KitchenUtensilEntity station) {
+        var network = KitchenNetwork.discover(inventory.player.level(), anchor.getBlockPos());
+        return new CookingMenu(id, inventory, anchor, station, network);
+    }
+
+    private CookingMenu(int id, Inventory inventory, KitchenUtensilEntity anchor, KitchenUtensilEntity station, KitchenNetwork network) {
+        this(id, inventory, anchor, station, network.tabs, network.tabs.indexOf(new Tab(station.getBlockPos(), station.method())));
+        route = network.pathTo(station.getBlockPos());
+    }
+
+    private CookingMenu(int id, Inventory inventory, KitchenUtensilEntity anchor, KitchenUtensilEntity station, List<Tab> tabs, int selected) {
         super(GuangdongCooking.MENU.get(), id);
-        this.access = access;
-        this.level = inventory.player.level();
-        addInput(0, 24, CookingRecipe.INGREDIENTS);
-        addInput(1, 77, CookingRecipe.SEASONINGS);
-        addSlot(new Slot(table, RESULT_SLOT, 136, 34) {
-            @Override
-            public boolean mayPlace(ItemStack stack) {
-                return false;
-            }
-        });
-        addStandardInventorySlots(inventory, 8, 84);
+        this.tabs = List.copyOf(tabs);
+        this.selected = selected;
+        this.anchor = anchor;
+        this.station = station;
+        this.owner = inventory.player;
+        this.level = owner.level();
+        this.nextScan = level.getGameTime() + 20;
+        var storage = station == null ? new SimpleContainer(UTENSIL_SLOTS) : station.items;
+        var method = currentTab().method();
+        addInput(storage, 0, 25, method.ingredients);
+        addInput(storage, 1, 77, method.seasonings);
+        addOutput(storage, RESULT_SLOT, 137, 33);
+        addOutput(storage, RETURN_SLOT, 26, 63);
+        addStandardInventorySlots(inventory, 8, 101);
         addDataSlot(available);
+        addDataSlot(remaining);
+        addDataSlot(duration);
     }
 
-    private void addInput(int index, int x, ResourceKey<RecipePropertySet> accepted) {
-        addSlot(new Slot(table, index, x, 34) {
+    void writeTabs(RegistryFriendlyByteBuf buffer) {
+        Tab.LIST_CODEC.encode(buffer, tabs);
+        buffer.writeVarInt(selected);
+    }
+
+    private void addInput(Container storage, int slot, int x, ResourceKey<RecipePropertySet> accepted) {
+        addSlot(new Slot(storage, slot, x, 33) {
             @Override
             public boolean mayPlace(ItemStack stack) {
-                return level.recipeAccess().propertySet(accepted).test(stack);
+                return !working() && level.recipeAccess().propertySet(accepted).test(stack);
+            }
+            @Override
+            public boolean mayPickup(Player player) { return !working(); }
+        });
+    }
+
+    private void addOutput(Container storage, int slot, int x, int y) {
+        addSlot(new Slot(storage, slot, x, y) {
+            @Override
+            public boolean mayPlace(ItemStack stack) { return false; }
+
+            @Override
+            public boolean isActive() {
+                return slot != RETURN_SLOT || currentTab().method() == CookingRecipe.Technique.MIX || hasItem();
             }
         });
     }
 
-    public boolean canCook(Technique technique) {
-        return (available.get() & (1 << technique.ordinal())) != 0;
-    }
-
-    private CookingRecipe.Input input(Technique technique) {
-        return new CookingRecipe.Input(technique, table.getItem(0), table.getItem(1));
-    }
-
-    private boolean fits(ItemStack result) {
-        var current = table.getItem(RESULT_SLOT);
-        return !result.isEmpty() && result.getItem().isEnabled(level.enabledFeatures()) && (current.isEmpty()
-                || (ItemStack.isSameItemSameComponents(current, result)
-                && current.getCount() + result.getCount() <= current.getMaxStackSize()));
-    }
-
-    private void updateTechniques() {
-        if (!(level instanceof ServerLevel server)) {
-            return;
-        }
-        lastRecipes = server.recipeAccess();
-        int mask = 0;
-        if (!table.getItem(0).isEmpty() && !table.getItem(1).isEmpty()) {
-            for (Technique technique : Technique.values()) {
-                var input = input(technique);
-                var recipe = lastRecipes.getRecipeFor(GuangdongCooking.COOKING.get(), input, server);
-                if (recipe.isPresent() && fits(recipe.get().value().assemble(input))) {
-                    mask |= 1 << technique.ordinal();
-                }
-            }
-        }
-        available.set(mask);
+    public List<Tab> tabs() { return tabs; }
+    public Tab currentTab() { return tabs.get(selected); }
+    public static int tabButton(int index) { return index + 1; }
+    public boolean canStart() { return available.get() != 0; }
+    public boolean working() { return station == null ? duration.get() > 0 : station.busy(); }
+    public int progress(int width) {
+        return duration.get() == 0 ? 0 : width * (duration.get() - remaining.get()) / duration.get();
     }
 
     @Override
     public void broadcastChanges() {
-        if (level instanceof ServerLevel server && lastRecipes != server.recipeAccess()) {
-            updateTechniques();
+        if (station != null && level instanceof ServerLevel server) {
+            available.set(station.canStart(server) ? 1 : 0);
+            remaining.set(station.remaining());
+            duration.set(station.duration());
+            if (owner instanceof ServerPlayer player && player.containerMenu == this && level.getGameTime() >= nextScan) {
+                nextScan = level.getGameTime() + 20;
+                if (station.isRemoved() || !Container.stillValidBlockEntity(anchor, player)) return;
+                var network = KitchenNetwork.discover(level, anchor.getBlockPos());
+                route = network.pathTo(station.getBlockPos());
+                if (!route.isEmpty() && !tabs.equals(network.tabs)) {
+                    switchTo(player, station, network);
+                    return;
+                }
+            }
         }
         super.broadcastChanges();
     }
 
     @Override
+    public boolean stillValid(Player player) {
+        if (station == null) return true;
+        if (player.level() != level || !level.hasChunkAt(anchor.getBlockPos()) || !Container.stillValidBlockEntity(anchor, player)
+                || station.isRemoved() || !level.hasChunkAt(station.getBlockPos()) || level.getBlockEntity(station.getBlockPos()) != station) return false;
+        if (station == anchor) return true;
+        if (!route.isEmpty() && route.stream().allMatch(pos -> KitchenNetwork.kitchenBlock(level, pos))) return true;
+        route = KitchenNetwork.discover(level, anchor.getBlockPos()).pathTo(station.getBlockPos());
+        return !route.isEmpty();
+    }
+
+    @Override
     public boolean clickMenuButton(Player player, int button) {
-        var techniques = Technique.values();
-        if (!(level instanceof ServerLevel server) || !stillValid(player) || button < 0 || button >= techniques.length) {
-            return false;
+        if (!(level instanceof ServerLevel server) || !stillValid(player)) return false;
+        if (button == START) {
+            boolean started = station.start(server, player);
+            broadcastChanges();
+            return started;
         }
-        var input = input(techniques[button]);
-        var recipe = server.recipeAccess().getRecipeFor(GuangdongCooking.COOKING.get(), input, server);
-        if (recipe.isEmpty()) {
-            return false;
-        }
-        var result = recipe.get().value().assemble(input);
-        if (!fits(result)) {
-            return false;
-        }
-        player.triggerRecipeCrafted(recipe.get(), List.of(input.ingredient(), input.seasoning()));
-        for (int slot = 0; slot < RESULT_SLOT; slot++) {
-            var remainder = table.removeItem(slot, 1).getCraftingRemainder();
-            if (remainder != null) {
-                player.getInventory().placeItemBackInInventory(remainder.create(), Prediction.SERVER_ONLY);
+        int index = button - 1;
+        if (!(player instanceof ServerPlayer viewer) || viewer.containerMenu != this || index < 0 || index >= tabs.size() || index == selected) return false;
+        var tab = tabs.get(index);
+        var network = KitchenNetwork.discover(level, anchor.getBlockPos());
+        return network.tabs.contains(tab) && level.getBlockEntity(tab.pos()) instanceof KitchenUtensilEntity target
+                && switchTo(viewer, target, network);
+    }
+
+    private boolean switchTo(ServerPlayer player, KitchenUtensilEntity target, KitchenNetwork network) {
+        // Vanilla returns the cursor stack on close. Transfer it to the replacement menu exactly once instead.
+        var carried = getCarried();
+        setCarried(ItemStack.EMPTY);
+        var opened = player.openMenu(new MenuProvider() {
+            @Override
+            public Component getDisplayName() { return target.getDisplayName(); }
+            @Override
+            public CookingMenu createMenu(int id, Inventory inventory, Player viewer) {
+                var next = new CookingMenu(id, inventory, anchor, target, network);
+                next.setCarried(carried);
+                return next;
             }
+            @Override
+            public boolean shouldTriggerClientSideContainerClosingOnOpen() { return false; }
+            @Override
+            public void writeClientSideData(ServerPlayer viewer, AbstractContainerMenu menu, RegistryFriendlyByteBuf buffer) {
+                ((CookingMenu) menu).writeTabs(buffer);
+            }
+        });
+        if (opened.isEmpty()) {
+            if (player.containerMenu == this) setCarried(carried);
+            else player.getInventory().placeItemBackInInventory(carried, Prediction.SERVER_ONLY);
         }
-        result.grow(table.getItem(RESULT_SLOT).getCount());
-        table.setItem(RESULT_SLOT, result);
-        access.execute((world, pos) -> world.playSound(null, pos, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 0.5F, 1.2F));
-        broadcastChanges();
-        return true;
+        return opened.isPresent();
     }
 
     @Override
     public ItemStack quickMoveStack(Player player, int index) {
-        Slot slot = getSlot(index);
-        ItemStack stack = slot.getItem();
-        if (stack.isEmpty()) {
-            return ItemStack.EMPTY;
-        }
-        ItemStack before = stack.copy();
+        if (index < 0 || index >= slots.size() || !stillValid(player)) return ItemStack.EMPTY;
+        var slot = getSlot(index);
+        var stack = slot.getItem();
+        if (stack.isEmpty() || !slot.mayPickup(player)) return ItemStack.EMPTY;
+        var before = stack.copy();
         boolean moved;
-        if (index < INVENTORY_START) {
-            moved = moveItemStackTo(stack, INVENTORY_START, slots.size(), true);
+        if (index < UTENSIL_SLOTS) {
+            moved = moveItemStackTo(stack, UTENSIL_SLOTS, slots.size(), true);
         } else if (getSlot(0).mayPlace(stack) || getSlot(1).mayPlace(stack)) {
             moved = moveItemStackTo(stack, 0, RESULT_SLOT, false);
         } else if (index < HOTBAR_START) {
             moved = moveItemStackTo(stack, HOTBAR_START, slots.size(), false);
         } else {
-            moved = moveItemStackTo(stack, INVENTORY_START, HOTBAR_START, false);
+            moved = moveItemStackTo(stack, UTENSIL_SLOTS, HOTBAR_START, false);
         }
-        if (!moved) {
-            return ItemStack.EMPTY;
-        }
-        if (stack.isEmpty()) {
-            slot.setByPlayer(ItemStack.EMPTY);
-        } else {
-            slot.setChanged();
-        }
+        if (!moved) return ItemStack.EMPTY;
+        if (stack.isEmpty()) slot.setByPlayer(ItemStack.EMPTY);
+        else slot.setChanged();
         slot.onTake(player, stack);
         return before;
-    }
-
-    @Override
-    public boolean stillValid(Player player) {
-        return stillValid(access, player, GuangdongCooking.TABLE.get());
-    }
-
-    @Override
-    public void removed(Player player) {
-        super.removed(player);
-        if (level instanceof ServerLevel) {
-            clearContainer(player, table);
-        }
     }
 }

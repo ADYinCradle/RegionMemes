@@ -1,7 +1,8 @@
 {
   "type": "regional_memes:cooking",
   "technique": "mix",
-  "ingredient": "minecraft:apple",
-  "seasoning": "minecraft:honey_bottle",
-  "result": { "id": "minecraft:cookie", "count": 2 }
+  "ingredient": "minecraft:honey_bottle",
+  "seasoning": "minecraft:sugar",
+  "duration": 8,
+  "result": { "id": "regional_memes:dipping_sauce", "count": 2 }
 }

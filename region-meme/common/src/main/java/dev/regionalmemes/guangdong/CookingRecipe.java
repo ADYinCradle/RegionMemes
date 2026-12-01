@@ -1,9 +1,11 @@
 package dev.regionalmemes.guangdong;
 
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Optional;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.StringRepresentable;
@@ -21,26 +23,29 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.event.RegisterRecipePropertiesEvent;
 
-public record CookingRecipe(Technique technique, Ingredient ingredient, Ingredient seasoning, ItemStackTemplate result)
-        implements Recipe<CookingRecipe.Input> {
+public record CookingRecipe(Technique technique, Ingredient ingredient, Optional<Ingredient> seasoning,
+                           int duration, ItemStackTemplate result) implements Recipe<CookingRecipe.Input> {
     private static final MapCodec<CookingRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             StringRepresentable.fromEnum(Technique::values).fieldOf("technique").forGetter(CookingRecipe::technique),
             Ingredient.CODEC.fieldOf("ingredient").forGetter(CookingRecipe::ingredient),
-            Ingredient.CODEC.fieldOf("seasoning").forGetter(CookingRecipe::seasoning),
+            Ingredient.CODEC.optionalFieldOf("seasoning").forGetter(CookingRecipe::seasoning),
+            Codec.intRange(1, 32000).optionalFieldOf("duration", 40).forGetter(CookingRecipe::duration),
             ItemStackTemplate.CODEC.fieldOf("result").forGetter(CookingRecipe::result)
     ).apply(instance, CookingRecipe::new));
     static final RecipeSerializer<CookingRecipe> SERIALIZER = new RecipeSerializer<>(CODEC,
             ByteBufCodecs.fromCodecWithRegistries(CODEC.codec()));
-    static final ResourceKey<RecipePropertySet> INGREDIENTS = inputKey("cooking_ingredients");
-    static final ResourceKey<RecipePropertySet> SEASONINGS = inputKey("cooking_seasonings");
 
     public enum Technique implements StringRepresentable {
-        MIX("mix"), DIP("dip");
+        MIX("mix"), PLATE("dip");
 
         private final String name;
+        final ResourceKey<RecipePropertySet> ingredients;
+        final ResourceKey<RecipePropertySet> seasonings;
 
         Technique(String name) {
             this.name = name;
+            ingredients = ResourceKey.create(RecipePropertySet.TYPE_KEY, GuangdongCooking.id(name + "_ingredients"));
+            seasonings = ResourceKey.create(RecipePropertySet.TYPE_KEY, GuangdongCooking.id(name + "_seasonings"));
         }
 
         @Override
@@ -65,52 +70,47 @@ public record CookingRecipe(Technique technique, Ingredient ingredient, Ingredie
         }
     }
 
-    private static ResourceKey<RecipePropertySet> inputKey(String name) {
-        return ResourceKey.create(RecipePropertySet.TYPE_KEY, GuangdongCooking.id(name));
-    }
-
     static void registerInputs(RegisterRecipePropertiesEvent event) {
-        event.register(INGREDIENTS, recipe -> recipe instanceof CookingRecipe dish ? Optional.of(dish.ingredient) : Optional.empty());
-        event.register(SEASONINGS, recipe -> recipe instanceof CookingRecipe dish ? Optional.of(dish.seasoning) : Optional.empty());
+        for (var method : Technique.values()) {
+            event.register(method.ingredients, recipe -> recipe instanceof CookingRecipe r && r.technique == method
+                    ? Optional.of(r.ingredient) : Optional.empty());
+            event.register(method.seasonings, recipe -> recipe instanceof CookingRecipe r && r.technique == method
+                    ? r.seasoning : Optional.empty());
+        }
     }
 
     @Override
     public boolean matches(Input input, Level level) {
-        return technique == input.technique && ingredient.test(input.ingredient) && seasoning.test(input.seasoning);
+        return technique == input.technique && ingredient.test(input.ingredient)
+                && Ingredient.testOptionalIngredient(seasoning, input.seasoning);
     }
 
     @Override
     public ItemStack assemble(Input input) {
-        return result.create();
+        var dish = result.create();
+        if (technique == Technique.PLATE && input.seasoning.has(DataComponents.POTION_CONTENTS)) {
+            dish.set(DataComponents.POTION_CONTENTS, input.seasoning.get(DataComponents.POTION_CONTENTS));
+        }
+        return dish;
     }
 
     @Override
-    public RecipeSerializer<CookingRecipe> getSerializer() {
-        return SERIALIZER;
-    }
+    public RecipeSerializer<CookingRecipe> getSerializer() { return SERIALIZER; }
 
     @Override
-    public RecipeType<CookingRecipe> getType() {
-        return GuangdongCooking.COOKING.get();
-    }
+    public RecipeType<CookingRecipe> getType() { return GuangdongCooking.COOKING.get(); }
 
     @Override
     public PlacementInfo placementInfo() {
-        return PlacementInfo.create(List.of(ingredient, seasoning));
+        return PlacementInfo.create(seasoning.map(extra -> List.of(ingredient, extra)).orElseGet(() -> List.of(ingredient)));
     }
 
     @Override
-    public RecipeBookCategory recipeBookCategory() {
-        return RecipeBookCategories.CRAFTING_MISC;
-    }
+    public RecipeBookCategory recipeBookCategory() { return RecipeBookCategories.CRAFTING_MISC; }
 
     @Override
-    public boolean showNotification() {
-        return false;
-    }
+    public boolean showNotification() { return false; }
 
     @Override
-    public String group() {
-        return "";
-    }
+    public String group() { return ""; }
 }

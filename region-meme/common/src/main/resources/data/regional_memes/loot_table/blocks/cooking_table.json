@@ -2,7 +2,7 @@
   "type": "minecraft:block",
   "pools": [{
     "rolls": 1,
-    "condition": { "type": "minecraft:survives_explosion" },
-    "entries": [{ "type": "minecraft:item", "name": "regional_memes:cooking_table" }]
+    "entries": [{ "type": "minecraft:item", "name": "regional_memes:cooking_table" }],
+    "conditions": [{ "condition": "minecraft:survives_explosion" }]
   }]
 }
