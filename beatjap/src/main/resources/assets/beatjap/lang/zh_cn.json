@@ -450,5 +450,9 @@
   "block.beatjap.r6_corn_string": "玉米串",
   "block.beatjap.r6_chili_string": "辣椒串",
   "block.beatjap.r6_stone_trough": "石槽",
-  "block.beatjap.r6_straw_chicken_nest": "草鸡窝"
+  "block.beatjap.r6_straw_chicken_nest": "草鸡窝",
+  "block.beatjap.r7_sorghum": "高粱",
+  "block.beatjap.r7_corn": "玉米",
+  "block.beatjap.r7_rice": "水稻",
+  "block.beatjap.r7_millet": "谷子"
 }

@@ -450,5 +450,9 @@
   "block.beatjap.r6_corn_string": "Hanging Maize",
   "block.beatjap.r6_chili_string": "Hanging Chillies",
   "block.beatjap.r6_stone_trough": "Stone Trough",
-  "block.beatjap.r6_straw_chicken_nest": "Straw Chicken Nest"
+  "block.beatjap.r6_straw_chicken_nest": "Straw Chicken Nest",
+  "block.beatjap.r7_sorghum": "Sorghum",
+  "block.beatjap.r7_corn": "Corn",
+  "block.beatjap.r7_rice": "Paddy Rice",
+  "block.beatjap.r7_millet": "Foxtail Millet"
 }
