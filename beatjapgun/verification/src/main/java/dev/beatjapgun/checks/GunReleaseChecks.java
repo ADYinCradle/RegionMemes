@@ -28,6 +28,7 @@ public final class GunReleaseChecks {
         tests.register("crafting_recipe_collisions", () -> CraftingRecipeChecks::collisions);
         tests.register("gun_smithing", () -> SmithingChecks::upgrades);
         tests.register("workshop_plating", () -> WorkshopPlatingChecks::plating);
+        tests.register("workshop_parts", () -> ArmoryChecks::assembleParts);
         tests.register(bus);
     }
 }

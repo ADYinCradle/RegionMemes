@@ -166,5 +166,14 @@
   "armory.beatjapgun.plating_fitting_hint": "放入一个散装配件",
   "armory.beatjapgun.plating_material_hint": "放入金锭、钻石、下界合金锭或下界之星",
   "armory.beatjapgun.star_limit": "整枪限 1 颗星（含枪身和配件）",
-  "armory.beatjapgun.gun_preview": "枪械预览"
+  "armory.beatjapgun.gun_preview": "枪械预览",
+  "armory.beatjapgun.make_blank": "组装毛坯",
+  "armory.beatjapgun.previous_blank": "上一个型号",
+  "armory.beatjapgun.next_blank": "下一个型号",
+  "armory.beatjapgun.parts_barrel": "枪管",
+  "armory.beatjapgun.parts_receiver": "机匣",
+  "armory.beatjapgun.parts_stock": "枪托",
+  "armory.beatjapgun.parts_no_stock": "该型号无需枪托",
+  "armory.beatjapgun.parts_plain_receiver": "需要普通机匣",
+  "armory.beatjapgun.parts_blueprint_receiver": "需要带该型号蓝图的机匣"
 }

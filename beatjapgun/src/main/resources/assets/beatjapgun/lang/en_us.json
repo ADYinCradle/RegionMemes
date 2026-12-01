@@ -166,5 +166,14 @@
   "armory.beatjapgun.plating_fitting_hint": "Insert one loose fitting",
   "armory.beatjapgun.plating_material_hint": "Insert gold, diamond, netherite, or a Nether Star",
   "armory.beatjapgun.star_limit": "One Nether Star tier per gun, including fittings",
-  "armory.beatjapgun.gun_preview": "Gun Preview"
+  "armory.beatjapgun.gun_preview": "Gun Preview",
+  "armory.beatjapgun.make_blank": "Make Blank",
+  "armory.beatjapgun.previous_blank": "Previous model",
+  "armory.beatjapgun.next_blank": "Next model",
+  "armory.beatjapgun.parts_barrel": "Barrel",
+  "armory.beatjapgun.parts_receiver": "Receiver",
+  "armory.beatjapgun.parts_stock": "Stock",
+  "armory.beatjapgun.parts_no_stock": "This model does not use a stock",
+  "armory.beatjapgun.parts_plain_receiver": "Requires a standard receiver",
+  "armory.beatjapgun.parts_blueprint_receiver": "Requires a receiver with this model's blueprint"
 }
