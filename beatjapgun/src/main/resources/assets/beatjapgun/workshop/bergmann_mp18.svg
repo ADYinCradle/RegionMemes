@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 192" width="640" height="192" fill="none" stroke-width="3.3333" stroke-linecap="butt" stroke-linejoin="miter">
+  <title>伯格曼冲锋枪「花机关」 · 工坊侧视</title>
+  <g id="guide">
+    <path stroke="#72d0d3" opacity="0.29" d="M12 155 H629 M627 43 V165"/>
+  </g>
+  <g id="body">
+    <path stroke="#72d0d3" d="M20 102 Q18 97 24 96 L75 91 Q105 88 133 90 L167 94 Q185 97 201 91 L228 84 H412 L437 88 L458 95 L452 109 H260 Q246 109 229 120 L214 125 Q199 124 184 119 Q170 115 150 121 L61 144 L26 149 Q21 150 21 145 Z"/>
+    <path stroke="#72d0d3" d="M34 103 Q91 93 136 98 M64 136 L147 115 Q173 107 190 114 M234 106 Q257 101 285 101 H418 M433 100 L447 104"/>
+    <path stroke="#e7f5f2" d="M26 97 L29 145 L25 149 M220 88 V78 Q220 70 230 68 H407 L417 64 H446 L456 68 M436 97 L421 97 M456 97 L469 98 H595 L606 95 H618 V73 H607 L596 69 H469 L456 68 M618 78 H625 V90 H618 M466 69 V98 M604 72 V95"/>
+    <path stroke="#e7f5f2" d="M226 72 V84 M234 69 V84 M241 75 H404 M243 68 L249 60 H268 L281 67 M248 60 L253 54 H261 L266 59 M590 69 L593 63 L595 57 H600 L602 65 L606 70"/>
+    <path stroke="#e7f5f2" d="M239 116 Q238 132 249 135 H265 Q278 134 282 111 M257 112 Q252 121 258 127 M395 69 L364 42 L370 33 L384 31 L423 60 L417 67 M373 41 L411 69 M370 36 L381 34 L387 39 L374 44"/>
+    <path stroke="#72d0d3" d="M475 76 C475 69 485 69 485 76 C485 83 475 83 475 76 Z M500 76 C500 69 510 69 510 76 C510 83 500 83 500 76 Z M525 76 C525 69 535 69 535 76 C535 83 525 83 525 76 Z M550 76 C550 69 560 69 560 76 C560 83 550 83 550 76 Z M575 76 C575 69 585 69 585 76 C585 83 575 83 575 76 Z M485 90 C485 83 495 83 495 90 C495 97 485 97 485 90 Z M510 90 C510 83 520 83 520 90 C520 97 510 97 510 90 Z M535 90 C535 83 545 83 545 90 C545 97 535 97 535 90 Z M560 90 C560 83 570 83 570 90 C570 97 560 97 560 90 Z M585 90 C585 83 595 83 595 90 C595 97 585 97 585 90 Z"/>
+    <path stroke="#e37275" d="M297 81 H330 M259 103 H271 M411 76 H426"/>
+    <path stroke="#83cb93" d="M333 86 H386 M447 75 V88 M559 96 H581"/>
+    <path stroke="#ebcb81" d="M58 128 L70 125 Q75 124 75 128 Q75 132 70 133 L59 136 Q54 135 58 128 Z M255 56 H261 M595 59 H600 M443 72 V78"/>
+  </g>
+  <g id="fittings" display="none">
+    <image id="buddy_portrait" href="fittings/buddy_portrait.svg" x="49" y="117" width="46.67" height="53.33"/>
+    <image id="extended_magazine" href="fittings/extended_magazine.svg" x="340" y="16" width="40" height="40"/>
+    <image id="scope" href="fittings/scope.svg" x="245" y="35" width="83.33" height="26.67"/>
+    <image id="calibration_screw" href="fittings/calibration_screw.svg" x="580" y="69" width="46.67" height="23.33"/>
+    <image id="quick_release" href="fittings/quick_release.svg" x="408" y="76" width="43.33" height="26.67"/>
+  </g>
+</svg>
