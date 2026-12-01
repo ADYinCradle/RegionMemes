@@ -3,6 +3,8 @@ package dev.beatjap.content;
 import static net.minecraft.world.level.block.Block.box;
 
 import dev.beatjap.Beatjap;
+import dev.beatjap.telephone.TelephoneBlock;
+import dev.beatjap.telephone.TelephoneBlockEntity;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -12,6 +14,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -29,11 +32,13 @@ import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.TrapDoorBlock;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -41,6 +46,8 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -48,6 +55,14 @@ public final class BeatjapContent {
     private static final String MOD_ID = Beatjap.MOD_ID;
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(MOD_ID);
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MOD_ID);
+    private static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
+            DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, MOD_ID);
+
+    public static final DeferredBlock<TelephoneBlock> FIELD_TELEPHONE = telephone("field_telephone");
+    public static final DeferredBlock<TelephoneBlock> FIELD_TELEGRAPH_SET = telephone("field_telegraph_set");
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TelephoneBlockEntity>> TELEPHONE_ENTITY =
+            BLOCK_ENTITIES.register("field_telephone", () -> new BlockEntityType<>(TelephoneBlockEntity::new,
+                    FIELD_TELEPHONE.get(), FIELD_TELEGRAPH_SET.get()));
 
     private static final List<DeferredItem<BlockItem>> BUILDING_BLOCKS = List.of(
             block("sandbag", properties -> new FacingPropBlock(properties, Shapes.block()), BeatjapContent::sandbag),
@@ -72,7 +87,9 @@ public final class BeatjapContent {
                     properties -> wood(properties).noOcclusion()),
             block("generalissimo_telegraph", properties -> new FacingPropBlock(properties, Shapes.or(
                             box(4.35, 0, 3.5, 15.68, 6.6, 14), box(4.25, 6.6, 4.5, 14.25, 8, 12))),
-                    properties -> wood(properties).noOcclusion()));
+                    properties -> wood(properties).noOcclusion()),
+            ITEMS.registerSimpleBlockItem(FIELD_TELEPHONE),
+            ITEMS.registerSimpleBlockItem(FIELD_TELEGRAPH_SET));
 
     private static final List<DeferredItem<Item>> COMBAT_ITEMS = List.of(
             wearable("dongbei_floral_ghillie", EquipmentSlot.CHEST),
@@ -92,6 +109,7 @@ public final class BeatjapContent {
     public static void register(IEventBus modBus) {
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
+        BLOCK_ENTITIES.register(modBus);
         modBus.addListener(BeatjapContent::addToCreativeTab);
         NeoForge.EVENT_BUS.addListener(BeatjapContent::showItemTooltip);
     }
@@ -107,6 +125,11 @@ public final class BeatjapContent {
 
     private static Properties wood(Properties properties) {
         return properties.mapColor(MapColor.WOOD).strength(2.0F, 3.0F).sound(SoundType.WOOD);
+    }
+
+    private static DeferredBlock<TelephoneBlock> telephone(String id) {
+        return BLOCKS.registerBlock(id, TelephoneBlock::new, properties -> properties.mapColor(MapColor.WOOD)
+                .strength(2.5F, 3.0F).sound(SoundType.COPPER).pushReaction(PushReaction.POPPED).noOcclusion());
     }
 
     private static DeferredItem<Item> wearable(String id, EquipmentSlot slot) {

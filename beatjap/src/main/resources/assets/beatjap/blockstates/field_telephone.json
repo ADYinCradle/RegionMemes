@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,connected=false": {
+      "model": "beatjap:block/radio",
+      "y": 180
+    },
+    "facing=north,connected=true": {
+      "model": "beatjap:block/radio",
+      "y": 180
+    },
+    "facing=east,connected=false": {
+      "model": "beatjap:block/radio",
+      "y": 270
+    },
+    "facing=east,connected=true": {
+      "model": "beatjap:block/radio",
+      "y": 270
+    },
+    "facing=south,connected=false": {
+      "model": "beatjap:block/radio"
+    },
+    "facing=south,connected=true": {
+      "model": "beatjap:block/radio"
+    },
+    "facing=west,connected=false": {
+      "model": "beatjap:block/radio",
+      "y": 90
+    },
+    "facing=west,connected=true": {
+      "model": "beatjap:block/radio",
+      "y": 90
+    }
+  }
+}
