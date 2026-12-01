@@ -179,5 +179,16 @@
   "item.beatjap.blueprint_guerrilla_workshop": "Guerrilla Workshop Blueprint",
   "item.beatjap.blueprint_field_radio_shelter": "Field Radio Shelter Blueprint",
   "item.beatjap.blueprint_palisade_sentry_post": "Palisade Sentry Post Blueprint",
-  "item.beatjap.blueprint_pontoon_bridge_segment": "Pontoon Bridge Segment Blueprint"
+  "item.beatjap.blueprint_pontoon_bridge_segment": "Pontoon Bridge Segment Blueprint",
+  "block.beatjap.farm_roof_wheat_thatch": "Wheat Thatch",
+  "block.beatjap.farm_roof_wheat_thatch_stairs": "Wheat Thatch Stairs",
+  "block.beatjap.farm_roof_wheat_thatch_slab": "Wheat Thatch Slab",
+  "block.beatjap.farm_roof_aged_thatch": "Aged Thatch",
+  "block.beatjap.farm_roof_aged_thatch_stairs": "Aged Thatch Stairs",
+  "block.beatjap.farm_roof_aged_thatch_slab": "Aged Thatch Slab",
+  "block.beatjap.farm_roof_gray_tile": "Gray Pan Tiles",
+  "block.beatjap.farm_roof_gray_tile_stairs": "Gray Pan Tile Stairs",
+  "block.beatjap.farm_roof_gray_tile_slab": "Gray Pan Tile Slab",
+  "block.beatjap.farm_roof_gray_tile_ridge": "Gray Tile Ridge",
+  "block.beatjap.farm_roof_gray_tile_eave": "Gray Tile Drip Eave"
 }

@@ -179,5 +179,16 @@
   "item.beatjap.blueprint_guerrilla_workshop": "游击队兵工棚图纸",
   "item.beatjap.blueprint_field_radio_shelter": "日军野战电台掩蔽部图纸",
   "item.beatjap.blueprint_palisade_sentry_post": "伪军木栅栏哨卡图纸",
-  "item.beatjap.blueprint_pontoon_bridge_segment": "工兵浮桥段图纸"
+  "item.beatjap.blueprint_pontoon_bridge_segment": "工兵浮桥段图纸",
+  "block.beatjap.farm_roof_wheat_thatch": "麦秸黄茅草",
+  "block.beatjap.farm_roof_wheat_thatch_stairs": "麦秸黄茅草楼梯",
+  "block.beatjap.farm_roof_wheat_thatch_slab": "麦秸黄茅草台阶",
+  "block.beatjap.farm_roof_aged_thatch": "陈年灰黄茅草",
+  "block.beatjap.farm_roof_aged_thatch_stairs": "陈年灰黄茅草楼梯",
+  "block.beatjap.farm_roof_aged_thatch_slab": "陈年灰黄茅草台阶",
+  "block.beatjap.farm_roof_gray_tile": "小青瓦",
+  "block.beatjap.farm_roof_gray_tile_stairs": "小青瓦楼梯",
+  "block.beatjap.farm_roof_gray_tile_slab": "小青瓦台阶",
+  "block.beatjap.farm_roof_gray_tile_ridge": "小青瓦正脊",
+  "block.beatjap.farm_roof_gray_tile_eave": "小青瓦檐口花边滴水"
 }
