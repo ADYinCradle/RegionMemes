@@ -9,6 +9,13 @@
       "entries": [
         {
           "type": "minecraft:item",
+          "condition": {
+            "type": "minecraft:match_block",
+            "blocks": "regional_memes:shandong_head_table",
+            "state": {
+              "part": "table"
+            }
+          },
           "name": "regional_memes:shandong_head_table"
         }
       ]

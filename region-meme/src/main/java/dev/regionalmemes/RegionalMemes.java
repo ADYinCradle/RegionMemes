@@ -39,7 +39,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.gamerules.GameRules;
-import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
@@ -102,14 +102,10 @@ public final class RegionalMemes {
                             Optional.of(registries.getOrThrow(DamageTypeTags.BYPASSES_SHIELD)),
                             Optional.of(SoundEvents.SHIELD_BLOCK), Optional.of(SoundEvents.SHIELD_BREAK)))
                     .component(DataComponents.BREAK_SOUND, SoundEvents.SHIELD_BREAK));
-    private static final DeferredBlock<FacingDecorationBlock> SHANDONG_HEAD_TABLE = BLOCKS.registerBlock(
-            "shandong_head_table", properties -> new FacingDecorationBlock(properties, Shapes.or(
-                    Block.box(4.5, 6, 1, 16, 8.5, 12),
-                    Block.box(5, 0, 1.5, 6.25, 6, 2.75), Block.box(14, 0, 1.5, 15.25, 6, 2.75),
-                    Block.box(5, 0, 10.25, 6.25, 6, 11.5), Block.box(14, 0, 10.25, 15.25, 6, 11.5),
-                    Block.box(7, 0, 12, 12.75, 4.5, 16), Block.box(7, 4.5, 15, 12.75, 13.5, 16),
-                    Block.box(0.25, 0, 0.5, 4.25, 2.5, 4.25))),
-            properties -> properties.strength(2.0F, 3.0F).sound(SoundType.WOOD).noOcclusion());
+    private static final DeferredBlock<ShandongHeadTableBlock> SHANDONG_HEAD_TABLE = BLOCKS.registerBlock(
+            "shandong_head_table", ShandongHeadTableBlock::new,
+            properties -> properties.strength(2.0F, 3.0F).sound(SoundType.WOOD).noOcclusion()
+                    .pushReaction(PushReaction.POPPED));
     private static final DeferredItem<BlockItem> SHANDONG_HEAD_TABLE_ITEM = ITEMS.registerSimpleBlockItem(SHANDONG_HEAD_TABLE);
     private static final DeferredBlock<FacingDecorationBlock> CHENGDU_DOUBLE_BEDROLL = BLOCKS.registerBlock(
             "chengdu_double_bedroll", properties -> new FacingDecorationBlock(properties, Block.box(1, 0, 0.5, 15, 2, 15.5)),
