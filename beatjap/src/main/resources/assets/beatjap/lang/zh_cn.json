@@ -551,5 +551,10 @@
   "entity.beatjap.p7_republic_police_summer": "民国警察（卡其夏装）",
   "entity.beatjap.p7_collaboration_police": "伪警察",
   "entity.beatjap.p7_chinese_constable": "华捕",
-  "entity.beatjap.p7_sikh_constable": "印捕"
+  "entity.beatjap.p7_sikh_constable": "印捕",
+  "entity.beatjap.p8_national_uniform": "国民服男子",
+  "entity.beatjap.p8_monpe_woman": "穿劳动裤（もんぺ）的妇女",
+  "entity.beatjap.p8_defense_association": "国防妇人会",
+  "entity.beatjap.p8_factory_apprentice": "工厂学徒",
+  "entity.beatjap.p8_fisherman": "渔民"
 }

@@ -551,5 +551,10 @@
   "entity.beatjap.p7_republic_police_summer": "Republic of China Police Officer (Summer)",
   "entity.beatjap.p7_collaboration_police": "Collaborationist Police Officer",
   "entity.beatjap.p7_chinese_constable": "Chinese Municipal Constable",
-  "entity.beatjap.p7_sikh_constable": "Sikh Municipal Constable"
+  "entity.beatjap.p7_sikh_constable": "Sikh Municipal Constable",
+  "entity.beatjap.p8_national_uniform": "Man in National Uniform",
+  "entity.beatjap.p8_monpe_woman": "Woman in Monpe Trousers",
+  "entity.beatjap.p8_defense_association": "National Defense Women's Association Member",
+  "entity.beatjap.p8_factory_apprentice": "Factory Apprentice",
+  "entity.beatjap.p8_fisherman": "Fisherman"
 }
