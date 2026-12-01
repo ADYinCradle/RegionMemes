@@ -146,5 +146,16 @@
   "ammo_press.beatjapgun.metal": "铅／铁粒",
   "ammo_press.beatjapgun.output": "产出",
   "ammo_press.beatjapgun.press": "压制",
-  "ammo_press.beatjapgun.materials": "16 枚弹壳、3 份火药，以及 1 枚铅锭或 2 枚铁粒"
+  "ammo_press.beatjapgun.materials": "16 枚弹壳、3 份火药，以及 1 枚铅锭或 2 枚铁粒",
+  "gui.beatjapgun.lathe.input": "原料",
+  "gui.beatjapgun.lathe.fuel": "燃料",
+  "gui.beatjapgun.lathe.output": "产出",
+  "gui.beatjapgun.lathe.blueprint": "蓝图",
+  "gui.beatjapgun.lathe.template": "模板",
+  "gui.beatjapgun.lathe.copy_base": "底材",
+  "gui.beatjapgun.lathe.paused": "红石暂停",
+  "gui.beatjapgun.lathe.ingredient": "原料",
+  "gui.beatjapgun.lathe.needs_material": "%s × %s",
+  "gui.beatjapgun.lathe.needs_blueprint": "需要蓝图（%s）",
+  "gui.beatjapgun.lathe.gun_variant": "枪型（%s）"
 }

@@ -21,6 +21,9 @@ public final class GunReleaseChecks {
         tests.register("steel_furnace_no_zinc", () -> SteelFurnaceChecks::noZinc);
         tests.register("ammo_press_redstone", () -> AmmoPressChecks::redstone);
         tests.register("ammo_press_iron_fallback", () -> AmmoPressChecks::ironFallback);
+        tests.register("lathe_barrel", () -> LatheChecks::barrel);
+        tests.register("lathe_blueprint", () -> LatheChecks::blueprint);
+        tests.register("lathe_template", () -> LatheChecks::template);
         tests.register(bus);
     }
 }
