@@ -337,5 +337,11 @@
   "entity.beatjap.wei_soldier": "皇协军士兵",
   "entity.beatjap.wei_squad_leader": "皇协军班长",
   "entity.beatjap.wei_captain": "皇协军连长",
-  "entity.beatjap.wei_division_commander": "皇协军师长"
+  "entity.beatjap.wei_division_commander": "皇协军师长",
+  "entity.beatjap.p3_clerk_gray": "洋行职员",
+  "entity.beatjap.p3_clerk_navy": "洋行职员",
+  "entity.beatjap.p3_qipao_blue": "旗袍女士",
+  "entity.beatjap.p3_qipao_red": "旗袍女士",
+  "entity.beatjap.p3_qipao_green": "旗袍女士",
+  "entity.beatjap.p3_rickshaw_puller": "黄包车夫"
 }

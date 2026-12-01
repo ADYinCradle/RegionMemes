@@ -337,5 +337,11 @@
   "entity.beatjap.wei_soldier": "Collaborationist Army Soldier",
   "entity.beatjap.wei_squad_leader": "Collaborationist Army Squad Leader",
   "entity.beatjap.wei_captain": "Collaborationist Army Company Commander",
-  "entity.beatjap.wei_division_commander": "Collaborationist Army Division Commander"
+  "entity.beatjap.wei_division_commander": "Collaborationist Army Division Commander",
+  "entity.beatjap.p3_clerk_gray": "Trading House Clerk",
+  "entity.beatjap.p3_clerk_navy": "Trading House Clerk",
+  "entity.beatjap.p3_qipao_blue": "Woman in Qipao",
+  "entity.beatjap.p3_qipao_red": "Woman in Qipao",
+  "entity.beatjap.p3_qipao_green": "Woman in Qipao",
+  "entity.beatjap.p3_rickshaw_puller": "Rickshaw Puller"
 }
