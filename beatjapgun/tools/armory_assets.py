@@ -8,6 +8,7 @@
    Set blank_recipe to (pattern, keys, trigger) if a registered gun needs one.
 5. Run python -I beatjapgun/tools/armory_assets.py to regenerate all specs.
    Add --tier-palettes to generate only the tier assets from the factory models.
+   Add --fitting-composite to update only the mounted fittings and gun item definitions.
    Record the front sight in FRONT_SIGHT to give its star variant a luminous dot.
 """
 import argparse
@@ -43,6 +44,18 @@ TIER_METALS = {
     "star": ("1a1c1e", "26282b", "323639", "393d41", "4b5055", "72787e", "bfc6cc"),
 }
 TIERS = ("factory", *TIER_METALS)
+# strings[0] is the gun tier. Fitting indices are WorkshopModule ordinals + 1.
+# BAYONET and BIPOD follow QUICK_RELEASE when the code registers them.
+FITTING_INDEX = {"_extension": 2, "_optic": 3, "_bayonet": 6, "_bipod": 7}
+EMPTY_MODEL = {"type": "minecraft:empty"}
+# Guard Z, blade center Y, blade length in each gun model's coordinates.
+BAYONET_MOUNTS = {
+    "liao13_rifle": (-9.73, 7.75, 6.12),
+    "type_38": (-9.66, 8.04, 6.19),
+    "type_96_lmg": (-4.99, 7.79, 8.4),
+    "type_99_rifle": (-7.97, 7.59, 7.59),
+    "zhongzheng_rifle": (-8.14, 7.62, 7.13),
+}
 CHARRED_WOOD = {"walnut": "4a3326", "cherry": "51372b", "honey": "573c2d",
                 "umber": "3d2a22", "grip": "50382a"}
 GUN_ICON_ANGLES = (9, 13, -31)
@@ -177,22 +190,52 @@ def item_model(name):
     return {"type": "minecraft:model", "model": f"beatjapgun:item/{name}"}
 
 
-def gun_item_model(name):
-    models = [item_model(name)]
-    for index, suffix in enumerate(("_optic", "_extension")):
-        models.append({"type": "minecraft:condition", "property": "minecraft:custom_model_data",
-                       "index": index, "on_true": item_model(name + suffix),
-                       "on_false": {"type": "minecraft:empty"}})
+def select_model(index, cases, fallback):
+    return {"type": "minecraft:select", "property": "minecraft:custom_model_data",
+            "index": index, "cases": [{"when": value, "model": model} for value, model in cases],
+            "fallback": fallback}
+
+
+def tier_select(index, model_for, fallback, *, optional=False):
+    cases = [(tier, model_for(tier)) for tier in TIERS]
+    if optional:
+        cases.append(("none", EMPTY_MODEL))
+    return select_model(index, cases, fallback)
+
+
+def gun_item_model(spec):
+    name = spec.name
+
+    def body_tier(suffix=""):
+        return tier_select(0, lambda tier: item_model(tier_name(name, tier) + suffix),
+                           item_model(name + suffix))
+
+    def fitting(suffix, legacy_flag=None):
+        fallback = EMPTY_MODEL
+        if legacy_flag is not None:
+            # Older stacks have flags but no fitting tier strings.
+            fallback = {"type": "minecraft:condition", "property": "minecraft:custom_model_data",
+                        "index": legacy_flag, "on_true": body_tier(suffix),
+                        "on_false": EMPTY_MODEL}
+        return tier_select(FITTING_INDEX[suffix],
+                           lambda tier: item_model(tier_name(name, tier) + suffix),
+                           fallback, optional=True)
+
+    body = body_tier()
+    if spec.bipod:
+        # With no fitted module, retain the original gun's integral support.
+        body = select_model(FITTING_INDEX["_bipod"], [(list(TIERS), body_tier("_body"))], body)
+    models = [body, fitting("_optic", 0), fitting("_extension", 1)]
+    if name in BAYONET_MOUNTS:
+        models.append(fitting("_bayonet"))
+    if spec.bipod:
+        models.append(fitting("_bipod"))
     return {"type": "minecraft:composite", "models": models}
 
 
 def write_tier_item(name, model_for):
-    factory = model_for(name)
-    put(ASSETS / f"items/{name}.json", {"model": {
-        "type": "minecraft:select", "property": "minecraft:custom_model_data", "index": 0,
-        "cases": [{"when": tier, "model": model_for(tier_name(name, tier))} for tier in TIERS],
-        "fallback": factory,
-    }})
+    model = tier_select(0, lambda tier: model_for(tier_name(name, tier)), model_for(name))
+    put(ASSETS / f"items/{name}.json", {"model": model})
 
 
 def material_slots(tiles, prop_tiles=()):
@@ -315,10 +358,39 @@ def write_tier_family(name, suffixes, slots, renderer, angles, *, icon_height=1)
         write_tier_icon(tier_name(name, tier), renderer, angles, icon_height)
 
 
-def write_gun_tier(name, slots, renderer):
-    write_tier_family(name, ("", "_optic", "_extension"), slots, renderer,
+def write_gun_tier(spec, g, renderer):
+    write_tier_family(spec.name, ("", "_optic", "_extension"), material_slots(g.tiles), renderer,
                       GUN_ICON_ANGLES, icon_height=1.45)
-    write_tier_item(name, gun_item_model)
+    write_gun_composite(spec, g)
+
+
+def write_gun_composite(spec, g):
+    name = spec.name
+    models = ASSETS / "models/item"
+    mount = BAYONET_MOUNTS.get(name)
+    if mount or spec.bipod:
+        factory = json.loads((models / f"{name}.json").read_text(encoding="utf-8"))
+        fittings = {}
+        if mount:
+            fittings["_bayonet"] = g.bayonet(*mount)
+        if spec.bipod:
+            fittings["_bipod"] = spec.bipod(g)
+            indices = {i for i, part in enumerate(factory["elements"]) if part in fittings["_bipod"]}
+            if len(indices) != len(fittings["_bipod"]):
+                raise ValueError(f"{name}: the built-in bipod does not match the factory model")
+            # Tier recoloring keeps the body element order and appends the star sight.
+            for tier in TIERS:
+                body_name = tier_name(name, tier)
+                body = json.loads((models / f"{body_name}.json").read_text(encoding="utf-8"))
+                body["elements"] = [part for i, part in enumerate(body["elements"]) if i not in indices]
+                put(models / f"{body_name}_body.json", body)
+        slots = material_slots(g.tiles)
+        for suffix, elements in fittings.items():
+            model = {**factory, "elements": elements}
+            put(models / f"{name}{suffix}.json", model)
+            for tier in TIER_METALS:
+                write_tier_model(name, suffix, model, tier, slots)
+    put(ASSETS / f"items/{name}.json", {"model": gun_item_model(spec)})
 
 
 class Geometry:
@@ -378,6 +450,18 @@ class Geometry:
                 self.strip(2.8,8.65,11.7,12.85,1.18,"black"), self.strip(2.62,3.45,11.51,13.07,1.52,"blued"),
                 self.strip(2.56,2.65,11.69,12.91,1.22,"glass")]
 
+    def bayonet(self, guard, y, length):
+        tip = round(guard - length, 2)
+        return [
+            self.strip(guard - .14, guard + .19, y - .65, y + .72, .69, "blued"),
+            self.strip(guard + .12, guard + 2.24, y - .36, y + .18, .62, "walnut"),
+            self.strip(guard + 1.99, guard + 2.52, y - .41, y + .26, .70, "blued"),
+            self.strip(tip + .85, guard, y - .41, y + .20, .33, "steel"),
+            self.strip(tip + .95, guard - .23, y - .46, y - .31, .25, "edge"),
+            self.tilted_strip(tip + .07, tip + 1.02, y - .34, y + .04, .28, "steel",
+                              [8, y - .15, tip + .97], 22.5),
+        ]
+
 
 @dataclass
 class GunSpec:
@@ -388,6 +472,7 @@ class GunSpec:
     blank_mark: int = 4
     blank_recipe: tuple | None = None
     tiles: dict[str, tuple[str, str]] = field(default_factory=dict)
+    bipod: Callable[[Geometry], list] | None = None
 
 
 def transform(rotation, translation, scale):
@@ -419,7 +504,7 @@ def write_body(spec, g):
     layer("_optic", optic)
     layer("_extension", extension)
     renderer = run_path(str(GUNS.parent / "preview_models.py"))
-    write_gun_tier(name, material_slots(g.tiles), renderer)
+    write_gun_tier(spec, g, renderer)
 
 
 def bench(g):
@@ -583,19 +668,25 @@ def recipes():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--tier-palettes", action="store_true",
-                        help="Generate only tier textures, models, and item definitions.")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--tier-palettes", action="store_true",
+                      help="Generate only tier textures, models, and item definitions.")
+    mode.add_argument("--fitting-composite", action="store_true",
+                      help="Generate only mounted fitting models and composite item definitions.")
     args = parser.parse_args()
     specs = load_specs()
     tiles = material_tiles(specs)
+    g = Geometry(tiles)
+    if args.fitting_composite:
+        for spec in specs:
+            write_gun_composite(spec, g)
+        return
     if args.tier_palettes:
         write_tier_atlases()
         renderer = run_path(str(GUNS.parent / "preview_models.py"))
-        slots = material_slots(tiles)
         for spec in specs:
-            write_gun_tier(spec.name, slots, renderer)
+            write_gun_tier(spec, g, renderer)
         return
-    g = Geometry(tiles)
     atlas(tiles)
     write_tier_atlases()
     for spec in specs:

@@ -125,8 +125,8 @@ def rasterize(canvas, depth, corners, texture):
                         output[x, y] = color
 
 
-def render(faces, extent, scale):
-    width, height = (length * SUPERSAMPLE for length in CELL)
+def render(faces, extent, scale, size=CELL):
+    width, height = (length * SUPERSAMPLE for length in size)
     canvas = Image.new("RGBA", (width, height))
     depth = [float("-inf")] * (width * height)
     x0, y0, x1, y1 = extent
@@ -136,7 +136,7 @@ def render(faces, extent, scale):
         projected = [((x - cx) * scale + width / 2, (y - cy) * scale + height / 2, z)
                      for x, y, z in vertices]
         rasterize(canvas, depth, projected, tile)
-    return canvas.resize(CELL, Image.Resampling.LANCZOS)
+    return canvas.resize(size, Image.Resampling.LANCZOS)
 
 
 def main():
