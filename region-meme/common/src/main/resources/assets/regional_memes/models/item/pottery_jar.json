@@ -1,0 +1,22 @@
+{
+  "parent": "regional_memes:block/pottery_jar",
+  "display": {
+    "gui": {
+      "rotation": [
+        32,
+        135,
+        0
+      ],
+      "translation": [
+        -0.0,
+        0.986,
+        0
+      ],
+      "scale": [
+        0.806,
+        0.806,
+        0.806
+      ]
+    }
+  }
+}
