@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "regional_memes:block/mango_leaves",
+    "side": "regional_memes:block/mango_fruit_leaves"
+  }
+}
