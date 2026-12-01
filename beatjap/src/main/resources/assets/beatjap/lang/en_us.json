@@ -359,5 +359,14 @@
   "block.beatjap.e4_ishigaki_mossy": "Mossy Ishigaki",
   "block.beatjap.e4_smoke_blackened_brick_stairs": "Factory Brick Stairs",
   "block.beatjap.e4_dock_ashlar_slab": "Quay Ashlar Slab",
-  "block.beatjap.e4_ishigaki_wall": "Ishigaki Wall"
+  "block.beatjap.e4_ishigaki_wall": "Ishigaki Wall",
+  "entity.beatjap.p6_gentry_navy": "Clan Elder",
+  "entity.beatjap.p6_gentry_brown": "Clan Elder",
+  "entity.beatjap.p6_jiangnan_farmer": "Jiangnan Farmer",
+  "entity.beatjap.p6_jiangnan_farmwoman": "Jiangnan Farm Woman",
+  "entity.beatjap.p6_blacksmith": "Blacksmith",
+  "entity.beatjap.p6_carpenter": "Carpenter",
+  "entity.beatjap.p6_traditional_doctor": "Chinese Medicine Doctor",
+  "entity.beatjap.p6_western_doctor": "Western Medicine Doctor",
+  "entity.beatjap.p6_nurse": "Nurse"
 }

@@ -359,5 +359,14 @@
   "block.beatjap.e4_ishigaki_mossy": "石垣（长苔）",
   "block.beatjap.e4_smoke_blackened_brick_stairs": "军工厂烟熏红砖楼梯",
   "block.beatjap.e4_dock_ashlar_slab": "码头条石台阶",
-  "block.beatjap.e4_ishigaki_wall": "石垣墙"
+  "block.beatjap.e4_ishigaki_wall": "石垣墙",
+  "entity.beatjap.p6_gentry_navy": "乡绅族老",
+  "entity.beatjap.p6_gentry_brown": "乡绅族老",
+  "entity.beatjap.p6_jiangnan_farmer": "江南农民（男）",
+  "entity.beatjap.p6_jiangnan_farmwoman": "江南农民（女）",
+  "entity.beatjap.p6_blacksmith": "铁匠",
+  "entity.beatjap.p6_carpenter": "木匠",
+  "entity.beatjap.p6_traditional_doctor": "中医",
+  "entity.beatjap.p6_western_doctor": "西医",
+  "entity.beatjap.p6_nurse": "护士"
 }
