@@ -56,6 +56,13 @@ public final class Villages extends SavedData {
                 .min(Comparator.comparingDouble((Village v) -> v.center().distSqr(pos)).thenComparing(Village::id, ID_ORDER));
     }
 
+    Optional<Village> nearest(Village source, Identifier region, int chunks) {
+        var start = source.id().start();
+        return villages.values().stream().filter(village -> village.region().equals(region)
+                        && !village.id().equals(source.id()) && start.distanceSquared(village.id().start()) <= chunks * chunks)
+                .min(Comparator.comparingInt((Village v) -> start.distanceSquared(v.id().start())).thenComparing(Village::id, ID_ORDER));
+    }
+
     private void add(Village village) {
         villages.put(village.id(), village);
         village.onChange(this::setDirty);
@@ -117,8 +124,11 @@ public final class Villages extends SavedData {
         var regions = Humor.regions(level.registryAccess());
         var base = baseRegion(level, regions, id);
         if (base.isEmpty() || !level.structureManager().shouldGenerateStructures()) return base;
+        if (Humor.region(level.registryAccess(), base.orElseThrow()).orElseThrow().neighbors().stream()
+                .anyMatch(neighbor -> neighbor.meme().map(Humor::enabled).orElse(true))) return base;
 
         int radius = regions.stream().flatMap(region -> region.value().neighbors().stream())
+                .filter(neighbor -> neighbor.meme().map(Humor::enabled).orElse(true))
                 .mapToInt(Region.Neighbor::chunks).max().orElse(0);
         if (radius == 0) return base;
         var candidates = matching(regions, biome(level, id.start()), HumorData.tier(id.structure()));
@@ -139,7 +149,8 @@ public final class Villages extends SavedData {
                     if (id.equals(origin)) return;
                     baseRegion(level, regions, origin).flatMap(key -> Humor.region(level.registryAccess(), key)).ifPresent(region -> {
                         for (var neighbor : region.neighbors()) {
-                            if (distance <= neighbor.chunks() * neighbor.chunks() && eligible.contains(neighbor.region())) {
+                            if (distance <= neighbor.chunks() * neighbor.chunks() && eligible.contains(neighbor.region())
+                                    && neighbor.meme().map(Humor::enabled).orElse(true)) {
                                 preferences.add(new Preference(neighbor.region(), origin, distance));
                             }
                         }

@@ -58,6 +58,8 @@ public final class Humor {
                             ByteBufCodecs.BOOL, Origin::migrant, Origin::new)).build());
     private static final java.util.function.Supplier<AttachmentType<CompoundTag>> TRADE_BANS = ATTACHMENTS.register("trade_bans",
             () -> AttachmentType.builder(() -> new CompoundTag()).serialize(CompoundTag.CODEC.fieldOf("bans")).build());
+    static final java.util.function.Supplier<AttachmentType<CompoundTag>> MEME_HISTORY = ATTACHMENTS.register("meme_history",
+            () -> AttachmentType.builder(() -> new CompoundTag()).serialize(CompoundTag.CODEC.fieldOf("history")).copyOnDeath().build());
 
     public static Identifier id(String path) { return Identifier.fromNamespaceAndPath(RegionalMemes.MOD_ID, path); }
 
@@ -134,7 +136,8 @@ public final class Humor {
             var id = region.key().identifier();
             if (id.equals(village.region())) continue;
             for (var migrant : region.value().migrants()) {
-                if ((!migrant.destinations().isEmpty() && !migrant.destinations().contains(village.region()))
+                if (migrant.meme().filter(rule -> !enabled(rule)).isPresent()
+                        || (!migrant.destinations().isEmpty() && !migrant.destinations().contains(village.region()))
                         || (!migrant.tiers().isEmpty() && !migrant.tiers().contains(village.tier()))
                         || (!migrant.professions().isEmpty() && !migrant.professions().contains(profession))) continue;
                 roll -= migrant.chance();
@@ -145,9 +148,13 @@ public final class Humor {
                 break;
             }
         }
-        var origin = new Origin(result, !result.equals(village.region()));
-        ((IAttachmentHolder) villager).setData(ORIGIN, origin);
-        return origin;
+        return setOrigin(villager, result, !result.equals(village.region()));
+    }
+
+    static Origin setOrigin(Villager villager, Identifier region, boolean migrant) {
+        var assigned = new Origin(region, migrant);
+        ((IAttachmentHolder) villager).setData(ORIGIN, assigned);
+        return assigned;
     }
 
     static boolean enabled() { return !SERVER_SPEC.isLoaded() || ENABLED.get(); }
@@ -164,6 +171,8 @@ public final class Humor {
         ATTACHMENTS.register(bus);
         bus.addListener(Humor::registerRegistry);
         HumorSpeech.register(bus);
+        FeudRules.register();
+        FeudSites.register();
         container.registerConfig(ModConfig.Type.SYNCED, SERVER_SPEC, "regional_memes-memes-server.toml");
         container.registerConfig(ModConfig.Type.CLIENT, CLIENT_SPEC, "regional_memes-memes-client.toml");
         NeoForge.EVENT_BUS.addListener(HumorData::reload);

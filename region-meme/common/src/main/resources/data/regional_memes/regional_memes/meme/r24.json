@@ -1,0 +1,42 @@
+{
+  "steps": [
+    {
+      "trigger": "villager_pair",
+      "origins": ["regional_memes:shanghai"],
+      "other_origins": ["regional_memes:subei"],
+      "range": 8,
+      "margin": 20,
+      "scope": "pair",
+      "cooldown": 1200,
+      "effects": [
+        {"type": "say", "lines": ["meme.regional_memes.r24.1", "meme.regional_memes.r24.2"]},
+        {"type": "say", "target": "other", "lines": ["meme.regional_memes.r24.3"]},
+        {"type": "walk_away"}
+      ]
+    },
+    {
+      "trigger": "near",
+      "origins": ["regional_memes:shanghai"],
+      "range": 8,
+      "margin": 20,
+      "cooldown": 1200,
+      "when": {"type": "respawn_region", "regions": ["regional_memes:subei"]},
+      "effects": [
+        {"type": "say", "lines": ["meme.regional_memes.r24.1", "meme.regional_memes.r24.2"]},
+        {"type": "walk_away"}
+      ]
+    },
+    {
+      "trigger": "trade_open",
+      "regions": ["regional_memes:shanghai"],
+      "when": {"type": "respawn_region", "regions": ["regional_memes:subei"]},
+      "effects": [{"type": "deny_trade"}]
+    },
+    {
+      "trigger": "village_tick",
+      "regions": ["regional_memes:shanghai"],
+      "tiers": ["city"],
+      "effects": [{"special": "regional_memes:return_to_quarter"}]
+    }
+  ]
+}

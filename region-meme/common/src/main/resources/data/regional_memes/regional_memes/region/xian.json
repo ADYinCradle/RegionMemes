@@ -16,5 +16,12 @@
   "village_names": [
     "region.regional_memes.xian.village.1",
     "region.regional_memes.xian.village.2"
+  ],
+  "migrants": [
+    {
+      "chance": 0.1,
+      "destinations": ["regional_memes:beijing", "regional_memes:shaanxi"],
+      "meme": "regional_memes:r28"
+    }
   ]
 }

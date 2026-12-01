@@ -4,6 +4,9 @@ import com.google.gson.JsonObject;
 import com.mojang.logging.LogUtils;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
@@ -17,10 +20,19 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlac
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 
 record Decoration(List<Identifier> regions, List<Region.Tier> tiers, boolean daily, Kind kind,
-                  Predicate<BlockState> from, Block block, Identifier template, BlockPos offset,
-                  int depth, int interval, double chance) {
+                  Predicate<BlockState> from, Predicate<BlockState> ground, Block block, Identifier template, BlockPos offset,
+                  int depth, int interval, double chance, VillageDecorator special) {
     private static final int UPDATE = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
-    enum Kind { REPLACE, ROAD_BLOCK, ROAD_TEMPLATE, ROAD_PIT, RANDOM_BLOCK, TEMPLATE }
+    enum Kind { REPLACE, ROAD_BLOCK, ROAD_TEMPLATE, ROAD_PIT, RANDOM_BLOCK, TEMPLATE, SPECIAL }
+    private static final Map<Identifier, Function<RuleJson, VillageDecorator>> SPECIALS = new HashMap<>();
+
+    interface VillageDecorator {
+        boolean place(ServerLevel level, Village village, Identifier rule);
+    }
+
+    static void registerSpecial(Identifier id, Function<RuleJson, VillageDecorator> factory) {
+        if (SPECIALS.putIfAbsent(id, factory) != null) throw new IllegalArgumentException("Duplicate decorator " + id);
+    }
 
     static Decoration read(JsonObject value) {
         var json = new RuleJson(value);
@@ -36,18 +48,26 @@ record Decoration(List<Identifier> regions, List<Region.Tier> tiers, boolean dai
             default -> Blocks.AIR;
         };
         var template = kind == Kind.TEMPLATE || kind == Kind.ROAD_TEMPLATE ? json.id("template") : null;
+        VillageDecorator special = null;
+        if (kind == Kind.SPECIAL) {
+            var id = json.id("special");
+            var factory = SPECIALS.get(id);
+            if (factory == null) throw new IllegalArgumentException("Unregistered decorator " + id);
+            special = factory.apply(json);
+        }
         return new Decoration(json.ids("regions"), json.list("tiers", raw ->
                 Region.Tier.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, raw).getOrThrow()),
-                json.flag("daily"), kind, from, block, template, Meme.offset(json),
+                json.flag("daily"), kind, from, json.has("ground") ? Meme.blocks(json, "ground") : state -> true,
+                block, template, Meme.offset(json),
                 json.integer("depth", kind == Kind.ROAD_PIT ? 3 : 0, kind == Kind.ROAD_PIT ? 1 : 0, 64),
-                json.integer("interval", 12, 1, 128), json.number("chance", kind == Kind.RANDOM_BLOCK ? .01 : 1, 0, 1));
+                json.integer("interval", 12, 1, 128), json.number("chance", kind == Kind.RANDOM_BLOCK ? .01 : 1, 0, 1), special);
     }
 
     static boolean loaded(ServerLevel level, BlockPos pos) {
         return level.isInWorldBounds(pos) && loaded(level, ChunkPos.containing(pos));
     }
 
-    private static boolean loaded(ServerLevel level, ChunkPos pos) {
+    static boolean loaded(ServerLevel level, ChunkPos pos) {
         return level.getChunkSource().getChunkNow(pos.x(), pos.z()) != null;
     }
 
@@ -69,6 +89,14 @@ record Decoration(List<Identifier> regions, List<Region.Tier> tiers, boolean dai
         if (daily && state.getLongOr("day", Long.MIN_VALUE) != day) {
             done = new net.minecraft.nbt.CompoundTag();
             state.putLong("day", day);
+            state.remove("placed");
+        }
+        if (special != null) {
+            if (!state.getBooleanOr("placed", false) && special.place(level, village, id)) {
+                state.putBoolean("placed", true);
+                village.setState(key, state);
+            }
+            return;
         }
         var asset = template == null ? null : level.getStructureTemplateManager().get(template).orElse(null);
         if (template != null && asset == null) {
@@ -143,7 +171,8 @@ record Decoration(List<Identifier> regions, List<Region.Tier> tiers, boolean dai
         } else {
             if (anchors.stream().anyMatch(pos -> !loaded(level, pos))) return false;
             for (var pos : anchors) {
-                if ((kind == Kind.ROAD_BLOCK || kind == Kind.RANDOM_BLOCK) && level.isEmptyBlock(pos)) {
+                if ((kind == Kind.ROAD_BLOCK || kind == Kind.RANDOM_BLOCK) && level.isEmptyBlock(pos)
+                        && ground.test(level.getBlockState(pos.below()))) {
                     level.setBlock(pos, block.defaultBlockState(), UPDATE);
                 } else if (kind == Kind.ROAD_PIT) {
                     for (int dy = 0; dy < depth; dy++) {

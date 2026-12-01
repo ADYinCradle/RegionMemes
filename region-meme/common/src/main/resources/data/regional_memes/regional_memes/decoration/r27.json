@@ -1,0 +1,7 @@
+{
+  "regions": ["regional_memes:beijing"],
+  "type": "special",
+  "special": "regional_memes:capital_checkpoint",
+  "template": "beatjap_world:humor/capital_checkpoint",
+  "roads": ["minecraft:dirt_path"]
+}

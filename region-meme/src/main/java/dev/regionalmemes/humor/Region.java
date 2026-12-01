@@ -3,6 +3,7 @@ package dev.regionalmemes.humor;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
+import java.util.Optional;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
@@ -50,19 +51,28 @@ public record Region(String name, String group, String villagerPrefix, Placement
         }
     }
 
-    public record Neighbor(Identifier region, int chunks) {
+    public record Neighbor(Identifier region, int chunks, Optional<Identifier> meme) {
+        public Neighbor(Identifier region, int chunks) { this(region, chunks, Optional.empty()); }
+
         static final Codec<Neighbor> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Identifier.CODEC.fieldOf("region").forGetter(Neighbor::region),
-                Codec.intRange(1, 64).fieldOf("chunks").forGetter(Neighbor::chunks)
+                Codec.intRange(1, 64).fieldOf("chunks").forGetter(Neighbor::chunks),
+                Identifier.CODEC.optionalFieldOf("meme").forGetter(Neighbor::meme)
         ).apply(i, Neighbor::new));
     }
 
-    public record Migrant(double chance, List<Identifier> destinations, List<Tier> tiers, List<Identifier> professions) {
+    public record Migrant(double chance, List<Identifier> destinations, List<Tier> tiers, List<Identifier> professions,
+                          Optional<Identifier> meme) {
+        public Migrant(double chance, List<Identifier> destinations, List<Tier> tiers, List<Identifier> professions) {
+            this(chance, destinations, tiers, professions, Optional.empty());
+        }
+
         static final Codec<Migrant> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.doubleRange(0, 1).fieldOf("chance").forGetter(Migrant::chance),
                 Identifier.CODEC.listOf().optionalFieldOf("destinations", List.of()).forGetter(Migrant::destinations),
                 Tier.CODEC.listOf().optionalFieldOf("tiers", List.of()).forGetter(Migrant::tiers),
-                Identifier.CODEC.listOf().optionalFieldOf("professions", List.of()).forGetter(Migrant::professions)
+                Identifier.CODEC.listOf().optionalFieldOf("professions", List.of()).forGetter(Migrant::professions),
+                Identifier.CODEC.optionalFieldOf("meme").forGetter(Migrant::meme)
         ).apply(i, Migrant::new));
     }
 }

@@ -21,8 +21,9 @@
 
 - `placement.biome_tags` 取任一匹配的群系标签，填写标签 ID（无 `#`）。`tiers` 取 `rural`、`county`、`city`。省略或留空表示不限。权重默认 1。
 - `data/<结构命名空间>/regional_memes/village_tier/<结构路径>.json` 写 `{"tier":"county"}`。未映射的带村庄标签的结构一律按农村处理。改档位表影响后续登记的村庄。
-- 地区抽签用世界种子、维度、结构 ID 与起点区块。邻接优先读取种子推演出的周边有效结构起点，使用这些起点独立抽出的基础地区，按最近匹配结果优先。目标地区须满足当前村的群系与档位。无匹配时回退到同档位地区的加权池，再回退到全地区。已登记村庄保留存档中的分配。
+- 地区抽签用世界种子、维度、结构 ID 与起点区块。邻接读取种子推演出的周边有效结构起点，使用这些起点独立抽出的基础地区，按最近匹配结果优先。目标地区须满足当前村的群系与档位。基础地区配置了生效中的邻接时，村庄保留基础地区，可作为周边村庄的邻接起点。无匹配时回退到同档位地区的加权池，再回退到全地区。已登记村庄保留存档中的分配。
 - 每处来源地可写 `migrants` 数组。条目例如 `{"chance":0.12,"destinations":["regional_memes:shanghai"],"tiers":["city"]}`，也可用 `professions` 限定初次登记时的职业。每个来源地取第一条匹配规则，按地区 ID 顺序占用概率区间，剩余概率为本地籍。
+- `neighbors` 和 `migrants` 的条目可加 `meme` 指向梗 ID，以共享服务端开关。开关影响后续分配，已登记记录保留。
 - `name`、`group`、`villager_prefix`、`village_names` 使用语言键。在对应的 `assets/<ns>/lang/zh_cn.json` 与 `en_us.json` 添加文案。
 
 ## 梗规则
@@ -41,7 +42,7 @@
 }
 ```
 
-`regions` 和 `tiers` 筛选村落，`origins` 和 `other_origins` 筛选主说话者和另一位村民的籍贯。空或省略表示不限。`range` 默认 8 格，上限 48。`cooldown` 以 tick 计，`scope` 可设为 `village`、`player`（默认）、`villager` 或无顺序的 `pair`。`once` 取同样的作用域，首次符合条件后保存标记。调整有状态步骤时保留其数组位置，以继续使用之前的首次标记和每日记录。
+`regions` 和 `tiers` 筛选村落，`origins` 和 `other_origins` 筛选主说话者和另一位村民的籍贯。空或省略表示不限。`range` 默认 8 格，上限 48。`near` 可设 `speaker_required: false` 在无指定籍贯时直接处理玩家。`near` 和 `villager_pair` 可用 `margin` 把村民检测扩大到村界外 0 到 32 格。`cooldown` 以 tick 计，`scope` 可设为 `village`、`player`（默认）、`villager` 或无顺序的 `pair`。`global_player` 和 `global_villager` 把冷却和记忆保存到对应实体的数据，跨村、跨维度保留，玩家数据可跨重生。`once` 取同样的作用域，首次符合条件后保存标记。调整有状态步骤时保留其数组位置，以继续使用之前的首次标记和每日记录。
 
 | 触发 `trigger` | 发生时机 |
 | --- | --- |
@@ -52,6 +53,7 @@
 | `trade_result` / `restock` | 交易结果槽组装 / 村民补货检查。适用于可重复求值的结果、补货规则 |
 | `sprint_past` | 疾跑或骑马经过村民 |
 | `daily` / `snow` | 玩家在村附近时每个世界日检查一次 / 村中心降雪时每场检查一次 |
+| `village_tick` | 有玩家在村附近时，每村每秒检查一次，可用来推进村庄状态 |
 | `break_block` | 村内玩家确实挖走方块后检查 |
 | `villager_pair` | 村内两名村民进入彼此的 `range`。规则可保存配对供后续右键访问 |
 
@@ -62,6 +64,8 @@
 | `armor` | `items` 可混用物品 ID 和 `#标签`，`pieces` 缺省为 4 |
 | `held_item` | `items`，`hand` 可设 `main`、`off`、`either` |
 | `residence` | `days`。重生点须在本村，且玩家累计在本村待够每日 24000 tick |
+| `respawn_region` | `regions`。匹配玩家重生点所在村的地区 |
+| `available_villager` | 玩家在村内且未打开菜单，村民成年、可见、未睡觉或交易。`fraction` 按 UUID 稳定筛选一部分村民，默认 1 |
 | `broken_block` / `trade_result` | `blocks` 或 `items`，分别匹配挖掉的方块或原报价的产物 |
 | `remembered` / `active_pair` | 读取指定 `key` 和 `scope` 的记忆 / 正在与另一人配对 |
 | 首次 | 在步骤上用 `once` 指定首次的作用域 |
@@ -79,9 +83,12 @@
 | `spawn_villager` / `remove_villager` | 刷出位置可偏移，移走使用目标选择 |
 | `fight_player` | 村民用游戏伤害追打触发者，至半血或到达 `ticks` 即停 |
 | `activate_pair` / `angry` / `jostle` / `face_player` | 保存配对 `ticks` / 愤怒粒子 / 互顶 / 转向玩家 |
+| `walk_away` | 向配对村民或玩家的反方向选一个近处落点，走开，可设寻路记忆的 `ticks` |
 | `remember` | 保存 `key` 和 `scope`，设 `clear: true` 可清除 |
 
-有村民目标的效果可以填 `target` 为 `speaker`（默认）、`other` 或 `both`。特殊效果写 `{"special":"regional_memes:example"}`，再从 Java 调用 `Meme.registerSpecial(Identifier, Consumer<Meme.Context>)` 注册。上下文包含服务器世界、村庄、玩家、两名村民、位置、挖开的方块和原报价。根据触发类型，实体、方块或报价可能为空。村庄自定义状态可通过 `Village.state(Identifier)` 读取副本并调用 `Village.setState(Identifier, CompoundTag)` 保存。建议特殊效果用独立键，规则引擎用文件 ID 存放自己的状态。
+有村民目标的效果可以填 `target` 为 `speaker`（默认）、`other` 或 `both`。特殊效果写 `{"special":"regional_memes:example"}`，再从 Java 调用 `Meme.registerSpecial(Identifier, Consumer<Meme.Context>)` 注册。模组内可用 `Meme.registerConfiguredSpecial` 在资源加载时解码特殊参数。上下文包含服务器世界、村庄、玩家、两名村民、位置、挖开的方块和原报价。根据触发类型，实体、方块或报价可能为空。村庄自定义状态可通过 `Village.state(Identifier)` 读取副本并调用 `Village.setState(Identifier, CompoundTag)` 保存。建议特殊效果用独立键，规则引擎用文件 ID 存放自己的状态。
+
+`regional_memes:offer_interaction` 可向触发者限时提出一次互动，参数包括 `item`、`ticks`、`speech_ticks` 和语言键 `line`、`prompt`、`accepted`、`declined`、`result`。右键接受并领取物品，潜行右键谢绝。可用 `once: global_villager` 和 `scope: global_player` 分别控制村民次数和玩家冷却。
 
 ### 交易挂钩
 
@@ -107,7 +114,9 @@
 - `replace` 匹配 `from` 列表，自地表至 `depth` 格深处替换为 `block`。选择器支持 `#方块标签`，`chance` 可用于稀疏替换。
 - `road_block`、`road_template`、`road_pit` 在显露的路面按 `interval` 取点。默认路面是土径。模板用 `template` 填结构资源 ID；挖坑用 `depth` 控制深度。
 - `template` 可在村中心加偏移放模板。 `random_block` 可用 `chance` 散放 `block`。上述放置支持 `x/y/z`。
-- 默认每村每区块执行一次，`daily: true` 按世界日清除该日进度。服务器只处理已加载区块，模板所覆盖的区块及边缘须先加载。装饰动作按村庄、数据 ID 和区块保存进度。当前内置数据没有启用任何实际村庄装饰。
+- `road_block` 和 `random_block` 可加 `ground`，要求目标格下方匹配至少一个方块 ID 或 `#标签`。
+- 默认每村每区块执行一次，`daily: true` 按世界日清除该日进度。服务器只处理已加载区块，模板所覆盖的区块及边缘须先加载。装饰动作按村庄、数据 ID 和区块保存进度。
+- `type: special` 用 `special` 选择由 `Decoration.registerSpecial` 注册的村级装饰器。装饰器确认成功后按村保存进度。上海苏北棚区、北京检查站和海南芒果院用这一入口。两座地面结构和陕西汉墓优先使用可用的 `beatjap_world:humor/…` 模板。有安全落点时可用原版方块拼出占位结构。
 
 ## 调试与 Java 接口
 

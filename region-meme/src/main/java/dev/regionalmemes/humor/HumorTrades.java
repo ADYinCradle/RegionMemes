@@ -65,6 +65,7 @@ public final class HumorTrades {
 
     public static boolean onInteract(ServerPlayer player, Villager villager) {
         if (!Humor.enabled() || !(villager.level() instanceof ServerLevel level)) return false;
+        if (FeudRules.respond(level, player, villager)) return true;
         var village = village(level, villager);
         return village != null && MemeEvents.run(Meme.Trigger.INTERACT, level, village, player, villager, null).denied;
     }

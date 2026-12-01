@@ -1,0 +1,6 @@
+{
+  "regions": ["regional_memes:hainan"],
+  "type": "special",
+  "special": "regional_memes:mango_gardens",
+  "roads": ["minecraft:dirt_path"]
+}

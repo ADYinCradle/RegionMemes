@@ -1,0 +1,25 @@
+{
+  "steps": [
+    {
+      "trigger": "villager_pair",
+      "regions": ["regional_memes:hainan"],
+      "origins": ["regional_memes:northeast"],
+      "other_origins": ["regional_memes:hainan"],
+      "range": 24,
+      "cooldown": 1800,
+      "scope": "villager",
+      "effects": [
+        {
+          "special": "regional_memes:take_mango",
+          "thief_line": "meme.regional_memes.r29.1",
+          "owner_line": "meme.regional_memes.r29.2"
+        }
+      ]
+    },
+    {
+      "trigger": "village_tick",
+      "regions": ["regional_memes:hainan"],
+      "effects": [{"special": "regional_memes:ripen_mangoes"}]
+    }
+  ]
+}
