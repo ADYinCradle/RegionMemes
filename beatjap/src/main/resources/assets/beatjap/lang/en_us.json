@@ -492,5 +492,16 @@
   "block.beatjap.n4_imperial_roof_tile_stairs": "Imperial Crown Roof Tile Stairs",
   "block.beatjap.n4_imperial_roof_tile_slab": "Imperial Crown Roof Tile Slab",
   "block.beatjap.n4_wang_wall_flag": "Wang Regime Wall Flag",
-  "block.beatjap.n4_wang_flag_pennant": "Wang Regime Flag Pennant"
+  "block.beatjap.n4_wang_flag_pennant": "Wang Regime Flag Pennant",
+  "block.beatjap.e1_yakisugi_charred": "Yakisugi · Charred",
+  "block.beatjap.e1_yakisugi_aged": "Yakisugi · Aged Brown",
+  "block.beatjap.e1_yakisugi_battened": "Yakisugi · Crossbar",
+  "block.beatjap.e1_shikkui_white": "Shikkui · White",
+  "block.beatjap.e1_shikkui_wainscot": "Shikkui · Wainscot",
+  "block.beatjap.e1_shikkui_weathered": "Shikkui · Weathered",
+  "block.beatjap.e1_shoji_sliding_door": "Shoji · Sliding Door",
+  "block.beatjap.e1_shoji_lattice_window": "Shoji · Lattice Window",
+  "block.beatjap.e1_shoji_yukimi": "Shoji · Snow Viewing",
+  "block.beatjap.e1_tatami_horizontal": "Tatami · Horizontal",
+  "block.beatjap.e1_tatami_vertical": "Tatami · Vertical"
 }

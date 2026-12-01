@@ -492,5 +492,16 @@
   "block.beatjap.n4_imperial_roof_tile_stairs": "帝冠式屋瓦楼梯",
   "block.beatjap.n4_imperial_roof_tile_slab": "帝冠式屋瓦台阶",
   "block.beatjap.n4_wang_wall_flag": "汪伪机关挂旗",
-  "block.beatjap.n4_wang_flag_pennant": "汪伪挂旗黄布条"
+  "block.beatjap.n4_wang_flag_pennant": "汪伪挂旗黄布条",
+  "block.beatjap.e1_yakisugi_charred": "烧杉板（深焦黑）",
+  "block.beatjap.e1_yakisugi_aged": "烧杉板（旧茶褐）",
+  "block.beatjap.e1_yakisugi_battened": "烧杉板（带横档）",
+  "block.beatjap.e1_shikkui_white": "漆喰白墙（纯白）",
+  "block.beatjap.e1_shikkui_wainscot": "漆喰白墙（带腰板）",
+  "block.beatjap.e1_shikkui_weathered": "漆喰白墙（斑驳）",
+  "block.beatjap.e1_shoji_sliding_door": "障子（推拉门）",
+  "block.beatjap.e1_shoji_lattice_window": "障子（格窗）",
+  "block.beatjap.e1_shoji_yukimi": "障子（雪见）",
+  "block.beatjap.e1_tatami_horizontal": "榻榻米（横）",
+  "block.beatjap.e1_tatami_vertical": "榻榻米（纵）"
 }
