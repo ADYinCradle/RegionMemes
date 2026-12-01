@@ -252,5 +252,13 @@
   "block.beatjap.n1_rust_red_sinking_gravel": "Sinking Rust-red Mud Gravel",
   "block.beatjap.n1_charred_trunk": "Charred Trunk",
   "block.beatjap.n1_charred_beam": "Charred Beam",
-  "block.beatjap.n1_ash_layer": "Ash Layer"
+  "block.beatjap.n1_ash_layer": "Ash Layer",
+  "block.beatjap.shop_fitting_shutter_closed": "Shop Shutter · Closed",
+  "block.beatjap.shop_fitting_shutter_half_open": "Shop Shutter · Half Open",
+  "block.beatjap.shop_fitting_shutter_stowed": "Shop Shutter · Stowed",
+  "block.beatjap.shop_fitting_square_table": "Eight Immortals Square Table",
+  "block.beatjap.shop_fitting_long_bench": "Long Bench",
+  "block.beatjap.shop_fitting_tea_set": "Gaiwan and Copper Kettle",
+  "block.beatjap.shop_fitting_pawn_counter": "Tall Pawnshop Counter",
+  "block.beatjap.shop_fitting_counter_grille": "Iron Counter Grille"
 }

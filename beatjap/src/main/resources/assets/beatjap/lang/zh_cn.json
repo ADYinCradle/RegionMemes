@@ -252,5 +252,13 @@
   "block.beatjap.n1_rust_red_sinking_gravel": "锈红泥砾（陷脚）",
   "block.beatjap.n1_charred_trunk": "焦树干",
   "block.beatjap.n1_charred_beam": "焦房梁",
-  "block.beatjap.n1_ash_layer": "灰烬覆盖薄层"
+  "block.beatjap.n1_ash_layer": "灰烬覆盖薄层",
+  "block.beatjap.shop_fitting_shutter_closed": "排门板（全闭）",
+  "block.beatjap.shop_fitting_shutter_half_open": "排门板（半开）",
+  "block.beatjap.shop_fitting_shutter_stowed": "排门板（收起）",
+  "block.beatjap.shop_fitting_square_table": "八仙桌",
+  "block.beatjap.shop_fitting_long_bench": "长条凳",
+  "block.beatjap.shop_fitting_tea_set": "茶具摆件",
+  "block.beatjap.shop_fitting_pawn_counter": "当铺高柜台",
+  "block.beatjap.shop_fitting_counter_grille": "柜台铁栅"
 }
