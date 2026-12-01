@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "beatjap:block/street_roof_eave"
+    },
+    "facing=south": {
+      "model": "beatjap:block/street_roof_eave",
+      "y": 90
+    },
+    "facing=west": {
+      "model": "beatjap:block/street_roof_eave",
+      "y": 180
+    },
+    "facing=north": {
+      "model": "beatjap:block/street_roof_eave",
+      "y": 270
+    }
+  }
+}

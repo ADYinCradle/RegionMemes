@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "axis=z": {
+      "model": "beatjap:block/city_road_cast_iron_grate"
+    },
+    "axis=x": {
+      "model": "beatjap:block/city_road_cast_iron_grate_x"
+    }
+  }
+}

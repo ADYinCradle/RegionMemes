@@ -1,0 +1,36 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "beatjap:block/r4_yard_corn_pile"
+      },
+      {
+        "model": "beatjap:block/r4_yard_corn_pile",
+        "y": 90
+      },
+      {
+        "model": "beatjap:block/r4_yard_corn_pile",
+        "y": 180
+      },
+      {
+        "model": "beatjap:block/r4_yard_corn_pile",
+        "y": 270
+      },
+      {
+        "model": "beatjap:block/r4_yard_corn_pile_2"
+      },
+      {
+        "model": "beatjap:block/r4_yard_corn_pile_2",
+        "y": 90
+      },
+      {
+        "model": "beatjap:block/r4_yard_corn_pile_2",
+        "y": 180
+      },
+      {
+        "model": "beatjap:block/r4_yard_corn_pile_2",
+        "y": 270
+      }
+    ]
+  }
+}

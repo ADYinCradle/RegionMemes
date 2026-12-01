@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "beatjap:block/street_roof_brick_paving"
+      },
+      {
+        "model": "beatjap:block/street_roof_brick_paving_v2"
+      },
+      {
+        "model": "beatjap:block/street_roof_brick_paving_v3"
+      }
+    ]
+  }
+}

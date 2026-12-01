@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "beatjap:block/n1_scorched_muddy_soil_2_top",
+    "side": "beatjap:block/n1_scorched_muddy_soil_2_side",
+    "bottom": "beatjap:block/n1_scorched_muddy_soil_2_side"
+  }
+}

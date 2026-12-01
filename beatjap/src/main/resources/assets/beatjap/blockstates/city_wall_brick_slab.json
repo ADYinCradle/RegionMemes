@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "beatjap:block/city_wall_brick_slab"
+    },
+    "type=double": {
+      "model": "beatjap:block/city_wall_bricks"
+    },
+    "type=top": {
+      "model": "beatjap:block/city_wall_brick_slab_top"
+    }
+  }
+}

@@ -225,38 +225,6 @@ def hat_layer(y0, y1, rx, rz, material, top, bottom, *, clear=0, bands=ROUND):
     return elements
 
 
-def douli_hat():
-    elements = []
-    weave = ("bamboo", (-9.55, -8.83, 9.55, 8.83))
-    for y0, y1, rx, rz, edge, clear in (
-        (7.20, 7.40, 9.28, 8.66, "bamboo_under", 4.53),
-        (7.40, 7.70, 9.49, 8.82, "bamboo_edge", 4.53),
-        (7.70, 8.10, 8.35, 7.76, "bamboo_edge", 4.53),
-        (8.10, 8.55, 6.94, 6.50, "bamboo_edge", 4.53),
-        (8.55, 8.99, 5.63, 5.38, "bamboo_edge", 0),
-        (8.99, 9.43, 4.33, 4.15, "bamboo_edge", 0),
-        (9.43, 9.88, 3.11, 2.97, "bamboo_edge", 0),
-        (9.88, 10.31, 1.99, 1.88, "bamboo_edge", 0),
-        (10.31, 10.66, 1.03, .97, "bamboo_edge", 0),
-        (10.66, 10.86, .43, .42, "bamboo_edge", 0),
-    ):
-        elements += hat_layer(y0, y1, rx, rz, edge, weave, "bamboo_under", clear=clear)
-
-    # An inner sweatband sits against the head. One continuous cord runs under the chin.
-    for sign in (-1, 1):
-        lo, hi = sorted((3.99 * sign, 4.86 * sign))
-        elements.append(box((lo, 7.21, -4.55), (hi, 8.40, 4.55), "bamboo_under"))
-        lo, hi = sorted((3.99 * sign, 4.61 * sign))
-        elements.append(box((-3.99, 7.34, lo), (3.99, 8.40, hi), "bamboo_under"))
-        elements.append(strap((4.72 * sign, 7.45, 1.24), (4.72 * sign, 1.26, 4.57),
-                              "x", .26, .24, "cord"))
-        elements.append(strap((4.72 * sign, 1.26, 4.57), (2.58 * sign, -.26, 4.57),
-                              "z", .26, .24, "cord"))
-    elements.append(strap((-2.58, -.26, 4.57), (2.58, -.26, 4.57), "z", .26, .24, "cord"))
-    elements.append(box((.56, -.49, 4.49), (1.01, -.06, 4.78), "cord"))
-    return elements
-
-
 def dogfur_hat():
     elements = []
     crown = ("crown", (-4.78, -4.68, 4.78, 4.68))
@@ -380,7 +348,6 @@ def gm30_gas_mask():
 
 HEAD = transform([0, 180, 0], [0, 0, 0], 1.6)
 HEADGEAR = (
-    (douli_hat, "斗笠", "Bamboo Rain Hat", "gong/militia", [30, -24, 0], .85),
     (dogfur_hat, "狗皮帽", "Dog-Fur Hat", "wei/wei_soldier", [17, -25, 0], 1.25),
     (gm30_gas_mask, "防毒面具", "GM30 Gas Mask", "guo/central_soldier", [11, -23, 0], 1.30),
 )
@@ -447,6 +414,8 @@ def write_assets():
             "display": display, "elements": parts})
         write_if_changed(ASSETS / f"items/{name}.json", {"model": {
             "type": "minecraft:model", "model": f"beatjap:item/{name}"}})
+    generator = run_path(str(TOOLS / "soldier_parts.py"))
+    generator["write_headgear"](("douli_hat",))
 
 
 def item_faces(model, atlas):

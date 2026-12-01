@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column_horizontal",
+  "textures": {
+    "side": "beatjap:block/n1_charred_beam_side",
+    "end": "beatjap:block/n1_charred_beam_end"
+  }
+}

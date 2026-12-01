@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "beatjap:block/farm_limewash",
+    "side": "beatjap:block/farm_limewash",
+    "top": "beatjap:block/farm_limewash"
+  }
+}

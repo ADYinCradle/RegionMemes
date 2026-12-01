@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "beatjap:block/shikumen_weathered_brick_2"
+  }
+}

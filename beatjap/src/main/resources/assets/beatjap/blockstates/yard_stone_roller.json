@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "beatjap:block/yard_stone_roller"
+    },
+    "facing=east": {
+      "model": "beatjap:block/yard_stone_roller",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "beatjap:block/yard_stone_roller",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "beatjap:block/yard_stone_roller",
+      "y": 270
+    }
+  }
+}

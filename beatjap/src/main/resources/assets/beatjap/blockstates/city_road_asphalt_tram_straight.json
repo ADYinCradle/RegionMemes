@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "axis=z": {
+      "model": "beatjap:block/city_road_asphalt_tram_straight"
+    },
+    "axis=x": {
+      "model": "beatjap:block/city_road_asphalt_tram_straight_x"
+    }
+  }
+}

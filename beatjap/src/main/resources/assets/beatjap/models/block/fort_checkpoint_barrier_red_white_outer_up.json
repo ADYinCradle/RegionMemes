@@ -1,0 +1,160 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "#post",
+    "post": "beatjap:block/fort_checkpoint_barrier_red_white_post",
+    "paint": "beatjap:block/fort_checkpoint_barrier_red_white_paint"
+  },
+  "elements": [
+    {
+      "from": [
+        10.5,
+        0,
+        6.5
+      ],
+      "to": [
+        13.5,
+        4,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#paint",
+          "uv": [
+            0,
+            10,
+            3,
+            14
+          ]
+        },
+        "east": {
+          "texture": "#paint",
+          "uv": [
+            0,
+            10,
+            3,
+            14
+          ]
+        },
+        "south": {
+          "texture": "#paint",
+          "uv": [
+            0,
+            10,
+            3,
+            14
+          ]
+        },
+        "west": {
+          "texture": "#paint",
+          "uv": [
+            0,
+            10,
+            3,
+            14
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        10.5,
+        4,
+        6.5
+      ],
+      "to": [
+        13.5,
+        10,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#paint",
+          "uv": [
+            0,
+            4,
+            3,
+            10
+          ]
+        },
+        "east": {
+          "texture": "#paint",
+          "uv": [
+            0,
+            4,
+            3,
+            10
+          ]
+        },
+        "south": {
+          "texture": "#paint",
+          "uv": [
+            0,
+            4,
+            3,
+            10
+          ]
+        },
+        "west": {
+          "texture": "#paint",
+          "uv": [
+            0,
+            4,
+            3,
+            10
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        10.5,
+        10,
+        6.5
+      ],
+      "to": [
+        13.5,
+        16,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#paint",
+          "uv": [
+            0,
+            10,
+            3,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#paint",
+          "uv": [
+            0,
+            10,
+            3,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#paint",
+          "uv": [
+            0,
+            10,
+            3,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#paint",
+          "uv": [
+            0,
+            10,
+            3,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "beatjap:block/farm_blue_brick_slab"
+    },
+    "type=double": {
+      "model": "beatjap:block/farm_blue_bricks"
+    },
+    "type=top": {
+      "model": "beatjap:block/farm_blue_brick_slab_top"
+    }
+  }
+}

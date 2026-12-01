@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "bottom": "beatjap:block/farm_rammed_earth",
+    "side": "beatjap:block/farm_rammed_earth",
+    "top": "beatjap:block/farm_rammed_earth"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "beatjap:block/city_wall_bricks_pocked"
+      },
+      {
+        "model": "beatjap:block/city_wall_bricks_pocked_2"
+      },
+      {
+        "model": "beatjap:block/city_wall_bricks_pocked_3"
+      },
+      {
+        "model": "beatjap:block/city_wall_bricks_pocked_4"
+      }
+    ]
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/door_top_left",
+  "textures": {
+    "bottom": "beatjap:block/farm_courtyard_gate_bottom",
+    "top": "beatjap:block/farm_courtyard_gate_top"
+  }
+}

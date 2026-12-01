@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "beatjap:block/f1_mossy_concrete"
+      },
+      {
+        "model": "beatjap:block/f1_mossy_concrete_2"
+      },
+      {
+        "model": "beatjap:block/f1_mossy_concrete_3"
+      }
+    ]
+  }
+}
