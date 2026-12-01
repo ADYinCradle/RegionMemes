@@ -60,6 +60,7 @@ public final class ReleaseChecks {
         tests.register("infantry_combat", () -> ReleaseChecks::infantryCombat);
         tests.register("soldier_unit_persistence", () -> ReleaseChecks::soldierUnitPersistence);
         tests.register("field_telephone", () -> TelephoneCheck::run);
+        tests.register("recruitment", () -> RecruitmentCheck::run);
         tests.register("japanese_squad", () -> ReleaseChecks::japaneseSquad);
         tests.register("japanese_battle", () -> JapaneseBattleCheck::run);
         tests.register("shandong_head_table", () -> ReleaseChecks::shandongHeadTable);

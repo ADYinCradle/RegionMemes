@@ -4,6 +4,8 @@ import dev.beatjap.Beatjap;
 import io.netty.buffer.ByteBuf;
 import java.util.List;
 import net.minecraft.core.GlobalPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -17,7 +19,7 @@ public final class TelephonePackets {
     private TelephonePackets() {}
 
     static void register(RegisterPayloadHandlersEvent event) {
-        var packets = event.registrar("1");
+        var packets = event.registrar("2");
         packets.playToClient(OpenList.TYPE, OpenList.CODEC);
         packets.playToClient(OpenName.TYPE, OpenName.CODEC);
         packets.playToServer(SelectTarget.TYPE, SelectTarget.CODEC, (packet, context) -> {
@@ -42,11 +44,12 @@ public final class TelephonePackets {
                 ByteBufCodecs.VAR_LONG, Destination::distance, Destination::new);
     }
 
-    public record OpenList(GlobalPos source, List<Destination> destinations) implements CustomPacketPayload {
+    public record OpenList(GlobalPos source, List<Destination> destinations, Component record) implements CustomPacketPayload {
         public static final Type<OpenList> TYPE = TelephonePackets.type("telephone_open_list");
         static final StreamCodec<ByteBuf, OpenList> CODEC = StreamCodec.composite(
                 GlobalPos.STREAM_CODEC, OpenList::source,
-                Destination.CODEC.apply(ByteBufCodecs.list()), OpenList::destinations, OpenList::new);
+                Destination.CODEC.apply(ByteBufCodecs.list()), OpenList::destinations,
+                ComponentSerialization.TRUSTED_CONTEXT_FREE_STREAM_CODEC, OpenList::record, OpenList::new);
 
         @Override public Type<OpenList> type() { return TYPE; }
     }
