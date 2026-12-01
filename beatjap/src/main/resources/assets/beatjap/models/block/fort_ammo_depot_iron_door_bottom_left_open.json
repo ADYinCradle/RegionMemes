@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/door_bottom_left_open",
+  "textures": {
+    "particle": "beatjap:block/fort_ammo_depot_iron_door_steel",
+    "top": "beatjap:block/fort_ammo_depot_iron_door_top",
+    "bottom": "beatjap:block/fort_ammo_depot_iron_door_bottom"
+  }
+}

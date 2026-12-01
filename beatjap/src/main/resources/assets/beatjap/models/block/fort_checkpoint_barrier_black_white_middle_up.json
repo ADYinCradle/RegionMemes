@@ -1,0 +1,210 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "#post",
+    "post": "beatjap:block/fort_checkpoint_barrier_black_white_post",
+    "paint": "beatjap:block/fort_checkpoint_barrier_black_white_paint"
+  },
+  "elements": [
+    {
+      "from": [
+        10.5,
+        0,
+        6.5
+      ],
+      "to": [
+        13.5,
+        2,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#paint",
+          "uv": [
+            0,
+            4,
+            3,
+            6
+          ]
+        },
+        "east": {
+          "texture": "#paint",
+          "uv": [
+            0,
+            4,
+            3,
+            6
+          ]
+        },
+        "south": {
+          "texture": "#paint",
+          "uv": [
+            0,
+            4,
+            3,
+            6
+          ]
+        },
+        "west": {
+          "texture": "#paint",
+          "uv": [
+            0,
+            4,
+            3,
+            6
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        10.5,
+        2,
+        6.5
+      ],
+      "to": [
+        13.5,
+        8,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#paint",
+          "uv": [
+            0,
+            10,
+            3,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#paint",
+          "uv": [
+            0,
+            10,
+            3,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#paint",
+          "uv": [
+            0,
+            10,
+            3,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#paint",
+          "uv": [
+            0,
+            10,
+            3,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        10.5,
+        8,
+        6.5
+      ],
+      "to": [
+        13.5,
+        14,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#paint",
+          "uv": [
+            0,
+            4,
+            3,
+            10
+          ]
+        },
+        "east": {
+          "texture": "#paint",
+          "uv": [
+            0,
+            4,
+            3,
+            10
+          ]
+        },
+        "south": {
+          "texture": "#paint",
+          "uv": [
+            0,
+            4,
+            3,
+            10
+          ]
+        },
+        "west": {
+          "texture": "#paint",
+          "uv": [
+            0,
+            4,
+            3,
+            10
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        10.5,
+        14,
+        6.5
+      ],
+      "to": [
+        13.5,
+        16,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#paint",
+          "uv": [
+            0,
+            14,
+            3,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#paint",
+          "uv": [
+            0,
+            14,
+            3,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#paint",
+          "uv": [
+            0,
+            14,
+            3,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#paint",
+          "uv": [
+            0,
+            14,
+            3,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}

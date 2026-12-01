@@ -1,0 +1,350 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "#steel",
+    "steel": "beatjap:block/fort_antenna_mast_steel",
+    "fittings": "beatjap:block/fort_antenna_mast_fittings"
+  },
+  "elements": [
+    {
+      "from": [
+        5,
+        0,
+        5
+      ],
+      "to": [
+        11,
+        1.5,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#fittings",
+          "uv": [
+            4,
+            0,
+            11,
+            3
+          ]
+        },
+        "east": {
+          "texture": "#fittings",
+          "uv": [
+            4,
+            0,
+            11,
+            3
+          ]
+        },
+        "south": {
+          "texture": "#fittings",
+          "uv": [
+            4,
+            0,
+            11,
+            3
+          ]
+        },
+        "west": {
+          "texture": "#fittings",
+          "uv": [
+            4,
+            0,
+            11,
+            3
+          ]
+        },
+        "up": {
+          "texture": "#steel",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#fittings",
+          "uv": [
+            4,
+            0,
+            11,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        1.5,
+        7
+      ],
+      "to": [
+        9,
+        23,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#fittings",
+          "uv": [
+            0,
+            0,
+            3,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#fittings",
+          "uv": [
+            0,
+            0,
+            3,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#fittings",
+          "uv": [
+            0,
+            0,
+            3,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#fittings",
+          "uv": [
+            0,
+            0,
+            3,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#fittings",
+          "uv": [
+            0,
+            0,
+            3,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#fittings",
+          "uv": [
+            0,
+            0,
+            3,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        7.4,
+        23,
+        7.4
+      ],
+      "to": [
+        8.6,
+        31,
+        8.6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#fittings",
+          "uv": [
+            0,
+            0,
+            3,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#fittings",
+          "uv": [
+            0,
+            0,
+            3,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#fittings",
+          "uv": [
+            0,
+            0,
+            3,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#fittings",
+          "uv": [
+            0,
+            0,
+            3,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#fittings",
+          "uv": [
+            0,
+            0,
+            3,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#fittings",
+          "uv": [
+            0,
+            0,
+            3,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        7.3,
+        22.3,
+        7.3
+      ],
+      "to": [
+        8.7,
+        24,
+        8.7
+      ],
+      "faces": {
+        "north": {
+          "texture": "#fittings",
+          "uv": [
+            4,
+            7,
+            9,
+            10
+          ]
+        },
+        "east": {
+          "texture": "#fittings",
+          "uv": [
+            4,
+            7,
+            9,
+            10
+          ]
+        },
+        "south": {
+          "texture": "#fittings",
+          "uv": [
+            4,
+            7,
+            9,
+            10
+          ]
+        },
+        "west": {
+          "texture": "#fittings",
+          "uv": [
+            4,
+            7,
+            9,
+            10
+          ]
+        },
+        "up": {
+          "texture": "#fittings",
+          "uv": [
+            4,
+            7,
+            9,
+            10
+          ]
+        },
+        "down": {
+          "texture": "#fittings",
+          "uv": [
+            4,
+            7,
+            9,
+            10
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        26,
+        7.5
+      ],
+      "to": [
+        13,
+        27,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#fittings",
+          "uv": [
+            4,
+            4,
+            14,
+            6
+          ]
+        },
+        "east": {
+          "texture": "#fittings",
+          "uv": [
+            4,
+            4,
+            14,
+            6
+          ]
+        },
+        "south": {
+          "texture": "#fittings",
+          "uv": [
+            4,
+            4,
+            14,
+            6
+          ]
+        },
+        "west": {
+          "texture": "#fittings",
+          "uv": [
+            4,
+            4,
+            14,
+            6
+          ]
+        },
+        "up": {
+          "texture": "#fittings",
+          "uv": [
+            4,
+            4,
+            14,
+            6
+          ]
+        },
+        "down": {
+          "texture": "#fittings",
+          "uv": [
+            4,
+            4,
+            14,
+            6
+          ]
+        }
+      }
+    }
+  ]
+}
