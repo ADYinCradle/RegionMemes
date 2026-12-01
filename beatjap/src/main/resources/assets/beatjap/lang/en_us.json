@@ -1,4 +1,17 @@
 {
   "item.beatjap.japanese_soldier_spawn_egg": "Japanese Infantry Spawn Egg",
-  "entity.beatjap.japanese_soldier": "Japanese Infantry"
+  "entity.beatjap.japanese_soldier": "Japanese Infantry",
+  "painting.beatjap.mao_propaganda.title": "Chairman Mao Propaganda",
+  "painting.beatjap.mao_propaganda.author": "RegionMemes Art Team",
+  "painting.beatjap.generalissimo_speech.title": "The Generalissimo's Address",
+  "painting.beatjap.generalissimo_speech.author": "RegionMemes Art Team",
+  "painting.beatjap.rising_sun_flag.title": "Rising Sun Flag",
+  "painting.beatjap.rising_sun_flag.author": "RegionMemes Art Team",
+  "block.beatjap.sandbag": "Sandbag",
+  "block.beatjap.sandbag_slab": "Sandbag Slab",
+  "block.beatjap.barbed_wire": "Barbed Wire",
+  "block.beatjap.ammo_crate": "Wooden Ammo Crate",
+  "block.beatjap.cheval_de_frise": "Wooden Cheval de Frise",
+  "block.beatjap.tunnel_hatch": "Tunnel Hatch",
+  "block.beatjap.radio": "Vacuum Tube Radio"
 }

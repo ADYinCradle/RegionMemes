@@ -1,4 +1,17 @@
 {
   "item.beatjap.japanese_soldier_spawn_egg": "日军步兵刷怪蛋",
-  "entity.beatjap.japanese_soldier": "日军步兵"
+  "entity.beatjap.japanese_soldier": "日军步兵",
+  "painting.beatjap.mao_propaganda.title": "毛主席宣传海报",
+  "painting.beatjap.mao_propaganda.author": "RegionMemes 美术组",
+  "painting.beatjap.generalissimo_speech.title": "委员长训话",
+  "painting.beatjap.generalissimo_speech.author": "RegionMemes 美术组",
+  "painting.beatjap.rising_sun_flag.title": "旭日旗",
+  "painting.beatjap.rising_sun_flag.author": "RegionMemes 美术组",
+  "block.beatjap.sandbag": "沙袋",
+  "block.beatjap.sandbag_slab": "沙袋半砖",
+  "block.beatjap.barbed_wire": "铁丝网",
+  "block.beatjap.ammo_crate": "木制弹药箱",
+  "block.beatjap.cheval_de_frise": "木制拒马",
+  "block.beatjap.tunnel_hatch": "地道入口",
+  "block.beatjap.radio": "老式电子管收音机"
 }

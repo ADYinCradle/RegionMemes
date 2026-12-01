@@ -40,5 +40,18 @@
   "module.beatjapgun.quick_release": "Reloads take 25% less time. Hold Use on empty to reload from your inventory.",
   "armory.beatjapgun.fittings": "Fittings",
   "armory.beatjapgun.fitting_hint": "Insert any fitting",
-  "armory.beatjapgun.scoped_controls": "%1$s to reload · Hold %2$s to aim · %3$s to fire"
+  "armory.beatjapgun.scoped_controls": "%1$s to reload · Hold %2$s to aim · %3$s to fire",
+  "item.beatjapgun.zhongzheng_rifle": "Zhongzheng Rifle",
+  "item.beatjapgun.zhongzheng_rifle_blank": "Zhongzheng Body Blank",
+  "item.beatjapgun.ammo_792x57_mauser": "7.92×57mm Mauser Rifle Round",
+  "item.beatjapgun.ammo_65x50_arisaka": "6.5×50mm Arisaka Rifle Round",
+  "item.beatjapgun.ammo_763_mauser": "7.63mm Mauser Pistol Round",
+  "item.beatjapgun.ammo_8x22_nambu": "8×22mm Nambu Pistol Round",
+  "item.beatjapgun.ammo_45_acp": ".45 ACP Pistol Round",
+  "item.beatjapgun.mauser_5_round_clip": "Mauser 5-Round Stripper Clip",
+  "item.beatjapgun.arisaka_5_round_clip": "Arisaka 5-Round Stripper Clip",
+  "item.beatjapgun.zb26_magazine": "ZB-26 Magazine",
+  "item.beatjapgun.thompson_50_round_drum": "Thompson 50-Round Drum",
+  "item.beatjapgun.mortar_shell_82mm": "82mm Mortar Shell",
+  "item.beatjapgun.type_89_discharger_round": "Type 89 Grenade Discharger Round"
 }

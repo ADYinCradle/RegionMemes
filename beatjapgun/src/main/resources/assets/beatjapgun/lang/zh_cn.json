@@ -40,5 +40,18 @@
   "module.beatjapgun.quick_release": "装弹用时缩短 25%。打空时按住使用键可自动装弹。",
   "armory.beatjapgun.fittings": "配件",
   "armory.beatjapgun.fitting_hint": "放入任意配件",
-  "armory.beatjapgun.scoped_controls": "%1$s 装弹 · 按住 %2$s 开镜 · %3$s 射击"
+  "armory.beatjapgun.scoped_controls": "%1$s 装弹 · 按住 %2$s 开镜 · %3$s 射击",
+  "item.beatjapgun.zhongzheng_rifle": "中正式步枪",
+  "item.beatjapgun.zhongzheng_rifle_blank": "中正式枪身毛坯",
+  "item.beatjapgun.ammo_792x57_mauser": "7.92×57 毛瑟步枪弹",
+  "item.beatjapgun.ammo_65x50_arisaka": "6.5×50 有坂步枪弹",
+  "item.beatjapgun.ammo_763_mauser": "7.63 毛瑟手枪弹",
+  "item.beatjapgun.ammo_8x22_nambu": "8×22 南部手枪弹",
+  "item.beatjapgun.ammo_45_acp": ".45 ACP 手枪弹",
+  "item.beatjapgun.mauser_5_round_clip": "毛瑟 5 发桥夹",
+  "item.beatjapgun.arisaka_5_round_clip": "有坂 5 发桥夹",
+  "item.beatjapgun.zb26_magazine": "捷克式弹匣",
+  "item.beatjapgun.thompson_50_round_drum": "汤姆逊 50 发弹鼓",
+  "item.beatjapgun.mortar_shell_82mm": "82 mm 迫击炮弹",
+  "item.beatjapgun.type_89_discharger_round": "八九式掷弹筒榴弹"
 }
