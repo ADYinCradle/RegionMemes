@@ -29,7 +29,7 @@ public final class BattleDemolition {
     private static final int RADIUS = 32;
     private static final double PLANT_REACH_SQ = 2.5 * 2.5;
     private static final int FUSE_TICKS = 60;
-    private static final TagKey<Block> TARGETS = TagKey.create(Registries.BLOCK,
+    public static final TagKey<Block> TARGETS = TagKey.create(Registries.BLOCK,
             Identifier.fromNamespaceAndPath(Beatjap.MOD_ID, "sabotage_targets"));
     private static final String MACHINE = "beatjap:sabotage_machine";
     private static final String BATTLE = "beatjap:sabotage_battle";

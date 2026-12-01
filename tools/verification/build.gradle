@@ -62,7 +62,7 @@ tasks.named('runGameTestServer') {
             it.name() == 'testcase' && !it.children().any { child -> child.name() in ['failure','error','skipped'] }
         }.collect { it.@name.text() }
         def required = ['rack_cycle', 'ingredients_and_drops', 'creative_and_recipe', 'infantry_combat', 'soldier_unit_persistence', 'field_telephone', 'japanese_squad', 'japanese_battle', 'shandong_head_table', 'fake_pass', 'recruitment', 'humor_core', 'humor_trade', 'humor_talk']
-        if (withBeatjapgun) required.add('industrial_sabotage')
+        if (withBeatjapgun) required.addAll(['industrial_sabotage', 'arsenal_recruitment'])
         required.each {
             if (!passed.contains('regionmemes_checks:' + it)) throw new GradleException("Missing successful test " + it)
         }
