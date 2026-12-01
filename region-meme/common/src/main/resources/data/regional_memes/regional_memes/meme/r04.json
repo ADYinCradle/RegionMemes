@@ -1,0 +1,24 @@
+{
+  "steps": [
+    {
+      "origins": ["regional_memes:northeast"],
+      "adult": true,
+      "trigger": "look",
+      "look_ticks": 40,
+      "effects": [
+        {"type": "face_player"},
+        {"type": "say", "lines": ["meme.regional_memes.r04.challenge"]}
+      ]
+    },
+    {
+      "origins": ["regional_memes:northeast"],
+      "adult": true,
+      "trigger": "look",
+      "look_ticks": 80,
+      "effects": [
+        {"type": "player_chat", "line": "meme.regional_memes.r04.reply"},
+        {"type": "fight_player", "ticks": 1200, "damage_type": "regional_memes:villager_sparring", "finish_line": "meme.regional_memes.r04.finish"}
+      ]
+    }
+  ]
+}

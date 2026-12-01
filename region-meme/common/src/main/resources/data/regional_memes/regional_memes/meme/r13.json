@@ -1,0 +1,51 @@
+{
+  "steps": [
+    {
+      "regions": ["regional_memes:anhui"],
+      "tiers": ["rural"],
+      "trigger": "villager_tick",
+      "effects": [{"special": "regional_memes:rural_ages"}]
+    },
+    {
+      "regions": ["regional_memes:anhui"],
+      "tiers": ["rural"],
+      "adult": true,
+      "trigger": "near",
+      "range": 8,
+      "cooldown": 2400,
+      "effects": [{"type": "say", "lines": ["meme.regional_memes.r13.elder"]}]
+    },
+    {
+      "regions": ["regional_memes:shanghai", "regional_memes:jiangsu", "regional_memes:zhejiang"],
+      "tiers": ["city"],
+      "origins": ["regional_memes:anhui"],
+      "trigger": "villager_tick",
+      "effects": [{"special": "regional_memes:migrant_role"}]
+    },
+    {
+      "regions": ["regional_memes:shanghai", "regional_memes:jiangsu", "regional_memes:zhejiang"],
+      "tiers": ["city"],
+      "origins": ["regional_memes:anhui"],
+      "trigger": "villager_tick",
+      "when": {"type": "day_cycle", "period": 7, "offset": 6},
+      "effects": [{"special": "regional_memes:visit_home"}]
+    },
+    {
+      "regions": ["regional_memes:shanghai", "regional_memes:jiangsu", "regional_memes:zhejiang"],
+      "tiers": ["city"],
+      "origins": ["regional_memes:shanghai", "regional_memes:jiangsu", "regional_memes:zhejiang"],
+      "adult": true,
+      "trigger": "daily",
+      "range": 48,
+      "when": {"type": "day_cycle", "period": 7, "offset": 6},
+      "effects": [{"type": "say", "lines": ["meme.regional_memes.r13.holiday"]}]
+    },
+    {
+      "regions": ["regional_memes:shanghai", "regional_memes:jiangsu", "regional_memes:zhejiang"],
+      "tiers": ["city"],
+      "trigger": "restock",
+      "when": {"type": "day_cycle", "period": 7, "offset": 6},
+      "effects": [{"type": "no_restock"}]
+    }
+  ]
+}

@@ -27,7 +27,9 @@
       ],
       "tiers": [
         "city"
-      ]
+      ],
+      "rule": "regional_memes:r13",
+      "roles": ["meme.regional_memes.r13.nanny", "meme.regional_memes.r13.builder"]
     }
   ]
 }
