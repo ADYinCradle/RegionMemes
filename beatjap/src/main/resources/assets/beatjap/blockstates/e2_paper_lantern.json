@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "hanging=false": {
+      "model": "beatjap:block/e2_paper_lantern"
+    },
+    "hanging=true": {
+      "model": "beatjap:block/e2_paper_lantern_hanging"
+    }
+  }
+}
