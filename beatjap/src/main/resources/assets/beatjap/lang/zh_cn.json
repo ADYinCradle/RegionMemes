@@ -429,5 +429,14 @@
   "block.beatjap.g2_flag_manchukuo_wall": "满洲国旗（墙挂竖旗）",
   "block.beatjap.g2_flag_red_cross_wood": "红十字旗（木杆）",
   "block.beatjap.g2_flag_red_cross_iron": "红十字旗（铁杆）",
-  "block.beatjap.g2_flag_red_cross_wall": "红十字旗（墙挂竖旗）"
+  "block.beatjap.g2_flag_red_cross_wall": "红十字旗（墙挂竖旗）",
+  "block.beatjap.f6_camouflage_net_flat": "伪装网（平铺）",
+  "block.beatjap.f6_camouflage_net_hanging": "伪装网（垂挂）",
+  "block.beatjap.f6_camouflage_turf_roof": "伪装草皮顶",
+  "block.beatjap.f6_camouflage_shrub": "灌木伪装块",
+  "block.beatjap.f6_lookout_slit": "暗哨观察缝块",
+  "block.beatjap.f6_hatch_stove": "地道伪装口（灶台）",
+  "block.beatjap.f6_hatch_well": "地道伪装口（井壁）",
+  "block.beatjap.f6_hatch_firewood": "地道伪装口（柴垛）",
+  "block.beatjap.f6_hatch_haystack": "地道伪装口（草垛）"
 }

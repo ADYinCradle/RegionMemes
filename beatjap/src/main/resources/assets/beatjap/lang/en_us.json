@@ -429,5 +429,14 @@
   "block.beatjap.g2_flag_manchukuo_wall": "Manchukuo Flag (Wall Hanging)",
   "block.beatjap.g2_flag_red_cross_wood": "Red Cross Flag (Wooden Pole)",
   "block.beatjap.g2_flag_red_cross_iron": "Red Cross Flag (Iron Pole)",
-  "block.beatjap.g2_flag_red_cross_wall": "Red Cross Flag (Wall Hanging)"
+  "block.beatjap.g2_flag_red_cross_wall": "Red Cross Flag (Wall Hanging)",
+  "block.beatjap.f6_camouflage_net_flat": "Flat Camouflage Net",
+  "block.beatjap.f6_camouflage_net_hanging": "Hanging Camouflage Net",
+  "block.beatjap.f6_camouflage_turf_roof": "Camouflage Turf Roof",
+  "block.beatjap.f6_camouflage_shrub": "Camouflage Shrub",
+  "block.beatjap.f6_lookout_slit": "Concealed Lookout Slit",
+  "block.beatjap.f6_hatch_stove": "Tunnel Hatch (Stove)",
+  "block.beatjap.f6_hatch_well": "Tunnel Hatch (Well Wall)",
+  "block.beatjap.f6_hatch_firewood": "Tunnel Hatch (Firewood Stack)",
+  "block.beatjap.f6_hatch_haystack": "Tunnel Hatch (Haystack)"
 }
