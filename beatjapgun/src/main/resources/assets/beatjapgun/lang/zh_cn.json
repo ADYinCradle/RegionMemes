@@ -157,5 +157,14 @@
   "gui.beatjapgun.lathe.ingredient": "原料",
   "gui.beatjapgun.lathe.needs_material": "%s × %s",
   "gui.beatjapgun.lathe.needs_blueprint": "需要蓝图（%s）",
-  "gui.beatjapgun.lathe.gun_variant": "枪型（%s）"
+  "gui.beatjapgun.lathe.gun_variant": "枪型（%s）",
+  "armory.beatjapgun.plate": "镀层",
+  "armory.beatjapgun.strip_gun": "洗回原厂",
+  "armory.beatjapgun.strip_fitting": "洗回原厂",
+  "armory.beatjapgun.strip_hint": "清除镀层，不返还材料",
+  "armory.beatjapgun.plating_path": "原厂可镀金或钻石。钻石可升下界合金，再升下界之星。",
+  "armory.beatjapgun.plating_fitting_hint": "放入一个散装配件",
+  "armory.beatjapgun.plating_material_hint": "放入金锭、钻石、下界合金锭或下界之星",
+  "armory.beatjapgun.star_limit": "整枪限 1 颗星（含枪身和配件）",
+  "armory.beatjapgun.gun_preview": "枪械预览"
 }

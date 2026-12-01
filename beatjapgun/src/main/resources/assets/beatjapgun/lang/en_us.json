@@ -157,5 +157,14 @@
   "gui.beatjapgun.lathe.ingredient": "Ingredient",
   "gui.beatjapgun.lathe.needs_material": "%s × %s",
   "gui.beatjapgun.lathe.needs_blueprint": "Blueprint required (%s)",
-  "gui.beatjapgun.lathe.gun_variant": "Gun model (%s)"
+  "gui.beatjapgun.lathe.gun_variant": "Gun model (%s)",
+  "armory.beatjapgun.plate": "Plate",
+  "armory.beatjapgun.strip_gun": "Strip Gun",
+  "armory.beatjapgun.strip_fitting": "Strip Fitting",
+  "armory.beatjapgun.strip_hint": "Restore factory finish without returning materials",
+  "armory.beatjapgun.plating_path": "Factory takes gold or diamond. Diamond takes netherite, then a Nether Star.",
+  "armory.beatjapgun.plating_fitting_hint": "Insert one loose fitting",
+  "armory.beatjapgun.plating_material_hint": "Insert gold, diamond, netherite, or a Nether Star",
+  "armory.beatjapgun.star_limit": "One Nether Star tier per gun, including fittings",
+  "armory.beatjapgun.gun_preview": "Gun Preview"
 }

@@ -142,8 +142,10 @@ public final class ArmoryClientChecks {
             case OPEN -> {
                 if (!(client.gui.screen() instanceof WorkshopScreen) || ++frames<6) return;
                 var menu = (WorkshopMenu)player.containerMenu;
-                if (menu.body()!=null || menu.slots.subList(1,WorkshopMenu.INVENTORY_START).stream().anyMatch(s -> s.isActive()))
-                    throw new AssertionError("Empty board must have no fitting slots");
+                if (menu.body()!=null || menu.slots.subList(1,WorkshopMenu.PLATING_FITTING).stream().anyMatch(s -> s.isActive()))
+                    throw new AssertionError("Empty board must have no installation slots");
+                if (!menu.getSlot(WorkshopMenu.PLATING_FITTING).isActive() || !menu.getSlot(WorkshopMenu.PLATING_MATERIAL).isActive())
+                    throw new AssertionError("Plating inputs must be accessible without a gun");
                 verifyModels(client);
                 stage=Stage.SAVING;
                 picture(client,"armory-workshop-empty.png",() -> {
