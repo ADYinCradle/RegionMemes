@@ -599,5 +599,21 @@
   "block.beatjap.c5_silk_shop_sign": "Silk and Cloth Shop Sign",
   "block.beatjap.c5_teahouse_sign": "Teahouse Sign",
   "block.beatjap.c5_newspaper_sign": "Newspaper Office Sign",
-  "block.beatjap.c5_dispensary_sign": "Dispensary Sign"
+  "block.beatjap.c5_dispensary_sign": "Dispensary Sign",
+  "painting.beatjap.g1_down_with_japanese_imperialism.title": "Down With Japanese Imperialism",
+  "painting.beatjap.g1_down_with_japanese_imperialism.author": "RegionMemes Art Team",
+  "painting.beatjap.g1_military_civilian_unity.title": "Military-Civilian Unity",
+  "painting.beatjap.g1_military_civilian_unity.author": "RegionMemes Art Team",
+  "painting.beatjap.g1_military_civilian_cooperation.title": "Military-Civilian Cooperation",
+  "painting.beatjap.g1_military_civilian_cooperation.author": "RegionMemes Art Team",
+  "painting.beatjap.g1_resist_to_the_end.title": "Resist to the End",
+  "painting.beatjap.g1_resist_to_the_end.author": "RegionMemes Art Team",
+  "painting.beatjap.g1_greater_east_asia_co_prosperity_sphere.title": "Greater East Asia Co-Prosperity Sphere",
+  "painting.beatjap.g1_greater_east_asia_co_prosperity_sphere.author": "RegionMemes Art Team",
+  "painting.beatjap.g1_victory_and_nation_building.title": "Victory in Resistance, Success in Nation-Building",
+  "painting.beatjap.g1_victory_and_nation_building.author": "RegionMemes Art Team",
+  "painting.beatjap.g1_sino_japanese_friendship.title": "Sino-Japanese Friendship",
+  "painting.beatjap.g1_sino_japanese_friendship.author": "RegionMemes Art Team",
+  "block.beatjap.g1_red_cloth_banner": "Red Cloth Banner",
+  "block.beatjap.g1_white_cloth_banner": "White Cloth Banner"
 }

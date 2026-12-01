@@ -599,5 +599,21 @@
   "block.beatjap.c5_silk_shop_sign": "绸布庄招牌",
   "block.beatjap.c5_teahouse_sign": "茶楼招牌",
   "block.beatjap.c5_newspaper_sign": "报馆招牌",
-  "block.beatjap.c5_dispensary_sign": "药局招牌"
+  "block.beatjap.c5_dispensary_sign": "药局招牌",
+  "painting.beatjap.g1_down_with_japanese_imperialism.title": "打倒日本帝國主義",
+  "painting.beatjap.g1_down_with_japanese_imperialism.author": "RegionMemes 美術組",
+  "painting.beatjap.g1_military_civilian_unity.title": "軍民團結",
+  "painting.beatjap.g1_military_civilian_unity.author": "RegionMemes 美術組",
+  "painting.beatjap.g1_military_civilian_cooperation.title": "軍民合作",
+  "painting.beatjap.g1_military_civilian_cooperation.author": "RegionMemes 美術組",
+  "painting.beatjap.g1_resist_to_the_end.title": "抗戰到底",
+  "painting.beatjap.g1_resist_to_the_end.author": "RegionMemes 美術組",
+  "painting.beatjap.g1_greater_east_asia_co_prosperity_sphere.title": "大東亞共榮圈",
+  "painting.beatjap.g1_greater_east_asia_co_prosperity_sphere.author": "RegionMemes 美術組",
+  "painting.beatjap.g1_victory_and_nation_building.title": "抗戰必勝 建國必成",
+  "painting.beatjap.g1_victory_and_nation_building.author": "RegionMemes 美術組",
+  "painting.beatjap.g1_sino_japanese_friendship.title": "中日親善",
+  "painting.beatjap.g1_sino_japanese_friendship.author": "RegionMemes 美術組",
+  "block.beatjap.g1_red_cloth_banner": "紅底白字布橫幅",
+  "block.beatjap.g1_white_cloth_banner": "白底黑字布橫幅"
 }
