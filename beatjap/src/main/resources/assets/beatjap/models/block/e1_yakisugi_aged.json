@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "beatjap:block/e1_yakisugi_aged",
+    "end": "beatjap:block/e1_yakisugi_aged_end"
+  }
+}
