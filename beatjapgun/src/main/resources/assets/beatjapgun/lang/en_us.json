@@ -16,11 +16,11 @@
   "item.beatjapgun.extended_magazine": "Extended Magazine",
   "item.beatjapgun.scope": "Scope",
   "module.beatjapgun.extended_magazine": "Adds half the body's base capacity, rounded up.",
-  "module.beatjapgun.scope": "Hold Use to aim. Press or hold Attack to fire.",
+  "module.beatjapgun.scope": "4× magnification while aiming.",
   "armory.beatjapgun.socket_row": "Fitting %1$s · %2$s",
   "armory.beatjapgun.empty": "Empty",
   "armory.beatjapgun.empty_chamber": "Empty · Press %s to reload",
-  "armory.beatjapgun.controls": "%1$s to reload · Hold %2$s to fire",
+  "armory.beatjapgun.controls": "%1$s fire · Hold %2$s to aim · %3$s reload · %4$s buttstock strike",
   "armory.beatjapgun.stats": "Damage %1$s · Interval %2$s ticks · Range %3$s blocks",
   "armory.beatjapgun.ammo_count": "Rounds %1$s / %2$s",
   "armory.beatjapgun.reloading": "Reloading %1$s…",
@@ -40,7 +40,6 @@
   "module.beatjapgun.quick_release": "Reloads take 25% less time. Hold Use on empty to reload from your inventory.",
   "armory.beatjapgun.fittings": "Fittings",
   "armory.beatjapgun.fitting_hint": "Insert any fitting",
-  "armory.beatjapgun.scoped_controls": "%1$s to reload · Hold %2$s to aim · %3$s to fire",
   "item.beatjapgun.zhongzheng_rifle": "Zhongzheng Rifle",
   "item.beatjapgun.zhongzheng_rifle_blank": "Zhongzheng Body Blank",
   "item.beatjapgun.ammo_792x57_mauser": "7.92×57mm Mauser Rifle Round",
@@ -120,5 +119,7 @@
   "entity.beatjapgun.bofors_75mm_mountain_gun": "Bofors 75 mm Mountain Gun",
   "entity.beatjapgun.sfh18": "15 cm sFH 18",
   "entity.beatjapgun.type92_infantry_gun": "Type 92 Battalion Gun",
-  "entity.beatjapgun.type92_infantry_gun_balu": "Type 92 Battalion Gun (Captured)"
+  "entity.beatjapgun.type92_infantry_gun_balu": "Type 92 Battalion Gun (Captured)",
+  "key.beatjapgun.melee": "Buttstock strike",
+  "armory.beatjapgun.target_distance": "%s blocks"
 }

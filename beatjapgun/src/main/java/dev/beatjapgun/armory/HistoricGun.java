@@ -1,41 +1,48 @@
 package dev.beatjapgun.armory;
 
+import java.util.EnumMap;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
-import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import org.jspecify.annotations.Nullable;
 
 public final class HistoricGun extends Item {
-    private static final ResourceKey<DamageType> SHOT = ResourceKey.create(Registries.DAMAGE_TYPE, Armory.id("workshop_shot"));
+    public static final int STEADY_TICKS = 6;
     public final WeaponBody body;
     // Reload progress belongs to the current player and hand, never to a saved or dropped item.
     private record Reload(InteractionHand hand, ItemStack stack, long finish) {}
     private static final Map<Player, Reload> RELOADS = new WeakHashMap<>();
+    private static final Map<Player, Handling> HANDLING = new WeakHashMap<>();
+
+    private static final class Handling {
+        final Map<WeaponBody, Long> nextShot = new EnumMap<>(WeaponBody.class);
+        long lastShot = Long.MIN_VALUE;
+        long nextMelee;
+        ItemStack lastGun = ItemStack.EMPTY;
+        int burst, steadyTicks;
+    }
 
     HistoricGun(Properties properties, WeaponBody body) {
         super(properties.durability(body.durability).setNoCombineRepair());
@@ -44,6 +51,7 @@ public final class HistoricGun extends Item {
 
     @Override
     public void inventoryTick(ItemStack stack, ServerLevel level, Entity owner, @Nullable EquipmentSlot slot) {
+        if (owner instanceof Player player) refundOverflow(player, stack);
         var legacy = stack.get(Armory.PROTOTYPE_PARTS.get());
         if (legacy == null) return;
         stack.remove(Armory.PROTOTYPE_PARTS.get());
@@ -56,6 +64,15 @@ public final class HistoricGun extends Item {
         stack.remove(DataComponents.USE_COOLDOWN);
     }
 
+    private GunLoadout refundOverflow(Player player, ItemStack stack) {
+        var load = GunLoadout.of(stack);
+        int capacity = load.capacity(body);
+        if (load.rounds() <= capacity) return load;
+        load.setRounds(stack, capacity);
+        WorkshopInventory.give(player, new ItemStack(Armory.AMMO.get(), load.rounds() - capacity));
+        return GunLoadout.of(stack);
+    }
+
     public static boolean startReload(Player player, InteractionHand hand) {
         return startReload(player, hand, true);
     }
@@ -65,7 +82,7 @@ public final class HistoricGun extends Item {
                 || player.containerMenu != player.inventoryMenu || RELOADS.containsKey(player)) return false;
         var stack = player.getItemInHand(hand);
         if (!(stack.getItem() instanceof HistoricGun gun)) return false;
-        var state = GunLoadout.of(stack);
+        var state = gun.refundOverflow(player, stack);
         if (state.rounds() >= state.capacity(gun.body)) return false;
         if (!player.hasInfiniteMaterials() && player.getInventory().countItem(Armory.AMMO.get()) == 0) {
             if (manual) player.sendOverlayMessage(Component.translatable("armory.beatjapgun.no_reserve"));
@@ -80,6 +97,16 @@ public final class HistoricGun extends Item {
     static void onPlayerTick(PlayerTickEvent.Post event) {
         var player = event.getEntity();
         if (!(player.level() instanceof ServerLevel level)) return;
+        var handling = HANDLING.get(player);
+        if (canSteady(player)) {
+            if (handling == null) {
+                handling = new Handling();
+                HANDLING.put(player, handling);
+            }
+            handling.steadyTicks = Math.min(handling.steadyTicks + 1, player.getTicksUsingItem());
+        } else if (handling != null) {
+            handling.steadyTicks = 0;
+        }
         Reload job = RELOADS.get(player);
         if (job == null) return;
         if (!player.isAlive() || player.isSpectator() || player.containerMenu != player.inventoryMenu
@@ -102,81 +129,116 @@ public final class HistoricGun extends Item {
 
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
-        var stack = player.getItemInHand(hand);
-        var state = GunLoadout.of(stack);
-        boolean scoped = state.has(WorkshopModule.SCOPE);
-        boolean automatic = state.has(WorkshopModule.QUICK_RELEASE);
-        if (!scoped && !automatic && state.rounds() == 0) {
-            if (level instanceof ServerLevel && !RELOADS.containsKey(player))
-                player.sendOverlayMessage(Component.translatable("armory.beatjapgun.empty_chamber", Component.keybind(Armory.RELOAD_KEY)));
-            return InteractionResult.FAIL;
-        }
+        if (hasOffhandShield(player)) return InteractionResult.PASS;
         player.startUsingItem(hand);
-        if (level instanceof ServerLevel server) heldTick(server, player, hand, stack);
         return InteractionResult.CONSUME;
     }
 
-    @Override
-    public void onUseTick(Level level, LivingEntity user, ItemStack stack, int remaining) {
-        if (level instanceof ServerLevel server && user instanceof Player player)
-            heldTick(server, player, player.getUsedItemHand(), stack);
+    public static @Nullable InteractionHand heldGunHand(Player player) {
+        if (player.isUsingItem() && player.getUseItem().getItem() instanceof HistoricGun) return player.getUsedItemHand();
+        if (player.getMainHandItem().getItem() instanceof HistoricGun) return InteractionHand.MAIN_HAND;
+        return player.getOffhandItem().getItem() instanceof HistoricGun ? InteractionHand.OFF_HAND : null;
     }
 
-    private void heldTick(ServerLevel level, Player player, InteractionHand hand, ItemStack stack) {
-        if (RELOADS.containsKey(player)) return;
-        var state = GunLoadout.of(stack);
-        boolean scoped = state.has(WorkshopModule.SCOPE);
-        if (state.rounds() > 0 && !scoped && !player.getCooldowns().isOnCooldown(stack)) {
-            fire(level, player, hand, stack);
-            if (stack.isEmpty()) {
-                player.stopUsingItem();
-                return;
-            }
-        }
-        if (GunLoadout.of(stack).rounds() == 0) {
-            if (state.has(WorkshopModule.QUICK_RELEASE)) startReload(player, hand, false);
-            else if (!scoped) player.stopUsingItem();
-        }
+    private static boolean hasOffhandShield(Player player) {
+        return player.getOffhandItem().has(DataComponents.BLOCKS_ATTACKS);
     }
 
-    // Uses the same authoritative ammunition, cooldown, reload and hit checks as held fire.
-    public static boolean shootScoped(Player player) {
+    public static boolean isAiming(Player player) {
+        return player.isUsingItem() && player.getUseItem().getItem() instanceof HistoricGun && !hasOffhandShield(player);
+    }
+
+    public static boolean canSteady(Player player) {
+        return isAiming(player) && player.getUseItem().getItem() instanceof HistoricGun gun
+                && gun.body.type == WeaponBody.GunType.BOLT_ACTION_RIFLE && player.onGround() && !moving(player);
+    }
+
+    private static boolean moving(Player player) {
+        return player.hasMovedHorizontallyRecently() || player.getKnownMovement().horizontalDistanceSqr() > 1e-6;
+    }
+
+    public static boolean canFire(Player player, WeaponBody body) {
+        return !player.isUsingItem() || isAiming(player)
+                || (body.type.oneHanded && player.getUsedItemHand() == InteractionHand.OFF_HAND && hasOffhandShield(player));
+    }
+
+    public static boolean shoot(Player player, float pitch, float yaw, boolean stoppedSprint) {
         if (!(player.level() instanceof ServerLevel level) || !player.isAlive() || player.isSpectator()
-                || player.containerMenu != player.inventoryMenu || RELOADS.containsKey(player)) return false;
-        var hand = player.isUsingItem() ? player.getUsedItemHand() : InteractionHand.MAIN_HAND;
+                || player.containerMenu != player.inventoryMenu || RELOADS.containsKey(player)
+                || !Float.isFinite(pitch) || Math.abs(pitch) > 90 || !Float.isFinite(yaw)) return false;
+        var hand = heldGunHand(player);
+        if (hand == null) return false;
         var stack = player.getItemInHand(hand);
-        if (!(stack.getItem() instanceof HistoricGun gun)) return false;
-        var state = GunLoadout.of(stack);
-        if (!state.has(WorkshopModule.SCOPE) || state.rounds() == 0 || player.getCooldowns().isOnCooldown(stack)) return false;
-        gun.fire(level, player, hand, stack);
-        if (!stack.isEmpty() && player.isUsingItem() && GunLoadout.of(stack).rounds() == 0 && state.has(WorkshopModule.QUICK_RELEASE))
+        if (!(stack.getItem() instanceof HistoricGun gun) || !canFire(player, gun.body)) return false;
+        var handling = HANDLING.computeIfAbsent(player, ignored -> new Handling());
+        long now = level.getGameTime();
+        if (now < handling.nextShot.getOrDefault(gun.body, Long.MIN_VALUE)) return false;
+        var load = gun.refundOverflow(player, stack);
+        if (load.rounds() == 0) {
+            if (load.has(WorkshopModule.QUICK_RELEASE) && startReload(player, hand, false)) return false;
+            handling.nextShot.put(gun.body, now + gun.body.interval);
+            player.sendOverlayMessage(Component.translatable("armory.beatjapgun.empty_chamber", Component.keybind(Armory.RELOAD_KEY)));
+            return false;
+        }
+
+        boolean sprinted = stoppedSprint || player.isSprinting();
+        if (player.isSprinting()) player.setSprinting(false);
+        handling.nextShot.put(gun.body, now + gun.body.interval);
+        handling.burst = handling.lastGun == stack && handling.lastShot > now - 8 ? Math.min(handling.burst + 1, 10) : 0;
+        handling.lastGun = stack;
+        handling.lastShot = now;
+        double angle = gun.body.type.spread + handling.burst * .4;
+        if (gun.body == WeaponBody.ZHONGZHENG_RIFLE) angle *= .8;
+        if (isAiming(player)) {
+            angle *= .25;
+            if (load.has(WorkshopModule.SCOPE)) angle *= .1;
+            if (handling.steadyTicks >= STEADY_TICKS && canSteady(player)) angle *= .5;
+        }
+        handling.steadyTicks = 0;
+        if (player.isCrouching()) angle *= .7;
+        if (moving(player)) angle *= 1.5;
+        if (!player.onGround()) angle *= 3;
+        if (sprinted) angle *= 2;
+        Vec3 look = Entity.calculateViewVector(pitch, Mth.wrapDegrees(yaw));
+        gun.fire(level, player, hand, stack, load, look, GunCombat.spread(look, angle, player.getRandom()));
+        if (!stack.isEmpty() && load.rounds() == 1 && load.has(WorkshopModule.QUICK_RELEASE))
             startReload(player, hand, false);
         return true;
     }
 
-    private void fire(ServerLevel level, Player player, InteractionHand hand, ItemStack stack) {
-        var load = GunLoadout.of(stack);
-        load.setRounds(stack, load.rounds() - 1);
-        player.getCooldowns().addCooldown(stack, body.interval);
-        Vec3 eye = player.getEyePosition(), look = player.getLookAngle();
-        var blockHit = level.clipIncludingBorder(new ClipContext(eye, eye.add(look.scale(load.range(body))),
-                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
-        Vec3 end = blockHit.getLocation();
-        var hit = ProjectileUtil.getEntityHitResult(level, player, eye, end, new AABB(eye, end).inflate(1),
-                entity -> entity.canBeHitByProjectile() && !entity.isSpectator() && !player.isPassengerOfSameVehicle(entity), 0);
-        if (hit != null) {
-            var target = hit.getEntity();
-            if (!(target instanceof Player other) || player.canHarmPlayer(other))
-                target.hurtServer(level, level.damageSources().source(SHOT, player, player), load.damage(body, target));
-            end = hit.getLocation();
+    public static void melee(Player player) {
+        if (!(player.level() instanceof ServerLevel level) || !player.isAlive() || player.isSpectator()
+                || player.containerMenu != player.inventoryMenu) return;
+        var hand = heldGunHand(player);
+        if (hand == null) return;
+        var handling = HANDLING.computeIfAbsent(player, ignored -> new Handling());
+        if (level.getGameTime() < handling.nextMelee) return;
+        handling.nextMelee = level.getGameTime() + 10;
+        player.swing(hand, SwingAnimation.DEFAULT, true);
+        // A fitted bayonet can change damage and reach here.
+        var hit = GunCombat.trace(player, player.getEyePosition(), player.getLookAngle(), player.entityInteractionRange());
+        if (hit instanceof EntityHitResult entityHit) {
+            var target = entityHit.getEntity();
+            if (target.isAttackable() && (!(target instanceof Player other) || player.canHarmPlayer(other)))
+                target.hurtServer(level, level.damageSources().playerAttack(player), 3F);
         }
-        if (hit != null || blockHit.getType() == HitResult.Type.BLOCK) {
+    }
+
+    private void fire(ServerLevel level, Player player, InteractionHand hand, ItemStack stack, GunLoadout load,
+                      Vec3 look, Vec3 direction) {
+        load.setRounds(stack, load.rounds() - 1);
+        Vec3 eye = player.getEyePosition();
+        var hit = GunCombat.trace(player, eye, direction, load.range(body));
+        if (hit instanceof EntityHitResult entityHit) GunCombat.hit(level, player, body, load, eye, entityHit);
+        if (hit.getType() != HitResult.Type.MISS) {
+            Vec3 end = hit.getLocation();
             level.sendParticles(ParticleTypes.CRIT, end.x, end.y, end.z, 4, .06, .06, .06, .035);
         }
         Vec3 flash = eye.add(look.scale(.65)).add(0, -.12, 0);
         level.sendParticles(ParticleTypes.ELECTRIC_SPARK, flash.x, flash.y, flash.z, 2, .025, .025, .025, .025);
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.FIREWORK_ROCKET_BLAST,
-                SoundSource.PLAYERS, .65F, body == WeaponBody.TYPE_100 ? 1.55F : body == WeaponBody.C96 ? 1.35F : 1.05F);
+                SoundSource.PLAYERS, body == WeaponBody.TYPE_38 ? 1.5F : 2F,
+                body == WeaponBody.TYPE_100 ? 1.55F : body == WeaponBody.C96 ? 1.35F : 1.05F);
         player.gameEvent(GameEvent.PROJECTILE_SHOOT);
         player.awardStat(Stats.ITEM_USED.get(this));
         player.sendOverlayMessage(Component.translatable("armory.beatjapgun.ammo_count", load.rounds()-1, load.capacity(body)));

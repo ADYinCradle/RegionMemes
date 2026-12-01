@@ -29,6 +29,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
@@ -43,7 +44,8 @@ import net.neoforged.neoforge.common.NeoForge;
 
 @EventBusSubscriber(modid = "beatjapgun_checks", value = Dist.CLIENT)
 public final class ArmoryClientChecks {
-    private enum Stage { TITLE, WORLD, OPEN, PREVIEW, BARE, SINGLE, FIT, BENCH_PICTURE, SCALED, TAKE, RETURN, LOAD, AIM, HOLD, HAND_PICTURE, INVENTORY_PICTURE, SAVING }
+    private enum Stage { TITLE, WORLD, OPEN, PREVIEW, BARE, SINGLE, FIT, BENCH_PICTURE, SCALED, TAKE, RETURN,
+        LOAD, AIM, HOLD, HAND_PICTURE, INVENTORY_PICTURE, IRON_SIGHTS, PISTOL, SHIELD, SHIELD_FIRE, SAVING }
     private static Stage stage = Stage.TITLE;
     private static Path report;
     private static final List<WeaponBody> PREVIEWS = List.of(WeaponBody.C96, WeaponBody.BAYI_CARBINE, WeaponBody.TYPE_38);
@@ -209,9 +211,12 @@ public final class ArmoryClientChecks {
             }
             case RETURN -> {
                 if (!(player.getMainHandItem().is(Armory.gun(WeaponBody.TYPE_100)))) return;
-                var reload = KeyMapping.get("key.beatjap.reload");
+                var reload = KeyMapping.get(Armory.RELOAD_KEY);
                 if (reload == null || reload.getDefaultKey().getValue() != InputConstants.KEY_R)
                     throw new AssertionError("Default reload binding");
+                var melee = KeyMapping.get(Armory.MELEE_KEY);
+                if (melee == null || melee.getDefaultKey().getValue() != InputConstants.KEY_V)
+                    throw new AssertionError("Default buttstock strike binding");
                 KeyMapping.click(reload.getKey());
                 stage=Stage.LOAD;
             }
@@ -221,15 +226,15 @@ public final class ArmoryClientChecks {
                     throw new AssertionError("Unraised gun zoomed");
                 player.setXRot(3);
                 client.options.keyUse.setDown(true);
-                client.gameMode.useItem(player,InteractionHand.MAIN_HAND);
+                KeyMapping.click(client.options.keyUse.getKey());
                 frames=0;
                 stage=Stage.AIM;
             }
             case AIM -> {
                 if (!player.isUsingItem() || ++frames<12) return;
                 var fov = NeoForge.EVENT_BUS.post(new ComputeFovModifierEvent(player,1,1));
-                if (GunLoadout.of(player.getMainHandItem()).rounds()!=4 || Math.abs(fov.getNewFovModifier()-.55F)>.001F)
-                    throw new AssertionError("Right click must aim and retain rounds");
+                if (GunLoadout.of(player.getMainHandItem()).rounds()!=4 || Math.abs(fov.getNewFovModifier()-.25F)>.001F)
+                    throw new AssertionError("Right click must aim at 4× and retain rounds");
                 stage=Stage.SAVING;
                 picture(client,"armory-scope.png",() -> {
                     var server = client.getSingleplayerServer();
@@ -261,11 +266,65 @@ public final class ArmoryClientChecks {
                 if (!(client.gui.screen() instanceof InventoryScreen) || ++frames<6) return;
                 stage=Stage.SAVING;
                 picture(client,"armory-inventory.png",() -> {
-                    try {
-                        Files.writeString(report,"PASS: blank-driven workshop, four vector profiles, five removable vector fittings in the gun palette at two GUI scales, CAD sockets and five shared-material models in the standard player inventory, four slot layouts and four baked gun models, date-free tooltips, reload binding, right-click scope view and held attack across an empty magazine and automatic reload.\n");
-                    } catch (Exception e) { throw new IllegalStateException(e); }
-                    client.stop();
+                    player.closeContainer();
+                    var server = client.getSingleplayerServer();
+                    var id = player.getUUID();
+                    server.execute(() -> {
+                        var gun = new ItemStack(Armory.gun(WeaponBody.C96));
+                        GunLoadout.EMPTY.setRounds(gun, 2);
+                        server.getPlayerList().getPlayer(id).setItemInHand(InteractionHand.MAIN_HAND, gun);
+                    });
+                    stage = Stage.IRON_SIGHTS;
                 });
+            }
+            case IRON_SIGHTS -> {
+                if (client.gui.screen()!=null || !player.getMainHandItem().is(Armory.gun(WeaponBody.C96))) return;
+                client.options.keyUse.setDown(true);
+                KeyMapping.click(client.options.keyUse.getKey());
+                frames=0;
+                stage=Stage.PISTOL;
+            }
+            case PISTOL -> {
+                if (!player.isUsingItem()) return;
+                if (frames++==0) {
+                    var fov = NeoForge.EVENT_BUS.post(new ComputeFovModifierEvent(player,1,1));
+                    if (Math.abs(fov.getNewFovModifier()-1/1.2F)>.001F || GunLoadout.of(player.getMainHandItem()).rounds()!=2)
+                        throw new AssertionError("Iron sights aim at 1.2× without firing");
+                    client.options.keyAttack.setDown(true);
+                    KeyMapping.click(client.options.keyAttack.getKey());
+                }
+                if (frames<20 || GunLoadout.of(player.getMainHandItem()).rounds()==2) return;
+                if (GunLoadout.of(player.getMainHandItem()).rounds()!=1)
+                    throw new AssertionError("A held pistol attack should fire only once");
+                client.options.keyAttack.setDown(false);
+                client.options.keyUse.setDown(false);
+                var server = client.getSingleplayerServer();
+                var id = player.getUUID();
+                server.execute(() -> server.getPlayerList().getPlayer(id).setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.SHIELD)));
+                stage=Stage.SHIELD;
+            }
+            case SHIELD -> {
+                if (player.isUsingItem() || !player.getOffhandItem().is(Items.SHIELD)) return;
+                client.options.keyUse.setDown(true);
+                KeyMapping.click(client.options.keyUse.getKey());
+                stage=Stage.SHIELD_FIRE;
+            }
+            case SHIELD_FIRE -> {
+                if (!player.isBlocking()) return;
+                var fov = NeoForge.EVENT_BUS.post(new ComputeFovModifierEvent(player,1,1));
+                if (Math.abs(fov.getNewFovModifier()-1)>.001F || player.getUsedItemHand()!=InteractionHand.OFF_HAND)
+                    throw new AssertionError("Right click must raise the off-hand shield without aiming");
+                if (GunLoadout.of(player.getMainHandItem()).rounds()!=0) {
+                    KeyMapping.click(client.options.keyAttack.getKey());
+                    return;
+                }
+                client.options.keyUse.setDown(false);
+                try {
+                    Files.writeString(report,"PASS: blank-driven workshop, vector fittings at two GUI scales, baked models, "
+                            + "reload and melee bindings, scope and iron sights, automatic reload, semi-automatic fire, and one-handed shield fire.\n");
+                } catch (Exception e) { throw new IllegalStateException(e); }
+                client.stop();
+                stage=Stage.SAVING;
             }
             default -> {}
         }

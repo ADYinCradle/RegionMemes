@@ -30,6 +30,7 @@ import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.fml.ModList;
 
@@ -147,13 +148,28 @@ final class ArmoryChecks {
                 """)).getOrThrow();
         var state = GunLoadout.of(loaded);
         test.assertTrue(loaded.is(Armory.gun(WeaponBody.TYPE_100)) && state.rounds()==21 &&
-                state.capacity(WeaponBody.TYPE_100)==24 && loaded.getDamageValue()==9 &&
+                state.capacity(WeaponBody.TYPE_100)==45 && loaded.getDamageValue()==9 &&
                 state.installed(0)==WorkshopModule.SCOPE && state.installed(1)==WorkshopModule.EXTENDED_MAGAZINE && state.fittings().size()==2 &&
                 loaded.get(DataComponents.CUSTOM_MODEL_DATA).flags().equals(List.of(true,true)), "Loaded 0.3.0 equipment");
         var resaved = ItemStack.CODEC.encodeStart(saveOps,loaded).getOrThrow().getAsJsonObject();
         test.assertTrue(resaved.get("id").getAsString().equals("beatjapgun:type_100") &&
                 resaved.getAsJsonObject("components").has("beatjapgun:loadout"), "Canonical IDs on next save");
         test.assertTrue(resaved.getAsJsonObject("components").getAsJsonObject("beatjapgun:loadout").has("slots"), "New indexed save");
+        var bayi = ItemStack.CODEC.parse(saveOps, JsonParser.parseString("""
+                {"id":"beatjapgun:bayi_carbine","count":1,"components":{"beatjapgun:loadout":{"rounds":6,"slots":[]}}}
+                """)).getOrThrow();
+        int reserve = player.getInventory().countItem(Armory.AMMO.get());
+        bayi.getItem().inventoryTick(bayi, level, player, null);
+        bayi.getItem().inventoryTick(bayi, level, player, null);
+        test.assertTrue(GunLoadout.of(bayi).rounds()==5 && player.getInventory().countItem(Armory.AMMO.get())==reserve+1,
+                "Bayi capacity migration refunds exactly one existing round");
+        var thompson = new ItemStack(Armory.gun(WeaponBody.THOMPSON_M1928));
+        for (int slot = 0; slot < WeaponBody.THOMPSON_M1928.slotCount; slot++)
+            GunLoadout.of(thompson).changeModule(thompson, WeaponBody.THOMPSON_M1928, slot, WorkshopModule.EXTENDED_MAGAZINE);
+        var expanded = GunLoadout.of(thompson);
+        expanded.setRounds(thompson, expanded.capacity(WeaponBody.THOMPSON_M1928));
+        var savedThompson = ItemStack.CODEC.parse(saveOps, ItemStack.CODEC.encodeStart(saveOps, thompson).getOrThrow()).getOrThrow();
+        test.assertTrue(GunLoadout.of(savedThompson).rounds()==125, "Expanded 50-round magazines survive saving");
         for (String namespace : List.of("beatjap", "beatjapgun")) {
             var retired = new JsonObject();
             retired.addProperty("id", namespace + ":venom_rune");
@@ -205,14 +221,14 @@ final class ArmoryChecks {
                 && inv.getItem(4).getCount()==1,"Repeated modules, physical positions and full board");
         test.assertTrue(menu.clickMenuButton(player,WorkshopMenu.ASSEMBLE), "Commit staged parts");
         var gun = menu.getCarried();
-        test.assertTrue(GunLoadout.of(gun).capacity(body)==32 && inv.countItem(extension)==0, "Both expansions applied");
-        GunLoadout.of(gun).setRounds(gun,31);
+        test.assertTrue(GunLoadout.of(gun).capacity(body)==60 && inv.countItem(extension)==0, "Both expansions applied");
+        GunLoadout.of(gun).setRounds(gun,52);
         gun.setDamageValue(9);
         menu.clicked(0,0,ContainerInput.PICKUP,player);
         gun = menu.workpiece();
         menu.clicked(second,0,ContainerInput.QUICK_MOVE,player);
         menu.clicked(second,0,ContainerInput.QUICK_MOVE,player);
-        test.assertTrue(inv.countItem(extension)==1 && GunLoadout.of(gun).rounds()==24 &&
+        test.assertTrue(inv.countItem(extension)==1 && GunLoadout.of(gun).rounds()==45 &&
                 inv.countItem(Armory.AMMO.get())==7 && menu.fitting(1)==null && menu.fitting(3)==WorkshopModule.SCOPE,
                 "Removing from the middle preserves its gap and refunds excess once");
         menu.clicked(hotbar+4,0,ContainerInput.PICKUP,player);
@@ -258,7 +274,7 @@ final class ArmoryChecks {
         var gun = new ItemStack(Armory.gun(WeaponBody.TYPE_100));
         player.setItemInHand(HAND,gun);
         player.getInventory().add(new ItemStack(Armory.AMMO.get(),6));
-        test.assertTrue(!gun.use(level,player,HAND).consumesAction(), "Empty gun fired");
+        test.assertTrue(!shoot(player), "Empty gun cannot fire");
         test.assertTrue(HistoricGun.startReload(player,HAND) && !HistoricGun.startReload(player,HAND), "Reload must start once");
         player.setItemInHand(HAND,ItemStack.EMPTY);
         var target = test.spawnWithNoFreeWill(EntityTypes.COW,new BlockPos(0,2,4));
@@ -277,38 +293,37 @@ final class ArmoryChecks {
             test.setBlock(new BlockPos(0,2,2),Blocks.STONE);
             test.setBlock(new BlockPos(0,3,2),Blocks.STONE);
             player.lookAt(EntityAnchorArgument.Anchor.EYES,target.getBoundingBox().getCenter());
-            test.assertTrue(player.gameMode.useItem(player,level,gun,HAND).consumesAction(), "Normal game-mode use");
-            player.stopUsingItem();
+            test.assertTrue(player.gameMode.useItem(player,level,gun,HAND).consumesAction() && player.isUsingItem()
+                    && GunLoadout.of(gun).rounds()==6, "Iron sights aim without firing");
+            test.assertTrue(shoot(player), "Unscoped gun fires from the attack request");
             test.assertTrue(target.getHealth()==health && GunLoadout.of(gun).rounds()==5,"Cover blocks shots");
             test.setBlock(new BlockPos(0,2,2),Blocks.AIR);
             test.setBlock(new BlockPos(0,3,2),Blocks.AIR);
         });
-        test.runAfterDelay(45,() -> {
-            player.lookAt(EntityAnchorArgument.Anchor.EYES,target.getBoundingBox().getCenter());
-            test.assertTrue(player.gameMode.useItem(player,level,gun,HAND).consumesAction(),"Begin held fire");
-            test.assertTrue(!HistoricGun.shootScoped(player), "Unscoped gun rejects attack packet");
-        });
+        for (int tick : new int[]{45, 48, 51, 54, 57})
+            test.runAfterDelay(tick, () -> test.assertTrue(shoot(player), "Left-click fire while aiming"));
         test.runAfterDelay(50, () -> test.assertTrue(target.getHealth() <= health - 2 * WeaponBody.TYPE_100.damage,
                 "Two consecutive hits must each apply body damage"));
         test.runAfterDelay(65,() -> {
-            test.assertTrue(GunLoadout.of(gun).rounds()==0 && gun.getDamageValue()==6 && !player.isUsingItem(),
-                    "Holding once must empty the magazine and stop");
-            var quick = new ItemStack(Armory.gun(WeaponBody.C96));
-            var load = GunLoadout.of(quick).changeModule(quick,WeaponBody.C96,0,WorkshopModule.QUICK_RELEASE);
+            test.assertTrue(GunLoadout.of(gun).rounds()==0 && gun.getDamageValue()==6 && player.isUsingItem(),
+                    "Empty magazine keeps aiming and every shot wears the gun");
+            player.stopUsingItem();
+            var quick = new ItemStack(Armory.gun(WeaponBody.TYPE_100));
+            var load = GunLoadout.of(quick).changeModule(quick,WeaponBody.TYPE_100,0,WorkshopModule.QUICK_RELEASE);
             load.setRounds(quick,1);
             player.setItemInHand(HAND,quick);
             player.getInventory().add(new ItemStack(Armory.AMMO.get(),2));
-            player.gameMode.useItem(player,level,quick,HAND);
-            test.assertTrue(player.isUsingItem() && GunLoadout.of(quick).rounds()==0 && load.reloadTicks(WeaponBody.C96)==15,
-                    "Hold past last round with quick release");
+            test.assertTrue(shoot(player) && GunLoadout.of(quick).rounds()==0 && load.reloadTicks(WeaponBody.TYPE_100)==26,
+                    "Quick release starts after the last hip-fired round");
         });
         test.runAfterDelay(77,() -> test.assertTrue(player.getInventory().countItem(Armory.AMMO.get())==2,
                 "Auto reload takes time and reserves are charged on completion"));
-        test.runAfterDelay(88,() -> {
+        for (int tick : new int[]{94, 97})
+            test.runAfterDelay(tick, () -> test.assertTrue(shoot(player), "Attack requests resume after automatic reload"));
+        test.runAfterDelay(100,() -> {
             var quick = player.getMainHandItem();
-            test.assertTrue(GunLoadout.of(quick).rounds()==0 && quick.getDamageValue()==3 && player.isUsingItem()
-                    && player.getInventory().countItem(Armory.AMMO.get())==0,"Held fire resumes through automatic reload");
-            player.stopUsingItem();
+            test.assertTrue(GunLoadout.of(quick).rounds()==0 && quick.getDamageValue()==3
+                    && player.getInventory().countItem(Armory.AMMO.get())==0, "Automatic reload consumes only the available reserve");
             level.getServer().getPlayerList().remove(player);
             test.succeed();
         });
@@ -334,15 +349,15 @@ final class ArmoryChecks {
         player.lookAt(EntityAnchorArgument.Anchor.EYES,target.getBoundingBox().getCenter());
         player.gameMode.useItem(player,level,gun,HAND);
         test.assertTrue(player.isUsingItem() && GunLoadout.of(gun).rounds()==2,"Use alone aims without firing");
-        test.assertTrue(HistoricGun.shootScoped(player) && !HistoricGun.shootScoped(player)
+        test.assertTrue(shoot(player) && !shoot(player)
                 && target.getHealth()==initialHealth,"Base range and cooldown are authoritative");
         var calibrated = GunLoadout.of(gun).changeModule(gun,body,0,WorkshopModule.CALIBRATION_SCREW);
-        test.assertTrue(calibrated.range(body)==26.25, "Range gain keeps fractional blocks");
+        test.assertTrue(calibrated.range(body)==27.5, "Range gain keeps fractional blocks");
         test.runAfterDelay(9,() -> {
             player.lookAt(EntityAnchorArgument.Anchor.EYES,target.getBoundingBox().getCenter());
-            test.assertTrue(HistoricGun.shootScoped(player) && target.getHealth()==initialHealth-body.damage,
-                    "Calibration reaches the distant target");
-            test.assertTrue(player.isUsingItem() && !HistoricGun.shootScoped(player),"Empty aimed gun cannot fire");
+            test.assertTrue(shoot(player) && target.getHealth()<initialHealth && target.getHealth()>initialHealth-body.damage,
+                    "Calibration reaches the distant target with falloff");
+            test.assertTrue(player.isUsingItem() && !shoot(player),"Empty aimed gun cannot fire");
             var portrait = GunLoadout.of(gun).changeModule(gun,body,0,WorkshopModule.BUDDY_PORTRAIT);
             test.assertTrue(portrait.damage(body,target)==body.damage, "Neutral mob receives ordinary damage");
             var soldierType = BuiltInRegistries.ENTITY_TYPE.getOptional(Identifier.fromNamespaceAndPath("beatjap","japanese_soldier"));
@@ -356,27 +371,46 @@ final class ArmoryChecks {
             player.getInventory().add(new ItemStack(Armory.AMMO.get(),2));
         });
         test.runAfterDelay(18,() -> {
-            test.assertTrue(player.isUsingItem() && HistoricGun.shootScoped(player), "Scoped and quick-release coexist");
+            test.assertTrue(player.isUsingItem() && shoot(player), "Scoped and quick-release coexist");
         });
-        test.runAfterDelay(36,() -> {
+        test.runAfterDelay(40,() -> {
             test.assertTrue(GunLoadout.of(gun).rounds()==2 && player.isUsingItem(), "Holding aim reloads without firing");
             player.stopUsingItem();
             GunLoadout.of(gun).changeModule(gun,body,0,WorkshopModule.BUDDY_PORTRAIT);
             if (ModList.get().isLoaded("beatjap")) {
                 var type = BuiltInRegistries.ENTITY_TYPE.getOptional(Identifier.fromNamespaceAndPath("beatjap","japanese_soldier")).orElseThrow();
                 var soldier = (LivingEntity)type.create(level, EntitySpawnReason.COMMAND);
-                soldier.setPos(test.absoluteVec(new Vec3(.5,18,5.5)));
+                soldier.setPos(test.absoluteVec(new Vec3(.5,18,2.5)));
                 level.addFreshEntity(soldier);
                 float health = soldier.getHealth();
                 player.lookAt(EntityAnchorArgument.Anchor.EYES,soldier.getBoundingBox().getCenter());
-                test.assertTrue(HistoricGun.shootScoped(player) && soldier.getHealth()==health-1.25F*body.damage,
+                test.assertTrue(shoot(player) && soldier.getHealth()==health-1.25F*body.damage,
                         "Hip-fired portrait bonus applies to an actual Beatjap soldier");
                 soldier.discard();
             } else {
-                test.assertTrue(HistoricGun.shootScoped(player), "Attack also fires a scoped gun from the hip");
+                test.assertTrue(shoot(player), "Attack also fires a scoped gun from the hip");
             }
             level.getServer().getPlayerList().remove(player);
             test.succeed();
         });
+    }
+
+    private static boolean shoot(Player player) {
+        return HistoricGun.shoot(player, player.getXRot(), player.getYRot(), false);
+    }
+
+    static void shotDamage(GameTestHelper test) {
+        var box = new AABB(0, 0, 0, 1, 2, 1);
+        boolean body = GunCombat.isHeadshot(box, 1.49), head = GunCombat.isHeadshot(box, 1.5);
+        var none = GunCombat.HelmetImpact.NONE;
+        test.assertTrue(!body && head && GunCombat.damage(10, 30, 50, body, false, none)==10
+                && GunCombat.damage(10, 30, 50, head, false, none)==20, "Top quarter doubles rifle damage");
+        test.assertTrue(GunCombat.damage(10, 40, 50, body, false, none)==8
+                && GunCombat.damage(10, 50, 50, body, false, none)==6
+                && GunCombat.damage(10, 51, 50, body, false, none)==0, "Linear falloff and range limit");
+        test.assertTrue(GunCombat.damage(10, 30, 50, head, false, GunCombat.HelmetImpact.STOPPED)==12.5F
+                && GunCombat.damage(5, 12, 22, head, false, GunCombat.HelmetImpact.RICOCHET)==3
+                && GunCombat.damage(10, 30, 50, head, true, none)==15, "Steel protection and boss headshot multipliers");
+        test.succeed();
     }
 }

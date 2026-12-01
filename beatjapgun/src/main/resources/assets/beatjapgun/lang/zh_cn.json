@@ -16,11 +16,11 @@
   "item.beatjapgun.extended_magazine": "扩充弹匣",
   "item.beatjapgun.scope": "瞄准镜",
   "module.beatjapgun.extended_magazine": "容量增加枪身基础容量的一半，向上取整。",
-  "module.beatjapgun.scope": "按住使用键开镜，按攻击键射击。",
+  "module.beatjapgun.scope": "瞄准时放大 4 倍。",
   "armory.beatjapgun.socket_row": "配件 %1$s · %2$s",
   "armory.beatjapgun.empty": "空槽",
   "armory.beatjapgun.empty_chamber": "空仓 · 按 %s 装弹",
-  "armory.beatjapgun.controls": "%1$s 装弹 · 按住 %2$s 射击",
+  "armory.beatjapgun.controls": "%1$s 开火 · 按住 %2$s 瞄准 · %3$s 装弹 · %4$s 枪托近战",
   "armory.beatjapgun.stats": "伤害 %1$s · 间隔 %2$s 刻 · 射程 %3$s 格",
   "armory.beatjapgun.ammo_count": "弹药 %1$s / %2$s",
   "armory.beatjapgun.reloading": "正在为%1$s装弹…",
@@ -40,7 +40,6 @@
   "module.beatjapgun.quick_release": "装弹用时缩短 25%。打空时按住使用键可自动装弹。",
   "armory.beatjapgun.fittings": "配件",
   "armory.beatjapgun.fitting_hint": "放入任意配件",
-  "armory.beatjapgun.scoped_controls": "%1$s 装弹 · 按住 %2$s 开镜 · %3$s 射击",
   "item.beatjapgun.zhongzheng_rifle": "中正式步枪",
   "item.beatjapgun.zhongzheng_rifle_blank": "中正式枪身毛坯",
   "item.beatjapgun.ammo_792x57_mauser": "7.92×57 毛瑟步枪弹",
@@ -120,5 +119,7 @@
   "entity.beatjapgun.bofors_75mm_mountain_gun": "博福斯 75 mm 山炮",
   "entity.beatjapgun.sfh18": "sFH 18 十五榴",
   "entity.beatjapgun.type92_infantry_gun": "九二式步兵炮",
-  "entity.beatjapgun.type92_infantry_gun_balu": "九二式步兵炮（八路军缴获）"
+  "entity.beatjapgun.type92_infantry_gun_balu": "九二式步兵炮（八路军缴获）",
+  "key.beatjapgun.melee": "枪托近战",
+  "armory.beatjapgun.target_distance": "%s 格"
 }
