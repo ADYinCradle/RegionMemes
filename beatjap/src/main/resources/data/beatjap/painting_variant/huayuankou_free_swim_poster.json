@@ -1,0 +1,13 @@
+{
+  "asset_id": "beatjap:huayuankou_free_swim_poster",
+  "author": {
+    "color": "gray",
+    "translate": "painting.beatjap.huayuankou_free_swim_poster.author"
+  },
+  "height": 4,
+  "title": {
+    "color": "yellow",
+    "translate": "painting.beatjap.huayuankou_free_swim_poster.title"
+  },
+  "width": 3
+}
