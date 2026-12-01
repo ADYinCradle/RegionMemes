@@ -1,0 +1,51 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "beatjap:block/n1_rust_red_sinking_gravel"
+      },
+      {
+        "model": "beatjap:block/n1_rust_red_sinking_gravel",
+        "y": 90
+      },
+      {
+        "model": "beatjap:block/n1_rust_red_sinking_gravel",
+        "y": 180
+      },
+      {
+        "model": "beatjap:block/n1_rust_red_sinking_gravel",
+        "y": 270
+      },
+      {
+        "model": "beatjap:block/n1_rust_red_sinking_gravel_2"
+      },
+      {
+        "model": "beatjap:block/n1_rust_red_sinking_gravel_2",
+        "y": 90
+      },
+      {
+        "model": "beatjap:block/n1_rust_red_sinking_gravel_2",
+        "y": 180
+      },
+      {
+        "model": "beatjap:block/n1_rust_red_sinking_gravel_2",
+        "y": 270
+      },
+      {
+        "model": "beatjap:block/n1_rust_red_sinking_gravel_3"
+      },
+      {
+        "model": "beatjap:block/n1_rust_red_sinking_gravel_3",
+        "y": 90
+      },
+      {
+        "model": "beatjap:block/n1_rust_red_sinking_gravel_3",
+        "y": 180
+      },
+      {
+        "model": "beatjap:block/n1_rust_red_sinking_gravel_3",
+        "y": 270
+      }
+    ]
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "variants": {
+    "axis=x": [
+      {
+        "model": "beatjap:block/n1_charred_beam_horizontal",
+        "x": 90,
+        "y": 90
+      },
+      {
+        "model": "beatjap:block/n1_charred_beam_2_horizontal",
+        "x": 90,
+        "y": 90
+      },
+      {
+        "model": "beatjap:block/n1_charred_beam_3_horizontal",
+        "x": 90,
+        "y": 90
+      }
+    ],
+    "axis=y": [
+      {
+        "model": "beatjap:block/n1_charred_beam"
+      },
+      {
+        "model": "beatjap:block/n1_charred_beam_2"
+      },
+      {
+        "model": "beatjap:block/n1_charred_beam_3"
+      }
+    ],
+    "axis=z": [
+      {
+        "model": "beatjap:block/n1_charred_beam_horizontal",
+        "x": 90
+      },
+      {
+        "model": "beatjap:block/n1_charred_beam_2_horizontal",
+        "x": 90
+      },
+      {
+        "model": "beatjap:block/n1_charred_beam_3_horizontal",
+        "x": 90
+      }
+    ]
+  }
+}
