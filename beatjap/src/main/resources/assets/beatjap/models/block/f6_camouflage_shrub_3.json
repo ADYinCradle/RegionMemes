@@ -1,0 +1,215 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "#leaf",
+    "leaf": "beatjap:block/f6_shrub_2",
+    "skirt": "beatjap:block/f6_shrub_skirt",
+    "stem": "minecraft:block/spruce_log"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        2,
+        0
+      ],
+      "to": [
+        16,
+        10,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#skirt",
+          "uv": [
+            0,
+            0,
+            16,
+            11
+          ]
+        },
+        "south": {
+          "texture": "#skirt",
+          "uv": [
+            0,
+            0,
+            16,
+            11
+          ]
+        },
+        "west": {
+          "texture": "#skirt",
+          "uv": [
+            0,
+            0,
+            16,
+            11
+          ]
+        },
+        "east": {
+          "texture": "#skirt",
+          "uv": [
+            0,
+            0,
+            16,
+            11
+          ]
+        },
+        "up": {
+          "texture": "#leaf",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#skirt",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        10,
+        3
+      ],
+      "to": [
+        12,
+        13,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#leaf",
+          "uv": [
+            4,
+            3,
+            14,
+            6
+          ]
+        },
+        "south": {
+          "texture": "#leaf",
+          "uv": [
+            2,
+            3,
+            12,
+            6
+          ]
+        },
+        "west": {
+          "texture": "#leaf",
+          "uv": [
+            3,
+            3,
+            13,
+            6
+          ]
+        },
+        "east": {
+          "texture": "#leaf",
+          "uv": [
+            3,
+            3,
+            13,
+            6
+          ]
+        },
+        "up": {
+          "texture": "#leaf",
+          "uv": [
+            2,
+            3,
+            12,
+            13
+          ]
+        },
+        "down": {
+          "texture": "#leaf",
+          "uv": [
+            2,
+            3,
+            12,
+            13
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        0,
+        7
+      ],
+      "to": [
+        9,
+        6,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#stem",
+          "uv": [
+            7,
+            10,
+            9,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#stem",
+          "uv": [
+            7,
+            10,
+            9,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#stem",
+          "uv": [
+            7,
+            10,
+            9,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#stem",
+          "uv": [
+            7,
+            10,
+            9,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#stem",
+          "uv": [
+            7,
+            7,
+            9,
+            9
+          ]
+        },
+        "down": {
+          "texture": "#stem",
+          "uv": [
+            7,
+            7,
+            9,
+            9
+          ]
+        }
+      }
+    }
+  ]
+}

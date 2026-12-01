@@ -1,0 +1,51 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "beatjap:block/f6_camouflage_turf_roof"
+      },
+      {
+        "model": "beatjap:block/f6_camouflage_turf_roof",
+        "y": 90
+      },
+      {
+        "model": "beatjap:block/f6_camouflage_turf_roof",
+        "y": 180
+      },
+      {
+        "model": "beatjap:block/f6_camouflage_turf_roof",
+        "y": 270
+      },
+      {
+        "model": "beatjap:block/f6_camouflage_turf_roof_2"
+      },
+      {
+        "model": "beatjap:block/f6_camouflage_turf_roof_2",
+        "y": 90
+      },
+      {
+        "model": "beatjap:block/f6_camouflage_turf_roof_2",
+        "y": 180
+      },
+      {
+        "model": "beatjap:block/f6_camouflage_turf_roof_2",
+        "y": 270
+      },
+      {
+        "model": "beatjap:block/f6_camouflage_turf_roof_3"
+      },
+      {
+        "model": "beatjap:block/f6_camouflage_turf_roof_3",
+        "y": 90
+      },
+      {
+        "model": "beatjap:block/f6_camouflage_turf_roof_3",
+        "y": 180
+      },
+      {
+        "model": "beatjap:block/f6_camouflage_turf_roof_3",
+        "y": 270
+      }
+    ]
+  }
+}

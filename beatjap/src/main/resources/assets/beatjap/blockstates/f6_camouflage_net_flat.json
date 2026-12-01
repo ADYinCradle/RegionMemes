@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "beatjap:block/f6_camouflage_net_flat"
+      },
+      {
+        "model": "beatjap:block/f6_camouflage_net_flat_2"
+      },
+      {
+        "model": "beatjap:block/f6_camouflage_net_flat_3"
+      }
+    ]
+  }
+}
