@@ -39,9 +39,12 @@ class Uniform:
     pockets: int = 2
     belt: Optional[str] = "leather"  # None, leather, wide, sam_browne
     armband: Optional[tuple[str, ...]] = None  # 12×6 bitmap, front to outside to back
-    collar_rank: Optional[str] = None  # junior, field, general (尉、校、将), guo/ri only
+    collar_rank: Optional[str] = None  # camp-specific rank tabs
     holster: bool = False
     binoculars: bool = False
+    cap_style: str = "field"  # field, peaked, fedora
+    boots: bool = False
+    civilian: bool = False
 
 
 def cube_uv(u, v, width, height, depth):
@@ -130,6 +133,56 @@ def draw_cap(faces, color, rng):
             draw.line((3, 0, 3, 2), fill=shade(color, -13))
 
 
+def draw_peaked_cap(faces, color, rng):
+    draw_cap(faces, color, rng)
+    for side in SIDES:
+        draw = ImageDraw.Draw(faces[side])
+        draw.line((0, 1, 7, 1), fill=shade("62553b", TONE[side]))
+    front = ImageDraw.Draw(faces["front"])
+    front.line((0, 2, 7, 2), fill=shade("39312a"))
+    front.line((1, 2, 6, 2), fill=shade("473b30"))
+    front.point((3, 1), fill=shade("d2b575"))
+    front.point((4, 1), fill=shade("a88c58"))
+    for side, x in (("right", 7), ("left", 0)):
+        ImageDraw.Draw(faces[side]).point((x, 2), fill=shade("39312a", TONE[side]))
+
+
+def draw_fedora(faces, color, rng):
+    top = faces["top"]
+    material(top, "top", color, rng)
+    ImageDraw.Draw(top).rectangle((3, 1, 4, 6), fill=shade(color, -15))
+    for side in SIDES:
+        face = faces[side]
+        tone = TONE[side]
+        draw = ImageDraw.Draw(face)
+        draw.line((1, 0, 6, 0), fill=shade(color, tone + 7))
+        draw.line((1, 1, 6, 1), fill=shade(color, tone - 25))
+        draw.line((0, 2, 7, 2), fill=shade(color, tone + 13))
+    front = ImageDraw.Draw(faces["front"])
+    front.line((2, 0, 5, 0), fill=shade(color, -8))
+    front.point((2, 1), fill=shade("9c7953"))
+
+
+CAP_STYLES = {"field": draw_cap, "peaked": draw_peaked_cap, "fedora": draw_fedora}
+
+
+def draw_translator_face(faces, spec):
+    front = ImageDraw.Draw(faces["front"])
+    front.line((0, 3, 2, 3), fill=shade(spec.hair))
+    front.line((5, 3, 7, 3), fill=shade(spec.hair))
+    front.line((3, 3, 4, 3), fill=shade(spec.skin, 12))
+    frame = shade("292827")
+    front.line((0, 4, 7, 4), fill=frame)
+    for x in (1, 5):
+        front.line((x, 5, x + 1, 5), fill=frame)
+        front.point((x, 4), fill=shade("666c68"))
+    for side, x in (("right", 7), ("left", 0)):
+        inward = 1 if x == 0 else -1
+        ImageDraw.Draw(faces[side]).line((x, 4, x + 2 * inward, 4), fill=frame)
+    front.line((3, 6, 5, 6), fill=shade(spec.skin, -33))
+    front.point((5, 7), fill=shade(spec.skin, 11))
+
+
 def draw_tunic(faces, spec, rng):
     for side, face in faces.items():
         material(face, side, spec.cloth, rng)
@@ -153,6 +206,28 @@ def draw_tunic(faces, spec, rng):
     back.line((1, 10, 6, 10), fill=shade(spec.cloth, -12))
 
 
+def draw_suit(faces, spec, rng):
+    for side, face in faces.items():
+        material(face, side, spec.cloth, rng)
+    front = ImageDraw.Draw(faces["front"])
+    front.polygon(((2, 0), (5, 0), (4, 5), (3, 5)), fill=shade("d0bda4"))
+    front.line((3, 1, 3, 4), fill=shade("834a46"))
+    front.line((4, 2, 4, 5), fill=shade("62353a"))
+    for x, tip in ((1, 3), (6, 4)):
+        front.line((x, 0, x, 2, tip, 5), fill=shade(spec.cloth, 24))
+    front.line((3, 6, 3, 11), fill=shade(spec.cloth, -19))
+    front.line((4, 6, 4, 11), fill=shade(spec.cloth, 8))
+    for y in (7, 9):
+        front.point((3, y), fill=shade("827264"))
+    front.line((0, 8, 2, 8), fill=shade(spec.cloth, 12))
+    front.line((5, 8, 7, 8), fill=shade(spec.cloth, 12))
+    front.line((6, 4, 7, 4), fill=shade("bfb2a1"))
+    back = ImageDraw.Draw(faces["back"])
+    back.line((3, 1, 3, 8), fill=shade(spec.cloth, -17))
+    back.line((4, 8, 4, 11), fill=shade(spec.cloth, -19))
+    back.line((5, 9, 5, 11), fill=shade(spec.cloth, 7))
+
+
 # Tab colors and two-by-two marks are readable tier cues at native resolution.
 # They can be refined to a specific uniform issue when the unit specs are added.
 COLLAR_TABS = {
@@ -162,6 +237,7 @@ COLLAR_TABS = {
     "ri": {"junior": ("813635", "b89b64", (".#", "..")),
            "field": ("813635", "d4b86c", ("##", "..")),
            "general": ("9d3f36", "e9c87d", ("##", "#."))},
+    "wei": {"junior": ("713c31", "c9a769", (".#", "#."))},
 }
 
 
@@ -251,6 +327,17 @@ def draw_leg(faces, spec, rng):
     material(faces["bottom"], "bottom", spec.shoes, rng)
 
 
+def draw_boots(faces, color, rng):
+    for side in SIDES:
+        face = faces[side]
+        material(face, side, color, rng, start=5, stop=10)
+        tone = TONE[side]
+        draw = ImageDraw.Draw(face)
+        draw.line((0, 5, 3, 5), fill=shade(color, tone + 13))
+        draw.line((1, 6, 1, 9), fill=shade(color, tone + 8))
+        draw.line((2, 9, 3, 9), fill=shade(color, tone - 9))
+
+
 def draw_holster(body, leg):
     draw = ImageDraw.Draw(body["right"])
     draw.rectangle((1, 8, 2, 11), fill=shade("573a2a"))
@@ -275,13 +362,21 @@ def build_skin(camp, unit, spec):
              for part, faces in UV.items()}
 
     draw_head(parts["head"], spec, rng)
+    if spec.civilian:
+        draw_translator_face(parts["head"], spec)
     if spec.cap:
-        draw_cap(parts["hat"], spec.cap, rng)
+        CAP_STYLES[spec.cap_style](parts["hat"], spec.cap, rng)
     body = parts["body"]
-    draw_tunic(body, spec, rng)
+    if spec.civilian:
+        draw_suit(body, spec, rng)
+    else:
+        draw_tunic(body, spec, rng)
     for side in ("right", "left"):
         draw_arm(parts[f"{side}_arm"], spec, rng)
-        draw_leg(parts[f"{side}_leg"], spec, rng)
+        leg = parts[f"{side}_leg"]
+        draw_leg(leg, spec, rng)
+        if spec.boots:
+            draw_boots(leg, spec.shoes, rng)
     if spec.belt:
         draw_belt(body, spec.belt)
     if spec.collar_rank:
@@ -363,6 +458,8 @@ def load_specs(camp):
             raise ValueError(f"{camp}/{unit}: pockets must be 2 or 4")
         if spec.belt not in (None, "leather", "wide", "sam_browne"):
             raise ValueError(f"{camp}/{unit}: unknown belt {spec.belt!r}")
+        if spec.cap_style not in CAP_STYLES:
+            raise ValueError(f"{camp}/{unit}: unknown cap style {spec.cap_style!r}")
         if spec.collar_rank and spec.collar_rank not in COLLAR_TABS.get(camp, {}):
             raise ValueError(f"{camp}/{unit}: unsupported collar rank {spec.collar_rank!r}")
         if spec.armband and (len(spec.armband) != PATCH_HEIGHT
