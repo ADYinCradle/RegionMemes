@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "side": "beatjap:block/f4_olive_canvas_1",
+    "top": "beatjap:block/f4_olive_canvas_roof",
+    "bottom": "beatjap:block/f4_olive_canvas_roof"
+  }
+}
