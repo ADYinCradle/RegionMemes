@@ -314,6 +314,23 @@ public final class ReleaseChecks {
         checkTab(test, parameters, "guangdong", List.of("rat"));
         checkTab(test, parameters, "henan", List.of("manhole_shield"));
         checkTab(test, parameters, "sichuan", List.of("chengdu_double_bedroll"));
+        checkTab(test, parameters, "fujian", List.of("putian_boots"));
+        checkTab(test, parameters, "yunnan", List.of("jianshouqing_stir_fry"));
+        var boots = new ItemStack(BuiltInRegistries.ITEM.getOptional(
+                Identifier.fromNamespaceAndPath(RegionalMemes.MOD_ID, "putian_boots")).orElseThrow());
+        test.assertTrue(new ItemStack(Items.LEATHER_BOOTS).get(DataComponents.ATTRIBUTE_MODIFIERS)
+                        .equals(boots.get(DataComponents.ATTRIBUTE_MODIFIERS)), "Putian boots should have leather boot attributes");
+        test.assertTrue(boots.getMaxDamage() == new ItemStack(Items.DIAMOND_BOOTS).getMaxDamage() / 10,
+                "Putian boots should have one tenth of diamond boot durability");
+        var stirFry = new ItemStack(BuiltInRegistries.ITEM.getOptional(
+                Identifier.fromNamespaceAndPath(RegionalMemes.MOD_ID, "jianshouqing_stir_fry")).orElseThrow());
+        var eater = test.makeMockPlayer(GameType.SURVIVAL);
+        stirFry.finishUsingItem(level, eater);
+        var hallucinations = BuiltInRegistries.MOB_EFFECT.get(
+                Identifier.fromNamespaceAndPath(RegionalMemes.MOD_ID, "jianshouqing_hallucinations")).orElseThrow();
+        var effect = eater.getEffect(hallucinations);
+        test.assertTrue(effect != null && effect.getDuration() == 60 * 20 && !effect.isVisible(),
+                "Stir-fry should give one minute of hallucinations without visible particles");
         var shield = BuiltInRegistries.ITEM.getOptional(Identifier.fromNamespaceAndPath(RegionalMemes.MOD_ID, "manhole_shield"))
                 .orElseThrow();
         test.assertTrue(new ItemStack(shield).has(DataComponents.BLOCKS_ATTACKS), "Manhole cover shield should block attacks");

@@ -1,0 +1,9 @@
+{
+  "sources": [
+    {
+      "type": "minecraft:single",
+      "resource": "minecraft:mob_effect/nausea",
+      "sprite": "regional_memes:mob_effect/jianshouqing_hallucinations"
+    }
+  ]
+}

@@ -6,6 +6,9 @@ version="${mod_version}"
 displayName="RegionMeme"
 description="从橡树上找知了猴，把食材包成桌饺，或在熏干架上制作东北臭鱼和湖南腊肉。"
 
+[[accessTransformers]]
+file="META-INF/accesstransformer.cfg"
+
 [[dependencies.${mod_id}]]
 modId="neoforge"
 type="required"

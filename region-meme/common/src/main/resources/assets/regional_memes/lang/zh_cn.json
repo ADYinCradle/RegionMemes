@@ -18,5 +18,12 @@
   "block.regional_memes.chengdu_double_bedroll.tooltip": "成都军需特供：一个睡袋，两个兄弟，别问。",
   "itemGroup.regional_memes.henan": "河南",
   "itemGroup.regional_memes.sichuan": "四川",
-  "item.regional_memes.manhole_shield.tooltip": "拿铸铁井盖改成的盾牌。"
+  "item.regional_memes.manhole_shield.tooltip": "拿铸铁井盖改成的盾牌。",
+  "item.regional_memes.putian_boots": "美军原单军靴（公司级）",
+  "item.regional_memes.putian_boots.tooltip": "1:1 复刻，非质量问题不退不换。",
+  "item.regional_memes.jianshouqing_stir_fry": "见手青炒肉",
+  "item.regional_memes.jianshouqing_stir_fry.tooltip": "看见小人了？多吃两回就看不见了。",
+  "effect.regional_memes.jianshouqing_hallucinations": "小人幻觉",
+  "itemGroup.regional_memes.fujian": "福建",
+  "itemGroup.regional_memes.yunnan": "云南"
 }

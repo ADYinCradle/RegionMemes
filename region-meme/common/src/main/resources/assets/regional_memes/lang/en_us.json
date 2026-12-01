@@ -18,5 +18,12 @@
   "block.regional_memes.chengdu_double_bedroll.tooltip": "Chengdu Quartermaster Special: one sleeping bag, two bros, no questions.",
   "itemGroup.regional_memes.henan": "Henan",
   "itemGroup.regional_memes.sichuan": "Sichuan",
-  "item.regional_memes.manhole_shield.tooltip": "A shield made from a cast-iron manhole cover."
+  "item.regional_memes.manhole_shield.tooltip": "A shield made from a cast-iron manhole cover.",
+  "item.regional_memes.putian_boots": "U.S. Military Factory-Overrun Boots (Company Grade)",
+  "item.regional_memes.putian_boots.tooltip": "A 1:1 replica. Returns and exchanges for defects only.",
+  "item.regional_memes.jianshouqing_stir_fry": "Blue-Staining Bolete and Pork Stir-Fry",
+  "item.regional_memes.jianshouqing_stir_fry.tooltip": "Seeing little people? Have it a couple more times and they’ll go away.",
+  "effect.regional_memes.jianshouqing_hallucinations": "Tiny Villager Hallucinations",
+  "itemGroup.regional_memes.fujian": "Fujian",
+  "itemGroup.regional_memes.yunnan": "Yunnan"
 }
