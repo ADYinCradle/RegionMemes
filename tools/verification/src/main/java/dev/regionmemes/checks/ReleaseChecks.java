@@ -42,6 +42,7 @@ public final class ReleaseChecks {
         tests.register("rack_cycle", () -> ReleaseChecks::cycle);
         tests.register("ingredients_and_drops", () -> ReleaseChecks::ingredients);
         tests.register("creative_and_recipe", () -> ReleaseChecks::creativeAndRecipe);
+        tests.register("guangdong_cooking", () -> CookingChecks::cook);
         tests.register("infantry_combat", () -> ReleaseChecks::infantryCombat);
         tests.register(bus);
     }
@@ -178,7 +179,7 @@ public final class ReleaseChecks {
         checkTab(test, parameters, "shandong", List.of("cicada_nymph"));
         checkTab(test, parameters, "northeast", List.of("table_dumpling", "stinky_fish", "drying_rack"));
         checkTab(test, parameters, "hunan", List.of("cured_meat", "drying_rack"));
-        checkTab(test, parameters, "guangdong", List.of("rat"));
+        checkTab(test, parameters, "guangdong", List.of("rat", "cooking_table", "san_zhi"));
         var rat = BuiltInRegistries.ITEM.getOptional(Identifier.fromNamespaceAndPath(RegionalMemes.MOD_ID, "rat")).orElseThrow();
         var ratStack = new ItemStack(rat);
         test.assertTrue(rat.getClass() == Item.class && !ratStack.has(DataComponents.FOOD) && !ratStack.has(DataComponents.CONSUMABLE),

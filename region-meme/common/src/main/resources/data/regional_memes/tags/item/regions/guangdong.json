@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
-    "regional_memes:rat"
+    "regional_memes:rat",
+    "regional_memes:cooking_table",
+    "regional_memes:san_zhi"
   ]
 }

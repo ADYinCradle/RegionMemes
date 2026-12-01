@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [" B ", "PPP", "P P"],
+  "key": { "B": "minecraft:bowl", "P": "#minecraft:planks" },
+  "result": { "id": "regional_memes:cooking_table" }
+}

@@ -7,6 +7,8 @@ import dev.regionalmemes.dumpling.TableDumplingBlockEntity;
 import dev.regionalmemes.dumpling.TableDumplingRecipe;
 import dev.regionalmemes.drying.DryingRackBlock;
 import dev.regionalmemes.drying.DryingRackBlockEntity;
+import dev.regionalmemes.guangdong.GuangdongCooking;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
@@ -23,6 +25,7 @@ import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemContainerContents;
+import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
@@ -73,7 +76,8 @@ public final class RegionalMemes {
             properties -> properties.food(new FoodProperties.Builder().nutrition(5).saturationModifier(0.6F).build()));
     public static final DeferredItem<Item> CURED_MEAT = ITEMS.registerSimpleItem("cured_meat",
             properties -> properties.food(new FoodProperties.Builder().nutrition(7).saturationModifier(0.8F).build()));
-    private static final DeferredItem<Item> RAT = ITEMS.registerSimpleItem("rat");
+    private static final DeferredItem<Item> RAT = ITEMS.registerSimpleItem("rat", properties -> properties
+            .component(DataComponents.LORE, new ItemLore(List.of(Component.translatable("tooltip.regional_memes.rat")))));
     public static final DeferredBlock<DryingRackBlock> DRYING_RACK = BLOCKS.registerBlock("drying_rack",
             DryingRackBlock::new, properties -> properties.strength(2.0F).sound(SoundType.WOOD).noOcclusion());
     public static final DeferredItem<BlockItem> DRYING_RACK_ITEM = ITEMS.registerSimpleBlockItem(DRYING_RACK);
@@ -82,6 +86,7 @@ public final class RegionalMemes {
                     () -> new BlockEntityType<>(DryingRackBlockEntity::new, DRYING_RACK.get()));
 
     public RegionalMemes(IEventBus modBus) {
+        GuangdongCooking.register(modBus);
         registerRegion("shandong", CICADA_NYMPH);
         registerRegion("northeast", STINKY_FISH);
         registerRegion("hunan", CURED_MEAT);
