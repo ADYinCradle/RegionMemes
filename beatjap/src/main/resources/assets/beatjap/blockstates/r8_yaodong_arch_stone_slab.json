@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "beatjap:block/r8_yaodong_arch_stone_slab"
+    },
+    "type=double": {
+      "model": "beatjap:block/r8_yaodong_arch_stone"
+    },
+    "type=top": {
+      "model": "beatjap:block/r8_yaodong_arch_stone_slab_top"
+    }
+  }
+}

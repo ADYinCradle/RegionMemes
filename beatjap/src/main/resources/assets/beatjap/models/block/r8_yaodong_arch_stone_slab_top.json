@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "beatjap:block/r8_yaodong_arch_stone_top",
+    "side": "beatjap:block/r8_yaodong_arch_stone",
+    "top": "beatjap:block/r8_yaodong_arch_stone_top"
+  }
+}
