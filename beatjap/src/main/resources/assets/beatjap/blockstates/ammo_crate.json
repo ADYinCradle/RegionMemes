@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "beatjap:block/ammo_crate"
+    }
+  }
+}
