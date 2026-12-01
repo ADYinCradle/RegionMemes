@@ -134,5 +134,9 @@
   "item.beatjap.douli_hat.tooltip": "宽檐竹编斗笠。",
   "item.beatjap.dogfur_hat.tooltip": "带护耳的皮毛冬帽。",
   "item.beatjap.gm30_gas_mask.tooltip": "装有圆形镜片和滤罐的防毒面具。",
-  "item.beatjap.bangdream_guitar_rifle_case.tooltip": "带肩带的吉他盒。"
+  "item.beatjap.bangdream_guitar_rifle_case.tooltip": "带肩带的吉他盒。",
+  "commands.beatjap.squad.unavailable": "请启用小队，并由主世界中存活的非旁观玩家在非和平难度下执行。",
+  "commands.beatjap.squad.invalid_size": "小队人数须在 %s 至 %s 人之间。",
+  "commands.beatjap.squad.no_spawn": "受地形或小队数量限制，未能刷出小队。",
+  "commands.beatjap.squad.spawned": "已刷出一支 %s 人的日军小队。"
 }

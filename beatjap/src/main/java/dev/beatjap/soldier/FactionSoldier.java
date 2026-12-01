@@ -1,11 +1,16 @@
 package dev.beatjap.soldier;
 
+import com.mojang.serialization.Codec;
 import dev.beatjap.Beatjap;
+import java.util.List;
+import java.util.UUID;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
@@ -35,7 +40,9 @@ import org.jspecify.annotations.Nullable;
 public class FactionSoldier extends PathfinderMob {
     private static final EntityDataAccessor<String> UNIT =
             SynchedEntityData.defineId(FactionSoldier.class, EntityDataSerializers.STRING);
+    private static final Codec<List<UUID>> SQUAD_ROSTER = UUIDUtil.CODEC.listOf();
     private final SoldierFaction faction;
+    private List<UUID> squadRoster = List.of();
 
     public FactionSoldier(EntityType<? extends FactionSoldier> type, Level level, SoldierFaction faction) {
         super(type, level);
@@ -59,6 +66,35 @@ public class FactionSoldier extends PathfinderMob {
 
     public @Nullable SoldierUnit getUnit() {
         return findUnit(parseUnitId(entityData.get(UNIT)));
+    }
+
+    public boolean isSquadMember() {
+        return !squadRoster.isEmpty();
+    }
+
+    public @Nullable FactionSoldier getSquadLeader() {
+        if (level() instanceof ServerLevel level && isSquadMember()) {
+            UUID squadId = squadRoster.getFirst();
+            for (UUID id : squadRoster) {
+                if (level.getEntity(id) instanceof FactionSoldier soldier && soldier.isAlive()
+                        && squadId.equals(soldier.getSquadId())) {
+                    return soldier;
+                }
+            }
+        }
+        return null;
+    }
+
+    @Nullable UUID getSquadId() {
+        return isSquadMember() ? squadRoster.getFirst() : null;
+    }
+
+    void joinSquad(List<UUID> roster) {
+        squadRoster = roster;
+    }
+
+    void setSpawnUnit(Identifier unit) {
+        entityData.set(UNIT, unit.toString());
     }
 
     private @Nullable SoldierUnit findUnit(@Nullable Identifier id) {
@@ -91,12 +127,16 @@ public class FactionSoldier extends PathfinderMob {
         if (!unit.isEmpty()) {
             output.putString("unit", unit);
         }
+        if (isSquadMember()) {
+            output.store("squad_roster", SQUAD_ROSTER, squadRoster);
+        }
     }
 
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
         setUnitOrRandom(input.getStringOr("unit", ""));
+        squadRoster = input.read("squad_roster", SQUAD_ROSTER).filter(roster -> roster.contains(getUUID())).orElse(List.of());
     }
 
     private void setUnitOrRandom(String value) {
@@ -115,7 +155,14 @@ public class FactionSoldier extends PathfinderMob {
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.registerAttackGoals();
-        this.goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 1.0));
+        this.goalSelector.addGoal(6, new SquadMarchGoal(this));
+        this.goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 1.0) {
+            @Override
+            public boolean canUse() {
+                FactionSoldier leader = getSquadLeader();
+                return (leader == null || leader == FactionSoldier.this) && super.canUse();
+            }
+        });
         this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8.0F));
         this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
         this.registerTargetGoals();
@@ -140,13 +187,29 @@ public class FactionSoldier extends PathfinderMob {
             this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
             this.targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, IronGolem.class, true));
         }
+        this.targetSelector.addGoal(5, new NearestAttackableTargetGoal<>(this, AbstractVillager.class, true) {
+            @Override
+            public boolean canUse() {
+                return isSquadMember() && super.canUse();
+            }
+        });
     }
 
     @Override
     public boolean canAttack(LivingEntity target) {
-        return !(target instanceof AbstractVillager)
+        return (!(target instanceof AbstractVillager) || isSquadMember())
                 && (!(target instanceof FactionSoldier soldier) || faction.isEnemyOf(soldier.faction))
                 && super.canAttack(target);
+    }
+
+    @Override
+    public void checkDespawn() {
+        if (isSquadMember() && !hasCustomName() && level() instanceof ServerLevel level
+                && (level.getGameTime() + getId()) % 20 == 0 && !SoldierSquads.hasPlayerNearby(level, position())) {
+            discard();
+            return;
+        }
+        super.checkDespawn();
     }
 
     @Override

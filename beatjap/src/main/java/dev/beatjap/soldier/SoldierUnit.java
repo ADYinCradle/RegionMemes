@@ -27,6 +27,11 @@ public record SoldierUnit(SoldierFaction faction, Identifier texture, int weight
     }
 
     static @Nullable Identifier randomId(RegistryAccess registries, SoldierFaction faction, RandomSource random) {
+        return randomId(registries, faction, random, null);
+    }
+
+    static @Nullable Identifier randomId(RegistryAccess registries, SoldierFaction faction, RandomSource random,
+            @Nullable Identifier excluded) {
         var registry = registries.lookup(REGISTRY).orElse(null);
         if (registry == null) {
             return null;
@@ -37,11 +42,12 @@ public record SoldierUnit(SoldierFaction faction, Identifier texture, int weight
         Identifier selected = null;
         for (var entry : registry.entrySet()) {
             SoldierUnit unit = entry.getValue();
-            if (unit.faction == faction && unit.weight > 0) {
+            Identifier id = entry.getKey().identifier();
+            if (unit.faction == faction && unit.weight > 0 && !id.equals(excluded)) {
                 // Replace the current choice with probability weight / totalWeight.
                 totalWeight += unit.weight;
                 if (rolls.nextLong(totalWeight) < unit.weight) {
-                    selected = entry.getKey().identifier();
+                    selected = id;
                 }
             }
         }
