@@ -1,0 +1,13 @@
+{
+  "faction": "guo",
+  "tier": "private",
+  "texture": "beatjap:textures/entity/soldier/guo/central_soldier.png",
+  "weight": 10,
+  "aliases": [
+    "beatjap:central_soldier",
+    "beatjap:dadao_soldier",
+    "beatjap:expedition_soldier",
+    "beatjap:northeast_army",
+    "beatjap:sichuan_soldier"
+  ]
+}

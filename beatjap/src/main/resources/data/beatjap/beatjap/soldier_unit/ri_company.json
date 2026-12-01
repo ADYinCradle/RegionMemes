@@ -1,0 +1,11 @@
+{
+  "faction": "ri",
+  "tier": "company",
+  "texture": "beatjap:textures/entity/soldier/ri/ri_lieutenant.png",
+  "weight": 1,
+  "aliases": [
+    "beatjap:ri_colonel",
+    "beatjap:ri_lieutenant",
+    "beatjap:ri_tokko"
+  ]
+}

@@ -3,6 +3,8 @@ package dev.regionmemes.checks;
 import dev.beatjap.Beatjap;
 import dev.beatjap.soldier.FactionSoldier;
 import dev.beatjap.soldier.SoldierFaction;
+import dev.beatjap.soldier.SoldierTier;
+import dev.beatjap.soldier.SoldierUnit;
 import dev.beatjap.soldier.SquadSpawner;
 import dev.regionalmemes.RegionalMemes;
 import dev.regionalmemes.drying.DryingRackBlock;
@@ -21,6 +23,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
@@ -101,28 +104,49 @@ public final class ReleaseChecks {
 
     private static void soldierUnitPersistence(GameTestHelper test) {
         var level = test.getLevel();
+        var registries = level.registryAccess();
         var type = Beatjap.JAPANESE_SOLDIER.get();
-        var soldier = type.create(level, EntitySpawnReason.COMMAND);
-        var explicit = new CompoundTag();
-        explicit.putString("unit", "beatjap:ri_general");
-        soldier.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), explicit));
+        record Migration(EntityType<FactionSoldier> type, SoldierFaction faction, SoldierTier tier, String oldId, String newId) {}
+        for (var migration : List.of(
+                new Migration(type, SoldierFaction.RI, SoldierTier.SQUAD, "beatjap:ri_sergeant", "beatjap:ri_squad"),
+                new Migration(Beatjap.NATIONALIST_SOLDIER.get(), SoldierFaction.GUO, SoldierTier.COMPANY,
+                        "beatjap:central_captain", "beatjap:guo_company"))) {
+            var soldier = migration.type().create(level, EntitySpawnReason.COMMAND);
+            var legacy = new CompoundTag();
+            legacy.putString("unit", migration.oldId());
+            soldier.load(TagValueInput.create(ProblemReporter.DISCARDING, registries, legacy));
+            var standard = SoldierUnit.find(registries, migration.faction(), migration.tier()).orElseThrow();
+            test.assertTrue(soldier.getUnit() == standard.value() && soldier.getTier() == migration.tier()
+                    && standard.key().identifier().toString().equals(migration.newId()), "Wrong migration for " + migration.oldId());
+            var output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
+            soldier.saveWithoutId(output);
+            test.assertTrue(migration.newId().equals(output.buildResult().getStringOr("unit", "")),
+                    "Migration was not saved for " + migration.oldId());
+        }
 
-        var output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
+        var server = level.getServer();
+        var source = server.createCommandSourceStack().withLevel(level)
+                .withPosition(test.absoluteVec(new Vec3(0.5, 0.5, 0.5))).withSuppressedOutput();
+        server.getCommands().performPrefixedCommand(source, "summon beatjap:japanese_soldier ~ ~ ~ {unit:\"beatjap:ri_general\"}");
+        var soldier = test.findOneEntity(type);
+        var output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
         soldier.saveWithoutId(output);
+        soldier.discard();
         var saved = output.buildResult();
-        test.assertTrue("beatjap:ri_general".equals(saved.getStringOr("unit", "")), "An explicit zero-weight unit was not saved");
+        test.assertTrue("beatjap:ri_division".equals(saved.getStringOr("unit", "")), "Summon did not migrate the zero-weight unit");
 
         var restored = type.create(level, EntitySpawnReason.COMMAND);
-        restored.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), saved));
-        test.assertTrue(Component.translatable("entity.beatjap.ri_general").equals(restored.getName()), "The saved unit did not survive loading");
+        restored.load(TagValueInput.create(ProblemReporter.DISCARDING, registries, saved));
+        test.assertTrue(restored.getTier() == SoldierTier.DIVISION
+                && Component.translatable("entity.beatjap.ri_division").equals(restored.getName()), "The saved unit did not survive loading");
 
-        for (String invalidUnit : List.of("beatjap:central_soldier", "beatjap:missing_unit", "")) {
+        for (String invalidUnit : List.of("beatjap:central_soldier", "beatjap:guo_private", "beatjap:missing_unit", "")) {
             if (invalidUnit.isEmpty()) {
                 saved.remove("unit");
             } else {
                 saved.putString("unit", invalidUnit);
             }
-            restored.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), saved));
+            restored.load(TagValueInput.create(ProblemReporter.DISCARDING, registries, saved));
             var unit = restored.getUnit();
             test.assertTrue(unit != null && unit.faction() == SoldierFaction.RI && unit.weight() > 0,
                     "Invalid unit did not roll an eligible Japanese unit: " + invalidUnit);
@@ -140,7 +164,7 @@ public final class ReleaseChecks {
         var members = SquadSpawner.spawn(level, test.absolutePos(new BlockPos(2, 1, 2)), 4, SoldierFaction.RI);
         test.assertTrue(members.size() == 4, "The spawner did not place a full squad");
         var leader = members.getFirst();
-        var sergeantName = Component.translatable("entity.beatjap.ri_sergeant");
+        var sergeantName = Component.translatable("entity.beatjap.ri_squad");
         test.assertTrue(sergeantName.equals(leader.getName())
                 && members.stream().filter(member -> sergeantName.equals(member.getName())).count() == 1,
                 "The squad did not have exactly one sergeant as leader");

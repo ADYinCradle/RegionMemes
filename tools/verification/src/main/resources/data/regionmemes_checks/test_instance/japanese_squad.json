@@ -1,7 +1,8 @@
 {
   "type": "minecraft:function",
   "environment": "minecraft:default",
-  "structure": "minecraft:empty",
+  "structure": "regionmemes_checks:japanese_squad_arena",
   "function": "regionmemes_checks:japanese_squad",
+  "sky_access": true,
   "max_ticks": 120
 }

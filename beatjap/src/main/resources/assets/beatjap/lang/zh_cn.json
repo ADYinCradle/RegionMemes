@@ -161,5 +161,20 @@
   "commands.beatjap.squad.unavailable": "请启用小队，并由主世界中存活的非旁观玩家在非和平难度下执行。",
   "commands.beatjap.squad.invalid_size": "小队人数须在 %s 至 %s 人之间。",
   "commands.beatjap.squad.no_spawn": "受地形或小队数量限制，未能刷出小队。",
-  "commands.beatjap.squad.spawned": "已刷出一支 %s 人的日军小队。"
+  "commands.beatjap.squad.spawned": "已刷出一支 %s 人的日军小队。",
+  "entity.beatjap.guo_private": "国军士兵",
+  "entity.beatjap.guo_squad": "国军班长",
+  "entity.beatjap.guo_company": "国军连长",
+  "entity.beatjap.guo_division": "国军师长",
+  "entity.beatjap.gong_private": "八路军战士",
+  "entity.beatjap.gong_squad": "八路军班长",
+  "entity.beatjap.gong_company": "八路军连长",
+  "entity.beatjap.gong_division": "八路军师长",
+  "entity.beatjap.ri_squad": "日军军曹",
+  "entity.beatjap.ri_company": "日军中队长",
+  "entity.beatjap.ri_division": "日军师团长",
+  "entity.beatjap.wei_private": "伪军士兵",
+  "entity.beatjap.wei_squad": "伪军班长",
+  "entity.beatjap.wei_company": "伪军连长",
+  "entity.beatjap.wei_division": "伪军师长"
 }
