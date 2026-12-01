@@ -60,6 +60,8 @@ public final class BeatjapContent {
 
     public static final DeferredBlock<TelephoneBlock> FIELD_TELEPHONE = telephone("field_telephone");
     public static final DeferredBlock<TelephoneBlock> FIELD_TELEGRAPH_SET = telephone("field_telegraph_set");
+    public static final DeferredItem<Item> LIANGMIN_PASS_FAKE =
+            ITEMS.registerSimpleItem("liangmin_pass_fake", properties -> properties.stacksTo(1));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TelephoneBlockEntity>> TELEPHONE_ENTITY =
             BLOCK_ENTITIES.register("field_telephone", () -> new BlockEntityType<>(TelephoneBlockEntity::new,
                     FIELD_TELEPHONE.get(), FIELD_TELEGRAPH_SET.get()));
@@ -104,7 +106,8 @@ public final class BeatjapContent {
 
     private static final List<DeferredItem<Item>> TRINKETS = List.of(
             ITEMS.registerSimpleItem("puyi_work_badge"), ITEMS.registerSimpleItem("liangmin_black_card"),
-            ITEMS.registerSimpleItem("jianshouqing_can"), ITEMS.registerSimpleItem("bangdream_guitar_rifle_case"));
+            ITEMS.registerSimpleItem("jianshouqing_can"), ITEMS.registerSimpleItem("bangdream_guitar_rifle_case"),
+            LIANGMIN_PASS_FAKE);
 
     private BeatjapContent() {}
 

@@ -52,6 +52,7 @@ public final class ReleaseChecks {
     private static final BlockPos RACK = new BlockPos(0, 1, 0);
 
     public ReleaseChecks(IEventBus bus) {
+        FakePassCheck.listenForConfig();
         var tests = DeferredRegister.create(Registries.TEST_FUNCTION, "regionmemes_checks");
         tests.register("rack_cycle", () -> ReleaseChecks::cycle);
         tests.register("ingredients_and_drops", () -> ReleaseChecks::ingredients);
@@ -62,6 +63,7 @@ public final class ReleaseChecks {
         tests.register("japanese_squad", () -> ReleaseChecks::japaneseSquad);
         tests.register("japanese_battle", () -> JapaneseBattleCheck::run);
         tests.register("shandong_head_table", () -> ReleaseChecks::shandongHeadTable);
+        tests.register("fake_pass", () -> FakePassCheck::run);
         tests.register(bus);
     }
 

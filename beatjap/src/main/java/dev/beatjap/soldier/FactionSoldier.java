@@ -13,7 +13,9 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -29,6 +31,7 @@ import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
@@ -231,7 +234,42 @@ public class FactionSoldier extends PathfinderMob {
     public boolean canAttack(LivingEntity target) {
         return (!(target instanceof AbstractVillager) || isSquadMember())
                 && (!(target instanceof FactionSoldier soldier) || faction.isEnemyOf(soldier.faction))
-                && super.canAttack(target);
+                && super.canAttack(target)
+                && (!(target instanceof ServerPlayer player) || canAttackPassHolder(player));
+    }
+
+    private boolean canAttackPassHolder(ServerPlayer player) {
+        UUID patrol = getPatrolId();
+        return patrol == null || PatrolPasses.passSlot(player) < 0 || PatrolPasses.get(player.level()).distrusts(patrol, player);
+    }
+
+    private @Nullable UUID getPatrolId() {
+        return faction == SoldierFaction.RI && battleId == null ? getSquadId() : null;
+    }
+
+    @Override
+    protected void customServerAiStep(ServerLevel level) {
+        super.customServerAiStep(level);
+        UUID patrol = getPatrolId();
+        if (patrol == null || (level.getGameTime() + getId()) % 10 != 0) {
+            return;
+        }
+        var sight = TargetingConditions.forNonCombat().range(getAttributeValue(Attributes.FOLLOW_RANGE));
+        for (var player : level.players()) {
+            if (super.canAttack(player) && !isAlliedTo(player) && sight.test(level, this, player)) {
+                PatrolPasses.get(level).see(patrol, player);
+            }
+        }
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        boolean hurt = super.hurtServer(level, source, amount);
+        UUID patrol = getPatrolId();
+        if (hurt && patrol != null && source.getEntity() instanceof ServerPlayer player) {
+            PatrolPasses.get(level).provoke(patrol, player);
+        }
+        return hurt;
     }
 
     @Override

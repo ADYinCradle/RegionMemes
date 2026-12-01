@@ -731,5 +731,7 @@
   "block.beatjap.o5_concrete_milepost": "混凝土里程碑",
   "block.beatjap.o5_wood_direction_sign": "木方向路牌",
   "block.beatjap.o5_railway_warning_sign": "铁路警示牌",
-  "item.beatjap.liangmin_pass_fake": "良民证"
+  "item.beatjap.liangmin_pass_fake": "良民证",
+  "item.beatjap.liangmin_pass_fake.tooltip": "新化办证刻章：身份证、毕业证、良民证，么子证都办得。",
+  "message.beatjap.liangmin_pass_fake.detected": "良民证是假的！这照片上的人比你老二十岁！"
 }
