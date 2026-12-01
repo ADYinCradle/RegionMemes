@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "beatjapgun:item/thompson_50_round_drum"
+  }
+}
