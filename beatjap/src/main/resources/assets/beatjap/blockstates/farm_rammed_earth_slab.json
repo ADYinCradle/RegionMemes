@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "beatjap:block/farm_rammed_earth_slab"
+    },
+    "type=double": {
+      "model": "beatjap:block/farm_rammed_earth"
+    },
+    "type=top": {
+      "model": "beatjap:block/farm_rammed_earth_slab_top"
+    }
+  }
+}

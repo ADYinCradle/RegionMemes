@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "beatjap:block/farm_blue_bricks",
+    "side": "beatjap:block/farm_blue_bricks",
+    "top": "beatjap:block/farm_blue_bricks"
+  }
+}
