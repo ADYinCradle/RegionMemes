@@ -472,5 +472,15 @@
   "block.beatjap.f4_sand_table": "Tactical Sand Table",
   "block.beatjap.f4_medical_chest": "Medical Chest",
   "block.beatjap.f4_field_cot": "Field Cot and Stretcher",
-  "block.beatjap.f4_reloading_bench": "Ammunition Reloading Bench"
+  "block.beatjap.f4_reloading_bench": "Ammunition Reloading Bench",
+  "block.beatjap.n3_prison_bar_door": "Round-Bar Cell Door",
+  "block.beatjap.n3_cell_barred_window": "Barred Cell Window",
+  "block.beatjap.n3_electric_barbed_wire_post": "Electrified Barbed Wire Post",
+  "block.beatjap.n3_electric_barbed_wire_crown": "Electrified Barbed Wire Crown",
+  "block.beatjap.n3_high_voltage_sign_gao": "High-Voltage Iron Sign · 高",
+  "block.beatjap.n3_high_voltage_sign_ya": "High-Voltage Iron Sign · 壓",
+  "block.beatjap.n3_wooden_bunk": "Double-Tier Wooden Bunk",
+  "block.beatjap.n3_interrogation_table": "Interrogation Table",
+  "block.beatjap.n3_interrogation_chair": "Interrogation Chair",
+  "block.beatjap.n3_sheet_metal_coal_stove": "Sheet-Metal Coal Stove with Flue"
 }
