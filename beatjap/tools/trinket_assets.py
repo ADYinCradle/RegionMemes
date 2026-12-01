@@ -1,12 +1,10 @@
-"""Generate BeatJap's three trinket icons and their 8× review strip.
+"""Generate BeatJap's three trinket icons and their 1×, 2×, and 8× preview.
 
 Run with Python 3.10 and Pillow 12:
     python -I beatjap/tools/trinket_assets.py
 """
 
-import json
 from pathlib import Path
-from random import Random
 
 from PIL import Image, ImageDraw
 
@@ -14,25 +12,103 @@ from PIL import Image, ImageDraw
 MOD = Path(__file__).resolve().parents[1]
 ASSETS = MOD / "src/main/resources/assets/beatjap"
 SIZE = 32
-SCALE = 8
-
-# One-bit lettering stored on the icon's pixel grid. The taller and wider
-# warning glyphs retain more strokes on the can's two-line paper label.
+# Each # is one opaque pixel at the texture's native resolution.
 GLYPHS = {
-    "实": ("..#..", "#####", "#.#.#", "..#..", "#####", ".#.#."),
-    "习": ("#####", "....#", ".#..#", "..#.#", "....#", "...##"),
-    "期": ("#.#.##", "###.##", "#.#.##", "###.##", "###.#.", "#.#.#."),
-    "良": ("..#..", ".####", ".#..#", ".####", ".#.#.", ".#..#", ".##.."),
-    "民": ("#####", "#...#", "#####", "#.#..", "#####", "#..#.", "##..#"),
+    "实": (
+        "...#...",
+        ".#####.",
+        ".#...#.",
+        "..#....",
+        "...#...",
+        "#######",
+        "...#...",
+        ".##.##.",
+    ),
+    "习": (
+        ".#####.",
+        ".....#.",
+        "..#..#.",
+        "...#.#.",
+        ".....#.",
+        "...#.#.",
+        ".##..#.",
+        "....##.",
+    ),
+    "期": (
+        ".#.#..###",
+        "#####.#.#",
+        ".#.#..###",
+        ".###..#.#",
+        ".#.#..###",
+        "#####.#.#",
+        ".#.#..#.#",
+        "#...##..#",
+    ),
+    "良": (
+        "...#...",
+        ".####..",
+        ".#..#..",
+        ".####..",
+        ".#..#..",
+        ".####.#",
+        ".#.#.#.",
+        ".##.###",
+    ),
+    "民": (
+        ".#####.",
+        ".#...#.",
+        ".#####.",
+        ".#.#...",
+        "#######",
+        ".#..#..",
+        ".#...#.",
+        ".##...#",
+    ),
+    "躺": (
+        ".#.....#..",
+        "###..#.#.#",
+        "#.#..#####",
+        "###..#...#",
+        "#.#..#.###",
+        "####.#.#.#",
+        ".##..#.###",
+        "#.#..#...#",
+    ),
+    "板": (
+        ".#...##",
+        ".#..#..",
+        "###.#..",
+        ".##.###",
+        "##..#.#",
+        ".#..##.",
+        ".#.#.#.",
+        ".##.#.#",
+    ),
+    "警": (
+        ".#.#...#..",
+        "#####..###",
+        ".##.#.#.#.",
+        "##.#.#.#.#",
+        ".########.",
+        "..........",
+        "..######..",
+        "..#....#..",
+        "..######..",
+    ),
+    "告": (
+        ".#.#...",
+        ".#####.",
+        "#..#...",
+        "#######",
+        ".......",
+        ".#####.",
+        ".#...#.",
+        ".#####.",
+    ),
     "S": (".##", "#..", "##.", "..#", "##."),
     "V": ("#.#", "#.#", "#.#", "#.#", ".#."),
     "I": ("#", "#", "#", "#", "#"),
     "P": ("##.", "#.#", "##.", "#..", "#.."),
-    "躺": (".#...#..", "###.#.#.", "#.#.####", "###.#..#", "#.#.####", ".##.#..#"),
-    "板": (".#...##", "###.#..", ".#..###", "###.#.#", ".#..##.", ".#.#..#"),
-    "警": (".#.#.#..", "#####.##", "#..#.#.#", ".###..#.", "...##...",
-          ".######.", "..#..#..", "..####.."),
-    "告": (".#.#...", ".#####.", "...#...", "#######", ".......", ".#####.", ".#...#.", ".#####."),
 }
 
 
@@ -60,34 +136,33 @@ def work_badge():
     draw.line([(9, 5), (11, 3), (14, 2), (18, 2)], fill="#7ed3f3")
     draw.line([(9, 6), (10, 8), (13, 10)], fill="#4298d5")
     draw.line([(22, 4), (23, 6), (21, 8), (17, 11)], fill="#3b83cf")
-    draw.rectangle((14, 9, 17, 12), fill="#5c7682", outline="#192c45")
-    draw.line((15, 10, 16, 10), fill="#d1eef0")
-
     # Frosted plastic, cropped sepia photo, and the blue printed footer.
-    draw.polygon([(7, 11), (24, 11), (26, 13), (26, 29), (24, 31),
-                  (7, 31), (5, 29), (5, 13)], fill="#e0edf0", outline="#192f4a")
-    draw.line([(6, 14), (6, 28)], fill="#fbffff")
-    draw.line([(7, 12), (12, 12)], fill="#fbffff")
-    draw.line([(25, 14), (25, 29), (24, 30), (8, 30)], fill="#719bb9")
-    draw.line((14, 12, 17, 12), fill="#4a627c")
-    draw.rectangle((9, 13, 22, 22), fill="#786a61")
-    draw.rectangle((10, 14, 21, 21), fill="#c6a88b")
-    draw.rectangle((10, 14, 11, 20), fill="#a98b76")
-    draw.polygon([(10, 22), (11, 20), (14, 19), (17, 19), (20, 20),
-                  (21, 22)], fill="#383743")
-    draw.polygon([(14, 19), (18, 19), (17, 22), (15, 22)], fill="#e6d9c8")
-    draw.line((16, 20, 16, 22), fill="#725049")
-    draw.polygon([(13, 15), (14, 14), (17, 14), (19, 15), (19, 18),
-                  (17, 20), (15, 20), (13, 18)], fill="#d7a483")
-    draw.line([(13, 16), (13, 15), (14, 14), (17, 14), (19, 15)],
+    draw.polygon([(3, 9), (28, 9), (30, 11), (30, 29), (28, 31),
+                  (3, 31), (1, 29), (1, 11)], fill="#e0edf0", outline="#192f4a")
+    draw.line([(2, 12), (2, 28)], fill="#fbffff")
+    draw.line([(4, 10), (12, 10)], fill="#fbffff")
+    draw.line((29, 12, 29, 20), fill="#719bb9")
+    draw.rectangle((14, 8, 17, 11), fill="#5c7682", outline="#192c45")
+    draw.line((15, 9, 16, 9), fill="#d1eef0")
+    draw.rectangle((9, 11, 22, 20), fill="#786a61")
+    draw.rectangle((10, 12, 21, 19), fill="#c6a88b")
+    draw.rectangle((10, 12, 11, 18), fill="#a98b76")
+    draw.polygon([(10, 20), (11, 18), (14, 17), (17, 17), (20, 18),
+                  (21, 20)], fill="#383743")
+    draw.polygon([(14, 17), (18, 17), (17, 20), (15, 20)], fill="#e6d9c8")
+    draw.line((16, 18, 16, 20), fill="#725049")
+    draw.polygon([(13, 13), (14, 12), (17, 12), (19, 13), (19, 16),
+                  (17, 18), (15, 18), (13, 16)], fill="#d7a483")
+    draw.line([(13, 14), (13, 13), (14, 12), (17, 12), (19, 13)],
               fill="#342d30")
-    draw.point((16, 15), fill="#f4c6a1")
-    draw.ellipse((12, 16, 15, 18), outline="#362e31")
-    draw.ellipse((16, 16, 19, 18), outline="#362e31")
-    draw.line((15, 17, 16, 17), fill="#362e31")
-    draw.line((15, 19, 17, 19), fill="#955e53")
-    draw.rectangle((6, 23, 25, 29), fill="#30567a")
-    letter(draw, "实习期", 16, 24, "#f3faf5")
+    draw.point((16, 13), fill="#f4c6a1")
+    draw.ellipse((12, 14, 15, 16), outline="#362e31")
+    draw.ellipse((16, 14, 19, 16), outline="#362e31")
+    draw.line((15, 15, 16, 15), fill="#362e31")
+    draw.line((15, 17, 17, 17), fill="#955e53")
+    draw.rectangle((3, 21, 29, 29), fill="#254968")
+    draw.line((4, 30, 28, 30), fill="#254968")
+    letter(draw, "实习期", 16, 22, "#f3faf5")
     return image
 
 
@@ -105,130 +180,94 @@ def black_card():
     # Warm metallic bevel, with a glint along the upper-left edge.
     draw.line([(1, 20), (1, 9), (3, 7), (28, 7), (30, 9)],
               fill="#d9aa59")
-    draw.line([(2, 9), (3, 8), (12, 8)], fill="#ffe4a3")
+    draw.line([(2, 9), (3, 8), (8, 8)], fill="#ffe4a3")
     draw.line([(1, 22), (3, 24), (28, 24), (30, 22), (30, 10)],
               fill="#96703e")
     draw.line((5, 25, 27, 25), fill="#5d422c")
-    draw.line((6, 10, 25, 10), fill="#645035")
-    draw.line((6, 21, 25, 21), fill="#645035")
-    draw.point((4, 10), fill="#e9c17a")
-    draw.point((27, 21), fill="#e9c17a")
-    letter(draw, "良民", 8, 12, "#f6d38b")
-    letter(draw, "SVIP", 22, 13, "#f6d38b")
+    draw.line((4, 20, 7, 20), fill="#8c6a41")
+    draw.line((24, 20, 27, 20), fill="#8c6a41")
+    letter(draw, "良民", 16, 9, "#ffe4a3")
+    letter(draw, "SVIP", 16, 18, "#e9bf72")
     return image
 
 
-def mushroom_can(rng):
+def mushroom_can():
     image = Image.new("RGBA", (SIZE, SIZE))
     draw = ImageDraw.Draw(image)
-    # The folded lid sits behind the caps. The bright front lip stays in
-    # front of their stems so the mushrooms appear inside the tin.
-    draw.polygon([(19, 12), (19, 8), (23, 4), (27, 2), (30, 3),
-                  (30, 6), (28, 10), (25, 13)],
-                 fill="#637f84", outline="#263743")
-    draw.line([(21, 8), (24, 5), (28, 3), (29, 4)], fill="#d8e5dc")
-    draw.line([(22, 10), (25, 7), (28, 5)], fill="#afc5c3")
-    draw.line([(24, 12), (27, 10), (29, 6)], fill="#3e555e")
-    draw.polygon([(2, 13), (5, 10), (11, 9), (21, 9), (27, 10), (30, 13),
-                  (30, 27), (28, 30), (23, 31), (8, 31), (3, 29), (1, 27),
-                  (1, 15)], fill="#759296", outline="#23343d")
-    draw.polygon([(3, 13), (7, 11), (23, 11), (28, 12), (29, 14),
-                  (25, 16), (7, 16), (3, 15)], fill="#302d43")
-    draw.polygon([(27, 15), (29, 14), (29, 27), (26, 29), (26, 16)],
-                 fill="#4b666d")
-    draw.line((3, 15, 3, 27), fill="#bdcebf")
+    # The rolled-back lid and the back of the open mouth sit behind the caps.
+    draw.polygon([(20, 8), (22, 5), (26, 1), (29, 0), (31, 1),
+                  (31, 4), (28, 8), (25, 10)],
+                 fill="#849da2", outline="#233743")
+    draw.line([(22, 7), (26, 3), (29, 1), (30, 2)], fill="#e7efe5")
+    draw.line([(25, 7), (28, 4), (29, 3)], fill="#b7cbc7")
+    draw.line([(26, 8), (29, 6), (30, 4)], fill="#4c6a73")
+    draw.polygon([(0, 9), (3, 7), (8, 6), (23, 6), (28, 7), (31, 9),
+                  (31, 28), (29, 30), (24, 31), (7, 31), (2, 30), (0, 28)],
+                 fill="#728f96", outline="#233743")
+    draw.polygon([(2, 9), (7, 7), (24, 7), (29, 9), (25, 10), (6, 10)],
+                 fill="#242c3e")
 
-    # Overlapping caps in indigo and blue-violet, with bruised blue stems.
-    draw.polygon([(9, 8), (11, 8), (11, 11), (13, 14), (10, 15),
-                  (8, 12)], fill="#b6afd1", outline="#494463")
-    draw.polygon([(3, 9), (4, 7), (7, 5), (11, 5), (14, 7), (15, 9),
-                  (12, 11), (6, 11)], fill="#594285", outline="#2c2749")
-    draw.line([(4, 9), (6, 7), (9, 6), (11, 6)], fill="#8a8ed1")
-    draw.line((7, 10, 12, 10), fill="#ac83c3")
-    draw.polygon([(17, 7), (21, 7), (21, 10), (19, 14), (19, 15), (15, 15),
-                  (15, 13), (17, 10)], fill="#8da6d4", outline="#383859")
-    draw.line([(18, 9), (18, 11), (16, 14)], fill="#d2cee3")
-    draw.polygon([(11, 7), (12, 5), (15, 3), (20, 2), (24, 3), (27, 6),
-                  (27, 7), (24, 9), (16, 10), (12, 9)],
-                 fill="#5964ad", outline="#30294f")
-    draw.polygon([(13, 6), (16, 4), (20, 3), (23, 4), (25, 6),
-                  (20, 5), (17, 5)], fill="#a9a0e0")
-    draw.line([(12, 8), (16, 9), (21, 8), (24, 8), (26, 7)],
-              fill="#9368ad")
-    draw.point((19, 4), fill="#d1caef")
-    draw.line([(2, 13), (4, 14), (8, 15), (23, 15), (28, 14), (30, 13)],
-              fill="#e0ecdf")
-    draw.line([(2, 14), (5, 16), (25, 16), (29, 15)], fill="#54767a")
+    # Violet caps and blue bruising on the stems inside the opening.
+    draw.polygon([(15, 5), (20, 5), (19, 8), (19, 9), (15, 9)],
+                 fill="#839bd0", outline="#3a3e69")
+    draw.line([(17, 6), (17, 7), (16, 8)], fill="#c3cae9")
+    draw.polygon([(9, 5), (12, 2), (16, 1), (20, 1), (23, 3), (24, 5),
+                  (21, 7), (13, 7), (10, 6)], fill="#5968b2", outline="#312c57")
+    draw.line([(11, 4), (14, 3), (18, 2), (20, 2)], fill="#b4afea")
+    draw.line([(13, 6), (20, 6), (22, 5)], fill="#9476bd")
+    draw.polygon([(7, 6), (10, 6), (11, 9), (8, 9)],
+                 fill="#ab9bc6", outline="#4e3e68")
+    draw.polygon([(2, 7), (5, 4), (9, 3), (12, 4), (14, 6), (14, 7),
+                  (11, 8), (5, 8)], fill="#7851a4", outline="#3a3058")
+    draw.line([(4, 6), (7, 4), (9, 4), (11, 5)], fill="#bd9cd9")
+    draw.line((6, 7, 11, 7), fill="#a37cbc")
 
-    draw.polygon([(4, 16), (8, 17), (24, 17), (27, 16), (27, 27),
-                  (24, 29), (7, 29), (4, 27)], fill="#baa37c")
-    draw.rectangle((4, 15, 27, 29), fill="#eddeb1")
-    draw.line((4, 16, 4, 27), fill="#f9ecc2")
-    draw.line((27, 16, 27, 27), fill="#c3aa7f")
-    draw.line((4, 29, 5, 29), fill="#baa37c")
-    draw.line((26, 29, 27, 29), fill="#baa37c")
-    for x, y in rng.sample([(x, y) for y in range(16, 29) for x in range(6, 26)], 15):
-        draw.point((x, y), fill="#e1cc9f")
-    letter(draw, "躺板板", 16, 15, "#782e2c")
-    letter(draw, "警告", 16, 22, "#782e2c")
-    draw.line([(3, 28), (6, 30), (24, 30), (28, 28)], fill="#9ab8b7")
-    draw.line((10, 30, 20, 30), fill="#d1e3d6")
+    # A broad paper face wraps into shadow at the sides of the tin.
+    draw.line((1, 11, 1, 27), fill="#abc1c0")
+    draw.line((30, 11, 30, 27), fill="#465e69")
+    draw.rectangle((2, 10, 29, 29), fill="#f6e4b9")
+    draw.line((2, 11, 2, 28), fill="#d8bd8d")
+    draw.line((29, 11, 29, 28), fill="#c7a57c")
+    draw.line((4, 29, 27, 29), fill="#ddc298")
+    draw.line([(1, 9), (5, 10), (26, 10), (30, 9)], fill="#e4eee2")
+    draw.line([(1, 28), (4, 29), (8, 30), (23, 30), (27, 29), (30, 28)],
+              fill="#aac3c1")
+    draw.line((9, 30, 22, 30), fill="#e4eee2")
+    letter(draw, "躺板板", 16, 11, "#612632")
+    letter(draw, "警告", 16, 20, "#612632")
     return image
-
-
-def save_json(path, data):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n",
-                    encoding="utf-8", newline="\n")
 
 
 def main():
-    rng = Random(263)
     trinkets = (
-        (
-            "puyi_work_badge", work_badge(),
-            "溥仪「打工皇帝」工牌", "职位：伪满洲国皇帝（实习期，无实权）",
-            "Puyi’s “Clock-In Emperor” Badge",
-            "Position: Emperor of Manchukuo (Intern, no real power)",
-        ),
-        (
-            "liangmin_black_card", black_card(),
-            "良民证黑金卡", "大日本良民 SVIP：进城免排队，永久免搜身。",
-            "Good Citizen Black Card",
-            "Imperial Japan Good Citizen SVIP: Skip the line into town. No searches, ever.",
-        ),
-        (
-            "jianshouqing_can", mushroom_can(rng),
-            "云南见手青罐头", "没炒熟别吃。吃了满屏鬼子都变成跳舞的小人。",
-            "Canned Yunnan Blue-Staining Boletes",
-            "Don’t eat it undercooked. Eat it and every Japanese soldier on-screen turns into a tiny dancer.",
-        ),
+        ("puyi_work_badge", work_badge()),
+        ("liangmin_black_card", black_card()),
+        ("jianshouqing_can", mushroom_can()),
     )
     texture_dir = ASSETS / "textures/item"
     texture_dir.mkdir(parents=True, exist_ok=True)
-    languages = {"zh_cn": {}, "en_us": {}}
-    preview = Image.new("RGB", (SIZE * len(trinkets) * SCALE, SIZE * SCALE), "#555961")
-
-    for index, (name, icon, zh_name, zh_tip, en_name, en_tip) in enumerate(trinkets):
-        resource = f"beatjap:item/{name}"
+    for name, icon in trinkets:
         icon.save(texture_dir / f"{name}.png")
-        save_json(ASSETS / f"items/{name}.json", {
-            "model": {"type": "minecraft:model", "model": resource},
-        })
-        save_json(ASSETS / f"models/item/{name}.json", {
-            "parent": "minecraft:item/generated",
-            "textures": {"layer0": resource},
-        })
-        key = f"item.beatjap.{name}"
-        languages["zh_cn"].update({key: zh_name, key + ".tooltip": zh_tip})
-        languages["en_us"].update({key: en_name, key + ".tooltip": en_tip})
-        zoomed = icon.resize((SIZE * SCALE, SIZE * SCALE), Image.Resampling.NEAREST)
-        preview.paste(zoomed, (index * SIZE * SCALE, 0), zoomed)
 
-    save_json(MOD.parent / "_lang_fragment.json", languages)
+    scales = (1, 2, 8)
+    margin = 8
+    width = SIZE * max(scales) * len(trinkets) + margin * (len(trinkets) + 1)
+    height = SIZE * sum(scales) + margin * (len(scales) + 1)
+    preview = Image.new("RGB", (width, height), "#555961")
+    y = margin
+    for scale in scales:
+        side = SIZE * scale
+        row_width = side * len(trinkets) + margin * (len(trinkets) - 1)
+        x = (width - row_width) // 2
+        for _, icon in trinkets:
+            zoomed = icon.resize((side, side), Image.Resampling.NEAREST)
+            preview.paste(zoomed, (x, y), zoomed)
+            x += side + margin
+        y += side + margin
+
     preview_dir = MOD.parent / "_preview"
     preview_dir.mkdir(exist_ok=True)
-    preview.save(preview_dir / "small_items.png")
+    preview.save(preview_dir / "small_items_v2.png")
 
 
 if __name__ == "__main__":
