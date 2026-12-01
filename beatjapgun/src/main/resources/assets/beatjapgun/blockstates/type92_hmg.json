@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "beatjapgun:block/type92_hmg"
+    },
+    "facing=east": {
+      "model": "beatjapgun:block/type92_hmg",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "beatjapgun:block/type92_hmg",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "beatjapgun:block/type92_hmg",
+      "y": 270
+    }
+  }
+}

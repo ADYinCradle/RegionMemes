@@ -1,0 +1,22 @@
+{
+  "parent": "beatjapgun:block/mortar_82",
+  "display": {
+    "gui": {
+      "rotation": [
+        25,
+        136,
+        0
+      ],
+      "translation": [
+        -0.488,
+        0.417,
+        0
+      ],
+      "scale": [
+        0.672,
+        0.672,
+        0.672
+      ]
+    }
+  }
+}
