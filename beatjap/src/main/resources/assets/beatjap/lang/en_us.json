@@ -315,5 +315,11 @@
   "entity.beatjap.p2_shopkeeper": "Shopkeeper",
   "entity.beatjap.p2_bookkeeper": "Bookkeeper",
   "entity.beatjap.p2_teahouse_white": "Teahouse Attendant",
-  "entity.beatjap.p2_teahouse_gray": "Teahouse Attendant"
+  "entity.beatjap.p2_teahouse_gray": "Teahouse Attendant",
+  "entity.beatjap.p4_refugee_man": "Refugee (Man)",
+  "entity.beatjap.p4_refugee_woman": "Refugee (Woman)",
+  "entity.beatjap.p4_refugee_elder": "Refugee (Elder)",
+  "entity.beatjap.p4_refugee_child": "Refugee (Child)",
+  "entity.beatjap.p4_village_boy": "Village Boy",
+  "entity.beatjap.p4_village_girl": "Village Girl"
 }

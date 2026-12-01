@@ -315,5 +315,11 @@
   "entity.beatjap.p2_shopkeeper": "掌柜",
   "entity.beatjap.p2_bookkeeper": "账房先生",
   "entity.beatjap.p2_teahouse_white": "茶馆伙计",
-  "entity.beatjap.p2_teahouse_gray": "茶馆伙计"
+  "entity.beatjap.p2_teahouse_gray": "茶馆伙计",
+  "entity.beatjap.p4_refugee_man": "难民（男）",
+  "entity.beatjap.p4_refugee_woman": "难民（女）",
+  "entity.beatjap.p4_refugee_elder": "难民（老人）",
+  "entity.beatjap.p4_refugee_child": "难民（孩童）",
+  "entity.beatjap.p4_village_boy": "村童（男）",
+  "entity.beatjap.p4_village_girl": "村童（女）"
 }
