@@ -1,0 +1,18 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 40,
+    "separation": 13,
+    "salt": 52273101,
+    "exclusion_zone": {
+      "other_set": "beatjap_world:cities",
+      "chunk_count": 14
+    }
+  },
+  "structures": [
+    {
+      "structure": "beatjap_world:county_town",
+      "weight": 1
+    }
+  ]
+}

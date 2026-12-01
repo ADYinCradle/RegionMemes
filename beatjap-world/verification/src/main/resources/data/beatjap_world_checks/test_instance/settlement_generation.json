@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "structure": "minecraft:empty",
+  "function": "beatjap_world_checks:settlement_generation",
+  "max_ticks": 100
+}

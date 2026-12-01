@@ -1,0 +1,44 @@
+# Beatjap World
+
+Minecraft 26.3、NeoForge 26.3.0.118、Java 25。农村、县城和都市使用原版 jigsaw 与模板池。
+
+- `src/main/resources/data/beatjap_world/` 包含三档结构、模板池、群系标签和生成的 `structure/` 模板。
+- `src/main/resources/data/minecraft/` 覆盖 `minecraft:villages` 结构集和 `#minecraft:village` 结构标签。
+- `tools/generate_templates.py` 是模板生成入口，种子为 `5023`。在这里改布局并重生成 NBT。
+- `tools/structure_nbt.py` 提供 `Template(size)`、`block(pos, id, properties=..., nbt=...)`、`jigsaw(pos, orientation, name=..., target=..., pool=..., final_state=...)` 和 `write(path)`。坐标从零开始，未写入的格子保留地形，显式空气可清除方块。写出格式为 gzip NBT，`DataVersion=5023`。
+- `verification/` 用发布 jar 运行独立 GameTest。`verification/dimension-probes/` 的两个测试数据包随专用服试验加载。
+
+## 构建与验证
+
+在仓库根目录执行。Windows 将 `./gradlew` 换成 `.\gradlew.bat`，使用本地约定的 Gradle 缓存、Java 25 和代理参数。
+
+```sh
+python -I beatjap-world/tools/generate_templates.py
+./gradlew -p beatjap-world build --no-daemon
+./gradlew -p beatjap-world/verification runGameTestServer --no-daemon
+./gradlew -p beatjap-world/verification runServer -PdimensionProbe=dimension --no-daemon
+./gradlew -p beatjap-world/verification runServer -PdimensionProbe=world_preset --no-daemon
+```
+
+GameTest 报告位于 `verification/build/gametest.xml`。专用服每次在 `verification/build/run-server/` 创建独立新档，绑定本地临时端口，探测完成后自行停服，任务上限为 5 分钟。每次运行的日志位于新档所在运行目录的 `logs/latest.log`。
+
+## 试验结果
+
+- **A · 维度覆盖**。GameTest 使用 `FLAT_ALL_DIMENSIONS` 世界预设。两个 `minecraft:normal` 专用服新档分别启用 `data/minecraft/dimension/the_nether.json` 和 `data/minecraft/worldgen/world_preset/normal.json`，两种路径都能单独覆盖下界。两份日志均记录 `source=FixedBiomeSource, biomes=[minecraft:basalt_deltas], replaced=true`。试验数据包位于验证工程，发布 jar 仅含主模组资源。
+- **B · 单块城郭**。`beatjap_world_checks:settlement_generation` 验证 96×5×96 模板可加载并直接放置四角，按 `/place structure` 的生成与放置路径得到农村 3 件、县城 5 件、都市 49 件。专用服自然生成日志记录 `Natural county: 96x96 walls, four corners placed, beard_box ground density 0.26297072 at 64, 69, -399`。
+- **自然分布抽样**。种子 `5023`，从主世界 `(0, 64, 0)` 执行 `/locate structure`，农村 407 格（368, -176），县城 352 格（16, -352），都市 1312 格（-352, -1264）。
+
+## 当前占位配置
+
+| 档位 | 间距 / 分离（区块） | 盐值 | 模板 |
+| --- | --- | --- | --- |
+| 农村 | 16 / 7 | 10387312（原版） | 9×9 打谷场接贴地土路，再接小屋 |
+| 县城 | 40 / 13 | 52273101 | 96×96 单块城郭，四门、四个城内宅地接口 |
+| 都市 | 80 / 16 | 52273102 | 32×32 十字街区，四向拼接，街宽四格吸收相邻街区的一格偏移 |
+
+县城和都市采用 `#c:is_plains`。农村采用 `#c:is_plains`、`#c:is_taiga`，以及森林、繁花森林、桦木森林、原始桦木森林、热带草原、雪原、沙漠、稀疏丛林。群系筛选只约束结构起点的群系，实际坡度以及局部积水仍取决于地形。
+
+## 数据规则
+
+- **群系标签**。覆盖下界、末地时，新下界群系保留 `#minecraft:is_nether` 和 `#c:is_nether`，新末地群系保留 `#minecraft:is_end` 和 `#c:is_end`，供矿物生成规则匹配。
+- **矿物**。所有矿物数据只引用 NeoForge `c:` 通用标签。禁止引入具体矿物模组依赖和自制矿石。

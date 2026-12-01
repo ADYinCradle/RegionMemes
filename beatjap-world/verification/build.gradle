@@ -1,0 +1,94 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.148'
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+def world = new Properties()
+file('../gradle.properties').withInputStream { world.load(it) }
+def distribution = file("../build/libs/BeatjapWorld-${world.mod_version}.jar")
+def probe = providers.gradleProperty('dimensionProbe').orNull
+if (probe != null && !(probe in ['dimension', 'world_preset'])) {
+    throw new GradleException('dimensionProbe must be dimension or world_preset')
+}
+def probeDir = probe == null ? null : layout.buildDirectory.dir("run-server/${probe}/${UUID.randomUUID()}")
+def testDir = layout.buildDirectory.dir('run')
+def serverReport = layout.buildDirectory.file('gametest.xml')
+
+def stageWorld = tasks.register('stageWorld', Sync) {
+    from(distribution)
+    into((probeDir ?: testDir).map { it.dir('mods') })
+    doFirst {
+        if (!distribution.isFile()) throw new GradleException("Build the release JAR first: " + distribution)
+    }
+}
+
+neoForge {
+    version = world.neo_version
+    mods { beatjap_world_checks { sourceSet sourceSets.main } }
+    runs {
+        if (probe == null) {
+            gameTestServer {
+                type = 'gameTestServer'
+                gameDirectory = testDir
+                programArguments.addAll '--tests', 'beatjap_world_checks:*', '--report', serverReport.get().asFile.absolutePath
+            }
+        } else {
+            server {
+                server()
+                gameDirectory = probeDir
+                systemProperty 'beatjap_world.dimensionProbe', probe
+                programArgument '--nogui'
+            }
+        }
+    }
+}
+
+tasks.named('downloadAssets') {
+    javaExecutable = javaToolchains.launcherFor(java.toolchain).map { it.executablePath.asFile.absolutePath }
+}
+
+if (probe == null) {
+    tasks.named('runGameTestServer') {
+        dependsOn stageWorld
+        doFirst { java.nio.file.Files.deleteIfExists(serverReport.get().asFile.toPath()) }
+        doLast {
+            def suite = new groovy.xml.XmlSlurper().parse(serverReport.get().asFile)
+            def passed = suite.depthFirst().findAll {
+                it.name() == 'testcase' && !it.children().any { child -> child.name() in ['failure', 'error', 'skipped'] }
+            }.collect { it.@name.text() }
+            ['settlement_generation'].each {
+                if (!passed.contains("beatjap_world_checks:" + it)) throw new GradleException("Missing successful test " + it)
+            }
+        }
+    }
+} else {
+    def stageProbe = tasks.register('stageProbe', Copy) {
+        from("dimension-probes/${probe}")
+        into(probeDir.map { it.dir("world/datapacks/${probe}") })
+    }
+    tasks.named('runServer') {
+        dependsOn stageWorld, stageProbe
+        timeout = java.time.Duration.ofMinutes(5)
+        doFirst {
+            def dir = probeDir.get().asFile
+            new File(dir, 'eula.txt').text = 'eula=true\n'
+            new File(dir, 'server.properties').text = """server-ip=127.0.0.1
+server-port=0
+level-name=world
+level-seed=5023
+level-type=minecraft:normal
+initial-enabled-packs=vanilla,file/${probe}
+"""
+            logger.lifecycle("Fresh dimension probe world: " + dir)
+        }
+        doLast {
+            def log = probeDir.get().file('logs/latest.log').asFile
+            if (!log.isFile() || !log.getText('UTF-8').contains("Dimension probe ${probe} complete")) {
+                throw new GradleException("Dimension probe did not finish successfully: " + log)
+            }
+        }
+    }
+}

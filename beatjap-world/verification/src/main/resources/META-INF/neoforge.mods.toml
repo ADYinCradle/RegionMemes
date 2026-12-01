@@ -1,0 +1,13 @@
+license="MIT"
+
+[[mods]]
+modId="beatjap_world_checks"
+version="1.0"
+displayName="Beatjap World release checks"
+
+[[dependencies.beatjap_world_checks]]
+modId="beatjap_world"
+type="required"
+versionRange="[0.1.0,)"
+ordering="AFTER"
+side="SERVER"

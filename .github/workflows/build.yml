@@ -64,6 +64,9 @@ jobs:
       - name: Build beatjapgun
         if: steps.changes.outputs.code == 'true'
         run: ./gradlew -p beatjapgun build --no-daemon
+      - name: Build beatjap-world
+        if: steps.changes.outputs.code == 'true'
+        run: ./gradlew -p beatjap-world build --no-daemon
       - name: Upload jars
         if: steps.changes.outputs.code == 'true'
         uses: actions/upload-artifact@v4
