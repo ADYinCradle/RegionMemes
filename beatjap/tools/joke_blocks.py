@@ -1,129 +1,79 @@
 """Generate BeatJap's Gyokuon radio and Generalissimo telegraph models."""
 
-from itertools import product
+from argparse import ArgumentParser
 from math import cos, radians, sin
 from pathlib import Path
 from runpy import run_path
 
-from PIL import ImageDraw
+from PIL import Image, ImageDraw
 
 
 TOOLS = Path(__file__).resolve().parent
 COMMON = run_path(str(TOOLS.parents[1] / "region-meme/tools/joke_block_common.py"))
-Block, grain = COMMON["Block"], COMMON["grain"]
+Block, PixelBlock, grain = COMMON["Block"], COMMON["PixelBlock"], COMMON["grain"]
 ASSETS = TOOLS.parent / "src/main/resources/assets/beatjap"
 
 
-# Single-texel strokes drawn directly into the note. Each glyph fits 13 × 13 texels.
-GLYPHS = {
-    "皇": (
-        ((6, 0), (5, 2)), ((2, 2), (10, 2), (10, 6), (2, 6), (2, 2)), ((2, 4), (10, 4)),
-        ((2, 8), (10, 8)), ((3, 10), (9, 10)), ((6, 8), (6, 12)), ((0, 12), (12, 12)),
-    ),
-    "军": (
-        ((0, 4), (0, 1), (12, 1), (12, 4)), ((5, 4), (10, 4)), ((5, 3), (3, 7), (10, 7)),
-        ((7, 5), (7, 12)), ((1, 10), (11, 10)),
-    ),
-    "大": (
-        ((1, 4), (11, 4)), ((6, 0), (6, 5), (5, 8), (3, 10), (0, 12)),
-        ((6, 5), (8, 9), (12, 12)),
-    ),
-    "会": (
-        ((0, 5), (3, 3), (6, 0), (9, 3), (12, 5)), ((4, 5), (8, 5)), ((1, 7), (11, 7)),
-        ((5, 7), (2, 11), (10, 11)), ((8, 9), (11, 12)),
-    ),
-    "员": (
-        ((3, 0), (9, 0), (9, 3), (3, 3), (3, 0)), ((2, 9), (2, 5), (10, 5), (10, 9)),
-        ((6, 6), (6, 8), (4, 10), (0, 12)), ((8, 10), (12, 12)),
-    ),
-}
-
-
-def radio_note():
-    note = grain("radio note", "#e1d3a8", "matte", (80, 19))
-    draw = ImageDraw.Draw(note)
-    draw.line((0, 18, 79, 18), fill="#b6a475")
-    draw.polygon(((75, 18), (79, 14), (79, 18)), fill="#a99465")
-    draw.line((0, 0, 79, 0), fill="#eadfbc")
-    for i, character in enumerate("皇军大会员"):
-        for stroke in GLYPHS[character]:
-            draw.line([(x + 4 + i * 15, y + 3) for x, y in stroke], fill="#35261d")
-    return note
-
-
-def radio_textures(g):
-    g.materials(
-        walnut=("#835135", "wood"), end_grain=("#70452e", "wood"),
-        polished=("#a27047", "wood"), base=("#432c25", "wood"),
-        bronze=("#ac8750", "metal"), shadow=("#382820", "matte"),
-        knob=("#704932", "matte"), bakelite=("#52372a", "matte"),
-        tape=("#c0a677", "cloth"),
-    )
-    g.tiles["end_grain"] = g.tiles["end_grain"].rotate(90)
-    g.tiles["note"] = radio_note()
-
-    speaker = grain("radio speaker", "#725936", "cloth", (32, 24))
-    draw = ImageDraw.Draw(speaker)
-    for x, y in product(range(1, 32, 2), range(1, 24, 2)):
-        draw.point((x - (y % 4 == 1), y), fill="#524126")
-    g.tiles["speaker"] = speaker
-
-    dial = grain("glass tuning scale", "#333a32", "matte", (24, 12))
-    draw = ImageDraw.Draw(dial)
-    draw.rectangle((1, 1, 22, 10), outline="#a58651")
-    for x in range(3, 22, 2):
-        draw.line((x, 3, x, 6 if x % 4 == 3 else 4), fill="#d2b676")
-    draw.line((4, 8, 19, 8), fill="#897a57")
-    draw.line((15, 2, 15, 8), fill="#cc7443")
-    g.tiles["dial"] = dial
-
-
-def dial_knob(g, x, y, z, radius):
-    for lo, hi, r, material in ((z, z + .23, radius, "bakelite"),
-                                (z - .26, z, radius * .83, "knob")):
-        g.box((x - r, y - r * .62, lo), (x + r, y + r * .62, hi), material)
-        for sign in (-1, 1):
-            low, high = sorted((y + sign * r * .62, y + sign * r))
-            g.box((x - r * .62, low, lo), (x + r * .62, high, hi), material)
-    g.box((x - .095, y + .2, z - .29), (x + .095, y + .43, z - .26), "bronze")
-
-
 def gyokuon_radio():
-    g = Block("beatjap", ASSETS, "gyokuon_radio", "walnut", [24, 153, 0])
-    radio_textures(g)
+    g = PixelBlock("beatjap", ASSETS, "gyokuon_radio", "wood", [27, 155, 0])
+    wood = ("#463022", "#65432d", "#805737", "#96663e", "#ad7b4d")
+    shadow, dark, body, light, highlight = wood
+    veneer = Image.new("RGB", (16, 16), body)
+    draw = ImageDraw.Draw(veneer)
+    draw.line((0, 0, 15, 0), fill=highlight)
+    draw.line((0, 15, 15, 15), fill=shadow)
+    for x, y, length in ((1, 2, 7), (9, 3, 6), (4, 6, 9), (0, 8, 6), (7, 10, 7), (3, 12, 6)):
+        draw.line((x, y, x + length - 1, y), fill=light)
+        draw.line((x + 2, y + 1, x + length - 1, y + 1), fill=dark)
+    g.tiles["wood"] = veneer
+
+    # The speaker, tuning window and frame share the cabinet's north face.
+    speaker = ("#58472f", "#715c3e", "#8c7350", "#a78b60", "#b79a6a")
+    front = Image.new("RGB", (16, 16), shadow)
+    draw = ImageDraw.Draw(front)
+    draw.rectangle((2, 3, 13, 10), fill=dark)
+    draw.line((1, 2, 14, 2, 14, 10), fill=light)
+    draw.line((2, 3, 2, 10), fill=body)
+    draw.rectangle((3, 3, 8, 10), fill=speaker[0])
+    draw.rectangle((3, 4, 7, 9), fill=speaker[2])
+    for y in (4, 6, 8):
+        draw.line((3, y, 7, y), fill=speaker[3])
+        draw.line((4, y + 1, 6, y + 1), fill=speaker[1])
+        draw.point((4 if y == 6 else 6, y), fill=speaker[4])
+    draw.rectangle((9, 4, 13, 7), fill="#33362b", outline=speaker[2])
+    draw.line((10, 5, 12, 5), fill="#d5b779")
+    draw.point((11, 6), fill="#ac703f")
+    g.tiles["main"] = front
+
+    top = g.tiles["wood"].copy()
+    draw = ImageDraw.Draw(top)
+    draw.line((0, 0, 14, 0, 14, 10), fill=highlight)
+    draw.line((0, 1, 0, 10, 13, 10), fill=dark)
+    # Just the off-white paper and its folded corner survive at block resolution.
+    draw.rectangle((2, 2, 6, 5), fill="#a98d61")
+    draw.rectangle((2, 2, 6, 4), fill="#dbcca0")
+    draw.line((2, 2, 5, 2), fill="#e7d9b3")
+    draw.point((6, 4), fill="#b7a47b")
+    g.tiles["lid"] = top
+
+    knob = Image.new("RGB", (16, 16), "#30281f")
+    draw = ImageDraw.Draw(knob)
+    draw.point((0, 0), fill="#a38a5b")
+    draw.point((1, 0), fill="#786341")
+    draw.point((1, 1), fill="#594936")
+    g.tiles["knob"] = knob
+
     b = g.box
-    b((1.04, 0, 3.34), (14.96, .46, 12.68), "base")
-    b((1.28, .46, 3.1), (14.72, .80, 12.63), "polished")
-    b((1.62, .80, 3.44), (14.38, 8.73, 12.35), "walnut",
-      faces={"west": "end_grain", "east": "end_grain"})
-    b((1.85, 8.73, 3.63), (14.15, 9.28, 12.11), "walnut")
-    b((2.24, 9.28, 3.92), (13.76, 9.58, 11.77), "polished")
-    b((2.68, 9.58, 4.25), (13.32, 9.72, 11.48), "walnut")
-
-    b((2.11, 1.26, 3.05), (13.89, 8.36, 3.46), "base")
-    b((2.32, 1.47, 2.99), (13.68, 8.14, 3.05), "bronze")
-    b((2.47, 1.62, 2.94), (13.53, 7.99, 2.99), "walnut")
-    for x in (1.66, 13.72):
-        b((x, .92, 3.20), (x + .62, 8.62, 3.49), "polished")
-    b((2.12, 8.34, 3.16), (13.88, 8.56, 3.48), "polished")
-
-    b((6.54, 1.89, 2.82), (13.30, 7.78, 2.97), "shadow")
-    b((6.78, 2.10, 2.77), (13.06, 7.63, 2.83), "speaker")
-    for x in (6.9, 8.37, 9.91, 11.46, 12.68):
-        b((x, 2.17, 2.61), (x + .24, 7.55, 2.78), "bakelite")
-        b((x + .045, 2.31, 2.57), (x + .19, 7.43, 2.61), "polished")
-    for y in (2.04, 7.52):
-        b((6.70, y, 2.57), (13.16, y + .18, 2.82), "bronze")
-
-    b((6.22, 1.60, 2.68), (6.53, 8.01, 2.97), "polished")
-    b((2.77, 5.24, 2.79), (6.04, 7.31, 2.97), "bakelite")
-    b((2.93, 5.4, 2.73), (5.88, 7.15, 2.79), "bronze", faces={"north": "dial"})
-    for x in (3.28, 5.36):
-        dial_knob(g, x, 3.09, 2.71, .68)
-
-    b((6.58, 4.33, 2.44), (13.18, 6.12, 2.63), "tape", faces={"north": "note"})
-    b((6.57, 5.75, 2.39), (6.83, 6.26, 2.44), "tape")
-    b((12.98, 4.22, 2.39), (13.19, 4.63, 2.44), "tape")
+    trim = dict.fromkeys(("north", "south", "east", "west"), ("wood", [0, 15, 15, 16]))
+    b((.5, 0, 2.5), (15.5, 1, 13.5), "wood", faces=trim)
+    side = ("wood", [1, 1, 11, 11])
+    b((1, 1, 3), (15, 11, 13), "wood",
+      faces={"north": ("main", [1, 2, 15, 12]), "east": side, "west": side})
+    cap = dict.fromkeys(("north", "south", "east", "west"), ("wood", [0, 0, 15, 1]))
+    b((.5, 11, 2.5), (15.5, 12, 13.5), "wood",
+      faces={**cap, "up": ("lid", [0, 0, 15, 11])})
+    for x in (2.5, 5.5):
+        b((x, 2, 2), (x + 2, 4, 3), "knob", faces={"north": ("knob", [0, 0, 2, 2])})
     return g
 
 
@@ -254,5 +204,7 @@ def blocks():
 
 
 if __name__ == "__main__":
-    for block in blocks():
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--pilot", action="store_true", help="Only generate the Gyokuon radio.")
+    for block in (gyokuon_radio(),) if parser.parse_args().pilot else blocks():
         block.bake()
