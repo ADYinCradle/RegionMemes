@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "beatjap:block/r6_tool_rack_harvest"
+    },
+    "facing=west": {
+      "model": "beatjap:block/r6_tool_rack_harvest",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "beatjap:block/r6_tool_rack_harvest",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "beatjap:block/r6_tool_rack_harvest",
+      "y": 270
+    }
+  }
+}

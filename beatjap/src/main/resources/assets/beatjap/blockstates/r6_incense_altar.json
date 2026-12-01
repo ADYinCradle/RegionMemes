@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "beatjap:block/r6_incense_altar"
+    },
+    "facing=west": {
+      "model": "beatjap:block/r6_incense_altar",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "beatjap:block/r6_incense_altar",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "beatjap:block/r6_incense_altar",
+      "y": 270
+    }
+  }
+}
