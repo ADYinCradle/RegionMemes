@@ -42,12 +42,18 @@ class Uniform:
     collar_rank: Optional[str] = None  # junior, field, general (尉、校、将), guo/ri only
     holster: bool = False
     binoculars: bool = False
-    headwear: Optional[str] = None  # special hat layer, colored by cap
+    headwear: Optional[str] = None  # special hat layer, colored by cap (gong: HEADWEAR, guo: GUO_HEADWEAR)
     jacket: Optional[str] = None
-    legwear: Optional[str] = None
+    legwear: Optional[str] = None  # gong: GONG_LEGWEAR, guo: boots, sandals
     breeches: bool = False
     kit: Optional[str] = None
     armband_ink: str = "44453d"
+    collar_1936: Optional[str] = None
+    back_gear: Optional[str] = None
+    gloves: Optional[str] = None
+    outerwear: Optional[str] = None
+    patchwork: bool = False
+    sunglasses: bool = False
 
 
 def cube_uv(u, v, width, height, depth):
@@ -64,7 +70,7 @@ def cube_uv(u, v, width, height, depth):
 
 # JapaneseSoldierRenderer bakes ModelLayers.PLAYER (wide, 64×64) into a
 # HumanoidModel. ModelPart renders its children, so the hat, jacket, sleeve
-# and pants shells are present. We paint the hat and sleeve patch shells.
+# and pants shells are present.
 UV = {
     "head": cube_uv(0, 0, 8, 8, 8),
     "hat": cube_uv(32, 0, 8, 8, 8),
@@ -74,6 +80,9 @@ UV = {
     "right_leg": cube_uv(0, 16, 4, 12, 4),
     "left_leg": cube_uv(16, 48, 4, 12, 4),
     "left_sleeve": cube_uv(48, 48, 4, 12, 4),
+    "jacket": cube_uv(16, 32, 8, 12, 4),
+    "right_trouser": cube_uv(0, 32, 4, 12, 4),
+    "left_trouser": cube_uv(0, 48, 4, 12, 4),
 }
 
 
@@ -134,6 +143,133 @@ def draw_cap(faces, color, rng):
             draw.point((4, 1), fill=shade(color, -34))
         elif side == "back":
             draw.line((3, 0, 3, 2), fill=shade(color, -13))
+
+
+def draw_helmet(faces, color, style, rng):
+    material(faces["top"], "top", color, rng)
+    top = ImageDraw.Draw(faces["top"])
+    top.arc((0, 0, 7, 7), 180, 330, fill=shade(color, 18))
+    for side in SIDES:
+        face = faces[side]
+        tone = TONE[side]
+        draw = ImageDraw.Draw(face)
+        depth = 3 if style == "brodie" else 4
+        material(face, side, color, rng, stop=depth)
+        draw.line((2, 0, 5, 0), fill=shade(color, tone + 16))
+        draw.line((0, depth - 1, 7, depth - 1), fill=shade(color, tone - 23))
+        if style == "m35":
+            if side == "front":
+                draw.line((1, 2, 6, 2), fill=shade(color, 10))
+                draw.line((1, 3, 6, 3), fill=(0, 0, 0, 0))
+            if side in ("left", "right"):
+                front = 0 if side == "left" else 7
+                inner = 1 if side == "left" else 6
+                draw.point((front, 3), fill=(0, 0, 0, 0))
+                draw.point((inner, 3), fill=(0, 0, 0, 0))
+                draw.point((4, 1), fill=shade(color, tone - 19))
+            if side == "left":
+                draw.rectangle((1, 0, 3, 2), fill=shade("354c66"))
+                draw.point((2, 1), fill=shade("d9ddca"))
+        elif style == "m1":
+            for x in (0, 7):
+                draw.point((x, 0), fill=shade(color, tone - 7))
+            draw.line((1, 2, 6, 2), fill=shade(color, tone + 11))
+            if side == "front":
+                draw.point((0, 4), fill=shade("645638"))
+                draw.point((7, 4), fill=shade("645638"))
+        else:
+            draw.line((0, 1, 7, 1), fill=shade(color, tone + 15))
+
+
+def draw_guo_peaked_cap(faces, spec, rng):
+    color = spec.cap
+    general = spec.collar_1936 == "lieutenant_general"
+    band = {
+        "captain": "56513a", "colonel": "594536", "lieutenant_general": "9a7950",
+    }.get(spec.collar_1936, "3f4a3b")
+    material(faces["top"], "top", color, rng)
+    ImageDraw.Draw(faces["top"]).rectangle((1, 1, 6, 6), outline=shade(color, 5))
+    for side in SIDES:
+        face = faces[side]
+        tone = TONE[side]
+        material(face, side, color, rng, stop=2)
+        draw = ImageDraw.Draw(face)
+        draw.line((0, 1, 7, 1), fill=shade(band, tone))
+        if side == "front":
+            draw.line((0, 2, 7, 2), fill=shade("322d28"))
+            draw.line((1, 2, 6, 2), fill=shade("ae8a4e" if general else "4a4234"))
+            draw.rectangle((3, 0, 4, 1), fill=shade("3f5570"))
+            draw.line((3, 1, 4, 1), fill=shade("e2dfcc"))
+        elif side in ("left", "right"):
+            front = 0 if side == "left" else 7
+            draw.point((front, 2), fill=shade("322d28", tone))
+            draw.point((front, 1), fill=shade("9f8355", tone))
+
+
+def draw_guo_straw_hat(faces, color, rng):
+    material(faces["top"], "top", color, rng)
+    top = ImageDraw.Draw(faces["top"])
+    for inset in range(3):
+        top.ellipse((inset, inset, 7 - inset, 7 - inset), outline=shade(color, 4 - 9 * inset))
+    top.rectangle((3, 3, 4, 4), fill=shade(color, 26))
+    for side in SIDES:
+        face = faces[side]
+        tone = TONE[side]
+        draw = ImageDraw.Draw(face)
+        for y, inset in enumerate((2, 1, 0)):
+            for x in range(inset, 8 - inset):
+                draw.point((x, y), fill=shade(color, tone + 11 - 9 * y + (x % 2) * 10))
+        draw.line((0, 3, 7, 3), fill=shade(color, tone - 37))
+    front = ImageDraw.Draw(faces["front"])
+    front.point((0, 4), fill=shade("6f5c43"))
+    front.point((7, 4), fill=shade("6f5c43"))
+
+
+def draw_guo_fur_cap(faces, color, rng):
+    material(faces["top"], "top", color, rng)
+    for side in SIDES:
+        face = faces[side]
+        tone = TONE[side]
+        material(face, side, color, rng, stop=3)
+        draw = ImageDraw.Draw(face)
+        if side == "front":
+            outline = (1, 1, 6, 3)
+        elif side == "back":
+            outline = (0, 1, 7, 4)
+        else:
+            outline = (2, 1, 7, 5) if side == "left" else (0, 1, 5, 5)
+        x0, y0, x1, y1 = outline
+        draw.rectangle(outline, fill=shade(color, tone - 7))
+        for y in range(y0, y1 + 1):
+            for x in range(x0, x1 + 1):
+                draw.point((x, y), fill=shade(color, tone + rng.randint(-14, 21)))
+        draw.line((x0, y1, x1, y1), fill=shade(color, tone - 16))
+
+
+def draw_guo_fedora(faces, color, rng):
+    material(faces["top"], "top", color, rng)
+    top = ImageDraw.Draw(faces["top"])
+    top.line((3, 1, 4, 6), fill=shade(color, -13), width=2)
+    for side in SIDES:
+        face = faces[side]
+        tone = TONE[side]
+        material(face, side, color, rng, stop=3)
+        draw = ImageDraw.Draw(face)
+        for x in (0, 7):
+            draw.point((x, 0), fill=(0, 0, 0, 0))
+        draw.line((1, 1, 6, 1), fill=shade("302c29", tone))
+        brim = (0, 2, 7, 2) if side == "back" else ((0, 3), (2, 2), (5, 2), (7, 3))
+        draw.line(brim, fill=shade(color, tone + 13))
+
+
+def draw_sunglasses(face, spec):
+    draw = ImageDraw.Draw(face)
+    for x in (0, 5):
+        draw.rectangle((x, 3, x + 2, 4), fill=shade("25282a"))
+        draw.point((x + 1, 3), fill=shade("5c6867"))
+    draw.line((3, 3, 4, 3), fill=shade("35332f"))
+    draw.line((3, 6, 5, 6), fill=shade(spec.skin, -39))
+    draw.point((5, 5), fill=shade(spec.skin, -28))
 
 
 def draw_tunic(faces, spec, rng):
@@ -274,7 +410,7 @@ def draw_holster(body, leg):
     draw.line((1, 0, 1, 2), fill=shade("93623c"))
 
 
-def draw_straw_hat(faces, color, rng):
+def draw_gong_straw_hat(faces, color, rng):
     material(faces["top"], "top", color, rng)
     top = ImageDraw.Draw(faces["top"])
     top.rectangle((0, 0, 7, 7), outline=shade(color, -25))
@@ -309,7 +445,7 @@ def draw_head_towel(faces, color, rng):
     back.rectangle((4, 1, 5, 2), fill=shade(color, 19))
 
 
-def draw_fur_cap(faces, color, rng):
+def draw_gong_fur_cap(faces, color, rng):
     material(faces["top"], "top", color, rng)
     top = ImageDraw.Draw(faces["top"])
     top.line((0, 4, 7, 4), fill=shade(color, -19))
@@ -522,8 +658,10 @@ def draw_apron_and_pot(parts):
         back.point((x, 5), fill=shade("99988a"))
 
 
-HEADWEAR = {"straw_hat": draw_straw_hat, "towel": draw_head_towel, "fur_cap": draw_fur_cap}
+HEADWEAR = {"straw_hat": draw_gong_straw_hat, "towel": draw_head_towel, "fur_cap": draw_gong_fur_cap}
+GUO_HEADWEAR = ("m35", "m1", "brodie", "peaked", "straw", "fur", "fedora")  # dispatched in build_skin
 JACKETS = {"civilian": draw_civilian_jacket, "wool_overcoat": draw_wool_overcoat, "quilted": draw_quilted_jacket}
+GONG_LEGWEAR = ("shorts", "riding_boots", "leather_puttees")
 KITS = {
     "belt_pouches": draw_belt_pouches,
     "bandolier": draw_bandolier,
@@ -535,6 +673,174 @@ KITS = {
 SATCHELS = ("map_case", "medical_bag", "dispatch_bag")
 
 
+# 1936 infantry tabs compressed to three texels across. The patterns
+# retain the rank marks, stripe count, and the general officer's gold ground.
+COLLAR_1936 = {
+    "sergeant": ("8b3b39", "4a5d70", "c6a063", ("*.*", "===", "...")),
+    "captain": ("8b3b39", "c7a365", "e7c486", ("***", "...", "===")),
+    "colonel": ("843834", "bd9851", "efce84", ("===", "...", "***", "===")),
+    "lieutenant_general": ("b99a52", "b99a52", "f8dd92", ("...", "*.*", "...")),
+}
+
+
+def draw_1936_tabs(face, rank):
+    ground, stripe, star, rows = COLLAR_1936[rank]
+    colors = {".": shade(ground), "=": shade(stripe), "*": shade(star)}
+    draw = ImageDraw.Draw(face)
+    for y, row in enumerate(rows):
+        for x, mark in enumerate(row):
+            draw.point((x, y), fill=colors[mark])
+            draw.point((7 - x, y), fill=colors[mark])
+
+
+def draw_field_pack(body):
+    front = ImageDraw.Draw(body["front"])
+    for x in (1, 6):
+        front.line((x, 2, x, 7), fill=shade("645039"))
+        front.point((x, 5), fill=shade("a98e5b"))
+    back = ImageDraw.Draw(body["back"])
+    back.rectangle((1, 2, 6, 8), fill=shade("514331"))
+    back.rectangle((2, 3, 5, 7), fill=shade("79704e"))
+    back.line((2, 4, 5, 4), fill=shade("958456"))
+    back.line((2, 6, 5, 6), fill=shade("65583e"))
+    back.line(((0, 7), (0, 2), (1, 1), (6, 1), (7, 2), (7, 7)), fill=shade("93805a"))
+    back.line((1, 2, 6, 2), fill=shade("aa9569"))
+    for x in (1, 6):
+        back.line((x, 1, x, 8), fill=shade("5a4833"))
+        back.point((x, 5), fill=shade("af925c"))
+    back.rectangle((5, 8, 7, 10), fill=shade("555b4e"))
+    back.line((5, 8, 7, 8), fill=shade("838671"))
+    back.line((6, 9, 6, 10), fill=shade("6b705e"))
+    back.rectangle((0, 8, 2, 10), fill=shade("786845"))
+    back.line((0, 8, 2, 8), fill=shade("988153"))
+
+
+def draw_dadao(body):
+    front = ImageDraw.Draw(body["front"])
+    front.line((2, 1, 6, 9), fill=shade("82684d"))
+    front.point((4, 5), fill=shade("b59a6b"))
+    back = ImageDraw.Draw(body["back"])
+    back.line((6, 1, 0, 10), fill=shade("80684d"))
+    back.polygon(((5, 4), (7, 5), (5, 8), (3, 10), (1, 11), (0, 10), (1, 8)),
+                 fill=shade("788581"), outline=shade("39423f"))
+    back.line(((1, 10), (3, 9), (5, 7), (6, 5)), fill=shade("babdb0"))
+    back.line((6, 0, 5, 4), fill=shade("544032"), width=2)
+    back.point((6, 0), fill=shade("ae8959"))
+    back.point((6, 2), fill=shade("96724e"))
+    back.line((4, 3, 7, 5), fill=shade("a78a60"))
+
+
+def draw_gloves(faces, color, rng):
+    for side in SIDES:
+        material(faces[side], side, color, rng, start=10)
+        draw = ImageDraw.Draw(faces[side])
+        draw.point((3, 11), fill=shade(color, TONE[side] - 15))
+    material(faces["bottom"], "bottom", color, rng)
+
+
+def draw_guo_boots(faces, color, rng):
+    for side in SIDES:
+        face = faces[side]
+        tone = TONE[side]
+        material(face, side, color, rng, start=4)
+        draw = ImageDraw.Draw(face)
+        draw.line((0, 4, 3, 4), fill=shade(color, tone + 20))
+        draw.line((0, 5, 3, 5), fill=shade(color, tone - 11))
+        draw.line((1, 6, 1, 9), fill=shade(color, tone + 12))
+        draw.line((0, 11, 3, 11), fill=shade(color, tone - 19))
+        if side == "front":
+            draw.line((1, 10, 2, 10), fill=shade(color, tone + 19))
+
+
+def draw_sandals(faces, spec, rng):
+    for side in SIDES:
+        face = faces[side]
+        tone = TONE[side]
+        material(face, side, spec.skin, rng, start=8, stop=11)
+        draw = ImageDraw.Draw(face)
+        draw.line((0, 11, 3, 11), fill=shade(spec.shoes, tone - 13))
+        if side == "front":
+            draw.line(((0, 9), (2, 10), (3, 9)), fill=shade(spec.shoes, tone + 30))
+        else:
+            draw.line((0, 9, 3, 8), fill=shade(spec.shoes, tone + 18))
+
+
+def draw_patchwork(parts):
+    for part, side, box, color in (
+        ("body", "front", (0, 9, 2, 11), "a09272"),
+        ("body", "back", (5, 3, 7, 6), "6a6252"),
+        ("left_arm", "front", (0, 4, 2, 6), "a18c68"),
+        ("right_arm", "back", (0, 4, 2, 6), "948363"),
+        ("right_leg", "front", (1, 2, 3, 5), "99896c"),
+        ("left_leg", "back", (0, 3, 2, 6), "8a7e67"),
+    ):
+        draw = ImageDraw.Draw(parts[part][side])
+        x0, y0, x1, y1 = box
+        draw.rectangle(box, fill=shade(color, TONE[side]), outline=shade(color, TONE[side] - 14))
+        draw.point((x0, y0 + 1), fill=shade(color, TONE[side] + 22))
+        draw.point((x1 - 1, y1), fill=shade(color, TONE[side] + 22))
+
+
+def draw_cape(parts, rng):
+    color = "454e41"
+    jacket = parts["jacket"]
+    for side in ("back", "left", "right", "top"):
+        material(jacket[side], side, color, rng)
+    front = ImageDraw.Draw(jacket["front"])
+    back = ImageDraw.Draw(jacket["back"])
+    for x, inner in ((0, 1), (7, 6)):
+        front.line((x, 3, x, 11), fill=shade(color, 18))
+        front.line((inner, 6, inner, 11), fill=shade("655142"))
+        front.point((x, 3), fill=shade("c5a36b"))
+    back.line((1, 1, 6, 1), fill=shade(color, 16))
+    back.line((2, 2, 1, 11), fill=shade(color, 12))
+    back.line((4, 2, 4, 11), fill=shade(color, -13))
+    back.line((6, 3, 7, 11), fill=shade(color, 10))
+    for limb, front_edge in (("right", 0), ("left", 3)):
+        arm = parts[f"{limb}_arm"]
+        material(arm["top"], "top", color, rng)
+        for side in SIDES:
+            material(arm[side], side, color, rng, stop=2 if side == "front" else 3)
+        trouser = parts[f"{limb}_trouser"]
+        for side in ("back", limb):
+            face = trouser[side]
+            material(face, side, color, rng, stop=4)
+            draw = ImageDraw.Draw(face)
+            draw.line((1, 0, 1, 2), fill=shade(color, TONE[side] + 12))
+            draw.line((0, 3, 3, 3), fill=shade(color, TONE[side] - 16))
+        front = ImageDraw.Draw(trouser["front"])
+        front.line((front_edge, 0, front_edge, 3), fill=shade("655142"))
+
+
+def draw_guo_trench_coat(parts, spec, rng):
+    color = spec.cloth
+    jacket = parts["jacket"]
+    for side, face in jacket.items():
+        material(face, side, color, rng)
+    front = ImageDraw.Draw(jacket["front"])
+    front.polygon(((2, 0), (5, 0), (4, 4), (3, 4)), fill=shade("d1c7ad"))
+    front.line((3, 1, 4, 3), fill=shade("453e37"))
+    front.line(((1, 0), (1, 2), (2, 3), (2, 4), (4, 5)), fill=shade(color, 27))
+    front.line(((6, 0), (6, 2), (5, 3), (5, 4), (4, 6)), fill=shade(color, -25))
+    front.line((0, 8, 7, 8), fill=shade(color, -34))
+    front.line((3, 8, 4, 8), fill=shade("bc9b6d"))
+    for y in (6, 10):
+        front.point((2, y), fill=shade("68503c"))
+        front.point((5, y), fill=shade("68503c"))
+    back = ImageDraw.Draw(jacket["back"])
+    back.line(((0, 2), (2, 3), (5, 3), (7, 2)), fill=shade(color, -23))
+    back.line((0, 8, 7, 8), fill=shade(color, -33))
+    for limb, vent in (("right", 0), ("left", 3)):
+        for side in SIDES:
+            face = parts[f"{limb}_trouser"][side]
+            tone = TONE[side]
+            material(face, side, color, rng, stop=6)
+            draw = ImageDraw.Draw(face)
+            draw.line((0, 5, 3, 5), fill=shade(color, tone - 21))
+            if side == "back":
+                draw.line((vent, 2, vent, 5), fill=shade(color, tone - 34))
+
+
 def build_skin(camp, unit, spec):
     rng = random.Random(f"beatjap/soldier/v1/{camp}/{unit}")
     image = Image.new("RGBA", (64, 64))
@@ -542,18 +848,41 @@ def build_skin(camp, unit, spec):
              for part, faces in UV.items()}
 
     draw_head(parts["head"], spec, rng)
-    if spec.headwear:
+    if spec.sunglasses:
+        draw_sunglasses(parts["head"]["front"], spec)
+    if spec.headwear in HEADWEAR:
         HEADWEAR[spec.headwear](parts["hat"], spec.cap, rng)
     elif spec.cap:
-        draw_cap(parts["hat"], spec.cap, rng)
+        hat = parts["hat"]
+        match spec.headwear:
+            case "m35" | "m1" | "brodie":
+                draw_helmet(hat, spec.cap, spec.headwear, rng)
+            case "peaked":
+                draw_guo_peaked_cap(hat, spec, rng)
+            case "straw":
+                draw_guo_straw_hat(hat, spec.cap, rng)
+            case "fur":
+                draw_guo_fur_cap(hat, spec.cap, rng)
+            case "fedora":
+                draw_guo_fedora(hat, spec.cap, rng)
+            case None:
+                draw_cap(hat, spec.cap, rng)
+            case _:
+                raise ValueError(f"unknown headwear: {spec.headwear!r}")
     body = parts["body"]
     draw_tunic(body, spec, rng)
     for side in ("right", "left"):
         draw_arm(parts[f"{side}_arm"], spec, rng)
         leg = parts[f"{side}_leg"]
         draw_leg(leg, spec, rng)
-        if spec.legwear or spec.breeches:
+        if spec.breeches or spec.legwear in GONG_LEGWEAR:
             draw_legwear(leg, spec, rng)
+        if spec.gloves:
+            draw_gloves(parts[f"{side}_arm"], spec.gloves, rng)
+        if spec.legwear == "boots":
+            draw_guo_boots(leg, spec.shoes, rng)
+        elif spec.legwear == "sandals":
+            draw_sandals(leg, spec, rng)
     if spec.jacket:
         JACKETS[spec.jacket](parts, spec, rng)
     if spec.belt:
@@ -570,6 +899,18 @@ def build_skin(camp, unit, spec):
         draw_binoculars(body["front"])
     if spec.holster:
         draw_holster(body, parts["right_leg"])
+    if spec.back_gear == "field_pack":
+        draw_field_pack(body)
+    elif spec.back_gear == "dadao":
+        draw_dadao(body)
+    if spec.collar_1936:
+        draw_1936_tabs(body["front"], spec.collar_1936)
+    if spec.patchwork:
+        draw_patchwork(parts)
+    if spec.outerwear == "cape":
+        draw_cape(parts, rng)
+    elif spec.outerwear == "trench":
+        draw_guo_trench_coat(parts, spec, rng)
 
     for part, faces in parts.items():
         for side, face in faces.items():
@@ -577,27 +918,29 @@ def build_skin(camp, unit, spec):
     return image
 
 
-def render_flat(image, side):
+def render_flat(image, side, scale=8):
     view = Image.new("RGBA", (16, 32))
     view.paste(image.crop(UV["head"][side]), (4, 0))
     view.alpha_composite(image.crop(UV["hat"][side]), (4, 0))
     view.paste(image.crop(UV["body"][side]), (4, 8))
+    view.alpha_composite(image.crop(UV["jacket"][side]), (4, 8))
     for limb, arm_x, leg_x in (("right", 0, 4), ("left", 12, 8)):
         if side == "back":
             arm_x, leg_x = 12 - arm_x, 12 - leg_x
         view.paste(image.crop(UV[f"{limb}_arm"][side]), (arm_x, 8))
         view.paste(image.crop(UV[f"{limb}_leg"][side]), (leg_x, 20))
+        view.alpha_composite(image.crop(UV[f"{limb}_trouser"][side]), (leg_x, 20))
         if limb == "left":
             view.alpha_composite(image.crop(UV["left_sleeve"][side]), (arm_x, 8))
-    return view.resize((128, 256), Image.Resampling.NEAREST)
+    return view.resize((16 * scale, 32 * scale), Image.Resampling.NEAREST)
 
 
-def render_patch(image):
+def render_patch(image, scale=8):
     patch = Image.new("RGBA", (12, PATCH_HEIGHT))
     for index, side in enumerate(PATCH_SIDES):
         u, v, _, _ = UV["left_sleeve"][side]
         patch.paste(image.crop((u, v + PATCH_Y, u + 4, v + PATCH_Y + PATCH_HEIGHT)), (index * 4, 0))
-    return patch.resize((96, 48), Image.Resampling.NEAREST)
+    return patch.resize((12 * scale, PATCH_HEIGHT * scale), Image.Resampling.NEAREST)
 
 
 def preview_sheet(skins):
@@ -631,6 +974,43 @@ def preview_sheet(skins):
     return sheet
 
 
+def guo_preview_sheet(skins):
+    scale = 6
+    gap, header, card_w = 12, 64, 222
+    central = [skin for skin in skins if skin[1].startswith("central_")]
+    others = [skin for skin in skins if not skin[1].startswith("central_")]
+    rows = [group[i:i + 6] for group in (central, others) for i in range(0, len(group), 6)]
+    row_heights = [247 + 44 * any(skin[3] for skin in row) for row in rows]
+    width = max(map(len, rows)) * (card_w + gap) + gap
+    sheet = Image.new("RGB", (width, header + sum(row_heights) + gap * len(rows)), "#202625")
+    draw = ImageDraw.Draw(sheet)
+    title = ImageFont.load_default(size=21)
+    name_font = ImageFont.load_default(size=15)
+    label = ImageFont.load_default(size=11)
+    ink, muted = "#eee8d8", "#b6bfb5"
+    draw.text((gap, 12), "NATIONALIST FORCES", fill=ink, font=title)
+    draw.text((gap, 41), "BEATJAP  /  6x FRONT AND BACK", fill=muted, font=label)
+    y = header
+    for row, card_h in zip(rows, row_heights):
+        x = (width - len(row) * (card_w + gap) + gap) // 2
+        for _, unit, skin, has_patch in row:
+            draw.rounded_rectangle((x, y, x + card_w - 1, y + card_h - 1), radius=7, fill="#343e3b")
+            draw.text((x + card_w // 2, y + 11), unit.replace("_", " ").title(),
+                      anchor="mt", fill=ink, font=name_font)
+            draw.line((x + 12, y + 31, x + card_w - 12, y + 31), fill="#58635b")
+            for dx, side in ((10, "front"), (116, "back")):
+                draw.text((x + dx + 48, y + 38), side.upper(), anchor="mt", fill=muted, font=label)
+                view = render_flat(skin, side, scale)
+                sheet.paste(view, (x + dx, y + 51), view)
+            if has_patch:
+                patch = render_patch(skin, scale)
+                sheet.paste(patch, (x + 22, y + 249), patch)
+                draw.text((x + 105, y + 261), "ARM PATCH / FLAT", fill=muted, font=label)
+            x += card_w + gap
+        y += card_h + gap
+    return sheet
+
+
 def load_specs(camp):
     path = TOOLS / "skins" / f"{camp}.py"
     for unit, fields in runpy.run_path(str(path))["SKINS"].items():
@@ -646,11 +1026,11 @@ def load_specs(camp):
         if spec.armband and (len(spec.armband) != PATCH_HEIGHT
                              or any(not re.fullmatch(r"[.#]{12}", row) for row in spec.armband)):
             raise ValueError(f"{camp}/{unit}: armband needs six rows of twelve '.' or '#' pixels")
-        if spec.headwear and (spec.headwear not in HEADWEAR or not spec.cap):
+        if spec.headwear and (spec.headwear not in (*HEADWEAR, *GUO_HEADWEAR) or not spec.cap):
             raise ValueError(f"{camp}/{unit}: special headwear needs a known type and a cap color")
         if spec.jacket and spec.jacket not in JACKETS:
             raise ValueError(f"{camp}/{unit}: unknown jacket {spec.jacket!r}")
-        if spec.legwear not in (None, "shorts", "riding_boots", "leather_puttees"):
+        if spec.legwear not in (None, *GONG_LEGWEAR, "boots", "sandals"):
             raise ValueError(f"{camp}/{unit}: unknown legwear {spec.legwear!r}")
         if spec.kit and spec.kit not in KITS and spec.kit not in SATCHELS:
             raise ValueError(f"{camp}/{unit}: unknown kit {spec.kit!r}")
@@ -673,7 +1053,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--camp", choices=CAMPS, help="load only this camp's spec")
     parser.add_argument("--unit", help="generate only this unit ID")
-    parser.add_argument("--preview", action="store_true", help="write the shared _preview/skins.png sheet")
+    parser.add_argument("--preview", action="store_true", help="write _preview/skins.png (skins_guo.png for --camp guo)")
     args = parser.parse_args()
     camps = (args.camp,) if args.camp else CAMPS
     selected = [(camp, unit, spec) for camp in camps for unit, spec in load_specs(camp)
@@ -687,7 +1067,9 @@ def main():
         save_png(image, OUTPUT / camp / f"{unit}.png")
         if args.preview:
             previews.append((camp, unit, image, bool(spec.armband)))
-    if previews:
+    if previews and args.camp == "guo":
+        save_png(guo_preview_sheet(previews), PREVIEW.with_name("skins_guo.png"))
+    elif previews:
         save_png(preview_sheet(previews), PREVIEW)
     print(f"Generated {len(selected)} soldier skin(s).")
 
