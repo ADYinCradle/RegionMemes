@@ -1,0 +1,110 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "#brick",
+    "brick": "beatjap:block/city_wall_bricks",
+    "front": "beatjap:block/city_wall_arch_voussoir",
+    "bevel": "beatjap:block/city_wall_arch_voussoir_bevel",
+    "soffit": "beatjap:block/city_wall_arch_voussoir_soffit"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        10,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#front",
+          "uv": [
+            16,
+            0,
+            0,
+            6
+          ]
+        },
+        "south": {
+          "texture": "#front",
+          "uv": [
+            0,
+            0,
+            16,
+            6
+          ]
+        },
+        "west": {
+          "texture": "#brick"
+        },
+        "east": {
+          "texture": "#brick"
+        },
+        "up": {
+          "texture": "#brick"
+        },
+        "down": {
+          "texture": "#soffit"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        0.1
+      ],
+      "to": [
+        14.1875,
+        7.125,
+        15.9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#bevel",
+          "uv": [
+            14.1875,
+            0,
+            0,
+            7.125
+          ]
+        },
+        "south": {
+          "texture": "#bevel",
+          "uv": [
+            0,
+            0,
+            14.1875,
+            7.125
+          ]
+        },
+        "west": {
+          "texture": "#soffit"
+        },
+        "east": {
+          "texture": "#soffit"
+        },
+        "up": {
+          "texture": "#soffit"
+        },
+        "down": {
+          "texture": "#soffit"
+        }
+      },
+      "rotation": {
+        "origin": [
+          0,
+          0,
+          8
+        ],
+        "axis": "z",
+        "angle": 45,
+        "rescale": false
+      }
+    }
+  ]
+}

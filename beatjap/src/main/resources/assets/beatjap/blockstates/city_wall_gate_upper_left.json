@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "beatjap:block/city_wall_gate_upper_left"
+    },
+    "facing=west": {
+      "model": "beatjap:block/city_wall_gate_upper_left",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "beatjap:block/city_wall_gate_upper_left",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "beatjap:block/city_wall_gate_upper_left",
+      "y": 270
+    }
+  }
+}
