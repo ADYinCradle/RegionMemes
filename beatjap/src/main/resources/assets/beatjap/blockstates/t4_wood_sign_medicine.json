@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "beatjap:block/t4_wood_sign_medicine"
+    },
+    "facing=west": {
+      "model": "beatjap:block/t4_wood_sign_medicine",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "beatjap:block/t4_wood_sign_medicine",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "beatjap:block/t4_wood_sign_medicine",
+      "y": 270
+    }
+  }
+}
