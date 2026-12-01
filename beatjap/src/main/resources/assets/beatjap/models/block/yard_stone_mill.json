@@ -1,0 +1,361 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "#mill_rims",
+    "mill_rims": "beatjap:block/yard_mill_rims",
+    "mill_top": "beatjap:block/yard_mill_top",
+    "roller_bed": "beatjap:block/yard_roller_bed",
+    "timber": "beatjap:block/yard_timber",
+    "timber_end": "beatjap:block/yard_timber_end"
+  },
+  "elements": [
+    {
+      "from": [
+        4,
+        0,
+        4
+      ],
+      "to": [
+        12,
+        2,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#timber",
+          "uv": [
+            4,
+            0,
+            6,
+            8
+          ],
+          "rotation": 90
+        },
+        "south": {
+          "texture": "#timber",
+          "uv": [
+            4,
+            0,
+            6,
+            8
+          ],
+          "rotation": 90
+        },
+        "west": {
+          "texture": "#timber_end",
+          "uv": [
+            3.0,
+            6.0,
+            11.0,
+            8.0
+          ]
+        },
+        "east": {
+          "texture": "#timber_end",
+          "uv": [
+            3.0,
+            6.0,
+            11.0,
+            8.0
+          ]
+        },
+        "up": {
+          "texture": "#timber",
+          "uv": [
+            4,
+            0,
+            12,
+            8
+          ],
+          "rotation": 90
+        },
+        "down": {
+          "texture": "#timber",
+          "uv": [
+            4,
+            0,
+            12,
+            8
+          ],
+          "rotation": 90
+        }
+      }
+    },
+    {
+      "from": [
+        1.5,
+        2,
+        1.5
+      ],
+      "to": [
+        14.5,
+        6,
+        14.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#mill_rims",
+          "uv": [
+            1.5,
+            10,
+            14.5,
+            14
+          ]
+        },
+        "south": {
+          "texture": "#mill_rims",
+          "uv": [
+            1.5,
+            10,
+            14.5,
+            14
+          ]
+        },
+        "west": {
+          "texture": "#mill_rims",
+          "uv": [
+            1.5,
+            10,
+            14.5,
+            14
+          ]
+        },
+        "east": {
+          "texture": "#mill_rims",
+          "uv": [
+            1.5,
+            10,
+            14.5,
+            14
+          ]
+        },
+        "up": {
+          "texture": "#roller_bed",
+          "uv": [
+            1.5,
+            1.5,
+            14.5,
+            14.5
+          ]
+        },
+        "down": {
+          "texture": "#mill_rims",
+          "uv": [
+            1.5,
+            1.5,
+            14.5,
+            14.5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        2.5,
+        6,
+        2.5
+      ],
+      "to": [
+        13.5,
+        10,
+        13.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#mill_rims",
+          "uv": [
+            2.5,
+            6,
+            13.5,
+            10
+          ]
+        },
+        "south": {
+          "texture": "#mill_rims",
+          "uv": [
+            2.5,
+            6,
+            13.5,
+            10
+          ]
+        },
+        "west": {
+          "texture": "#mill_rims",
+          "uv": [
+            2.5,
+            6,
+            13.5,
+            10
+          ]
+        },
+        "east": {
+          "texture": "#mill_rims",
+          "uv": [
+            2.5,
+            6,
+            13.5,
+            10
+          ]
+        },
+        "up": {
+          "texture": "#mill_top",
+          "uv": [
+            2.5,
+            2.5,
+            13.5,
+            13.5
+          ]
+        },
+        "down": {
+          "texture": "#mill_rims",
+          "uv": [
+            2.5,
+            2.5,
+            13.5,
+            13.5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        9,
+        10,
+        6
+      ],
+      "to": [
+        15,
+        11,
+        8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#timber",
+          "uv": [
+            4,
+            0,
+            5,
+            6
+          ],
+          "rotation": 90
+        },
+        "south": {
+          "texture": "#timber",
+          "uv": [
+            4,
+            0,
+            5,
+            6
+          ],
+          "rotation": 90
+        },
+        "west": {
+          "texture": "#timber_end",
+          "uv": [
+            6.0,
+            6.5,
+            8.0,
+            7.5
+          ]
+        },
+        "east": {
+          "texture": "#timber_end",
+          "uv": [
+            6.0,
+            6.5,
+            8.0,
+            7.5
+          ]
+        },
+        "up": {
+          "texture": "#timber",
+          "uv": [
+            4,
+            0,
+            6,
+            6
+          ],
+          "rotation": 90
+        },
+        "down": {
+          "texture": "#timber",
+          "uv": [
+            4,
+            0,
+            6,
+            6
+          ],
+          "rotation": 90
+        }
+      }
+    },
+    {
+      "from": [
+        13,
+        11,
+        6
+      ],
+      "to": [
+        15,
+        13.5,
+        8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#timber",
+          "uv": [
+            1,
+            2.5,
+            3,
+            5.0
+          ]
+        },
+        "south": {
+          "texture": "#timber",
+          "uv": [
+            13,
+            2.5,
+            15,
+            5.0
+          ]
+        },
+        "west": {
+          "texture": "#timber",
+          "uv": [
+            6,
+            2.5,
+            8,
+            5.0
+          ]
+        },
+        "east": {
+          "texture": "#timber",
+          "uv": [
+            8,
+            2.5,
+            10,
+            5.0
+          ]
+        },
+        "up": {
+          "texture": "#timber_end",
+          "uv": [
+            6.0,
+            6.0,
+            8.0,
+            8.0
+          ]
+        },
+        "down": {
+          "texture": "#timber_end",
+          "uv": [
+            6.0,
+            6.0,
+            8.0,
+            8.0
+          ]
+        }
+      }
+    }
+  ]
+}
