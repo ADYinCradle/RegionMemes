@@ -104,5 +104,21 @@
   "block.beatjap.farm_blue_brick_wall": "民居小青砖矮墙",
   "block.beatjap.farm_limewash_stairs": "白灰楼梯",
   "block.beatjap.farm_limewash_slab": "白灰台阶",
-  "block.beatjap.farm_limewash_wall": "白灰矮墙"
+  "block.beatjap.farm_limewash_wall": "白灰矮墙",
+  "block.beatjap.city_wall_bricks": "大城砖",
+  "block.beatjap.city_wall_bricks_pocked": "大城砖（弹孔）",
+  "block.beatjap.city_wall_bricks_patched": "大城砖（风化补砖）",
+  "block.beatjap.city_wall_brick_stairs": "大城砖楼梯",
+  "block.beatjap.city_wall_brick_slab": "大城砖台阶",
+  "block.beatjap.city_wall_brick_wall": "大城砖墙",
+  "block.beatjap.city_wall_merlon": "垛口",
+  "block.beatjap.city_wall_arch_springer": "拱券石（拱脚）",
+  "block.beatjap.city_wall_arch_voussoir": "拱券石（拱身）",
+  "block.beatjap.city_wall_arch_keystone": "拱券石（拱心）",
+  "block.beatjap.city_wall_gate_upper_left": "包铁城门板（左上）",
+  "block.beatjap.city_wall_gate_upper_right": "包铁城门板（右上）",
+  "block.beatjap.city_wall_gate_middle_left": "包铁城门板（左中）",
+  "block.beatjap.city_wall_gate_middle_right": "包铁城门板（右中）",
+  "block.beatjap.city_wall_gate_lower_left": "包铁城门板（左下）",
+  "block.beatjap.city_wall_gate_lower_right": "包铁城门板（右下）"
 }

@@ -104,5 +104,21 @@
   "block.beatjap.farm_blue_brick_wall": "Small Blue Brick Wall",
   "block.beatjap.farm_limewash_stairs": "Limewash Stairs",
   "block.beatjap.farm_limewash_slab": "Limewash Slab",
-  "block.beatjap.farm_limewash_wall": "Limewash Wall"
+  "block.beatjap.farm_limewash_wall": "Limewash Wall",
+  "block.beatjap.city_wall_bricks": "Large City Brick",
+  "block.beatjap.city_wall_bricks_pocked": "Pocked City Brick",
+  "block.beatjap.city_wall_bricks_patched": "Patched City Brick",
+  "block.beatjap.city_wall_brick_stairs": "City Brick Stairs",
+  "block.beatjap.city_wall_brick_slab": "City Brick Slab",
+  "block.beatjap.city_wall_brick_wall": "City Brick Wall",
+  "block.beatjap.city_wall_merlon": "City Wall Merlon",
+  "block.beatjap.city_wall_arch_springer": "Arch Springer",
+  "block.beatjap.city_wall_arch_voussoir": "Arch Voussoir",
+  "block.beatjap.city_wall_arch_keystone": "Arch Keystone",
+  "block.beatjap.city_wall_gate_upper_left": "Iron-Clad Gate (Upper Left)",
+  "block.beatjap.city_wall_gate_upper_right": "Iron-Clad Gate (Upper Right)",
+  "block.beatjap.city_wall_gate_middle_left": "Iron-Clad Gate (Middle Left)",
+  "block.beatjap.city_wall_gate_middle_right": "Iron-Clad Gate (Middle Right)",
+  "block.beatjap.city_wall_gate_lower_left": "Iron-Clad Gate (Lower Left)",
+  "block.beatjap.city_wall_gate_lower_right": "Iron-Clad Gate (Lower Right)"
 }
