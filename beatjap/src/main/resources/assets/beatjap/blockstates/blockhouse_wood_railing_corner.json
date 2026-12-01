@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "y": 180,
+      "model": "beatjap:block/blockhouse_wood_railing_corner"
+    },
+    "facing=east": {
+      "y": 270,
+      "model": "beatjap:block/blockhouse_wood_railing_corner"
+    },
+    "facing=south": {
+      "model": "beatjap:block/blockhouse_wood_railing_corner"
+    },
+    "facing=west": {
+      "y": 90,
+      "model": "beatjap:block/blockhouse_wood_railing_corner"
+    }
+  }
+}

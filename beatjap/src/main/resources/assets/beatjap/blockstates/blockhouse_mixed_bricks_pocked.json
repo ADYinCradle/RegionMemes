@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "beatjap:block/blockhouse_mixed_bricks_pocked"
+      },
+      {
+        "model": "beatjap:block/blockhouse_mixed_bricks_pocked_2"
+      },
+      {
+        "model": "beatjap:block/blockhouse_mixed_bricks_pocked_3"
+      },
+      {
+        "model": "beatjap:block/blockhouse_mixed_bricks_pocked_4"
+      }
+    ]
+  }
+}

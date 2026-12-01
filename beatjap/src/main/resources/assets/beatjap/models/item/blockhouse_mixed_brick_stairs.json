@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "beatjap:item/blockhouse_mixed_brick_stairs"
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "variants": {
+    "facing=north": [
+      {
+        "y": 180,
+        "model": "beatjap:block/blockhouse_rusted_iron_roof"
+      },
+      {
+        "y": 180,
+        "model": "beatjap:block/blockhouse_rusted_iron_roof_2"
+      },
+      {
+        "y": 180,
+        "model": "beatjap:block/blockhouse_rusted_iron_roof_3"
+      },
+      {
+        "y": 180,
+        "model": "beatjap:block/blockhouse_rusted_iron_roof_4"
+      }
+    ],
+    "facing=east": [
+      {
+        "y": 270,
+        "model": "beatjap:block/blockhouse_rusted_iron_roof"
+      },
+      {
+        "y": 270,
+        "model": "beatjap:block/blockhouse_rusted_iron_roof_2"
+      },
+      {
+        "y": 270,
+        "model": "beatjap:block/blockhouse_rusted_iron_roof_3"
+      },
+      {
+        "y": 270,
+        "model": "beatjap:block/blockhouse_rusted_iron_roof_4"
+      }
+    ],
+    "facing=south": [
+      {
+        "model": "beatjap:block/blockhouse_rusted_iron_roof"
+      },
+      {
+        "model": "beatjap:block/blockhouse_rusted_iron_roof_2"
+      },
+      {
+        "model": "beatjap:block/blockhouse_rusted_iron_roof_3"
+      },
+      {
+        "model": "beatjap:block/blockhouse_rusted_iron_roof_4"
+      }
+    ],
+    "facing=west": [
+      {
+        "y": 90,
+        "model": "beatjap:block/blockhouse_rusted_iron_roof"
+      },
+      {
+        "y": 90,
+        "model": "beatjap:block/blockhouse_rusted_iron_roof_2"
+      },
+      {
+        "y": 90,
+        "model": "beatjap:block/blockhouse_rusted_iron_roof_3"
+      },
+      {
+        "y": 90,
+        "model": "beatjap:block/blockhouse_rusted_iron_roof_4"
+      }
+    ]
+  }
+}

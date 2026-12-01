@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "beatjap:block/blockhouse_mixed_bricks_2",
+    "side": "beatjap:block/blockhouse_mixed_bricks_2",
+    "top": "beatjap:block/blockhouse_mixed_bricks_2"
+  }
+}
