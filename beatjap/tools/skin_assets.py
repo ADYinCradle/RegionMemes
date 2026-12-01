@@ -1498,6 +1498,9 @@ def save_png(image, path):
 
 
 def main():
+    # 已停用（2026-12-01）：士兵皮肤改由 tools/skins64/*.py 按 64×64 新画法生成，
+    # 直接覆盖 textures/entity/soldier/。本脚本若再写入同一目录会覆盖新贴图。
+    raise SystemExit("skin_assets.py is retired: run beatjap/tools/skins64/<camp>.py instead.")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--camp", choices=CAMPS, help="load only this camp's spec")
     parser.add_argument("--unit", help="generate only this unit ID")
