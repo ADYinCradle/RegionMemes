@@ -197,5 +197,20 @@
   "block.beatjap.farm_paper_window_papercut": "Red Papercut Window",
   "block.beatjap.farm_hall_plank_door": "Main Hall Plank Door",
   "block.beatjap.farm_wicket_door": "Roughwood Wicket",
-  "block.beatjap.farm_courtyard_gate": "Courtyard Gate"
+  "block.beatjap.farm_courtyard_gate": "Courtyard Gate",
+  "block.beatjap.shikumen_blue_brick": "Blue Facing Brick",
+  "block.beatjap.shikumen_red_brick": "Red Facing Brick",
+  "block.beatjap.shikumen_mixed_brick": "Red and Blue Facing Brick",
+  "block.beatjap.shikumen_weathered_brick": "Weathered Facing Brick",
+  "block.beatjap.shikumen_jamb": "Stone Door Jamb",
+  "block.beatjap.shikumen_lintel": "Stone Door Lintel",
+  "block.beatjap.shikumen_pediment_scroll": "Scrollwork Pediment",
+  "block.beatjap.shikumen_pediment_square": "Sino-Western Rectangular Pediment",
+  "block.beatjap.shikumen_black_lacquer_door": "Black Lacquer Double Door",
+  "block.beatjap.shikumen_shutter_green": "Dark Green Louvered Window",
+  "block.beatjap.shikumen_shutter_brown": "Dark Brown Louvered Window",
+  "block.beatjap.shikumen_shutter_faded": "Faded Louvered Window",
+  "block.beatjap.shikumen_blue_brick_stairs": "Blue Facing Brick Stairs",
+  "block.beatjap.shikumen_blue_brick_slab": "Blue Facing Brick Slab",
+  "block.beatjap.shikumen_blue_brick_wall": "Blue Facing Brick Wall"
 }

@@ -197,5 +197,20 @@
   "block.beatjap.farm_paper_window_papercut": "木格纸窗（贴红窗花）",
   "block.beatjap.farm_hall_plank_door": "堂屋双开板门",
   "block.beatjap.farm_wicket_door": "柴扉",
-  "block.beatjap.farm_courtyard_gate": "院落大门"
+  "block.beatjap.farm_courtyard_gate": "院落大门",
+  "block.beatjap.shikumen_blue_brick": "机制清水砖（青）",
+  "block.beatjap.shikumen_red_brick": "机制清水砖（红）",
+  "block.beatjap.shikumen_mixed_brick": "机制清水砖（红青间砌）",
+  "block.beatjap.shikumen_weathered_brick": "机制清水砖（旧化）",
+  "block.beatjap.shikumen_jamb": "门框条石",
+  "block.beatjap.shikumen_lintel": "门楣",
+  "block.beatjap.shikumen_pediment_scroll": "卷草山花",
+  "block.beatjap.shikumen_pediment_square": "中西合璧方框门头",
+  "block.beatjap.shikumen_black_lacquer_door": "黑漆厚木双开门",
+  "block.beatjap.shikumen_shutter_green": "木百叶窗（墨绿）",
+  "block.beatjap.shikumen_shutter_brown": "木百叶窗（深棕）",
+  "block.beatjap.shikumen_shutter_faded": "木百叶窗（褪色）",
+  "block.beatjap.shikumen_blue_brick_stairs": "机制青砖楼梯",
+  "block.beatjap.shikumen_blue_brick_slab": "机制青砖台阶",
+  "block.beatjap.shikumen_blue_brick_wall": "机制青砖墙"
 }
