@@ -212,5 +212,15 @@
   "block.beatjap.shikumen_shutter_faded": "木百叶窗（褪色）",
   "block.beatjap.shikumen_blue_brick_stairs": "机制青砖楼梯",
   "block.beatjap.shikumen_blue_brick_slab": "机制青砖台阶",
-  "block.beatjap.shikumen_blue_brick_wall": "机制青砖墙"
+  "block.beatjap.shikumen_blue_brick_wall": "机制青砖墙",
+  "block.beatjap.r4_yard_bamboo_fence": "竹篱笆",
+  "block.beatjap.r4_yard_branch_fence": "树枝篱笆",
+  "block.beatjap.r4_yard_tile_capped_wall": "压瓦土院墙墙头",
+  "block.beatjap.r4_yard_packed_dirt_path": "土路（压实）",
+  "block.beatjap.r4_yard_gravel_dirt_path": "土路（碎石）",
+  "block.beatjap.r4_yard_threshing_floor": "晒场夯土地面",
+  "block.beatjap.r4_yard_straw_pile": "草垛",
+  "block.beatjap.r4_yard_firewood_stack": "柴垛",
+  "block.beatjap.r4_yard_corn_pile": "玉米垛",
+  "block.beatjap.r4_yard_burlap_sack_pile": "麻袋堆"
 }

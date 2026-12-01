@@ -212,5 +212,15 @@
   "block.beatjap.shikumen_shutter_faded": "Faded Louvered Window",
   "block.beatjap.shikumen_blue_brick_stairs": "Blue Facing Brick Stairs",
   "block.beatjap.shikumen_blue_brick_slab": "Blue Facing Brick Slab",
-  "block.beatjap.shikumen_blue_brick_wall": "Blue Facing Brick Wall"
+  "block.beatjap.shikumen_blue_brick_wall": "Blue Facing Brick Wall",
+  "block.beatjap.r4_yard_bamboo_fence": "Bamboo Fence",
+  "block.beatjap.r4_yard_branch_fence": "Branch Fence",
+  "block.beatjap.r4_yard_tile_capped_wall": "Tile-Capped Earth Wall",
+  "block.beatjap.r4_yard_packed_dirt_path": "Packed Dirt Path",
+  "block.beatjap.r4_yard_gravel_dirt_path": "Gravel Dirt Path",
+  "block.beatjap.r4_yard_threshing_floor": "Rammed-Earth Threshing Floor",
+  "block.beatjap.r4_yard_straw_pile": "Loose Straw Pile",
+  "block.beatjap.r4_yard_firewood_stack": "Firewood Stack",
+  "block.beatjap.r4_yard_corn_pile": "Corn Pile",
+  "block.beatjap.r4_yard_burlap_sack_pile": "Burlap Sack Pile"
 }
