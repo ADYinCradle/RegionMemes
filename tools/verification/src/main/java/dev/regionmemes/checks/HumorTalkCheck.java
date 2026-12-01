@@ -26,11 +26,21 @@ final class HumorTalkCheck {
     static void run(GameTestHelper test) {
         var level = test.getLevel();
         var pos = test.absolutePos(new BlockPos(2, 2, 2));
-        var id = new Village.Id(Identifier.withDefaultNamespace("village_plains"), ChunkPos.containing(pos));
+        // HumorCoreCheck registers village_plains in the same chunk when the two tests land side by side;
+        // Villages.register then hands back that village with its own bounds, so use a separate structure id.
+        var id = new Village.Id(Identifier.withDefaultNamespace("village_taiga"), ChunkPos.containing(pos));
         var village = Villages.get(level).register(level, id,
                 BoundingBox.fromCorners(pos.offset(-1, -1, -1), pos.offset(2, 2, 2))).orElseThrow();
         test.assertTrue(village.setRegion(level, Humor.id("beijing")), "Could not configure the Beijing dialogue scenario");
-        var villager = test.spawnWithNoFreeWill(EntityTypes.VILLAGER, new BlockPos(2, 2, 2));
+        // Villager UUIDs are random and a share of them roll as migrants from other regions; keep a native.
+        var beijing = java.util.Optional.of(Humor.id("beijing"));
+        var candidate = test.spawnWithNoFreeWill(EntityTypes.VILLAGER, new BlockPos(2, 2, 2));
+        for (int attempt = 0; attempt < 32 && !Humor.regionOf(candidate).equals(beijing); attempt++) {
+            candidate.discard();
+            candidate = test.spawnWithNoFreeWill(EntityTypes.VILLAGER, new BlockPos(2, 2, 2));
+        }
+        var villager = candidate;
+        test.assertTrue(Humor.regionOf(villager).equals(beijing), "Could not spawn a native Beijing villager: " + Humor.regionOf(villager) + " " + Humor.origin(villager));
         var offers = new MerchantOffers();
         offers.add(new MerchantOffer(new ItemCost(Items.EMERALD, 4), new ItemStack(Items.BREAD), 16, 1, 0));
         villager.setOffers(offers);
