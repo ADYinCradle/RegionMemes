@@ -97,7 +97,9 @@ public final class BeatjapContent {
             wearable("imperial_delivery_vest", EquipmentSlot.CHEST),
             wearable("huayuankou_swim_ring", EquipmentSlot.CHEST),
             wearable("strategic_retreat_shoes", EquipmentSlot.FEET),
-            headgear("m35_helmet"), headgear("type90_helmet"), headgear("douli_hat"),
+            // The art redrew these three as armour-layer helmets (assets/beatjap/equipment/<id>.json).
+            wearable("m35_helmet", EquipmentSlot.HEAD), wearable("type90_helmet", EquipmentSlot.HEAD),
+            wearable("douli_hat", EquipmentSlot.HEAD),
             headgear("dogfur_hat"), headgear("gm30_gas_mask"));
 
     private static final List<DeferredItem<Item>> TRINKETS = List.of(
