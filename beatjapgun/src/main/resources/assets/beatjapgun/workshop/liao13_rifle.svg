@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 192" width="640" height="192" fill="none" stroke-width="3.3333" stroke-linecap="butt" stroke-linejoin="miter">
+  <title>辽十三式步枪 · 工坊侧视</title>
+  <g id="guide">
+    <path stroke="#72d0d3" opacity="0.29" d="M12 151 H629 M627 49 V162"/>
+  </g>
+  <g id="body">
+    <path stroke="#72d0d3" d="M22 94 L84 93 Q114 93 127 103 Q139 109 154 101 L194 89 L212 86 L331 86 L344 80 H565 V108 L469 109 L458 112 H316 L291 114 H204 Q177 115 156 121 L86 141 L26 149 Q22 149 22 144 Z"/>
+    <path stroke="#72d0d3" d="M34 101 L87 99 Q112 99 125 108 M46 140 L86 134 L155 115 M169 107 L191 98 M351 99 H458 M473 100 H559"/>
+    <path stroke="#e7f5f2" d="M29 95 V146 M202 86 V80 H216 L224 72 H292 L298 67 H316 L320 74 H337 L342 77 L387 77 H570 L577 79 H620 V88 H571 L565 90"/>
+    <path stroke="#e7f5f2" d="M219 78 H286 M296 73 H314 M336 77 L345 71 L365 72 L373 77 M352 71 L355 66 H360 L364 72"/>
+    <path stroke="#e7f5f2" d="M459 77 V110 H468 V77 M563 77 V107 H574 V79 M603 79 L606 71 H611 L615 79 M592 82 H617 M573 100 H587"/>
+    <path stroke="#e7f5f2" d="M225 114 V119 Q225 129 235 130 H258 Q271 129 272 114 M245 114 Q243 121 249 125 M277 114 H321"/>
+    <path stroke="#72d0d3" d="M239 83 L246 86 M241 89 Q241 85 248 85 Q255 85 256 89 Q255 93 248 93 Q242 93 241 89 Z"/>
+    <path stroke="#ebcb81" d="M77 135 Q76 131 81 130 L87 129 Q92 129 92 133 Q92 137 87 138 L81 139 Q78 139 77 135 Z M606 73 H611"/>
+    <path stroke="#e37275" d="M259 82 H286 M299 70 H313 M279 110 H304 M352 74 H361"/>
+    <path stroke="#83cb93" d="M128 110 L148 105 M436 92 H455 M472 105 H484 M554 105 H561"/>
+  </g>
+  <g id="fittings" display="none">
+    <image id="buddy_portrait" href="fittings/buddy_portrait.svg" x="55" y="112" width="46.67" height="53.33"/>
+    <image id="extended_magazine" href="fittings/extended_magazine.svg" x="278" y="102" width="40" height="40"/>
+    <image id="scope" href="fittings/scope.svg" x="239" y="40" width="83.33" height="26.67"/>
+    <image id="calibration_screw" href="fittings/calibration_screw.svg" x="550" y="78" width="46.67" height="23.33"/>
+    <image id="quick_release" href="fittings/quick_release.svg" x="441" y="96" width="43.33" height="26.67"/>
+  </g>
+</svg>
