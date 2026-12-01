@@ -2,6 +2,7 @@ package dev.beatjapgun.armory;
 
 import com.mojang.serialization.Codec;
 import dev.beatjapgun.BeatjapGun;
+import dev.beatjapgun.industry.MaterialTier;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
@@ -51,6 +52,10 @@ public final class Armory {
             COMPONENTS.registerComponentType("loadout", b -> b.persistent(GunLoadout.CODEC));
     static final DeferredHolder<DataComponentType<?>,DataComponentType<Map<String, String>>> PROTOTYPE_PARTS =
             COMPONENTS.registerComponentType("gun_parts", b -> b.persistent(Codec.unboundedMap(Codec.STRING, Codec.STRING)));
+    public static final DeferredHolder<DataComponentType<?>,DataComponentType<MaterialTier>> MATERIAL_TIER =
+            COMPONENTS.registerComponentType("material_tier", b -> b.persistent(MaterialTier.CODEC));
+    public static final DeferredHolder<DataComponentType<?>,DataComponentType<String>> BLUEPRINT_GUN =
+            COMPONENTS.registerComponentType("blueprint_gun", b -> b.persistent(Codec.STRING));
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(BeatjapGun.MOD_ID);
     private static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, BeatjapGun.MOD_ID);
     public static final DeferredBlock<WorkshopBlock> WORKSHOP = BLOCKS.registerBlock("workshop", WorkshopBlock::new,
@@ -65,12 +70,18 @@ public final class Armory {
             () -> new MenuType<>(WorkshopMenu::new, FeatureFlags.VANILLA_SET));
     public static DeferredItem<BlockItem> WORKSHOP_ITEM;
     public static DeferredItem<Item> AMMO;
+    public static DeferredItem<Item> STEEL_INGOT, BRASS_INGOT, GUN_BARREL, GUN_RECEIVER, GUN_STOCK,
+            CARTRIDGE_CASE, GUN_BLUEPRINT, ORDNANCE_UPGRADE_TEMPLATE;
     private static final EnumMap<WeaponBody,DeferredItem<HistoricGun>> GUNS = new EnumMap<>(WeaponBody.class);
     private static final EnumMap<WeaponBody,DeferredItem<Item>> BLANKS = new EnumMap<>(WeaponBody.class);
     private static final EnumMap<WorkshopModule,DeferredItem<Item>> MODULES = new EnumMap<>(WorkshopModule.class);
     private static final List<DeferredItem<? extends Item>> COMBAT_ITEMS = new ArrayList<>();
     private static final List<DeferredItem<Item>> ACCESSORIES = new ArrayList<>();
     public static final TagKey<EntityType<?>> JAPANESE_FACTION = TagKey.create(Registries.ENTITY_TYPE, id("japanese_faction"));
+    public static final TagKey<Item> STEEL_INGOTS = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", "ingots/steel"));
+    public static final TagKey<Item> BRASS_INGOTS = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", "ingots/brass"));
+    public static final TagKey<Item> UPGRADEABLE_GUNS = TagKey.create(Registries.ITEM, id("upgradeable_guns"));
+    public static final TagKey<Item> FITTINGS = TagKey.create(Registries.ITEM, id("fittings"));
     private Armory() {}
 
     public static Identifier id(String name) { return Identifier.fromNamespaceAndPath(BeatjapGun.MOD_ID, name); }
@@ -106,6 +117,7 @@ public final class Armory {
         AMMO = items.registerSimpleItem("arcade_round");
         WORKSHOP_ITEM = items.registerSimpleBlockItem(WORKSHOP);
         registerEquipment(items);
+        registerIndustryItems(items);
         registerSaveAliases(items);
         BLOCKS.register(bus);
         COMPONENTS.register(bus);
@@ -151,6 +163,18 @@ public final class Armory {
         COMBAT_ITEMS.add(items.registerSimpleBlockItem(MORTAR));
     }
 
+    private static void registerIndustryItems(DeferredRegister.Items items) {
+        STEEL_INGOT = items.registerSimpleItem("steel_ingot");
+        BRASS_INGOT = items.registerSimpleItem("brass_ingot");
+        GUN_BARREL = items.registerSimpleItem("gun_barrel");
+        GUN_RECEIVER = items.registerSimpleItem("gun_receiver");
+        GUN_STOCK = items.registerSimpleItem("gun_stock");
+        CARTRIDGE_CASE = items.registerSimpleItem("cartridge_case");
+        GUN_BLUEPRINT = items.registerSimpleItem("gun_blueprint",
+                p -> p.component(BLUEPRINT_GUN.get(), WeaponBody.BERGMANN_MP18.id()));
+        ORDNANCE_UPGRADE_TEMPLATE = items.registerSimpleItem("ordnance_upgrade_template");
+    }
+
     private static Identifier oldId(String path) { return Identifier.fromNamespaceAndPath("beatjap", path); }
 
     private static void registerSaveAliases(DeferredRegister.Items items) {
@@ -191,6 +215,8 @@ public final class Armory {
             BLANKS.values().forEach(e::accept);
             MODULES.values().forEach(e::accept);
             ACCESSORIES.forEach(e::accept);
+            List.of(STEEL_INGOT, BRASS_INGOT, GUN_BARREL, GUN_RECEIVER, GUN_STOCK, CARTRIDGE_CASE,
+                    GUN_BLUEPRINT, ORDNANCE_UPGRADE_TEMPLATE).forEach(e::accept);
         } else if (e.getTabKey().equals(CreativeModeTabs.FUNCTIONAL_BLOCKS)) e.accept(WORKSHOP_ITEM);
     }
 

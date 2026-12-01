@@ -15,6 +15,7 @@ public final class GunReleaseChecks {
         tests.register("scoped_fittings", () -> ArmoryChecks::scopedFittings);
         tests.register("legacy_saves", () -> ArmoryChecks::legacySaves);
         tests.register("shot_damage", () -> ArmoryChecks::shotDamage);
+        tests.register("industry_materials", () -> IndustryChecks::materials);
         tests.register(bus);
     }
 }

@@ -36,6 +36,10 @@ neoForge {
 }
 
 tasks.named('processResources', ProcessResources) {
+    def mainResources = layout.projectDirectory.dir('src/main/resources')
+    from('src/main/placeholder') {
+        exclude { mainResources.file(it.path).asFile.isFile() }
+    }
     def metadata = [
         minecraft_version: minecraft_version,
         neo_version: neo_version,

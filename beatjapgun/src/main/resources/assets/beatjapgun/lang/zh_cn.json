@@ -121,5 +121,13 @@
   "entity.beatjapgun.type92_infantry_gun": "九二式步兵炮",
   "entity.beatjapgun.type92_infantry_gun_balu": "九二式步兵炮（八路军缴获）",
   "key.beatjapgun.melee": "枪托近战",
-  "armory.beatjapgun.target_distance": "%s 格"
+  "armory.beatjapgun.target_distance": "%s 格",
+  "item.beatjapgun.steel_ingot": "钢锭",
+  "item.beatjapgun.brass_ingot": "黄铜锭",
+  "item.beatjapgun.gun_barrel": "枪管",
+  "item.beatjapgun.gun_receiver": "机匣",
+  "item.beatjapgun.gun_stock": "枪托",
+  "item.beatjapgun.cartridge_case": "弹壳",
+  "item.beatjapgun.gun_blueprint": "枪械蓝图",
+  "item.beatjapgun.ordnance_upgrade_template": "兵工改装模板"
 }
