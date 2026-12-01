@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 192" width="640" height="192" fill="none" stroke-width="3.3333" stroke-linecap="butt" stroke-linejoin="miter">
+  <title>九九式步枪 · 工坊侧视</title>
+  <g id="guide">
+    <path stroke="#72d0d3" opacity="0.29" d="M12 151 H629 M605 48 V162"/>
+  </g>
+  <g id="body">
+    <path stroke="#72d0d3" d="M22 83 L103 81 Q128 81 151 93 Q170 104 192 96 L211 87 Q220 81 231 80 L287 79 L298 76 H542 L549 74 H557 L559 79 V91 L550 96 H490 L481 98 H364 L345 100 H288 L268 102 H240 Q216 102 198 110 L66 140 L24 146 Q20 147 20 142 L20 87 Q20 84 22 83 Z"/>
+    <path stroke="#72d0d3" d="M31 90 L99 87 Q125 86 147 99 M25 131 L93 116 L139 104 M210 93 L233 87 M299 89 L451 87 M499 88 H541"/>
+    <path stroke="#e7f5f2" d="M27 83 L28 145 M202 91 L202 78 H208 L212 71 H220 L225 66 L236 63 H305 L316 66 L320 71 H331 L335 72 M320 77 V68 M230 69 H302 M222 76 H308 M208 81 H220"/>
+    <path stroke="#e7f5f2" d="M324 69 H337 L341 65 H475 L478 62 H491 L493 66 H540 L545 63 H560 L564 66 H598 L602 68 V74 L598 76 H561 L557 79 M480 64 V96 H490 V64 M547 65 V94 H556 V65 M594 68 V75"/>
+    <path stroke="#e7f5f2" d="M574 65 V56 H579 V62 H585 V56 H590 V66 M337 67 V61 L331 58 V51 H322 V58 L316 61 V68 M319 57 H328 M311 60 H339 M311 56 V61 M339 56 V61"/>
+    <path stroke="#e7f5f2" d="M211 106 Q210 118 222 120 H244 Q253 119 255 105 V101 M228 105 Q225 111 231 114 M258 102 H302 M543 95 V103 H556 L560 97 M561 85 H578 L584 83"/>
+    <path stroke="#e7f5f2" d="M478 99 L483 108 L503 145 H513 L491 104 L488 98 M503 145 H513"/>
+    <path stroke="#72d0d3" d="M226 77 L231 81 L239 85 M237 88 Q237 84 242 84 Q248 84 248 88 Q248 92 243 93 Q238 93 237 88 Z"/>
+    <path stroke="#ebcb81" d="M63 108 Q63 104 68 103 L78 102 Q82 102 83 106 Q84 110 79 111 L69 113 Q64 113 63 108 Z M227 86 H233 M576 58 H579 M584 58 H588"/>
+    <path stroke="#e37275" d="M247 71 H274 M288 71 H305 M322 54 H328 M260 98 H285 M481 91 H489"/>
+    <path stroke="#83cb93" d="M103 91 L125 96 M433 82 H471 M488 106 L503 136 M547 98 H555"/>
+  </g>
+  <g id="fittings" display="none">
+    <image id="buddy_portrait" href="fittings/buddy_portrait.svg" x="57" y="94" width="46.67" height="53.33"/>
+    <image id="extended_magazine" href="fittings/extended_magazine.svg" x="264" y="94" width="40" height="40"/>
+    <image id="scope" href="fittings/scope.svg" x="224" y="31" width="83.33" height="26.67"/>
+    <image id="calibration_screw" href="fittings/calibration_screw.svg" x="547" y="66" width="46.67" height="23.33"/>
+    <image id="quick_release" href="fittings/quick_release.svg" x="450" y="79" width="43.33" height="26.67"/>
+  </g>
+</svg>
