@@ -4,6 +4,7 @@ import dev.beatjap.content.BeatjapContent;
 import dev.beatjap.soldier.FactionSoldier;
 import dev.beatjap.soldier.HostileSoldier;
 import dev.beatjap.soldier.SoldierFaction;
+import dev.beatjap.soldier.SoldierSquads;
 import dev.beatjap.soldier.SoldierUnit;
 import dev.beatjap.telephone.TelephoneNetwork;
 import net.minecraft.resources.Identifier;
@@ -50,6 +51,7 @@ public final class Beatjap {
         ITEMS.register(modBus);
         BeatjapContent.register(modBus);
         TelephoneNetwork.register(modBus, container);
+        SoldierSquads.register(container);
         modBus.addListener(SoldierUnit::register);
         modBus.addListener(Beatjap::registerEntityAttributes);
         modBus.addListener(Beatjap::addToCreativeTab);

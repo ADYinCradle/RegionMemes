@@ -3,6 +3,7 @@ package dev.regionmemes.checks;
 import dev.beatjap.Beatjap;
 import dev.beatjap.soldier.FactionSoldier;
 import dev.beatjap.soldier.SoldierFaction;
+import dev.beatjap.soldier.SquadSpawner;
 import dev.regionalmemes.RegionalMemes;
 import dev.regionalmemes.drying.DryingRackBlock;
 import dev.regionalmemes.drying.DryingRackBlock.Load;
@@ -21,6 +22,7 @@ import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
@@ -52,6 +54,7 @@ public final class ReleaseChecks {
         tests.register("infantry_combat", () -> ReleaseChecks::infantryCombat);
         tests.register("soldier_unit_persistence", () -> ReleaseChecks::soldierUnitPersistence);
         tests.register("field_telephone", () -> TelephoneCheck::run);
+        tests.register("japanese_squad", () -> ReleaseChecks::japaneseSquad);
         tests.register(bus);
     }
 
@@ -125,6 +128,50 @@ public final class ReleaseChecks {
                     "Invalid unit did not roll an eligible Japanese unit: " + invalidUnit);
         }
         test.succeed();
+    }
+
+    private static void japaneseSquad(GameTestHelper test) {
+        for (int x = 0; x <= 4; x++) {
+            for (int z = 0; z <= 4; z++) {
+                test.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
+            }
+        }
+        var level = test.getLevel();
+        var members = SquadSpawner.spawn(level, test.absolutePos(new BlockPos(2, 1, 2)), 4, SoldierFaction.RI);
+        test.assertTrue(members.size() == 4, "The spawner did not place a full squad");
+        var leader = members.getFirst();
+        var sergeantName = Component.translatable("entity.beatjap.ri_sergeant");
+        test.assertTrue(sergeantName.equals(leader.getName())
+                && members.stream().filter(member -> sergeantName.equals(member.getName())).count() == 1,
+                "The squad did not have exactly one sergeant as leader");
+        test.assertTrue(members.stream().allMatch(member -> member.isSquadMember() && member.getSquadLeader() == leader),
+                "The squad markers or shared leader are missing");
+
+        var output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
+        leader.saveWithoutId(output);
+        var restored = Beatjap.JAPANESE_SOLDIER.get().create(level, EntitySpawnReason.COMMAND);
+        restored.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), output.buildResult()));
+        test.assertTrue(restored.isSquadMember(), "The squad marker did not survive loading");
+
+        // Keep the squad present while the test server has no players.
+        members.forEach(member -> member.setCustomName(Component.literal("Squad test")));
+        var villager = test.spawnWithNoFreeWill(EntityTypes.VILLAGER, new BlockPos(4, 1, 2));
+        villager.getAttribute(Attributes.MAX_HEALTH).setBaseValue(200.0);
+        villager.setHealth(200.0F);
+        var ordinary = test.spawn(Beatjap.JAPANESE_SOLDIER.get(), new Vec3(0.5, 1, 2.5));
+        test.assertTrue(!ordinary.isSquadMember(), "An ordinary soldier joined the squad");
+        test.startSequence()
+                .thenWaitUntil(() -> test.assertTrue(members.stream().allMatch(member -> member.getTarget() == villager),
+                        "The squad did not target the villager"))
+                .thenExecuteFor(40, () -> test.assertTrue(ordinary.getTarget() != villager,
+                        "An ordinary soldier targeted the villager"))
+                .thenExecute(() -> {
+                    leader.discard();
+                    var successor = members.get(1);
+                    test.assertTrue(members.subList(1, members.size()).stream()
+                            .allMatch(member -> member.getSquadLeader() == successor), "The squad did not replace its leader");
+                })
+                .thenSucceed();
     }
 
     private static void use(GameTestHelper test, Player player, BlockPos pos) {
