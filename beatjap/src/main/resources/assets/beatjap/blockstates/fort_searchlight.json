@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "facing=south,lit=false,pitch=down": {
+      "model": "beatjap:block/fort_searchlight_off_down"
+    },
+    "facing=west,lit=false,pitch=down": {
+      "model": "beatjap:block/fort_searchlight_off_down",
+      "y": 90
+    },
+    "facing=north,lit=false,pitch=down": {
+      "model": "beatjap:block/fort_searchlight_off_down",
+      "y": 180
+    },
+    "facing=east,lit=false,pitch=down": {
+      "model": "beatjap:block/fort_searchlight_off_down",
+      "y": 270
+    },
+    "facing=south,lit=true,pitch=down": {
+      "model": "beatjap:block/fort_searchlight_on_down"
+    },
+    "facing=west,lit=true,pitch=down": {
+      "model": "beatjap:block/fort_searchlight_on_down",
+      "y": 90
+    },
+    "facing=north,lit=true,pitch=down": {
+      "model": "beatjap:block/fort_searchlight_on_down",
+      "y": 180
+    },
+    "facing=east,lit=true,pitch=down": {
+      "model": "beatjap:block/fort_searchlight_on_down",
+      "y": 270
+    },
+    "facing=south,lit=false,pitch=up": {
+      "model": "beatjap:block/fort_searchlight_off_up"
+    },
+    "facing=west,lit=false,pitch=up": {
+      "model": "beatjap:block/fort_searchlight_off_up",
+      "y": 90
+    },
+    "facing=north,lit=false,pitch=up": {
+      "model": "beatjap:block/fort_searchlight_off_up",
+      "y": 180
+    },
+    "facing=east,lit=false,pitch=up": {
+      "model": "beatjap:block/fort_searchlight_off_up",
+      "y": 270
+    },
+    "facing=south,lit=true,pitch=up": {
+      "model": "beatjap:block/fort_searchlight_on_up"
+    },
+    "facing=west,lit=true,pitch=up": {
+      "model": "beatjap:block/fort_searchlight_on_up",
+      "y": 90
+    },
+    "facing=north,lit=true,pitch=up": {
+      "model": "beatjap:block/fort_searchlight_on_up",
+      "y": 180
+    },
+    "facing=east,lit=true,pitch=up": {
+      "model": "beatjap:block/fort_searchlight_on_up",
+      "y": 270
+    }
+  }
+}

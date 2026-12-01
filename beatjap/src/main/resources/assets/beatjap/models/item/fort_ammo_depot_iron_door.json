@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "beatjap:item/fort_ammo_depot_iron_door"
+  }
+}

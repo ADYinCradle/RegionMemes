@@ -1,0 +1,538 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "#steel",
+    "steel": "beatjap:block/fort_searchlight_steel",
+    "hardware": "beatjap:block/fort_searchlight_hardware",
+    "lens_off": "beatjap:block/fort_searchlight_lens_off",
+    "lens_on": "beatjap:block/fort_searchlight_lens_on"
+  },
+  "elements": [
+    {
+      "from": [
+        3,
+        0,
+        4
+      ],
+      "to": [
+        13,
+        2,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hardware",
+          "uv": [
+            0,
+            10,
+            8,
+            14
+          ]
+        },
+        "east": {
+          "texture": "#hardware",
+          "uv": [
+            0,
+            10,
+            8,
+            14
+          ]
+        },
+        "south": {
+          "texture": "#hardware",
+          "uv": [
+            0,
+            10,
+            8,
+            14
+          ]
+        },
+        "west": {
+          "texture": "#hardware",
+          "uv": [
+            0,
+            10,
+            8,
+            14
+          ]
+        },
+        "up": {
+          "texture": "#hardware",
+          "uv": [
+            0,
+            10,
+            8,
+            14
+          ]
+        },
+        "down": {
+          "texture": "#hardware",
+          "uv": [
+            0,
+            10,
+            8,
+            14
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        2,
+        6
+      ],
+      "to": [
+        10,
+        4,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hardware",
+          "uv": [
+            10,
+            0,
+            16,
+            8
+          ]
+        },
+        "east": {
+          "texture": "#hardware",
+          "uv": [
+            10,
+            0,
+            16,
+            8
+          ]
+        },
+        "south": {
+          "texture": "#hardware",
+          "uv": [
+            10,
+            0,
+            16,
+            8
+          ]
+        },
+        "west": {
+          "texture": "#hardware",
+          "uv": [
+            10,
+            0,
+            16,
+            8
+          ]
+        },
+        "up": {
+          "texture": "#hardware",
+          "uv": [
+            10,
+            0,
+            16,
+            8
+          ]
+        },
+        "down": {
+          "texture": "#hardware",
+          "uv": [
+            10,
+            0,
+            16,
+            8
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        4,
+        7
+      ],
+      "to": [
+        13,
+        5,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hardware",
+          "uv": [
+            10,
+            0,
+            16,
+            8
+          ]
+        },
+        "east": {
+          "texture": "#hardware",
+          "uv": [
+            10,
+            0,
+            16,
+            8
+          ]
+        },
+        "south": {
+          "texture": "#hardware",
+          "uv": [
+            10,
+            0,
+            16,
+            8
+          ]
+        },
+        "west": {
+          "texture": "#hardware",
+          "uv": [
+            10,
+            0,
+            16,
+            8
+          ]
+        },
+        "up": {
+          "texture": "#hardware",
+          "uv": [
+            10,
+            0,
+            16,
+            8
+          ]
+        },
+        "down": {
+          "texture": "#hardware",
+          "uv": [
+            10,
+            0,
+            16,
+            8
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        5,
+        7
+      ],
+      "to": [
+        4,
+        10,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hardware",
+          "uv": [
+            10,
+            0,
+            16,
+            8
+          ]
+        },
+        "east": {
+          "texture": "#hardware",
+          "uv": [
+            10,
+            0,
+            16,
+            8
+          ]
+        },
+        "south": {
+          "texture": "#hardware",
+          "uv": [
+            10,
+            0,
+            16,
+            8
+          ]
+        },
+        "west": {
+          "texture": "#hardware",
+          "uv": [
+            10,
+            9,
+            14,
+            13
+          ]
+        },
+        "up": {
+          "texture": "#hardware",
+          "uv": [
+            10,
+            0,
+            16,
+            8
+          ]
+        },
+        "down": {
+          "texture": "#hardware",
+          "uv": [
+            10,
+            0,
+            16,
+            8
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        12,
+        5,
+        7
+      ],
+      "to": [
+        13,
+        10,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hardware",
+          "uv": [
+            10,
+            0,
+            16,
+            8
+          ]
+        },
+        "east": {
+          "texture": "#hardware",
+          "uv": [
+            10,
+            9,
+            14,
+            13
+          ]
+        },
+        "south": {
+          "texture": "#hardware",
+          "uv": [
+            10,
+            0,
+            16,
+            8
+          ]
+        },
+        "west": {
+          "texture": "#hardware",
+          "uv": [
+            10,
+            0,
+            16,
+            8
+          ]
+        },
+        "up": {
+          "texture": "#hardware",
+          "uv": [
+            10,
+            0,
+            16,
+            8
+          ]
+        },
+        "down": {
+          "texture": "#hardware",
+          "uv": [
+            10,
+            0,
+            16,
+            8
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        6,
+        4
+      ],
+      "to": [
+        12,
+        13,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hardware",
+          "uv": [
+            0,
+            10,
+            8,
+            14
+          ]
+        },
+        "east": {
+          "texture": "#hardware",
+          "uv": [
+            0,
+            0,
+            9,
+            8
+          ]
+        },
+        "south": {
+          "texture": "#steel",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#hardware",
+          "uv": [
+            0,
+            0,
+            9,
+            8
+          ]
+        },
+        "up": {
+          "texture": "#steel",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#steel",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          9,
+          8
+        ],
+        "axis": "x",
+        "angle": -22.5
+      }
+    },
+    {
+      "from": [
+        3.5,
+        5.5,
+        12
+      ],
+      "to": [
+        12.5,
+        13.5,
+        13.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hardware",
+          "uv": [
+            10,
+            0,
+            16,
+            8
+          ]
+        },
+        "east": {
+          "texture": "#hardware",
+          "uv": [
+            10,
+            0,
+            16,
+            8
+          ]
+        },
+        "south": {
+          "texture": "#hardware",
+          "uv": [
+            10,
+            0,
+            16,
+            8
+          ]
+        },
+        "west": {
+          "texture": "#hardware",
+          "uv": [
+            10,
+            0,
+            16,
+            8
+          ]
+        },
+        "up": {
+          "texture": "#hardware",
+          "uv": [
+            10,
+            0,
+            16,
+            8
+          ]
+        },
+        "down": {
+          "texture": "#hardware",
+          "uv": [
+            10,
+            0,
+            16,
+            8
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          9,
+          8
+        ],
+        "axis": "x",
+        "angle": -22.5
+      }
+    },
+    {
+      "from": [
+        4,
+        6.5,
+        13.51
+      ],
+      "to": [
+        12,
+        12.5,
+        13.51
+      ],
+      "faces": {
+        "south": {
+          "texture": "#lens_off",
+          "uv": [
+            0,
+            0,
+            8,
+            6
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          9,
+          8
+        ],
+        "axis": "x",
+        "angle": -22.5
+      }
+    }
+  ]
+}

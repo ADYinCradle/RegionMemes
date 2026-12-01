@@ -1,0 +1,124 @@
+{
+  "variants": {
+    "facing=east,open=false,part=base": {
+      "model": "beatjap:block/fort_checkpoint_barrier_black_white_base_down"
+    },
+    "facing=south,open=false,part=base": {
+      "model": "beatjap:block/fort_checkpoint_barrier_black_white_base_down",
+      "y": 90
+    },
+    "facing=west,open=false,part=base": {
+      "model": "beatjap:block/fort_checkpoint_barrier_black_white_base_down",
+      "y": 180
+    },
+    "facing=north,open=false,part=base": {
+      "model": "beatjap:block/fort_checkpoint_barrier_black_white_base_down",
+      "y": 270
+    },
+    "facing=east,open=false,part=middle": {
+      "model": "beatjap:block/fort_checkpoint_barrier_black_white_middle_down"
+    },
+    "facing=south,open=false,part=middle": {
+      "model": "beatjap:block/fort_checkpoint_barrier_black_white_middle_down",
+      "y": 90
+    },
+    "facing=west,open=false,part=middle": {
+      "model": "beatjap:block/fort_checkpoint_barrier_black_white_middle_down",
+      "y": 180
+    },
+    "facing=north,open=false,part=middle": {
+      "model": "beatjap:block/fort_checkpoint_barrier_black_white_middle_down",
+      "y": 270
+    },
+    "facing=east,open=false,part=outer": {
+      "model": "beatjap:block/fort_checkpoint_barrier_black_white_outer_down"
+    },
+    "facing=south,open=false,part=outer": {
+      "model": "beatjap:block/fort_checkpoint_barrier_black_white_outer_down",
+      "y": 90
+    },
+    "facing=west,open=false,part=outer": {
+      "model": "beatjap:block/fort_checkpoint_barrier_black_white_outer_down",
+      "y": 180
+    },
+    "facing=north,open=false,part=outer": {
+      "model": "beatjap:block/fort_checkpoint_barrier_black_white_outer_down",
+      "y": 270
+    },
+    "facing=east,open=false,part=tip": {
+      "model": "beatjap:block/fort_checkpoint_barrier_black_white_tip_down"
+    },
+    "facing=south,open=false,part=tip": {
+      "model": "beatjap:block/fort_checkpoint_barrier_black_white_tip_down",
+      "y": 90
+    },
+    "facing=west,open=false,part=tip": {
+      "model": "beatjap:block/fort_checkpoint_barrier_black_white_tip_down",
+      "y": 180
+    },
+    "facing=north,open=false,part=tip": {
+      "model": "beatjap:block/fort_checkpoint_barrier_black_white_tip_down",
+      "y": 270
+    },
+    "facing=east,open=true,part=base": {
+      "model": "beatjap:block/fort_checkpoint_barrier_black_white_base_up"
+    },
+    "facing=south,open=true,part=base": {
+      "model": "beatjap:block/fort_checkpoint_barrier_black_white_base_up",
+      "y": 90
+    },
+    "facing=west,open=true,part=base": {
+      "model": "beatjap:block/fort_checkpoint_barrier_black_white_base_up",
+      "y": 180
+    },
+    "facing=north,open=true,part=base": {
+      "model": "beatjap:block/fort_checkpoint_barrier_black_white_base_up",
+      "y": 270
+    },
+    "facing=east,open=true,part=middle": {
+      "model": "beatjap:block/fort_checkpoint_barrier_black_white_middle_up"
+    },
+    "facing=south,open=true,part=middle": {
+      "model": "beatjap:block/fort_checkpoint_barrier_black_white_middle_up",
+      "y": 90
+    },
+    "facing=west,open=true,part=middle": {
+      "model": "beatjap:block/fort_checkpoint_barrier_black_white_middle_up",
+      "y": 180
+    },
+    "facing=north,open=true,part=middle": {
+      "model": "beatjap:block/fort_checkpoint_barrier_black_white_middle_up",
+      "y": 270
+    },
+    "facing=east,open=true,part=outer": {
+      "model": "beatjap:block/fort_checkpoint_barrier_black_white_outer_up"
+    },
+    "facing=south,open=true,part=outer": {
+      "model": "beatjap:block/fort_checkpoint_barrier_black_white_outer_up",
+      "y": 90
+    },
+    "facing=west,open=true,part=outer": {
+      "model": "beatjap:block/fort_checkpoint_barrier_black_white_outer_up",
+      "y": 180
+    },
+    "facing=north,open=true,part=outer": {
+      "model": "beatjap:block/fort_checkpoint_barrier_black_white_outer_up",
+      "y": 270
+    },
+    "facing=east,open=true,part=tip": {
+      "model": "beatjap:block/fort_checkpoint_barrier_black_white_tip_up"
+    },
+    "facing=south,open=true,part=tip": {
+      "model": "beatjap:block/fort_checkpoint_barrier_black_white_tip_up",
+      "y": 90
+    },
+    "facing=west,open=true,part=tip": {
+      "model": "beatjap:block/fort_checkpoint_barrier_black_white_tip_up",
+      "y": 180
+    },
+    "facing=north,open=true,part=tip": {
+      "model": "beatjap:block/fort_checkpoint_barrier_black_white_tip_up",
+      "y": 270
+    }
+  }
+}
