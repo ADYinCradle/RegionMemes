@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "beatjap:block/e5_assembly_bench",
+      "y": 270
+    },
+    "facing=north": {
+      "model": "beatjap:block/e5_assembly_bench",
+      "y": 180
+    },
+    "facing=south": {
+      "model": "beatjap:block/e5_assembly_bench"
+    },
+    "facing=west": {
+      "model": "beatjap:block/e5_assembly_bench",
+      "y": 90
+    }
+  }
+}

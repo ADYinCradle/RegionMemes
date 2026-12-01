@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "beatjap:block/e5_brick_chimney_segment_0",
+        "weight": 4
+      },
+      {
+        "model": "beatjap:block/e5_brick_chimney_segment_1",
+        "weight": 3
+      },
+      {
+        "model": "beatjap:block/e5_brick_chimney_segment_2",
+        "weight": 3
+      }
+    ]
+  }
+}

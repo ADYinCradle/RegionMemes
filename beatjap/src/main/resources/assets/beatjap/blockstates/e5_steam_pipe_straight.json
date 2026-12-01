@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "beatjap:block/e5_steam_pipe_straight",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "beatjap:block/e5_steam_pipe_straight"
+    },
+    "axis=z": {
+      "model": "beatjap:block/e5_steam_pipe_straight",
+      "x": 90
+    }
+  }
+}

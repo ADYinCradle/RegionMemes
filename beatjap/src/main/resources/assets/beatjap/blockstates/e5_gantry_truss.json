@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "beatjap:block/e5_gantry_truss",
+      "y": 270
+    },
+    "facing=north": {
+      "model": "beatjap:block/e5_gantry_truss",
+      "y": 180
+    },
+    "facing=south": {
+      "model": "beatjap:block/e5_gantry_truss"
+    },
+    "facing=west": {
+      "model": "beatjap:block/e5_gantry_truss",
+      "y": 90
+    }
+  }
+}
