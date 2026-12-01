@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 192" width="640" height="192" fill="none" stroke-width="3.3333" stroke-linecap="butt" stroke-linejoin="miter">
+  <title>汉阳造 · 工坊侧视</title>
+  <g id="guide">
+    <path stroke="#72d0d3" opacity="0.29" d="M12 151 H629 M627 48 V162"/>
+  </g>
+  <g id="body">
+    <path stroke="#72d0d3" d="M20 83 Q40 81 73 80 H113 Q131 81 150 95 Q168 107 184 99 L212 86 L242 79 L265 80 H377 L398 81 H509 L518 84 V99 L507 102 H399 L370 104 H224 Q209 107 190 116 L63 143 L23 147 Q20 147 20 142 Z"/>
+    <path stroke="#72d0d3" d="M32 91 L109 87 Q132 90 147 101 M69 133 L182 109 M309 96 H368 M408 95 H482"/>
+    <path stroke="#e7f5f2" d="M28 82 L29 144 L24 147 M202 90 L212 82 V73 L222 72 L224 65 H239 L244 70 H268 L271 63 H288 L292 69 H613 V85 H519 M613 71 H621 V82 H613 M295 75 H609"/>
+    <path stroke="#e7f5f2" d="M228 70 H237 M248 74 H267 M275 65 V79 M287 65 V79 M390 70 V104 H401 V70 M504 70 V102 H517 V70 M520 92 H535"/>
+    <path stroke="#e7f5f2" d="M337 69 L342 63 H376 L383 69 M343 63 L349 59 H367 L371 63 M590 69 L594 64 H598 L600 57 H605 L608 66 L611 69"/>
+    <path stroke="#e7f5f2" d="M259 104 V121 L264 126 H291 L297 122 V104 M264 120 H290 M218 105 V116 Q218 127 229 127 H247 Q257 127 259 116 V104 M233 104 Q231 115 238 121"/>
+    <path stroke="#72d0d3" d="M242 73 L235 87 M228 91 Q228 85 234 85 Q240 85 240 91 Q240 97 234 97 Q228 97 228 91 Z"/>
+    <path stroke="#ebcb81" d="M67 122 Q66 117 71 116 L81 114 Q86 114 87 119 Q87 123 82 124 L72 126 Q67 126 67 122 Z M600 59 H605"/>
+    <path stroke="#e37275" d="M251 77 H264 M345 65 H368 M265 110 H290 M223 107 H229"/>
+    <path stroke="#83cb93" d="M120 93 L136 100 M402 89 H428 M507 97 H514"/>
+  </g>
+  <g id="fittings" display="none">
+    <image id="buddy_portrait" href="fittings/buddy_portrait.svg" x="57" y="109" width="46.67" height="53.33"/>
+    <image id="extended_magazine" href="fittings/extended_magazine.svg" x="257" y="115" width="40" height="40"/>
+    <image id="scope" href="fittings/scope.svg" x="234" y="33" width="83.33" height="26.67"/>
+    <image id="calibration_screw" href="fittings/calibration_screw.svg" x="506" y="67" width="46.67" height="23.33"/>
+    <image id="quick_release" href="fittings/quick_release.svg" x="382" y="83" width="43.33" height="26.67"/>
+  </g>
+</svg>
