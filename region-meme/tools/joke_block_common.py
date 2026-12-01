@@ -125,9 +125,9 @@ class Block:
         }})
         return self.name, elements, atlas, gui
 
-    def write_item_model(self, elements, location):
+    def write_item_model(self, elements, location, *, embed=False):
         gui = fit_inventory(elements, self.gui_angles)
-        write_json(self.assets / f"models/item/{self.name}.json", {"parent": location, "display": {
+        model = {"parent": location, "display": {
             "gui": gui,
             "ground": transform([0, 0, 0], [0, 3.5, 0], .32),
             "fixed": transform([0, 180, 0], [0, 1, 0], .75),
@@ -135,12 +135,15 @@ class Block:
             "thirdperson_lefthand": transform([70, 225, 0], [0, 2, 0], .36),
             "firstperson_righthand": transform([0, 135, 0], [0, 2, 0], .45),
             "firstperson_lefthand": transform([0, 225, 0], [0, 2, 0], .45),
-        }})
+        }}
+        if embed:
+            model["elements"] = elements
+        write_json(self.assets / f"models/item/{self.name}.json", model)
         return gui
 
 
 class PixelBlock(Block):
-    def bake(self):
+    def bake(self, *, adjacent_parts=None):
         """Write 16px face tiles and the block and inventory models that use them."""
         location = f"{self.namespace}:block/{self.name}"
         textures = {"particle": f"#{self.particle}"}
@@ -162,11 +165,32 @@ class PixelBlock(Block):
                 tile, uv = (surface, [0, 0, 16, 16]) if isinstance(surface, str) else surface
                 faces[side] = {"texture": f"#{tile}", "uv": uv}
             elements.append({**part, "faces": faces})
-        write_json(self.assets / f"models/block/{self.name}.json", {
+        model = {
             "parent": "minecraft:block/block", "ambientocclusion": False, "gui_light": "side",
             "textures": textures, "elements": elements,
+        }
+        if adjacent_parts is None:
+            write_json(self.assets / f"models/block/{self.name}.json", model)
+            self.write_item_model(elements, location)
+            return
+
+        # For north-facing placement the second block is one cell south of the first.
+        first, second = adjacent_parts
+        first_model, second_model = location, f"{location}_{second}"
+        write_json(self.assets / f"models/block/{self.name}.json", {
+            **model, "elements": [part for part in elements if part["to"][2] <= 16],
         })
-        self.write_item_model(elements, location)
+        write_json(self.assets / f"models/block/{self.name}_{second}.json", {
+            **model, "elements": [translate_part(part, 0, 0, -16)
+                                  for part in elements if part["from"][2] >= 16],
+        })
+        headings = (("north", 0), ("east", 90), ("south", 180), ("west", 270))
+        write_json(self.assets / f"blockstates/{self.name}.json", {"variants": {
+            f"facing={facing},part={part}": {"model": path, **({"y": angle} if angle else {})}
+            for facing, angle in headings
+            for part, path in ((first, first_model), (second, second_model))
+        }})
+        self.write_item_model([translate_part(part, 0, 0, -8) for part in elements], location, embed=True)
 
 def pack_atlas(tiles):
     atlas = Image.new("RGB", (ATLAS_SIZE, ATLAS_SIZE), "#4d4231")
@@ -196,6 +220,15 @@ def pack_atlas(tiles):
 @cache
 def renderer():
     return run_path(str(ROOT / "beatjapgun/tools/preview_models.py"))
+
+
+def translate_part(part, dx, dy, dz):
+    offset = (dx, dy, dz)
+    shifted = {**part, **{key: [a + b for a, b in zip(part[key], offset)] for key in ("from", "to")}}
+    if "rotation" in part:
+        rotation = part["rotation"]
+        shifted["rotation"] = {**rotation, "origin": [a + b for a, b in zip(rotation["origin"], offset)]}
+    return shifted
 
 
 def transform(rotation, translation, scale):
