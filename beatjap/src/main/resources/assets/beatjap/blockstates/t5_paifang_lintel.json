@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "beatjap:block/t5_paifang_lintel"
+    },
+    "facing=west": {
+      "model": "beatjap:block/t5_paifang_lintel",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "beatjap:block/t5_paifang_lintel",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "beatjap:block/t5_paifang_lintel",
+      "y": 270
+    }
+  }
+}

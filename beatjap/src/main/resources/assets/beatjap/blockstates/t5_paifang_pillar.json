@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "beatjap:block/t5_paifang_pillar"
+      },
+      {
+        "model": "beatjap:block/t5_paifang_pillar_v2"
+      },
+      {
+        "model": "beatjap:block/t5_paifang_pillar_v3"
+      }
+    ]
+  }
+}

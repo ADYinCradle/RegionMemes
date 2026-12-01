@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "beatjap:block/t5_red_pillar"
+      },
+      {
+        "model": "beatjap:block/t5_red_pillar_v2"
+      },
+      {
+        "model": "beatjap:block/t5_red_pillar_v3"
+      }
+    ]
+  }
+}

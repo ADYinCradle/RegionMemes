@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "beatjap:block/t5_carved_balustrade"
+    },
+    "facing=west": {
+      "model": "beatjap:block/t5_carved_balustrade",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "beatjap:block/t5_carved_balustrade",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "beatjap:block/t5_carved_balustrade",
+      "y": 270
+    }
+  }
+}
