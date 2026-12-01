@@ -1,0 +1,51 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "beatjap:block/n2_bone_soil_dense"
+      },
+      {
+        "model": "beatjap:block/n2_bone_soil_dense",
+        "y": 90
+      },
+      {
+        "model": "beatjap:block/n2_bone_soil_dense",
+        "y": 180
+      },
+      {
+        "model": "beatjap:block/n2_bone_soil_dense",
+        "y": 270
+      },
+      {
+        "model": "beatjap:block/n2_bone_soil_dense_2"
+      },
+      {
+        "model": "beatjap:block/n2_bone_soil_dense_2",
+        "y": 90
+      },
+      {
+        "model": "beatjap:block/n2_bone_soil_dense_2",
+        "y": 180
+      },
+      {
+        "model": "beatjap:block/n2_bone_soil_dense_2",
+        "y": 270
+      },
+      {
+        "model": "beatjap:block/n2_bone_soil_dense_3"
+      },
+      {
+        "model": "beatjap:block/n2_bone_soil_dense_3",
+        "y": 90
+      },
+      {
+        "model": "beatjap:block/n2_bone_soil_dense_3",
+        "y": 180
+      },
+      {
+        "model": "beatjap:block/n2_bone_soil_dense_3",
+        "y": 270
+      }
+    ]
+  }
+}

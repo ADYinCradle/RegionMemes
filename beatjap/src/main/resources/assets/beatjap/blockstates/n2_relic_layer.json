@@ -1,0 +1,51 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "beatjap:block/n2_relic_layer"
+      },
+      {
+        "model": "beatjap:block/n2_relic_layer",
+        "y": 90
+      },
+      {
+        "model": "beatjap:block/n2_relic_layer",
+        "y": 180
+      },
+      {
+        "model": "beatjap:block/n2_relic_layer",
+        "y": 270
+      },
+      {
+        "model": "beatjap:block/n2_relic_layer_2"
+      },
+      {
+        "model": "beatjap:block/n2_relic_layer_2",
+        "y": 90
+      },
+      {
+        "model": "beatjap:block/n2_relic_layer_2",
+        "y": 180
+      },
+      {
+        "model": "beatjap:block/n2_relic_layer_2",
+        "y": 270
+      },
+      {
+        "model": "beatjap:block/n2_relic_layer_3"
+      },
+      {
+        "model": "beatjap:block/n2_relic_layer_3",
+        "y": 90
+      },
+      {
+        "model": "beatjap:block/n2_relic_layer_3",
+        "y": 180
+      },
+      {
+        "model": "beatjap:block/n2_relic_layer_3",
+        "y": 270
+      }
+    ]
+  }
+}

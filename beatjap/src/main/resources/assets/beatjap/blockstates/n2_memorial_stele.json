@@ -1,0 +1,57 @@
+{
+  "variants": {
+    "facing=east": [
+      {
+        "model": "beatjap:block/n2_memorial_stele",
+        "y": 270
+      },
+      {
+        "model": "beatjap:block/n2_memorial_stele_2",
+        "y": 270
+      },
+      {
+        "model": "beatjap:block/n2_memorial_stele_3",
+        "y": 270
+      }
+    ],
+    "facing=north": [
+      {
+        "model": "beatjap:block/n2_memorial_stele",
+        "y": 180
+      },
+      {
+        "model": "beatjap:block/n2_memorial_stele_2",
+        "y": 180
+      },
+      {
+        "model": "beatjap:block/n2_memorial_stele_3",
+        "y": 180
+      }
+    ],
+    "facing=south": [
+      {
+        "model": "beatjap:block/n2_memorial_stele"
+      },
+      {
+        "model": "beatjap:block/n2_memorial_stele_2"
+      },
+      {
+        "model": "beatjap:block/n2_memorial_stele_3"
+      }
+    ],
+    "facing=west": [
+      {
+        "model": "beatjap:block/n2_memorial_stele",
+        "y": 90
+      },
+      {
+        "model": "beatjap:block/n2_memorial_stele_2",
+        "y": 90
+      },
+      {
+        "model": "beatjap:block/n2_memorial_stele_3",
+        "y": 90
+      }
+    ]
+  }
+}
