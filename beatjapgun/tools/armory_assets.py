@@ -7,14 +7,18 @@
 4. Keep registered=False (the default) until Java registers the gun.
    Set blank_recipe to (pattern, keys, trigger) if a registered gun needs one.
 5. Run python -I beatjapgun/tools/armory_assets.py to regenerate all specs.
+   Add --tier-palettes to generate only the tier assets from the factory models.
+   Record the front sight in FRONT_SIGHT to give its star variant a luminous dot.
 """
+import argparse
 import json
 import random
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from math import cos, radians, sin
 from pathlib import Path
 from runpy import run_path
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[1] / "src/main/resources"
 ASSETS = ROOT / "assets/beatjapgun"
@@ -30,6 +34,24 @@ BASE_TILES = {
     "vent": ("535f65", "vents"), "inset": ("4d575e", "panel"),
     "enamel": ("426b66", "panel"), "paper": ("e0cda8", "paper"),
     "blue": ("3a6877", "paper"), "glass": ("75b4aa", "glass"),
+}
+METAL_TONES = ("black", "blued", "inset", "vent", "steel", "brass", "edge")
+TIER_METALS = {
+    "gold": ("55431f", "7d6129", "8a6d31", "95773a", "b59449", "bba168", "cbb47c"),
+    "diamond": ("26383f", "4a6b7c", "4d7183", "55788a", "5f8294", "678998", "6f95a8"),
+    "netherite": ("201e21", "2c2a2e", "302d32", "343136", "3b383d", "413d44", "47434a"),
+    "star": ("1a1c1e", "26282b", "323639", "393d41", "4b5055", "72787e", "bfc6cc"),
+}
+TIERS = ("factory", *TIER_METALS)
+CHARRED_WOOD = {"walnut": "4a3326", "cherry": "51372b", "honey": "573c2d",
+                "umber": "3d2a22", "grip": "50382a"}
+GUN_ICON_ANGLES = (9, 13, -31)
+# Rear Z of the front sight blade in each factory gun model.
+FRONT_SIGHT = {
+    "bayi_carbine": -6.8, "bergmann_mp18": -2.91, "c96": -3.78, "czech_zb26": -5.13,
+    "hanyang_88": -10.48, "liao13_rifle": -11.07, "nambu_type14": 2.221,
+    "thompson_m1928": -7.52, "type_100": -6.01, "type_11_lmg": -8.81, "type_38": -11.28,
+    "type_96_lmg": -3.69, "type_99_rifle": -9.1, "zhongzheng_rifle": -8.68,
 }
 
 
@@ -109,8 +131,199 @@ def atlas(tiles):
         image.save(path)
 
 
+def material_category(finish):
+    if finish in ("metal", "vents", "panel", "paint"):
+        return "metal"
+    if finish in ("wood", "grooves"):
+        return "wood"
+    return finish
+
+
+def write_tier_atlases():
+    folder = ASSETS / "textures/item"
+    with Image.open(folder / "armory_materials.png") as source:
+        factory = source.convert("RGB")
+    for tier, metals in TIER_METALS.items():
+        palette = dict(zip(METAL_TONES, metals))
+        if tier == "netherite":
+            palette.update(CHARRED_WOOD)
+        image = factory.copy()
+        for i, (name, (base, finish)) in enumerate(BASE_TILES.items()):
+            if name not in palette:
+                continue
+            x, y = i % 4 * 16, i // 4 * 16
+            old_green = bytes.fromhex(base)[1]
+            rgb = tuple(bytes.fromhex(palette[name]))
+            category = material_category(finish)
+            for v in range(16):
+                for u in range(16):
+                    delta = factory.getpixel((x + u, y + v))[1] - old_green
+                    # Keep the grain and stamped relief in broad value steps.
+                    if category == "metal":
+                        delta = 12 * round(delta / 12)
+                        if tier in ("netherite", "star"):
+                            delta = round(delta * .65)
+                    else:
+                        delta = 6 * round(delta / 10)
+                    image.putpixel((x + u, y + v), shade(rgb, delta))
+        image.save(folder / f"armory_materials_{tier}.png")
+
+
+def tier_name(name, tier):
+    return name if tier == "factory" else f"{name}_{tier}"
+
+
+def item_model(name):
+    return {"type": "minecraft:model", "model": f"beatjapgun:item/{name}"}
+
+
+def gun_item_model(name):
+    models = [item_model(name)]
+    for index, suffix in enumerate(("_optic", "_extension")):
+        models.append({"type": "minecraft:condition", "property": "minecraft:custom_model_data",
+                       "index": index, "on_true": item_model(name + suffix),
+                       "on_false": {"type": "minecraft:empty"}})
+    return {"type": "minecraft:composite", "models": models}
+
+
+def write_tier_item(name, model_for):
+    factory = model_for(name)
+    put(ASSETS / f"items/{name}.json", {"model": {
+        "type": "minecraft:select", "property": "minecraft:custom_model_data", "index": 0,
+        "cases": [{"when": tier, "model": model_for(tier_name(name, tier))} for tier in TIERS],
+        "fallback": factory,
+    }})
+
+
+def material_slots(tiles, prop_tiles=()):
+    entries = {(f"#{atlas_key(i // 16)}", i % 4 * 4, i % 16 // 4 * 4): (name, finish)
+               for i, (name, (_, finish)) in enumerate(tiles.items())}
+    entries.update({("#props", i % 4 * 4, i // 4 * 4): (name, finish)
+                    for i, (name, (_, finish)) in enumerate(prop_tiles)})
+    return entries
+
+
+def tier_elements(elements, tier, slots):
+    base_uvs = {name: (i % 4 * 4, i // 4 * 4) for i, name in enumerate(BASE_TILES)}
+    for element in elements:
+        span = max(b - a for a, b in zip(element["from"], element["to"]))
+        faces = {}
+        for side, face in element["faces"].items():
+            u0, v0, u1, v1 = face["uv"]
+            u, v = 4 * int(min(u0, u1) // 4), 4 * int(min(v0, v1) // 4)
+            source = face["texture"]
+            name, finish = slots.get((source, u, v), (None, None))
+            category = material_category(finish)
+            target = name
+            if category == "metal" and source != "#atlas":
+                target = "blued"
+            if tier == "netherite" and category == "wood" and source != "#atlas":
+                target = "walnut"
+            if tier == "star" and name == "edge" and span > 2.5:
+                target = "brass"  # Long trims use matte gray. Nickel is reserved for small hardware.
+            if target != name:
+                dst_u, dst_v = base_uvs[target]
+                face = {**face, "texture": "#atlas", "uv": [
+                    u0 - u + dst_u, v0 - v + dst_v, u1 - u + dst_u, v1 - v + dst_v,
+                ]}
+            faces[side] = face
+        yield {**element, "faces": faces}
+
+
+def reticle(part, size):
+    x0, y0, _ = part["from"]
+    x1, y1, z = part["to"]
+    x, y = (x0 + x1) / 2, (y0 + y1) / 2
+    r = min(size, (x1 - x0) / 3, (y1 - y0) / 3) / 2
+    z = round(z + .012, 4)
+    # One tiny south-facing foil insert, using the middle of the nickel tile.
+    return {"from": [round(x - r, 4), round(y - r, 4), z],
+            "to": [round(x + r, 4), round(y + r, 4), z], "light_emission": 3,
+            "faces": {"south": {"uv": [9.75, 5.75, 10.25, 6.25], "texture": "#atlas"}}}
+
+
+def write_tier_model(name, suffix, model, tier, slots):
+    elements = list(tier_elements(model["elements"], tier, slots))
+    if tier == "star":
+        if not suffix and name in FRONT_SIGHT:
+            blade = max((part for part in elements if round(part["to"][2], 4) == FRONT_SIGHT[name]),
+                        key=lambda part: part["to"][1])
+            elements.append(reticle(blade, .15))
+        if suffix == "_optic" or name == "scope":
+            eyepiece = max(elements, key=lambda part: part["to"][2])
+            elements.append(reticle(eyepiece, .24))
+    used = {face["texture"].removeprefix("#") for element in elements for face in element["faces"].values()}
+    textures = {key: val for key, val in model["textures"].items() if key in used | {"atlas", "particle"}}
+    textures["atlas"] = f"beatjapgun:item/armory_materials_{tier}"
+    put(ASSETS / f"models/item/{tier_name(name, tier)}{suffix}.json",
+        {**model, "textures": textures, "elements": elements})
+
+
+def project_faces(renderer, name, angles, height_scale=1):
+    yaw, pitch, roll = map(radians, angles)
+    c, s = cos(roll), sin(roll)
+
+    def project(point):
+        x, y, depth = renderer["project"](point, yaw, pitch)
+        y *= height_scale
+        return x * c - y * s, x * s + y * c, depth
+
+    return [(tuple(project(p) for p in vertices), tile) for vertices, tile in renderer["read_model"](name)]
+
+
+def raster_model(renderer, faces, size, scale):
+    x0, y0, x1, y1 = renderer["bounds"](faces)
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    width, height = size
+    image = Image.new("RGBA", size)
+    depth = [float("-inf")] * (width * height)
+    for points, tile in faces:
+        vertices = tuple(((x - cx) * scale + width / 2, (y - cy) * scale + height / 2, z)
+                         for x, y, z in points)
+        renderer["rasterize"](image, depth, vertices, tile)
+    return image
+
+
+def write_tier_icon(name, renderer, angles, height_scale):
+    faces = project_faces(renderer, name, angles, height_scale)
+    x0, y0, x1, y1 = renderer["bounds"](faces)
+    image = raster_model(renderer, faces, (128, 128), 107 / max(x1 - x0, y1 - y0))
+    image = image.resize((16, 16), Image.Resampling.BOX)
+    silhouette = image.getchannel("A").point(lambda a: 255 if a >= 61 else 0)
+    image.putalpha(silhouette)
+    image = image.quantize(colors=12, method=Image.Quantize.FASTOCTREE,
+                           dither=Image.Dither.NONE).convert("RGBA")
+    image.putalpha(silhouette)
+    border = silhouette
+    for dx, dy in ((0, 1), (1, 0), (0, -1), (-1, 0)):
+        border = ImageChops.lighter(border, ImageChops.offset(silhouette, dx, dy))
+    outline = Image.new("RGBA", (16, 16), "#211f1e")
+    outline.putalpha(border)
+    outline.alpha_composite(image)
+    folder = ASSETS / "textures/item/icons"
+    folder.mkdir(parents=True, exist_ok=True)
+    outline.save(folder / f"{name}.png")
+
+
+def write_tier_family(name, suffixes, slots, renderer, angles, *, icon_height=1):
+    for suffix in suffixes:
+        path = ASSETS / f"models/item/{name}{suffix}.json"
+        model = json.loads(path.read_text(encoding="utf-8"))
+        for tier in TIER_METALS:
+            write_tier_model(name, suffix, model, tier, slots)
+    for tier in TIERS:
+        write_tier_icon(tier_name(name, tier), renderer, angles, icon_height)
+
+
+def write_gun_tier(name, slots, renderer):
+    write_tier_family(name, ("", "_optic", "_extension"), slots, renderer,
+                      GUN_ICON_ANGLES, icon_height=1.45)
+    write_tier_item(name, gun_item_model)
+
+
 class Geometry:
     def __init__(self, tiles):
+        self.tiles = tiles
         self.slots = {name: index for index, name in enumerate(tiles)}
 
     def box(self, start, end, tile, rotation=None):
@@ -202,14 +415,11 @@ def write_body(spec, g):
         for key in sorted(extra_keys):
             textures[key] = "beatjapgun:item/" + atlas_name(key)
         put(ASSETS/f"models/item/{path}.json", {"textures":textures,"display":display,"elements":geometry})
-        return {"type":"minecraft:model","model":"beatjapgun:item/"+path}
-    models = [layer("", elements)]
-    def accessory(index, suffix, geometry):
-        models.append({"type":"minecraft:condition","property":"minecraft:custom_model_data","index":index,
-                       "on_true":layer(suffix,geometry),"on_false":{"type":"minecraft:empty"}})
-    accessory(0,"_optic",optic)
-    accessory(1,"_extension",extension)
-    put(ASSETS/f"items/{name}.json", {"model":{"type":"minecraft:composite","models":models}})
+    layer("", elements)
+    layer("_optic", optic)
+    layer("_extension", extension)
+    renderer = run_path(str(GUNS.parent / "preview_models.py"))
+    write_gun_tier(name, material_slots(g.tiles), renderer)
 
 
 def bench(g):
@@ -372,10 +582,22 @@ def recipes():
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--tier-palettes", action="store_true",
+                        help="Generate only tier textures, models, and item definitions.")
+    args = parser.parse_args()
     specs = load_specs()
     tiles = material_tiles(specs)
+    if args.tier_palettes:
+        write_tier_atlases()
+        renderer = run_path(str(GUNS.parent / "preview_models.py"))
+        slots = material_slots(tiles)
+        for spec in specs:
+            write_gun_tier(spec.name, slots, renderer)
+        return
     g = Geometry(tiles)
     atlas(tiles)
+    write_tier_atlases()
     for spec in specs:
         write_body(spec, g)
         blank = spec.name + "_blank"
@@ -388,6 +610,7 @@ def main():
     sprite("arcade_round")
     bench(g)
     recipes()
+    run_path(str(GUNS.parent / "fittings_assets.py"))["write_fitting_tiers"]()
 
 
 if __name__ == "__main__":
