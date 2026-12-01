@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    { "id": "beatjap:japanese_soldier", "required": false }
+    { "id": "beatjap:japanese_soldier", "required": false },
+    { "id": "beatjap:puppet_soldier", "required": false }
   ]
 }
