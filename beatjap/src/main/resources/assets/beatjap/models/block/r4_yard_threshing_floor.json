@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "beatjap:block/r4_yard_threshing_floor_top",
+    "side": "beatjap:block/r4_yard_threshing_floor_side",
+    "bottom": "minecraft:block/dirt"
+  }
+}

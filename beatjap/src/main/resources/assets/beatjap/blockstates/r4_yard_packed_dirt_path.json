@@ -1,0 +1,51 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "beatjap:block/r4_yard_packed_dirt_path"
+      },
+      {
+        "model": "beatjap:block/r4_yard_packed_dirt_path",
+        "y": 90
+      },
+      {
+        "model": "beatjap:block/r4_yard_packed_dirt_path",
+        "y": 180
+      },
+      {
+        "model": "beatjap:block/r4_yard_packed_dirt_path",
+        "y": 270
+      },
+      {
+        "model": "beatjap:block/r4_yard_packed_dirt_path_2"
+      },
+      {
+        "model": "beatjap:block/r4_yard_packed_dirt_path_2",
+        "y": 90
+      },
+      {
+        "model": "beatjap:block/r4_yard_packed_dirt_path_2",
+        "y": 180
+      },
+      {
+        "model": "beatjap:block/r4_yard_packed_dirt_path_2",
+        "y": 270
+      },
+      {
+        "model": "beatjap:block/r4_yard_packed_dirt_path_3"
+      },
+      {
+        "model": "beatjap:block/r4_yard_packed_dirt_path_3",
+        "y": 90
+      },
+      {
+        "model": "beatjap:block/r4_yard_packed_dirt_path_3",
+        "y": 180
+      },
+      {
+        "model": "beatjap:block/r4_yard_packed_dirt_path_3",
+        "y": 270
+      }
+    ]
+  }
+}

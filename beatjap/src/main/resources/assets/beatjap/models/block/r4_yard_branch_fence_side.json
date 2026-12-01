@@ -1,0 +1,208 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "#stem",
+    "stem": "beatjap:block/r4_yard_branch_fence_stem",
+    "rail": "beatjap:block/r4_yard_branch_fence_rail",
+    "end": "beatjap:block/r4_yard_branch_fence_end"
+  },
+  "elements": [
+    {
+      "from": [
+        7,
+        12,
+        0
+      ],
+      "to": [
+        9,
+        15,
+        6.25
+      ],
+      "faces": {
+        "west": {
+          "texture": "#rail",
+          "uv": [
+            1,
+            2,
+            15,
+            14
+          ]
+        },
+        "east": {
+          "texture": "#rail",
+          "uv": [
+            15,
+            2,
+            1,
+            14
+          ]
+        },
+        "up": {
+          "texture": "#rail",
+          "uv": [
+            2,
+            1,
+            6,
+            15
+          ]
+        },
+        "down": {
+          "texture": "#rail",
+          "uv": [
+            9,
+            1,
+            13,
+            15
+          ]
+        },
+        "north": {
+          "texture": "#end",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "cullface": "north"
+        }
+      }
+    },
+    {
+      "from": [
+        6.5,
+        6,
+        0
+      ],
+      "to": [
+        9,
+        8.5,
+        6.25
+      ],
+      "faces": {
+        "west": {
+          "texture": "#rail",
+          "uv": [
+            1,
+            2,
+            15,
+            14
+          ]
+        },
+        "east": {
+          "texture": "#rail",
+          "uv": [
+            15,
+            2,
+            1,
+            14
+          ]
+        },
+        "up": {
+          "texture": "#rail",
+          "uv": [
+            2,
+            1,
+            6,
+            15
+          ]
+        },
+        "down": {
+          "texture": "#rail",
+          "uv": [
+            9,
+            1,
+            13,
+            15
+          ]
+        },
+        "north": {
+          "texture": "#end",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "cullface": "north"
+        }
+      }
+    },
+    {
+      "from": [
+        8.25,
+        4,
+        2.6
+      ],
+      "to": [
+        9.5,
+        13,
+        4.2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#stem",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#stem",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#stem",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#stem",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#end",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#stem",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          9,
+          8.5,
+          3.4
+        ],
+        "axis": "x",
+        "angle": 22.5
+      }
+    }
+  ]
+}

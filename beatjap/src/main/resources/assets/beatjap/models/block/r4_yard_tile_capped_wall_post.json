@@ -1,0 +1,208 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "#earth",
+    "earth": "beatjap:block/r4_yard_tile_capped_wall_earth",
+    "tile": "beatjap:block/r4_yard_tile_capped_wall_tile",
+    "ridge": "beatjap:block/r4_yard_tile_capped_wall_ridge"
+  },
+  "elements": [
+    {
+      "from": [
+        4,
+        0,
+        4
+      ],
+      "to": [
+        12,
+        13.5,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#earth",
+          "uv": [
+            4,
+            2.5,
+            12,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#earth",
+          "uv": [
+            4,
+            2.5,
+            12,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#earth",
+          "uv": [
+            4,
+            2.5,
+            12,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#earth",
+          "uv": [
+            4,
+            2.5,
+            12,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#earth",
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ],
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        1.5,
+        13.5,
+        1.5
+      ],
+      "to": [
+        14.5,
+        15,
+        14.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#tile",
+          "uv": [
+            1.5,
+            1,
+            14.5,
+            2.5
+          ]
+        },
+        "south": {
+          "texture": "#tile",
+          "uv": [
+            1.5,
+            1,
+            14.5,
+            2.5
+          ]
+        },
+        "west": {
+          "texture": "#tile",
+          "uv": [
+            1.5,
+            1,
+            14.5,
+            2.5
+          ]
+        },
+        "east": {
+          "texture": "#tile",
+          "uv": [
+            1.5,
+            1,
+            14.5,
+            2.5
+          ]
+        },
+        "down": {
+          "texture": "#tile",
+          "uv": [
+            1.5,
+            1.5,
+            14.5,
+            14.5
+          ]
+        },
+        "up": {
+          "texture": "#tile",
+          "uv": [
+            1.5,
+            1.5,
+            14.5,
+            14.5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        15,
+        4
+      ],
+      "to": [
+        12,
+        16,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#ridge",
+          "uv": [
+            4,
+            0,
+            12,
+            1
+          ]
+        },
+        "south": {
+          "texture": "#ridge",
+          "uv": [
+            4,
+            0,
+            12,
+            1
+          ]
+        },
+        "west": {
+          "texture": "#ridge",
+          "uv": [
+            4,
+            0,
+            12,
+            1
+          ]
+        },
+        "east": {
+          "texture": "#ridge",
+          "uv": [
+            4,
+            0,
+            12,
+            1
+          ]
+        },
+        "down": {
+          "texture": "#ridge",
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ]
+        },
+        "up": {
+          "texture": "#ridge",
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ],
+          "cullface": "up"
+        }
+      }
+    }
+  ]
+}
