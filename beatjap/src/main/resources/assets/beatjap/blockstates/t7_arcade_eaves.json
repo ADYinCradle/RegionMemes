@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "beatjap:block/t7_arcade_eaves"
+    },
+    "facing=east": {
+      "model": "beatjap:block/t7_arcade_eaves",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "beatjap:block/t7_arcade_eaves",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "beatjap:block/t7_arcade_eaves",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "beatjap:item/t7_ice_crackle_window"
+  }
+}

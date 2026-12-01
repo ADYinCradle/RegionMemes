@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "beatjap:block/c6_rickshaw_half_hood"
+    },
+    "facing=west": {
+      "model": "beatjap:block/c6_rickshaw_half_hood",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "beatjap:block/c6_rickshaw_half_hood",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "beatjap:block/c6_rickshaw_half_hood",
+      "y": 270
+    }
+  }
+}

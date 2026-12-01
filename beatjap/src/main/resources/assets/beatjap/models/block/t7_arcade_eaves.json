@@ -1,0 +1,106 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "#fascia",
+    "fascia": "beatjap:block/t7_arcade_eaves_fascia",
+    "stone": "beatjap:block/t7_arcade_eaves_stone"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        3
+      ],
+      "to": [
+        16,
+        10,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#fascia"
+        },
+        "east": {
+          "texture": "#fascia"
+        },
+        "south": {
+          "texture": "#fascia"
+        },
+        "west": {
+          "texture": "#fascia"
+        },
+        "up": {
+          "texture": "#stone"
+        },
+        "down": {
+          "texture": "#stone"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        10,
+        2
+      ],
+      "to": [
+        16,
+        13,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#fascia"
+        },
+        "east": {
+          "texture": "#fascia"
+        },
+        "south": {
+          "texture": "#fascia"
+        },
+        "west": {
+          "texture": "#fascia"
+        },
+        "up": {
+          "texture": "#stone"
+        },
+        "down": {
+          "texture": "#stone"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        13,
+        1
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#fascia"
+        },
+        "east": {
+          "texture": "#fascia"
+        },
+        "south": {
+          "texture": "#fascia"
+        },
+        "west": {
+          "texture": "#fascia"
+        },
+        "up": {
+          "texture": "#stone"
+        },
+        "down": {
+          "texture": "#stone"
+        }
+      }
+    }
+  ]
+}

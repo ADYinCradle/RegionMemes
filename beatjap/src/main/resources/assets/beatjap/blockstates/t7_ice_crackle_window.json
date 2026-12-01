@@ -1,0 +1,42 @@
+{
+  "variants": {
+    "facing=north": [
+      {
+        "model": "beatjap:block/t7_ice_crackle_window"
+      },
+      {
+        "model": "beatjap:block/t7_ice_crackle_window_alt"
+      }
+    ],
+    "facing=east": [
+      {
+        "model": "beatjap:block/t7_ice_crackle_window",
+        "y": 90
+      },
+      {
+        "model": "beatjap:block/t7_ice_crackle_window_alt",
+        "y": 90
+      }
+    ],
+    "facing=south": [
+      {
+        "model": "beatjap:block/t7_ice_crackle_window",
+        "y": 180
+      },
+      {
+        "model": "beatjap:block/t7_ice_crackle_window_alt",
+        "y": 180
+      }
+    ],
+    "facing=west": [
+      {
+        "model": "beatjap:block/t7_ice_crackle_window",
+        "y": 270
+      },
+      {
+        "model": "beatjap:block/t7_ice_crackle_window_alt",
+        "y": 270
+      }
+    ]
+  }
+}
