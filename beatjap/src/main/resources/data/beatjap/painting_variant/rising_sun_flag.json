@@ -1,0 +1,13 @@
+{
+  "asset_id": "beatjap:rising_sun_flag",
+  "author": {
+    "color": "gray",
+    "translate": "painting.beatjap.rising_sun_flag.author"
+  },
+  "height": 2,
+  "title": {
+    "color": "yellow",
+    "translate": "painting.beatjap.rising_sun_flag.title"
+  },
+  "width": 3
+}

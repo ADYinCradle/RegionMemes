@@ -1,0 +1,13 @@
+{
+  "asset_id": "beatjap:generalissimo_speech",
+  "author": {
+    "color": "gray",
+    "translate": "painting.beatjap.generalissimo_speech.author"
+  },
+  "height": 4,
+  "title": {
+    "color": "yellow",
+    "translate": "painting.beatjap.generalissimo_speech.title"
+  },
+  "width": 3
+}
