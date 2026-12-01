@@ -546,5 +546,10 @@
   "entity.beatjap.p5_female_student_b": "Female Student",
   "entity.beatjap.p5_dockworker": "Dock Porter",
   "entity.beatjap.p5_textile_worker": "Textile Mill Worker",
-  "entity.beatjap.p5_newsboy": "Newsboy"
+  "entity.beatjap.p5_newsboy": "Newsboy",
+  "entity.beatjap.p7_republic_police_winter": "Republic of China Police Officer (Winter)",
+  "entity.beatjap.p7_republic_police_summer": "Republic of China Police Officer (Summer)",
+  "entity.beatjap.p7_collaboration_police": "Collaborationist Police Officer",
+  "entity.beatjap.p7_chinese_constable": "Chinese Municipal Constable",
+  "entity.beatjap.p7_sikh_constable": "Sikh Municipal Constable"
 }

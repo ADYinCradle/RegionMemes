@@ -546,5 +546,10 @@
   "entity.beatjap.p5_female_student_b": "女学生",
   "entity.beatjap.p5_dockworker": "码头苦力",
   "entity.beatjap.p5_textile_worker": "纱厂工人",
-  "entity.beatjap.p5_newsboy": "报童"
+  "entity.beatjap.p5_newsboy": "报童",
+  "entity.beatjap.p7_republic_police_winter": "民国警察（黑呢冬装）",
+  "entity.beatjap.p7_republic_police_summer": "民国警察（卡其夏装）",
+  "entity.beatjap.p7_collaboration_police": "伪警察",
+  "entity.beatjap.p7_chinese_constable": "华捕",
+  "entity.beatjap.p7_sikh_constable": "印捕"
 }
