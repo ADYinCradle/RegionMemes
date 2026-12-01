@@ -321,5 +321,21 @@
   "entity.beatjap.p4_refugee_elder": "难民（老人）",
   "entity.beatjap.p4_refugee_child": "难民（孩童）",
   "entity.beatjap.p4_village_boy": "村童（男）",
-  "entity.beatjap.p4_village_girl": "村童（女）"
+  "entity.beatjap.p4_village_girl": "村童（女）",
+  "entity.beatjap.gong_soldier": "八路军战士",
+  "entity.beatjap.gong_squad_leader": "八路军班长",
+  "entity.beatjap.gong_captain": "八路军连长",
+  "entity.beatjap.gong_division_commander": "八路军师长",
+  "entity.beatjap.guo_soldier": "国军士兵",
+  "entity.beatjap.guo_squad_leader": "国军班长",
+  "entity.beatjap.guo_captain": "国军连长",
+  "entity.beatjap.guo_division_commander": "国军师长",
+  "entity.beatjap.ri_soldier": "日军步兵",
+  "entity.beatjap.ri_squad_leader": "日军分队长",
+  "entity.beatjap.ri_captain": "日军中队长",
+  "entity.beatjap.ri_division_commander": "日军师团长",
+  "entity.beatjap.wei_soldier": "皇协军士兵",
+  "entity.beatjap.wei_squad_leader": "皇协军班长",
+  "entity.beatjap.wei_captain": "皇协军连长",
+  "entity.beatjap.wei_division_commander": "皇协军师长"
 }

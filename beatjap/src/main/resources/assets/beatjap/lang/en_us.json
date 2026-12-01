@@ -321,5 +321,21 @@
   "entity.beatjap.p4_refugee_elder": "Refugee (Elder)",
   "entity.beatjap.p4_refugee_child": "Refugee (Child)",
   "entity.beatjap.p4_village_boy": "Village Boy",
-  "entity.beatjap.p4_village_girl": "Village Girl"
+  "entity.beatjap.p4_village_girl": "Village Girl",
+  "entity.beatjap.gong_soldier": "Eighth Route Army Rifleman",
+  "entity.beatjap.gong_squad_leader": "Eighth Route Army Squad Leader",
+  "entity.beatjap.gong_captain": "Eighth Route Army Company Commander",
+  "entity.beatjap.gong_division_commander": "Eighth Route Army Division Commander",
+  "entity.beatjap.guo_soldier": "National Revolutionary Army Soldier",
+  "entity.beatjap.guo_squad_leader": "National Revolutionary Army Squad Leader",
+  "entity.beatjap.guo_captain": "National Revolutionary Army Company Commander",
+  "entity.beatjap.guo_division_commander": "National Revolutionary Army Division Commander",
+  "entity.beatjap.ri_soldier": "Imperial Japanese Army Infantryman",
+  "entity.beatjap.ri_squad_leader": "Imperial Japanese Army Squad Leader",
+  "entity.beatjap.ri_captain": "Imperial Japanese Army Company Commander",
+  "entity.beatjap.ri_division_commander": "Imperial Japanese Army Division Commander",
+  "entity.beatjap.wei_soldier": "Collaborationist Army Soldier",
+  "entity.beatjap.wei_squad_leader": "Collaborationist Army Squad Leader",
+  "entity.beatjap.wei_captain": "Collaborationist Army Company Commander",
+  "entity.beatjap.wei_division_commander": "Collaborationist Army Division Commander"
 }
