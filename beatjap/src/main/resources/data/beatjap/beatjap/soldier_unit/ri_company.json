@@ -1,7 +1,7 @@
 {
   "faction": "ri",
   "tier": "company",
-  "texture": "beatjap:textures/entity/soldier/ri/ri_lieutenant.png",
+  "texture": "beatjap:textures/entity/soldier/ri/rank_captain.png",
   "weight": 1,
   "aliases": [
     "beatjap:ri_colonel",

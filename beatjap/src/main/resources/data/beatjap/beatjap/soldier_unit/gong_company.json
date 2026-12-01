@@ -1,7 +1,7 @@
 {
   "faction": "gong",
   "tier": "company",
-  "texture": "beatjap:textures/entity/soldier/gong/balu_captain.png",
+  "texture": "beatjap:textures/entity/soldier/gong/rank_captain.png",
   "weight": 1,
   "aliases": [
     "beatjap:balu_captain",

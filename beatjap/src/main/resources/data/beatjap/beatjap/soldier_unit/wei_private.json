@@ -1,7 +1,7 @@
 {
   "faction": "wei",
   "tier": "private",
-  "texture": "beatjap:textures/entity/soldier/wei/wei_soldier.png",
+  "texture": "beatjap:textures/entity/soldier/wei/rank_soldier.png",
   "weight": 10,
   "aliases": [
     "beatjap:wei_soldier",

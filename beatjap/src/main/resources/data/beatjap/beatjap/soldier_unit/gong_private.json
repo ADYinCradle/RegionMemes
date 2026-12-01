@@ -1,7 +1,7 @@
 {
   "faction": "gong",
   "tier": "private",
-  "texture": "beatjap:textures/entity/soldier/gong/balu_soldier.png",
+  "texture": "beatjap:textures/entity/soldier/gong/rank_soldier.png",
   "weight": 10,
   "aliases": [
     "beatjap:armed_work_team",

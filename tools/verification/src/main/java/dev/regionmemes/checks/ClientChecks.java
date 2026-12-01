@@ -40,7 +40,7 @@ import net.neoforged.neoforge.client.event.RenderLivingEvent;
 
 @EventBusSubscriber(modid = "regionmemes_checks", value = Dist.CLIENT)
 public final class ClientChecks {
-    private static final Identifier UNIFORM = Identifier.fromNamespaceAndPath("beatjap", "textures/entity/soldier/ri/ri_sergeant.png");
+    private static final Identifier UNIFORM = Identifier.fromNamespaceAndPath("beatjap", "textures/entity/soldier/ri/rank_squad_leader.png");
     private static final String WORLD = "soldier-render-check";
     private static boolean opening, spawned, rendered, capturing;
     private static int ticks;

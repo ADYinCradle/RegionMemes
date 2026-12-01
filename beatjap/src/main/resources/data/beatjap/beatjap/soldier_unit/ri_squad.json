@@ -1,7 +1,7 @@
 {
   "faction": "ri",
   "tier": "squad",
-  "texture": "beatjap:textures/entity/soldier/ri/ri_sergeant.png",
+  "texture": "beatjap:textures/entity/soldier/ri/rank_squad_leader.png",
   "weight": 3,
   "aliases": [
     "beatjap:ri_kempeitai",

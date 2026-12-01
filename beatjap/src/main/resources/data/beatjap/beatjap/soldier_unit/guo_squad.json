@@ -1,7 +1,7 @@
 {
   "faction": "guo",
   "tier": "squad",
-  "texture": "beatjap:textures/entity/soldier/guo/central_squad_leader.png",
+  "texture": "beatjap:textures/entity/soldier/guo/rank_squad_leader.png",
   "weight": 3,
   "aliases": [
     "beatjap:central_squad_leader",

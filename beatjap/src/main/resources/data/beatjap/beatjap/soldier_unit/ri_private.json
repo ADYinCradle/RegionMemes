@@ -1,7 +1,7 @@
 {
   "faction": "ri",
   "tier": "private",
-  "texture": "beatjap:textures/entity/soldier/ri/ri_private.png",
+  "texture": "beatjap:textures/entity/soldier/ri/rank_soldier.png",
   "weight": 10,
   "aliases": [
     "beatjap:ri_dog_handler",
