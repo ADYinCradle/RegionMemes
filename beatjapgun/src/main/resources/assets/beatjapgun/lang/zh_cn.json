@@ -134,5 +134,11 @@
   "block.beatjapgun.steel_furnace": "炼钢炉",
   "block.beatjapgun.machine_lathe": "机床",
   "block.beatjapgun.ammo_press": "装弹机",
-  "container.beatjapgun.ammo_press.press": "压制"
+  "container.beatjapgun.ammo_press.press": "压制",
+  "armory.beatjapgun.material_tier": "材质档位：%s",
+  "material_tier.beatjapgun.factory": "原厂",
+  "material_tier.beatjapgun.gold": "金",
+  "material_tier.beatjapgun.diamond": "钻石",
+  "material_tier.beatjapgun.netherite": "下界合金",
+  "material_tier.beatjapgun.star": "下界之星"
 }

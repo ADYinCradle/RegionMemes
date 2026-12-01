@@ -134,5 +134,11 @@
   "block.beatjapgun.steel_furnace": "Steel Furnace",
   "block.beatjapgun.machine_lathe": "Machine Lathe",
   "block.beatjapgun.ammo_press": "Ammo Press",
-  "container.beatjapgun.ammo_press.press": "Press"
+  "container.beatjapgun.ammo_press.press": "Press",
+  "armory.beatjapgun.material_tier": "Material tier: %s",
+  "material_tier.beatjapgun.factory": "Factory",
+  "material_tier.beatjapgun.gold": "Gold",
+  "material_tier.beatjapgun.diamond": "Diamond",
+  "material_tier.beatjapgun.netherite": "Netherite",
+  "material_tier.beatjapgun.star": "Nether Star"
 }

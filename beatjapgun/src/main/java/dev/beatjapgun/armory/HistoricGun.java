@@ -1,8 +1,12 @@
 package dev.beatjapgun.armory;
 
+import dev.beatjapgun.industry.GunTierEffects;
+import dev.beatjapgun.industry.MaterialTier;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.WeakHashMap;
+import java.util.function.Consumer;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -19,7 +23,9 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.SwingAnimation;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.EntityHitResult;
@@ -45,7 +51,10 @@ public final class HistoricGun extends Item {
     }
 
     HistoricGun(Properties properties, WeaponBody body) {
-        super(properties.durability(body.durability).setNoCombineRepair());
+        super(properties.durability(body.durability).setNoCombineRepair()
+                .enchantable(GunTierEffects.enchantability(MaterialTier.FACTORY))
+                .component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, false)
+                .component(DataComponents.CUSTOM_MODEL_DATA, GunLoadout.FACTORY_MODEL));
         this.body = body;
     }
 
@@ -53,15 +62,24 @@ public final class HistoricGun extends Item {
     public void inventoryTick(ItemStack stack, ServerLevel level, Entity owner, @Nullable EquipmentSlot slot) {
         if (owner instanceof Player player) refundOverflow(player, stack);
         var legacy = stack.get(Armory.PROTOTYPE_PARTS.get());
-        if (legacy == null) return;
-        stack.remove(Armory.PROTOTYPE_PARTS.get());
-        int oldBase = body == WeaponBody.C96 ? 96 : 144;
-        long ironParts = legacy.values().stream().filter("iron"::equals).count();
-        int oldMax = oldBase + 64 * (int) ironParts;
-        int wear = Math.round((float) stack.getDamageValue() * body.durability / oldMax);
-        stack.set(DataComponents.MAX_DAMAGE, body.durability);
-        stack.setDamageValue(Math.min(wear, body.durability - 1));
-        stack.remove(DataComponents.USE_COOLDOWN);
+        if (legacy != null) {
+            stack.remove(Armory.PROTOTYPE_PARTS.get());
+            int oldBase = body == WeaponBody.C96 ? 96 : 144;
+            long ironParts = legacy.values().stream().filter("iron"::equals).count();
+            int oldMax = oldBase + 64 * (int) ironParts;
+            var tier = MaterialTier.of(stack);
+            GunTierEffects.rescaleWear(stack, oldMax, GunTierEffects.maxDamage(body, tier));
+            GunTierEffects.apply(stack, tier, level.registryAccess());
+            stack.remove(DataComponents.USE_COOLDOWN);
+        }
+        GunTierEffects.inventoryTick(stack, body, level);
+    }
+
+    @Override
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
+                                Consumer<Component> text, TooltipFlag flag) {
+        var tier = Component.translatable("material_tier.beatjapgun." + MaterialTier.of(stack).getSerializedName());
+        text.accept(Component.translatable("armory.beatjapgun.material_tier", tier).withStyle(ChatFormatting.GRAY));
     }
 
     private GunLoadout refundOverflow(Player player, ItemStack stack) {
@@ -88,7 +106,8 @@ public final class HistoricGun extends Item {
             if (manual) player.sendOverlayMessage(Component.translatable("armory.beatjapgun.no_reserve"));
             return false;
         }
-        RELOADS.put(player, new Reload(hand, stack, level.getGameTime() + state.reloadTicks(gun.body)));
+        int ticks = GunCombat.reloadTicks(gun.body, state, MaterialTier.of(stack));
+        RELOADS.put(player, new Reload(hand, stack, level.getGameTime() + ticks));
         player.sendOverlayMessage(Component.translatable("armory.beatjapgun.reloading", gun.body.title()));
         level.playSound(null, player.blockPosition(), SoundEvents.IRON_TRAPDOOR_OPEN, SoundSource.PLAYERS, 0.45F, 1.6F);
         return true;
@@ -200,7 +219,7 @@ public final class HistoricGun extends Item {
         if (!player.onGround()) angle *= 3;
         if (sprinted) angle *= 2;
         Vec3 look = Entity.calculateViewVector(pitch, Mth.wrapDegrees(yaw));
-        gun.fire(level, player, hand, stack, load, look, GunCombat.spread(look, angle, player.getRandom()));
+        gun.fire(level, player, hand, stack, load, look, GunCombat.spread(look, angle, MaterialTier.of(stack), player.getRandom()));
         if (!stack.isEmpty() && load.rounds() == 1 && load.has(WorkshopModule.QUICK_RELEASE))
             startReload(player, hand, false);
         return true;
@@ -242,6 +261,7 @@ public final class HistoricGun extends Item {
         player.gameEvent(GameEvent.PROJECTILE_SHOOT);
         player.awardStat(Stats.ITEM_USED.get(this));
         player.sendOverlayMessage(Component.translatable("armory.beatjapgun.ammo_count", load.rounds()-1, load.capacity(body)));
+        GunTierEffects.recordShot(stack, level.getGameTime());
         stack.hurtAndBreak(1, player, hand);
     }
 }
