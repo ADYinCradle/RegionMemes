@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "beatjap:block/yard_reed_granary"
+    },
+    "facing=east": {
+      "model": "beatjap:block/yard_reed_granary",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "beatjap:block/yard_reed_granary",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "beatjap:block/yard_reed_granary",
+      "y": 270
+    }
+  }
+}

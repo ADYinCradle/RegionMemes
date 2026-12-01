@@ -1,0 +1,449 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "#granary_reed",
+    "granary_bound": "beatjap:block/yard_granary_bound",
+    "granary_flap": "beatjap:block/yard_granary_flap",
+    "granary_reed": "beatjap:block/yard_granary_reed",
+    "granary_thatch": "beatjap:block/yard_granary_thatch",
+    "well_masonry": "beatjap:block/yard_well_masonry"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        0,
+        2
+      ],
+      "to": [
+        14,
+        2,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#well_masonry",
+          "uv": [
+            2,
+            14,
+            14,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#well_masonry",
+          "uv": [
+            2,
+            14,
+            14,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#well_masonry",
+          "uv": [
+            2,
+            14,
+            14,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#well_masonry",
+          "uv": [
+            2,
+            14,
+            14,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#well_masonry",
+          "uv": [
+            2,
+            2,
+            14,
+            14
+          ]
+        },
+        "down": {
+          "texture": "#well_masonry",
+          "uv": [
+            2,
+            2,
+            14,
+            14
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        2.5,
+        2,
+        2.5
+      ],
+      "to": [
+        13.5,
+        12,
+        13.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#granary_bound",
+          "uv": [
+            2.5,
+            4,
+            13.5,
+            14
+          ]
+        },
+        "south": {
+          "texture": "#granary_bound",
+          "uv": [
+            2.5,
+            4,
+            13.5,
+            14
+          ]
+        },
+        "west": {
+          "texture": "#granary_bound",
+          "uv": [
+            2.5,
+            4,
+            13.5,
+            14
+          ]
+        },
+        "east": {
+          "texture": "#granary_bound",
+          "uv": [
+            2.5,
+            4,
+            13.5,
+            14
+          ]
+        },
+        "up": {
+          "texture": "#granary_bound",
+          "uv": [
+            2.5,
+            2.5,
+            13.5,
+            13.5
+          ]
+        },
+        "down": {
+          "texture": "#granary_bound",
+          "uv": [
+            2.5,
+            2.5,
+            13.5,
+            13.5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        5.5,
+        6,
+        2
+      ],
+      "to": [
+        10.5,
+        10,
+        2.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#granary_flap",
+          "uv": [
+            5.5,
+            6,
+            10.5,
+            10
+          ]
+        },
+        "south": {
+          "texture": "#granary_flap",
+          "uv": [
+            5.5,
+            6,
+            10.5,
+            10
+          ]
+        },
+        "west": {
+          "texture": "#granary_flap",
+          "uv": [
+            2,
+            6,
+            2.5,
+            10
+          ]
+        },
+        "east": {
+          "texture": "#granary_flap",
+          "uv": [
+            13.5,
+            6,
+            14,
+            10
+          ]
+        },
+        "up": {
+          "texture": "#granary_flap",
+          "uv": [
+            5.5,
+            2,
+            10.5,
+            2.5
+          ]
+        },
+        "down": {
+          "texture": "#granary_flap",
+          "uv": [
+            5.5,
+            13.5,
+            10.5,
+            14
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        2.5,
+        8,
+        4
+      ],
+      "to": [
+        13.5,
+        16,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#granary_reed",
+          "uv": [
+            2.5,
+            0,
+            13.5,
+            8
+          ]
+        },
+        "south": {
+          "texture": "#granary_reed",
+          "uv": [
+            2.5,
+            0,
+            13.5,
+            8
+          ]
+        },
+        "west": {
+          "texture": "#granary_reed",
+          "uv": [
+            4,
+            0,
+            12,
+            8
+          ]
+        },
+        "east": {
+          "texture": "#granary_reed",
+          "uv": [
+            4,
+            0,
+            12,
+            8
+          ]
+        },
+        "up": {
+          "texture": "#granary_reed",
+          "uv": [
+            2.5,
+            4,
+            13.5,
+            12
+          ]
+        },
+        "down": {
+          "texture": "#granary_reed",
+          "uv": [
+            2.5,
+            4,
+            13.5,
+            12
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          12,
+          8
+        ],
+        "axis": "x",
+        "angle": 45
+      }
+    },
+    {
+      "from": [
+        1,
+        17.1,
+        0
+      ],
+      "to": [
+        15,
+        18.1,
+        8.125
+      ],
+      "faces": {
+        "north": {
+          "texture": "#granary_thatch",
+          "uv": [
+            1,
+            0,
+            15,
+            1.0
+          ]
+        },
+        "south": {
+          "texture": "#granary_thatch",
+          "uv": [
+            1,
+            0,
+            15,
+            1.0
+          ]
+        },
+        "west": {
+          "texture": "#granary_thatch",
+          "uv": [
+            0,
+            0,
+            8.125,
+            1.0
+          ]
+        },
+        "east": {
+          "texture": "#granary_thatch",
+          "uv": [
+            7.875,
+            0,
+            16,
+            1.0
+          ]
+        },
+        "up": {
+          "texture": "#granary_thatch",
+          "uv": [
+            1,
+            0,
+            15,
+            8.125
+          ]
+        },
+        "down": {
+          "texture": "#granary_thatch",
+          "uv": [
+            1,
+            7.875,
+            15,
+            16
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          18,
+          8
+        ],
+        "axis": "x",
+        "angle": -45
+      }
+    },
+    {
+      "from": [
+        1,
+        17.1,
+        7.875
+      ],
+      "to": [
+        15,
+        18.1,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#granary_thatch",
+          "uv": [
+            1,
+            0,
+            15,
+            1.0
+          ]
+        },
+        "south": {
+          "texture": "#granary_thatch",
+          "uv": [
+            1,
+            0,
+            15,
+            1.0
+          ]
+        },
+        "west": {
+          "texture": "#granary_thatch",
+          "uv": [
+            7.875,
+            0,
+            16,
+            1.0
+          ]
+        },
+        "east": {
+          "texture": "#granary_thatch",
+          "uv": [
+            0,
+            0,
+            8.125,
+            1.0
+          ]
+        },
+        "up": {
+          "texture": "#granary_thatch",
+          "uv": [
+            1,
+            7.875,
+            15,
+            16
+          ],
+          "rotation": 180
+        },
+        "down": {
+          "texture": "#granary_thatch",
+          "uv": [
+            1,
+            0,
+            15,
+            8.125
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          18,
+          8
+        ],
+        "axis": "x",
+        "angle": 45
+      }
+    }
+  ]
+}
