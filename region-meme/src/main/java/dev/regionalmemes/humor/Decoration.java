@@ -6,8 +6,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Vec3i;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -15,12 +19,15 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 record Decoration(List<Identifier> regions, List<Region.Tier> tiers, boolean daily, Kind kind,
-                  Predicate<BlockState> from, Block block, Identifier template, BlockPos offset,
+                  Predicate<BlockState> from, Block block, Identifier template, Identifier fallbackTemplate, boolean edge, BlockPos offset,
                   int depth, int interval, double chance) {
     private static final int UPDATE = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
     enum Kind { REPLACE, ROAD_BLOCK, ROAD_TEMPLATE, ROAD_PIT, RANDOM_BLOCK, TEMPLATE }
+    private record EdgeSite(BlockPos origin, List<BlockPos> foundation) {}
 
     static Decoration read(JsonObject value) {
         var json = new RuleJson(value);
@@ -38,7 +45,9 @@ record Decoration(List<Identifier> regions, List<Region.Tier> tiers, boolean dai
         var template = kind == Kind.TEMPLATE || kind == Kind.ROAD_TEMPLATE ? json.id("template") : null;
         return new Decoration(json.ids("regions"), json.list("tiers", raw ->
                 Region.Tier.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, raw).getOrThrow()),
-                json.flag("daily"), kind, from, block, template, Meme.offset(json),
+                json.flag("daily"), kind, from, block, template,
+                template != null && json.has("fallback_template") ? json.id("fallback_template") : null,
+                kind == Kind.TEMPLATE && json.flag("edge"), Meme.offset(json),
                 json.integer("depth", kind == Kind.ROAD_PIT ? 3 : 0, kind == Kind.ROAD_PIT ? 1 : 0, 64),
                 json.integer("interval", 12, 1, 128), json.number("chance", kind == Kind.RANDOM_BLOCK ? .01 : 1, 0, 1));
     }
@@ -71,10 +80,24 @@ record Decoration(List<Identifier> regions, List<Region.Tier> tiers, boolean dai
             state.putLong("day", day);
         }
         var asset = template == null ? null : level.getStructureTemplateManager().get(template).orElse(null);
+        if (asset == null && fallbackTemplate != null) asset = level.getStructureTemplateManager().get(fallbackTemplate).orElse(null);
         if (template != null && asset == null) {
             if (!state.getBooleanOr("missing_template", false)) {
                 LogUtils.getLogger().warn("Missing structure template {} for {}", template, id);
                 state.putBoolean("missing_template", true);
+                village.setState(key, state);
+            }
+            return;
+        }
+        if (edge) {
+            if (state.contains("origin") || (level.getGameTime() / 20 + village.id().hashCode()) % 5 != 0) return;
+            var site = edgeSite(level, village, asset);
+            if (site != null && place(level, asset, site.origin, Villages.random(level, village.id(), id.hashCode()))) {
+                var origin = site.origin;
+                for (var pos : site.foundation) level.setBlock(pos, Blocks.COBBLESTONE.defaultBlockState(), UPDATE);
+                state.putLong("origin", origin.asLong());
+                var size = asset.getSize();
+                state.putLong("size", BlockPos.asLong(size.getX(), size.getY(), size.getZ()));
                 village.setState(key, state);
             }
             return;
@@ -100,6 +123,67 @@ record Decoration(List<Identifier> regions, List<Region.Tier> tiers, boolean dai
             state.put("chunks", done);
             village.setState(key, state);
         }
+    }
+
+    private EdgeSite edgeSite(ServerLevel level, Village village, StructureTemplate asset) {
+        var bounds = village.bounds();
+        var size = asset.getSize();
+        var center = village.center();
+        for (var side : List.of(Direction.SOUTH, Direction.EAST, Direction.WEST, Direction.NORTH)) {
+            for (int step : new int[] {0, -12, 12}) {
+                int x = switch (side) {
+                    case EAST -> bounds.maxX() + 3;
+                    case WEST -> bounds.minX() - size.getX() - 2;
+                    default -> center.getX() - size.getX() / 2 + step;
+                };
+                int z = switch (side) {
+                    case SOUTH -> bounds.maxZ() + 3;
+                    case NORTH -> bounds.minZ() - size.getZ() - 2;
+                    default -> center.getZ() - size.getZ() / 2 + step;
+                };
+                var middle = new BlockPos(x + size.getX() / 2, center.getY(), z + size.getZ() / 2).offset(offset);
+                if (!loaded(level, middle)) continue;
+                int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, middle.getX(), middle.getZ());
+                var base = new BlockPos(x + offset.getX(), y + offset.getY(), z + offset.getZ());
+                if (!placeable(level, asset, base)) continue;
+                var site = clearGround(level, base, size);
+                if (site != null && placeable(level, asset, site.origin)) return site;
+            }
+        }
+        return null;
+    }
+
+    private static EdgeSite clearGround(ServerLevel level, BlockPos base, Vec3i size) {
+        var floorColumns = new ArrayList<BlockPos>();
+        int lowest = base.getY() + 2;
+        int highest = base.getY() - 2;
+        for (var column : BlockPos.betweenClosed(base, base.offset(size.getX() - 1, 0, size.getZ() - 1))) {
+            int ground = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column.getX(), column.getZ());
+            int surface = level.getHeight(Heightmap.Types.WORLD_SURFACE, column.getX(), column.getZ());
+            if (Math.abs(ground - base.getY()) > 2 || surface - ground > 2) return null;
+            var floor = column.atY(ground - 1);
+            var state = level.getBlockState(floor);
+            if (!state.is(BlockTags.DIRT) && !state.is(Blocks.SAND) && !state.is(Blocks.GRAVEL) && !state.is(Blocks.STONE)
+                    && !state.is(Blocks.SNOW_BLOCK)) return null;
+            for (int y = ground; y < surface; y++) {
+                var cover = level.getBlockState(column.atY(y));
+                if (!cover.is(Blocks.SHORT_GRASS) && !cover.is(Blocks.TALL_GRASS) && !cover.is(Blocks.FERN)
+                        && !cover.is(Blocks.LARGE_FERN) && !cover.is(Blocks.SNOW)) return null;
+            }
+            floorColumns.add(floor);
+            lowest = Math.min(lowest, ground);
+            highest = Math.max(highest, ground);
+            if (highest - lowest > 2) return null;
+        }
+        var origin = base.atY(highest);
+        var end = origin.offset(size.getX(), size.getY(), size.getZ());
+        if (!level.getEntitiesOfClass(ServerPlayer.class, new AABB(Vec3.atLowerCornerOf(origin), Vec3.atLowerCornerOf(end)))
+                .isEmpty()) return null;
+        var foundation = new ArrayList<BlockPos>();
+        for (var floor : floorColumns) {
+            for (int y = floor.getY() + 1; y < highest; y++) foundation.add(floor.atY(y));
+        }
+        return new EdgeSite(origin, foundation);
     }
 
     private boolean decorate(ServerLevel level, Village village, Identifier id, ChunkPos chunk, StructureTemplate asset, long day) {

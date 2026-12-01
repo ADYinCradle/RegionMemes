@@ -28,7 +28,9 @@ public final class HumorTrades {
         boolean denied;
         final List<Predicate<ItemStack>> deniedItems = new ArrayList<>();
         final List<Line> lines = new ArrayList<>();
+        final MerchantOffers extraOffers = new MerchantOffers();
         ItemStack replacement = ItemStack.EMPTY;
+        ItemStack completedResult = ItemStack.EMPTY;
         long seed;
         private int roll;
 
@@ -82,7 +84,7 @@ public final class HumorTrades {
         if (previous != null && previous.villager.equals(villager.getUUID())) return null;
         dialogues.remove(player.getUUID());
         var policy = MemeEvents.run(Meme.Trigger.TRADE_OPEN, level, village, player, villager, null);
-        if (policy.denied || villager.getOffers().stream().allMatch(offer -> denied(policy, offer))) {
+        if (policy.denied || policy.extraOffers.isEmpty() && villager.getOffers().stream().allMatch(offer -> denied(policy, offer))) {
             player.sendSystemMessage(Component.translatable("meme.regional_memes.trade_refused"));
             return null;
         }
@@ -168,6 +170,10 @@ public final class HumorTrades {
         return merchant instanceof Session session ? session.result(offer) : offer.assemble();
     }
 
+    public static Merchant soundSource(Merchant merchant) {
+        return merchant instanceof Session session ? session.villager : merchant;
+    }
+
     private static boolean denied(Policy policy, MerchantOffer offer) {
         return policy.deniedItems.stream().anyMatch(check -> check.test(offer.getResult()));
     }
@@ -181,6 +187,8 @@ public final class HumorTrades {
         private final List<? extends String> disabled = List.copyOf(Humor.disabledIds());
         private MerchantOffers offers;
         private final Map<MerchantOffer, MerchantOffer> original = new IdentityHashMap<>();
+        private MerchantOffer assembledOffer;
+        private ItemStack assembledResult = ItemStack.EMPTY;
 
         Session(Villager villager, ServerPlayer player, ServerLevel level, Policy policy) {
             this.villager = villager;
@@ -207,17 +215,24 @@ public final class HumorTrades {
                 original.put(copy, offer);
                 offers.add(copy);
             }
+            if (enabled) offers.addAll(policy.extraOffers);
         }
 
         ItemStack result(MerchantOffer offer) {
             var source = original.get(offer);
-            if (source == null || !Humor.enabled()) return offer.assemble();
+            if (source == null || !Humor.enabled()) return assembled(offer, offer.assemble());
             var village = HumorTrades.village(level, villager);
             long seed = level.getSeed() ^ player.getUUID().getLeastSignificantBits() ^ villager.getUUID().getMostSignificantBits()
                     ^ villager.getOffers().indexOf(source) * 0x9E3779B97F4A7C15L
                     ^ source.getUses() * 0xD1B54A32D192ED03L;
             var result = MemeEvents.run(Meme.Trigger.TRADE_RESULT, level, village, player, villager, source, seed).replacement;
-            return result.isEmpty() ? offer.assemble() : result;
+            return assembled(offer, result.isEmpty() ? offer.assemble() : result);
+        }
+
+        private ItemStack assembled(MerchantOffer offer, ItemStack result) {
+            assembledOffer = offer;
+            assembledResult = result.copy();
+            return result;
         }
 
         @Override public void setTradingPlayer(Player player) { villager.setTradingPlayer(player); }
@@ -228,10 +243,12 @@ public final class HumorTrades {
         @Override
         public void notifyTrade(MerchantOffer offer) {
             var source = original.get(offer);
-            if (source == null) return;
-            villager.notifyTrade(source);
+            var result = assembledOffer == offer ? assembledResult : offer.getResult();
+            if (source != null) villager.notifyTrade(source);
+            else if (!policy.extraOffers.contains(offer)) return;
             offer.increaseUses();
-            MemeEvents.run(Meme.Trigger.TRADE_COMPLETE, level, HumorTrades.village(level, villager), player, villager, source);
+            MemeEvents.run(Meme.Trigger.TRADE_COMPLETE, level, HumorTrades.village(level, villager), player, villager,
+                    source == null ? offer : source, level.getRandom().nextLong(), result);
         }
 
         @Override public void notifyTradeUpdated(ItemStack stack) { villager.notifyTradeUpdated(stack); }

@@ -1,0 +1,31 @@
+{
+  "steps": [
+    {
+      "professions": ["minecraft:cleric"],
+      "trigger": "villager_tick",
+      "effects": [{"special": "regional_memes:putian_cleric_origin", "chance": 0.3}]
+    },
+    {
+      "professions": ["minecraft:cleric"],
+      "origins": ["regional_memes:putian"],
+      "trigger": "near",
+      "range": 4,
+      "cooldown": 24000,
+      "when": {"type": "health_below", "fraction": 0.5},
+      "effects": [
+        {"type": "face_player"},
+        {"type": "say_sequence", "lines": ["meme.regional_memes.r16.exam", "meme.regional_memes.r16.hospital"], "ticks": 60},
+        {"special": "regional_memes:putian_exam"},
+        {"type": "remember", "key": "examined"}
+      ]
+    },
+    {
+      "professions": ["minecraft:cleric"],
+      "origins": ["regional_memes:putian"],
+      "trigger": "interact",
+      "cooldown": 200,
+      "when": {"type": "remembered", "key": "examined"},
+      "effects": [{"type": "say", "lines": ["meme.regional_memes.r16.follow_up"]}]
+    }
+  ]
+}
