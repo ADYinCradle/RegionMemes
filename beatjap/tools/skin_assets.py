@@ -42,6 +42,12 @@ class Uniform:
     collar_rank: Optional[str] = None  # junior, field, general (尉、校、将), guo/ri only
     holster: bool = False
     binoculars: bool = False
+    headwear: Optional[str] = None  # special hat layer, colored by cap
+    jacket: Optional[str] = None
+    legwear: Optional[str] = None
+    breeches: bool = False
+    kit: Optional[str] = None
+    armband_ink: str = "44453d"
 
 
 def cube_uv(u, v, width, height, depth):
@@ -216,7 +222,7 @@ def draw_arm(faces, spec, rng):
             material(face, side, spec.skin, rng)
 
 
-def draw_armband(faces, pixels):
+def draw_armband(faces, pixels, ink="44453d"):
     bottom = PATCH_Y + PATCH_HEIGHT - 1
     for side in SIDES:
         draw = ImageDraw.Draw(faces[side])
@@ -227,7 +233,7 @@ def draw_armband(faces, pixels):
         for x, mark in enumerate(row):
             if mark == "#":
                 side = PATCH_SIDES[x // 4]
-                faces[side].putpixel((x % 4, y), (*shade("44453d", TONE[side]), 255))
+                faces[side].putpixel((x % 4, y), (*shade(ink, TONE[side]), 255))
 
 
 def draw_leg(faces, spec, rng):
@@ -268,6 +274,267 @@ def draw_holster(body, leg):
     draw.line((1, 0, 1, 2), fill=shade("93623c"))
 
 
+def draw_straw_hat(faces, color, rng):
+    material(faces["top"], "top", color, rng)
+    top = ImageDraw.Draw(faces["top"])
+    top.rectangle((0, 0, 7, 7), outline=shade(color, -25))
+    top.rectangle((1, 1, 6, 6), outline=shade(color, 16))
+    top.rectangle((2, 2, 5, 5), outline=shade(color, -14))
+    top.rectangle((3, 3, 4, 4), fill=shade(color, 25))
+    for side in SIDES:
+        face = faces[side]
+        material(face, side, color, rng, stop=3)
+        draw = ImageDraw.Draw(face)
+        draw.line((0, 0, 7, 0), fill=shade(color, TONE[side] - 15))
+        draw.line((2, 0, 5, 0), fill=shade(color, TONE[side] + 19))
+        draw.line((1, 1, 6, 1), fill=shade(color, TONE[side] + 3))
+        draw.line((0, 3, 7, 3), fill=shade(color, TONE[side] - 40))
+        for x in (1, 3, 6):
+            draw.point((x, 2), fill=shade(color, TONE[side] + 23))
+
+
+def draw_head_towel(faces, color, rng):
+    material(faces["top"], "top", color, rng)
+    top = ImageDraw.Draw(faces["top"])
+    top.line((1, 1, 6, 6), fill=shade(color, -17))
+    top.line((2, 1, 7, 6), fill=shade(color, 16))
+    for side in SIDES:
+        material(faces[side], side, color, rng, stop=3)
+        draw = ImageDraw.Draw(faces[side])
+        draw.line((0, 2, 7, 2), fill=shade(color, TONE[side] - 20))
+        draw.line((1, 1, 6, 0), fill=shade(color, TONE[side] + 18))
+    back = ImageDraw.Draw(faces["back"])
+    back.line((5, 2, 6, 6), fill=shade(color, -8))
+    back.line((5, 2, 3, 5), fill=shade(color, -22))
+    back.rectangle((4, 1, 5, 2), fill=shade(color, 19))
+
+
+def draw_fur_cap(faces, color, rng):
+    material(faces["top"], "top", color, rng)
+    top = ImageDraw.Draw(faces["top"])
+    top.line((0, 4, 7, 4), fill=shade(color, -19))
+    top.line((4, 0, 4, 7), fill=shade(color, -19))
+    for side in SIDES:
+        face = faces[side]
+        material(face, side, color, rng, stop=3 if side == "front" else 6)
+        draw = ImageDraw.Draw(face)
+        if side == "front":
+            draw.line((0, 2, 0, 5), fill=shade(color, -16))
+            draw.line((7, 2, 7, 5), fill=shade(color, -24))
+        brim = 2 if side == "front" else 5
+        draw.line((0, brim, 7, brim), fill=shade(color, TONE[side] - 21))
+        for x in range(face.width):
+            draw.point((x, rng.randrange(1, brim + 1)), fill=shade(color, TONE[side] + rng.randint(9, 27)))
+
+
+def draw_civilian_jacket(parts, spec, rng):
+    color = spec.cloth
+    for side, face in parts["body"].items():
+        material(face, side, color, rng)
+    front = ImageDraw.Draw(parts["body"]["front"])
+    front.polygon(((1, 0), (6, 0), (4, 2), (3, 2)), fill=shade(color, -31))
+    front.line((3, 2, 3, 11), fill=shade(color, -22))
+    front.line((4, 3, 4, 10), fill=shade(color, 9))
+    for y in (3, 5, 7, 9):
+        front.line((2, y, 5, y), fill=shade(color, -16))
+        front.point((4, y), fill=shade(color, 22))
+    back = ImageDraw.Draw(parts["body"]["back"])
+    back.line((1, 2, 6, 2), fill=shade(color, -14))
+    back.line((1, 3, 1, 8), fill=shade(color, -12))
+    back.line((6, 4, 6, 9), fill=shade(color, -12))
+    back.line((1, 10, 6, 10), fill=shade(color, 4))
+
+
+def draw_wool_overcoat(parts, spec, rng):
+    color = spec.cloth
+    front = ImageDraw.Draw(parts["body"]["front"])
+    front.polygon(((0, 1), (2, 0), (4, 4), (2, 5)), fill=shade(color, 20))
+    front.polygon(((7, 1), (5, 0), (3, 5), (6, 4)), fill=shade(color, 10))
+    front.line((3, 5, 3, 11), fill=shade(color, -22))
+    for y in (5, 7, 9):
+        for x in (2, 5):
+            front.point((x, y), fill=shade("7c6e5b"))
+    back = ImageDraw.Draw(parts["body"]["back"])
+    back.rectangle((1, 7, 6, 8), fill=shade(color, -18))
+    back.line((2, 7, 5, 7), fill=shade(color, 9))
+    for limb in ("right", "left"):
+        for side in SIDES:
+            arm = ImageDraw.Draw(parts[f"{limb}_arm"][side])
+            arm.line((0, 8, 3, 8), fill=shade(color, TONE[side] + 13))
+            leg = parts[f"{limb}_leg"][side]
+            material(leg, side, color, rng, stop=4)
+            hem = ImageDraw.Draw(leg)
+            hem.line((0, 3, 3, 3), fill=shade(color, TONE[side] - 21))
+            if side in ("front", "back"):
+                edge = 3 if (limb, side) in (("right", "front"), ("left", "back")) else 0
+                hem.line((edge, 1, edge, 3), fill=shade(color, TONE[side] - 25))
+                hem.point((edge, 3), fill=shade(spec.trousers, TONE[side] - 6))
+
+
+def draw_quilted_jacket(parts, spec, rng):
+    color = spec.cloth
+    for part in ("body", "right_arm", "left_arm"):
+        for side in SIDES:
+            face = parts[part][side]
+            height = 12 if part == "body" else 10
+            material(face, side, color, rng, stop=height)
+            draw = ImageDraw.Draw(face)
+            for y in (3, 6, 9):
+                draw.line((0, y, face.width - 1, y), fill=shade(color, TONE[side] - 18))
+                if y + 1 < height:
+                    draw.line((0, y + 1, face.width - 1, y + 1), fill=shade(color, TONE[side] + 8))
+    front = ImageDraw.Draw(parts["body"]["front"])
+    front.line((3, 1, 3, 11), fill=shade(color, -27))
+    for y in (3, 6, 9):
+        front.line((2, y, 4, y), fill=shade(color, 16))
+    front.line((0, 0, 2, 1), fill=shade("a68a70"))
+    front.line((7, 0, 5, 1), fill=shade("a68a70"))
+
+
+def draw_legwear(faces, spec, rng):
+    for side in SIDES:
+        face = faces[side]
+        draw = ImageDraw.Draw(face)
+        if spec.breeches:
+            draw.line((0, 0, 1, 2, 2, 3), fill=shade(spec.trousers, TONE[side] + 22))
+            draw.line((3, 0, 3, 2, 2, 3), fill=shade(spec.trousers, TONE[side] - 18))
+        if spec.legwear == "shorts":
+            material(face, side, spec.skin, rng, start=7, stop=10)
+            draw.line((0, 6, 3, 6), fill=shade(spec.trousers, TONE[side] - 21))
+        elif spec.legwear:
+            material(face, side, spec.shoes, rng, start=4, stop=10)
+            draw.line((0, 4, 3, 4), fill=shade(spec.shoes, TONE[side] + 23))
+            draw.line((1, 5, 1, 9), fill=shade(spec.shoes, TONE[side] + 11))
+            if spec.legwear == "leather_puttees":
+                for y in (6, 8):
+                    draw.line((0, y, 3, y), fill=shade(spec.shoes, TONE[side] - 19))
+                if side != "back":
+                    draw.point((2, 6), fill=shade("ad9271"))
+
+
+def draw_belt_pouches(parts):
+    for side in ("front", "back"):
+        draw = ImageDraw.Draw(parts["body"][side])
+        for x in (0, 6):
+            draw.rectangle((x, 7, x + 1, 9), fill=shade("574b39", TONE[side]))
+            draw.line((x, 7, x + 1, 7), fill=shade("8b7656", TONE[side]))
+            draw.point((x + 1, 8), fill=shade("a0855b", TONE[side]))
+
+
+def draw_shoulder_sling(parts, color):
+    body = parts["body"]
+    for side, ends in (("front", (1, 0, 6, 9)), ("back", (6, 0, 1, 9))):
+        draw = ImageDraw.Draw(body[side])
+        draw.line(ends, fill=shade(color, TONE[side] - 22), width=2)
+        draw.line(ends, fill=shade(color, TONE[side] + 9))
+    ImageDraw.Draw(body["right"]).point((3, 0), fill=shade(color, TONE["right"]))
+
+
+def draw_satchel(parts, kit):
+    color, strap = {
+        "map_case": ("a27a53", "74583d"),
+        "medical_bag": ("b3a68a", "8d806a"),
+        "dispatch_bag": ("94825b", "887550"),
+    }[kit]
+    draw_shoulder_sling(parts, strap)
+    body = parts["body"]
+    for side, x in (("front", 5), ("back", 0)):
+        draw = ImageDraw.Draw(body[side])
+        draw.rectangle((x, 8, x + 2, 11), fill=shade(color, TONE[side] - 12))
+        draw.line((x, 8, x + 2, 8), fill=shade(color, TONE[side] + 25))
+        draw.point((x + 1, 9), fill=shade(color, TONE[side] - 40))
+    profile = ImageDraw.Draw(body["left"])
+    profile.rectangle((0, 7, 3, 11), fill=shade(color, -12))
+    profile.line((0, 8, 3, 8), fill=shade(color, 24))
+    profile.line((1, 8, 1, 10), fill=shade(color, -36))
+
+
+def draw_bandolier(parts):
+    draw_shoulder_sling(parts, "92704b")
+    front = ImageDraw.Draw(parts["body"]["front"])
+    for x, y in ((2, 2), (3, 4), (4, 6), (5, 8)):
+        front.line((x, y, x + 1, y - 1), fill=shade("c3a370"))
+        front.point((x + 1, y), fill=shade("584332"))
+    front.rectangle((5, 9, 7, 11), fill=shade("78573c"))
+    front.line((5, 9, 7, 9), fill=shade("a27a4d"))
+
+
+def draw_twin_holsters(parts):
+    for side in ("front", "back"):
+        draw = ImageDraw.Draw(parts["body"][side])
+        for edge, inner in ((0, 1), (7, 6)):
+            draw.point((inner, 5), fill=shade("44413b", TONE[side]))
+            draw.line((inner, 6, edge, 6), fill=shade("9b7960", TONE[side]))
+            draw.rectangle((min(edge, inner), 7, max(edge, inner), 10), fill=shade("785035", TONE[side]))
+            draw.line((edge, 8, edge, 11), fill=shade("976748", TONE[side]))
+            draw.point((inner, 8), fill=shade("baa07b", TONE[side]))
+    for limb, edge in (("right", 0), ("left", 3)):
+        draw = ImageDraw.Draw(parts[f"{limb}_leg"]["front"])
+        draw.line((edge, 0, edge, 2), fill=shade("785035"))
+        draw = ImageDraw.Draw(parts["body"][limb])
+        draw.rectangle((0, 7, 3, 11), fill=shade("664730", TONE[limb]))
+        draw.line((0, 8, 3, 8), fill=shade("936a48", TONE[limb]))
+
+
+def draw_rifle_sling(parts):
+    draw_shoulder_sling(parts, "766044")
+    draw = ImageDraw.Draw(parts["body"]["back"])
+    draw.line((6, 0, 2, 7), fill=shade("3b4140"))
+    draw.line((5, 1, 2, 7), fill=shade("665c4a"))
+    draw.polygon(((2, 6), (3, 8), (2, 11), (0, 10)), fill=shade("774c32"))
+    draw.line((1, 10, 2, 8), fill=shade("b08353"))
+    draw.line((0, 10, 2, 11), fill=shade("38352c"))
+
+
+def draw_red_scarf(parts):
+    front = ImageDraw.Draw(parts["body"]["front"])
+    front.line((1, 0, 3, 2, 4, 2, 6, 0), fill=shade("b74843"), width=2)
+    front.line((3, 2, 2, 5), fill=shade("a53637"))
+    front.line((4, 2, 5, 4), fill=shade("c84e46"))
+    front.point((4, 2), fill=shade("df6b5b"))
+    back = ImageDraw.Draw(parts["body"]["back"])
+    back.polygon(((1, 0), (6, 0), (5, 2), (3, 3), (2, 2)), fill=shade("a73d3a"))
+    back.line((2, 0, 5, 0), fill=shade("ce5d50"))
+
+
+def draw_apron_and_pot(parts):
+    body = parts["body"]
+    apron = "c8ba9c"
+    front = ImageDraw.Draw(body["front"])
+    front.line((2, 0, 3, 2, 4, 2, 5, 0), fill=shade(apron, -18))
+    front.polygon(((2, 2), (5, 2), (5, 6), (7, 8), (7, 11), (0, 11), (0, 8), (2, 6)), fill=shade(apron))
+    front.line((2, 2, 5, 2), fill=shade(apron, 24))
+    front.line((0, 8, 7, 8), fill=shade(apron, -22))
+    front.rectangle((2, 9, 5, 10), fill=shade(apron, -29))
+    front.line((2, 9, 5, 9), fill=shade(apron, 14))
+    for side in ("left", "right", "back"):
+        draw = ImageDraw.Draw(body[side])
+        draw.line((0, 8, body[side].width - 1, 8), fill=shade(apron, TONE[side] - 13))
+    back = ImageDraw.Draw(body["back"])
+    back.line((1, 0, 2, 9), fill=shade("a58d69"))
+    back.line((6, 0, 5, 9), fill=shade("a58d69"))
+    back.ellipse((0, 2, 7, 9), fill=shade("363a3b"), outline=shade("292d2e"))
+    back.ellipse((1, 3, 6, 8), fill=shade("2e3232"), outline=shade("5f6662"))
+    back.arc((0, 2, 7, 9), 181, 310, fill=shade("8b8e85"))
+    back.arc((1, 3, 6, 8), 52, 157, fill=shade("727973"))
+    for x in (0, 7):
+        back.line((x, 4, x, 6), fill=shade("252828"))
+        back.point((x, 5), fill=shade("99988a"))
+
+
+HEADWEAR = {"straw_hat": draw_straw_hat, "towel": draw_head_towel, "fur_cap": draw_fur_cap}
+JACKETS = {"civilian": draw_civilian_jacket, "wool_overcoat": draw_wool_overcoat, "quilted": draw_quilted_jacket}
+KITS = {
+    "belt_pouches": draw_belt_pouches,
+    "bandolier": draw_bandolier,
+    "twin_holsters": draw_twin_holsters,
+    "rifle_sling": draw_rifle_sling,
+    "red_scarf": draw_red_scarf,
+    "apron_and_pot": draw_apron_and_pot,
+}
+SATCHELS = ("map_case", "medical_bag", "dispatch_bag")
+
+
 def build_skin(camp, unit, spec):
     rng = random.Random(f"beatjap/soldier/v1/{camp}/{unit}")
     image = Image.new("RGBA", (64, 64))
@@ -275,19 +542,30 @@ def build_skin(camp, unit, spec):
              for part, faces in UV.items()}
 
     draw_head(parts["head"], spec, rng)
-    if spec.cap:
+    if spec.headwear:
+        HEADWEAR[spec.headwear](parts["hat"], spec.cap, rng)
+    elif spec.cap:
         draw_cap(parts["hat"], spec.cap, rng)
     body = parts["body"]
     draw_tunic(body, spec, rng)
     for side in ("right", "left"):
         draw_arm(parts[f"{side}_arm"], spec, rng)
-        draw_leg(parts[f"{side}_leg"], spec, rng)
+        leg = parts[f"{side}_leg"]
+        draw_leg(leg, spec, rng)
+        if spec.legwear or spec.breeches:
+            draw_legwear(leg, spec, rng)
+    if spec.jacket:
+        JACKETS[spec.jacket](parts, spec, rng)
     if spec.belt:
         draw_belt(body, spec.belt)
     if spec.collar_rank:
         draw_collar_rank(body["front"], camp, spec.collar_rank)
     if spec.armband:
-        draw_armband(parts["left_sleeve"], spec.armband)
+        draw_armband(parts["left_sleeve"], spec.armband, spec.armband_ink)
+    if spec.kit in SATCHELS:
+        draw_satchel(parts, spec.kit)
+    elif spec.kit:
+        KITS[spec.kit](parts)
     if spec.binoculars:
         draw_binoculars(body["front"])
     if spec.holster:
@@ -368,6 +646,14 @@ def load_specs(camp):
         if spec.armband and (len(spec.armband) != PATCH_HEIGHT
                              or any(not re.fullmatch(r"[.#]{12}", row) for row in spec.armband)):
             raise ValueError(f"{camp}/{unit}: armband needs six rows of twelve '.' or '#' pixels")
+        if spec.headwear and (spec.headwear not in HEADWEAR or not spec.cap):
+            raise ValueError(f"{camp}/{unit}: special headwear needs a known type and a cap color")
+        if spec.jacket and spec.jacket not in JACKETS:
+            raise ValueError(f"{camp}/{unit}: unknown jacket {spec.jacket!r}")
+        if spec.legwear not in (None, "shorts", "riding_boots", "leather_puttees"):
+            raise ValueError(f"{camp}/{unit}: unknown legwear {spec.legwear!r}")
+        if spec.kit and spec.kit not in KITS and spec.kit not in SATCHELS:
+            raise ValueError(f"{camp}/{unit}: unknown kit {spec.kit!r}")
         yield unit, spec
 
 
