@@ -51,6 +51,7 @@ public final class ReleaseChecks {
         tests.register("creative_and_recipe", () -> ReleaseChecks::creativeAndRecipe);
         tests.register("infantry_combat", () -> ReleaseChecks::infantryCombat);
         tests.register("soldier_unit_persistence", () -> ReleaseChecks::soldierUnitPersistence);
+        tests.register("field_telephone", () -> TelephoneCheck::run);
         tests.register(bus);
     }
 

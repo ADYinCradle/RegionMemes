@@ -55,7 +55,7 @@ tasks.named('runGameTestServer') {
         def passed = suite.depthFirst().findAll {
             it.name() == 'testcase' && !it.children().any { child -> child.name() in ['failure','error','skipped'] }
         }.collect { it.@name.text() }
-        ['rack_cycle', 'ingredients_and_drops', 'creative_and_recipe', 'infantry_combat', 'soldier_unit_persistence'].each {
+        ['rack_cycle', 'ingredients_and_drops', 'creative_and_recipe', 'infantry_combat', 'soldier_unit_persistence', 'field_telephone'].each {
             if (!passed.contains('regionmemes_checks:' + it)) throw new GradleException("Missing successful test " + it)
         }
     }

@@ -5,6 +5,7 @@ import dev.beatjap.soldier.FactionSoldier;
 import dev.beatjap.soldier.HostileSoldier;
 import dev.beatjap.soldier.SoldierFaction;
 import dev.beatjap.soldier.SoldierUnit;
+import dev.beatjap.telephone.TelephoneNetwork;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
@@ -12,6 +13,7 @@ import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.SpawnEggItem;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
@@ -38,7 +40,7 @@ public final class Beatjap {
     private static final DeferredItem<SpawnEggItem> COMMUNIST_SOLDIER_SPAWN_EGG = registerSpawnEgg(COMMUNIST_SOLDIER);
     private static final DeferredItem<SpawnEggItem> PUPPET_SOLDIER_SPAWN_EGG = registerSpawnEgg(PUPPET_SOLDIER);
 
-    public Beatjap(IEventBus modBus) {
+    public Beatjap(IEventBus modBus, ModContainer container) {
         // Save data from before the split uses the original region mod's registry keys.
         ENTITIES.addAlias(Identifier.fromNamespaceAndPath("regional_memes", "japanese_soldier"),
                 JAPANESE_SOLDIER.getId());
@@ -47,6 +49,7 @@ public final class Beatjap {
         ENTITIES.register(modBus);
         ITEMS.register(modBus);
         BeatjapContent.register(modBus);
+        TelephoneNetwork.register(modBus, container);
         modBus.addListener(SoldierUnit::register);
         modBus.addListener(Beatjap::registerEntityAttributes);
         modBus.addListener(Beatjap::addToCreativeTab);
