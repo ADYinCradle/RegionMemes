@@ -15,6 +15,7 @@ import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
 import net.minecraft.client.renderer.entity.layers.WingsLayer;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.HumanoidArm;
 import net.neoforged.api.distmarker.Dist;
@@ -75,6 +76,17 @@ public final class FactionSoldierRenderer extends MobRenderer<FactionSoldier, Fa
     private static HumanoidModel.ArmPose armPose(FactionSoldier soldier, HumanoidArm arm) {
         return HumanoidMobRenderer.usesSpearPose(soldier.getItemHeldByArm(arm), arm, soldier)
                 ? HumanoidModel.ArmPose.SPEAR : HumanoidModel.ArmPose.EMPTY;
+    }
+
+    @Override
+    protected boolean shouldShowName(FactionSoldier soldier, double distanceSquared) {
+        return (distanceSquared < 256.0 && soldier.getOrderNotice() != null) || super.shouldShowName(soldier, distanceSquared);
+    }
+
+    @Override
+    protected Component getNameTag(FactionSoldier soldier) {
+        var notice = soldier.getOrderNotice();
+        return notice == null ? super.getNameTag(soldier) : notice;
     }
 
     @Override

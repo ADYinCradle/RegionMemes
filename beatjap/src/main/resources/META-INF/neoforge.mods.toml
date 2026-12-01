@@ -9,6 +9,9 @@ description="Adds the Japanese Soldier mob and its spawn egg."
 [[mixins]]
 config="beatjap.mixins.json"
 
+[[mixins]]
+config="beatjap.recruit.mixins.json"
+
 [[dependencies.${mod_id}]]
 modId="neoforge"
 type="required"

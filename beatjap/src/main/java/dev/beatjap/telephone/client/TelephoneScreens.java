@@ -121,6 +121,8 @@ public final class TelephoneScreens {
         public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
             super.extractRenderState(graphics, mouseX, mouseY, partialTick);
             graphics.centeredText(font, title, width / 2, 10, 0xFFFFFFFF);
+            graphics.centeredText(font, font.plainSubstrByWidth(request.record().getString(), width - 16),
+                    width / 2, 23, 0xFFB0B0B0);
             if (request.destinations().isEmpty()) {
                 graphics.centeredText(font, label("empty"), width / 2, height / 2, 0xFFB0B0B0);
             }
@@ -132,7 +134,7 @@ public final class TelephoneScreens {
             private final Button travel;
 
             DestinationList(Button travel) {
-                super(DestinationsScreen.this.minecraft, DestinationsScreen.this.width, DestinationsScreen.this.height - 60, 26, 28);
+                super(DestinationsScreen.this.minecraft, DestinationsScreen.this.width, DestinationsScreen.this.height - 73, 39, 28);
                 this.travel = travel;
                 for (var destination : request.destinations()) {
                     addEntry(new DestinationRow(destination));

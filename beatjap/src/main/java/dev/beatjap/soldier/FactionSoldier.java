@@ -1,9 +1,13 @@
 package dev.beatjap.soldier;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import dev.beatjap.Beatjap;
 import dev.beatjap.battle.JapaneseBattles;
+import dev.beatjap.recruit.PlayerRecruitData;
+import dev.beatjap.recruit.Recruitment;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
@@ -13,7 +17,10 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityReference;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -42,11 +49,25 @@ import org.jspecify.annotations.Nullable;
 public class FactionSoldier extends PathfinderMob {
     private static final EntityDataAccessor<String> UNIT =
             SynchedEntityData.defineId(FactionSoldier.class, EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<Optional<EntityReference<LivingEntity>>> OWNER =
+            SynchedEntityData.defineId(FactionSoldier.class, EntityDataSerializers.OPTIONAL_LIVING_ENTITY_REFERENCE);
+    private static final EntityDataAccessor<Optional<Component>> ORDER_NOTICE =
+            SynchedEntityData.defineId(FactionSoldier.class, EntityDataSerializers.OPTIONAL_COMPONENT);
     private static final Codec<List<UUID>> SQUAD_ROSTER = UUIDUtil.CODEC.listOf();
+    private static final Codec<EntitySpawnReason> SPAWN_REASON = Codec.STRING.comapFlatMap(name -> {
+        try {
+            return DataResult.success(EntitySpawnReason.valueOf(name));
+        } catch (IllegalArgumentException ignored) {
+            return DataResult.error(() -> "Unknown soldier spawn reason: " + name);
+        }
+    }, EntitySpawnReason::name);
     private final SoldierFaction faction;
     private List<UUID> squadRoster = List.of();
     private @Nullable UUID battleId;
     private @Nullable BlockPos battleTarget;
+    private @Nullable BlockPos guardPost;
+    private int noticeExpires;
+    private @Nullable EntitySpawnReason creationReason;
 
     public FactionSoldier(EntityType<? extends FactionSoldier> type, Level level, SoldierFaction faction) {
         super(type, level);
@@ -66,6 +87,8 @@ public class FactionSoldier extends PathfinderMob {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(UNIT, "");
+        builder.define(OWNER, Optional.empty());
+        builder.define(ORDER_NOTICE, Optional.empty());
     }
 
     public @Nullable SoldierUnit getUnit() {
@@ -76,6 +99,57 @@ public class FactionSoldier extends PathfinderMob {
     public @Nullable SoldierTier getTier() {
         SoldierUnit unit = getUnit();
         return unit == null ? null : unit.tier();
+    }
+
+    public SoldierFaction getFaction() {
+        return faction;
+    }
+
+    public @Nullable UUID getOwnerId() {
+        var owner = entityData.get(OWNER).orElse(null);
+        return owner == null ? null : owner.getUUID();
+    }
+
+    public void setOwner(UUID owner) {
+        entityData.set(OWNER, Optional.of(EntityReference.of(owner)));
+        setPersistenceRequired();
+        setTarget(null);
+    }
+
+    @Nullable ServerPlayer getNearbyOwner() {
+        UUID ownerId = getOwnerId();
+        if (ownerId != null && level() instanceof ServerLevel level) {
+            ServerPlayer owner = level.getServer().getPlayerList().getPlayer(ownerId);
+            if (owner != null && owner.level() == level && owner.isAlive() && !owner.isSpectator()) {
+                return owner;
+            }
+        }
+        return null;
+    }
+
+    @Nullable BlockPos getGuardPost() {
+        return guardPost;
+    }
+
+    public void toggleGuardPost() {
+        guardPost = guardPost == null ? blockPosition().immutable() : null;
+        getNavigation().stop();
+        entityData.set(ORDER_NOTICE, Optional.of(Recruitment.text(guardPost == null ? "following" : "guarding")));
+        noticeExpires = tickCount + 60;
+    }
+
+    public @Nullable Component getOrderNotice() {
+        return entityData.get(ORDER_NOTICE).orElse(null);
+    }
+
+    public @Nullable EntitySpawnReason getRecruitSpawnReason() {
+        return creationReason == null ? getSpawnType() : creationReason;
+    }
+
+    public void recordCreationReason(EntitySpawnReason reason) {
+        if (reason != EntitySpawnReason.LOAD && reason != EntitySpawnReason.DIMENSION_TRAVEL) {
+            creationReason = reason;
+        }
     }
 
     public boolean isSquadMember() {
@@ -116,7 +190,7 @@ public class FactionSoldier extends PathfinderMob {
         battleTarget = target.immutable();
     }
 
-    void setSpawnUnit(Identifier unit) {
+    public void setSpawnUnit(Identifier unit) {
         entityData.set(UNIT, unit.toString());
     }
 
@@ -157,6 +231,16 @@ public class FactionSoldier extends PathfinderMob {
             output.store("battle_id", UUIDUtil.CODEC, battleId);
             output.store("battle_target", BlockPos.CODEC, battleTarget);
         }
+        UUID owner = getOwnerId();
+        if (owner != null) {
+            output.store("owner", UUIDUtil.CODEC, owner);
+        }
+        if (guardPost != null) {
+            output.store("guard_post", BlockPos.CODEC, guardPost);
+        }
+        if (creationReason != null && creationReason != getSpawnType()) {
+            output.store("recruit_spawn_reason", SPAWN_REASON, creationReason);
+        }
     }
 
     @Override
@@ -166,6 +250,11 @@ public class FactionSoldier extends PathfinderMob {
         squadRoster = input.read("squad_roster", SQUAD_ROSTER).filter(roster -> roster.contains(getUUID())).orElse(List.of());
         battleId = input.read("battle_id", UUIDUtil.CODEC).orElse(null);
         battleTarget = input.read("battle_target", BlockPos.CODEC).orElse(null);
+        entityData.set(OWNER, input.read("owner", UUIDUtil.CODEC).map(EntityReference::of));
+        guardPost = getOwnerId() == null ? null : input.read("guard_post", BlockPos.CODEC).orElse(null);
+        if (creationReason == null) {
+            creationReason = input.read("recruit_spawn_reason", SPAWN_REASON).orElse(null);
+        }
     }
 
     private void setUnitOrRandom(String value) {
@@ -186,13 +275,14 @@ public class FactionSoldier extends PathfinderMob {
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
+        this.goalSelector.addGoal(1, new RecruitMovementGoal(this));
         this.registerAttackGoals();
         this.goalSelector.addGoal(6, new SquadMarchGoal(this));
         this.goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 1.0) {
             @Override
             public boolean canUse() {
                 FactionSoldier leader = getSquadLeader();
-                return (leader == null || leader == FactionSoldier.this) && super.canUse();
+                return getOwnerId() == null && (leader == null || leader == FactionSoldier.this) && super.canUse();
             }
         });
         this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8.0F));
@@ -206,6 +296,7 @@ public class FactionSoldier extends PathfinderMob {
     }
 
     protected void registerTargetGoals() {
+        this.targetSelector.addGoal(0, new RecruitOwnerTargetGoal(this, true));
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this) {
             @Override
             protected void alertOther(Mob ally, LivingEntity attacker) {
@@ -214,10 +305,21 @@ public class FactionSoldier extends PathfinderMob {
                 }
             }
         }.setAlertOthers());
+        this.targetSelector.addGoal(2, new RecruitOwnerTargetGoal(this, false));
         this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, FactionSoldier.class, true));
         if (this instanceof Enemy) {
-            this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
-            this.targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, IronGolem.class, true));
+            this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true) {
+                @Override
+                public boolean canUse() {
+                    return getOwnerId() == null && super.canUse();
+                }
+            });
+            this.targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, IronGolem.class, true) {
+                @Override
+                public boolean canUse() {
+                    return getOwnerId() == null && super.canUse();
+                }
+            });
         }
         this.targetSelector.addGoal(5, new NearestAttackableTargetGoal<>(this, AbstractVillager.class, true) {
             @Override
@@ -229,13 +331,61 @@ public class FactionSoldier extends PathfinderMob {
 
     @Override
     public boolean canAttack(LivingEntity target) {
-        return (!(target instanceof AbstractVillager) || isSquadMember())
-                && (!(target instanceof FactionSoldier soldier) || faction.isEnemyOf(soldier.faction))
+        boolean owned = getOwnerId() != null;
+        return (!owned || !isAlliedTo(target) && (guardPost == null
+                        || guardPost.closerToCenterThan(target.position(), RecruitMovementGoal.GUARD_RADIUS)))
+                && (!(target instanceof AbstractVillager) || owned || isSquadMember())
+                && (!(target instanceof FactionSoldier soldier) || getCombatFaction().isEnemyOf(soldier.getCombatFaction()))
                 && super.canAttack(target);
     }
 
     @Override
+    protected boolean considersEntityAsAlly(Entity entity) {
+        UUID owner = getOwnerId();
+        if (owner != null) {
+            if (owner.equals(entity.getUUID())) {
+                return true;
+            }
+            var side = getCombatFaction();
+            if (entity instanceof Player player && PlayerRecruitData.faction(player) == side
+                    || entity instanceof FactionSoldier soldier && !side.isEnemyOf(soldier.getCombatFaction())) {
+                return true;
+            }
+        }
+        return super.considersEntityAsAlly(entity);
+    }
+
+    public SoldierFaction getCombatFaction() {
+        UUID owner = getOwnerId();
+        return owner != null && level() instanceof ServerLevel level
+                ? PlayerRecruitData.ownerFaction(level, owner, faction) : faction;
+    }
+
+    @Override
+    public void setTarget(@Nullable LivingEntity target) {
+        super.setTarget(target == null || getOwnerId() == null || canAttack(target) ? target : null);
+    }
+
+    @Override
+    public void tick() {
+        if (level() instanceof ServerLevel) {
+            if (noticeExpires != 0 && tickCount >= noticeExpires) {
+                entityData.set(ORDER_NOTICE, Optional.empty());
+                noticeExpires = 0;
+            }
+            if (getOwnerId() != null && getTarget() != null && !canAttack(getTarget())) {
+                setTarget(null);
+                getNavigation().stop();
+            }
+        }
+        super.tick();
+    }
+
+    @Override
     public void checkDespawn() {
+        if (getOwnerId() != null) {
+            return;
+        }
         if (isSquadMember() && level() instanceof ServerLevel level && (level.getGameTime() + getId()) % 20 == 0) {
             boolean despawn = battleId != null ? !JapaneseBattles.isActiveMember(level, this)
                     : !hasCustomName() && !SoldierSquads.hasPlayerNearby(level, position());
@@ -249,7 +399,7 @@ public class FactionSoldier extends PathfinderMob {
 
     @Override
     public boolean canUsePortal(boolean allowPassengers) {
-        return battleId == null && super.canUsePortal(allowPassengers);
+        return battleId == null && guardPost == null && super.canUsePortal(allowPassengers);
     }
 
     @Override

@@ -2,6 +2,7 @@ package dev.beatjap;
 
 import dev.beatjap.battle.JapaneseBattles;
 import dev.beatjap.content.BeatjapContent;
+import dev.beatjap.recruit.Recruitment;
 import dev.beatjap.soldier.FactionSoldier;
 import dev.beatjap.soldier.HostileSoldier;
 import dev.beatjap.soldier.SoldierFaction;
@@ -52,6 +53,7 @@ public final class Beatjap {
         ITEMS.register(modBus);
         BeatjapContent.register(modBus);
         TelephoneNetwork.register(modBus, container);
+        Recruitment.register(modBus, container);
         SoldierSquads.register(container);
         JapaneseBattles.register(container);
         modBus.addListener(SoldierUnit::register);

@@ -53,7 +53,7 @@ public final class SquadSpawner {
         List<FactionSoldier> members = new ArrayList<>(roster.size());
         for (BlockPos column : BlockPos.spiralAround(anchor, FORMATION_RADIUS, Direction.EAST, Direction.SOUTH)) {
             SoldierFaction faction = roster.get(members.size());
-            EntityType<FactionSoldier> type = typeFor(faction);
+            EntityType<FactionSoldier> type = faction.soldierType();
             BlockPos pos = surface(level, column);
             if (pos == null || Math.abs(pos.getY() - anchor.getY()) > 2
                     || !SpawnPlacementTypes.ON_GROUND.isSpawnPositionOk(level, pos, type)
@@ -113,14 +113,5 @@ public final class SquadSpawner {
             }
         }
         return List.copyOf(members);
-    }
-
-    private static EntityType<FactionSoldier> typeFor(SoldierFaction faction) {
-        return switch (faction) {
-            case GUO -> Beatjap.NATIONALIST_SOLDIER.get();
-            case GONG -> Beatjap.COMMUNIST_SOLDIER.get();
-            case RI -> Beatjap.JAPANESE_SOLDIER.get();
-            case WEI -> Beatjap.PUPPET_SOLDIER.get();
-        };
     }
 }

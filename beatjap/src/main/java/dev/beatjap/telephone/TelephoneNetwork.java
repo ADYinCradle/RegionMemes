@@ -2,6 +2,7 @@ package dev.beatjap.telephone;
 
 import com.mojang.serialization.Codec;
 import dev.beatjap.Beatjap;
+import dev.beatjap.recruit.CombatRecord;
 import dev.beatjap.telephone.TelephoneDirectory.Entry;
 import dev.beatjap.telephone.TelephoneDirectory.Owner;
 import java.util.ArrayList;
@@ -152,7 +153,8 @@ public final class TelephoneNetwork {
             List<TelephonePackets.Destination> destinations = destinations(player, directory, candidates);
             if (!player.hasDisconnected() && nearbyTelephone(player, origin.address()) != null
                     && directory.find(origin.address()) == origin && canSee(player, origin.owner())) {
-                PacketDistributor.sendToPlayer(player, new TelephonePackets.OpenList(origin.address(), destinations));
+                PacketDistributor.sendToPlayer(player, new TelephonePackets.OpenList(origin.address(), destinations,
+                        CombatRecord.summary(player).message()));
             }
         }, server);
     }
