@@ -1,0 +1,57 @@
+{
+  "variants": {
+    "facing=east": [
+      {
+        "model": "beatjap:block/f6_camouflage_net_hanging",
+        "y": 90
+      },
+      {
+        "model": "beatjap:block/f6_camouflage_net_hanging_2",
+        "y": 90
+      },
+      {
+        "model": "beatjap:block/f6_camouflage_net_hanging_3",
+        "y": 90
+      }
+    ],
+    "facing=north": [
+      {
+        "model": "beatjap:block/f6_camouflage_net_hanging"
+      },
+      {
+        "model": "beatjap:block/f6_camouflage_net_hanging_2"
+      },
+      {
+        "model": "beatjap:block/f6_camouflage_net_hanging_3"
+      }
+    ],
+    "facing=south": [
+      {
+        "model": "beatjap:block/f6_camouflage_net_hanging",
+        "y": 180
+      },
+      {
+        "model": "beatjap:block/f6_camouflage_net_hanging_2",
+        "y": 180
+      },
+      {
+        "model": "beatjap:block/f6_camouflage_net_hanging_3",
+        "y": 180
+      }
+    ],
+    "facing=west": [
+      {
+        "model": "beatjap:block/f6_camouflage_net_hanging",
+        "y": 270
+      },
+      {
+        "model": "beatjap:block/f6_camouflage_net_hanging_2",
+        "y": 270
+      },
+      {
+        "model": "beatjap:block/f6_camouflage_net_hanging_3",
+        "y": 270
+      }
+    ]
+  }
+}

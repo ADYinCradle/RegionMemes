@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "facing=north,half=bottom,open=false": {
+      "model": "beatjap:block/f6_hatch_well"
+    },
+    "facing=north,half=bottom,open=true": {
+      "model": "beatjap:block/f6_hatch_well_open"
+    },
+    "facing=north,half=top,open=false": {
+      "model": "beatjap:block/f6_hatch_well"
+    },
+    "facing=north,half=top,open=true": {
+      "model": "beatjap:block/f6_hatch_well_open"
+    },
+    "facing=east,half=bottom,open=false": {
+      "model": "beatjap:block/f6_hatch_well",
+      "y": 90
+    },
+    "facing=east,half=bottom,open=true": {
+      "model": "beatjap:block/f6_hatch_well_open",
+      "y": 90
+    },
+    "facing=east,half=top,open=false": {
+      "model": "beatjap:block/f6_hatch_well",
+      "y": 90
+    },
+    "facing=east,half=top,open=true": {
+      "model": "beatjap:block/f6_hatch_well_open",
+      "y": 90
+    },
+    "facing=south,half=bottom,open=false": {
+      "model": "beatjap:block/f6_hatch_well",
+      "y": 180
+    },
+    "facing=south,half=bottom,open=true": {
+      "model": "beatjap:block/f6_hatch_well_open",
+      "y": 180
+    },
+    "facing=south,half=top,open=false": {
+      "model": "beatjap:block/f6_hatch_well",
+      "y": 180
+    },
+    "facing=south,half=top,open=true": {
+      "model": "beatjap:block/f6_hatch_well_open",
+      "y": 180
+    },
+    "facing=west,half=bottom,open=false": {
+      "model": "beatjap:block/f6_hatch_well",
+      "y": 270
+    },
+    "facing=west,half=bottom,open=true": {
+      "model": "beatjap:block/f6_hatch_well_open",
+      "y": 270
+    },
+    "facing=west,half=top,open=false": {
+      "model": "beatjap:block/f6_hatch_well",
+      "y": 270
+    },
+    "facing=west,half=top,open=true": {
+      "model": "beatjap:block/f6_hatch_well_open",
+      "y": 270
+    }
+  }
+}

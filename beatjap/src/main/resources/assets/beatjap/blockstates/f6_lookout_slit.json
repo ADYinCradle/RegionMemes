@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "beatjap:block/f6_lookout_slit",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "beatjap:block/f6_lookout_slit"
+    },
+    "facing=south": {
+      "model": "beatjap:block/f6_lookout_slit",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "beatjap:block/f6_lookout_slit",
+      "y": 270
+    }
+  }
+}
