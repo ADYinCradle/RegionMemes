@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 192" width="640" height="192" fill="none" stroke-width="3.3333" stroke-linecap="butt" stroke-linejoin="miter">
+  <title>汤姆逊冲锋枪（M1928）· 工坊侧视</title>
+  <g id="guide">
+    <path stroke="#72d0d3" opacity="0.29" d="M21 165 H620 M618 34 V173"/>
+  </g>
+  <g id="body">
+    <path stroke="#72d0d3" d="M45 100 Q68 96 96 98 Q127 99 149 110 L193 104 L212 91 L224 98 L213 113 Q199 120 175 125 L72 156 L49 158 Q45 158 45 153 Z M55 101 V153 M66 111 Q112 103 143 117 M79 145 L170 122"/>
+    <path stroke="#e7f5f2" d="M191 58 H393 V87 L386 97 H196 L191 89 Z M194 64 H391 M194 88 H388 M198 97 L211 100 M367 70 H384 V79 H361 V73 Z"/>
+    <path stroke="#e7f5f2" d="M393 65 H551 M393 77 H551 M552 59 H588 L594 63 V80 L589 84 H550 V62 Z M561 63 H566 M571 63 H576 M581 63 H586 M550 69 H593 M566 58 L569 51 H578 L581 58"/>
+    <path stroke="#72d0d3" d="M412 59 H512 M412 82 H512 M417 60 V81 M425 60 V81 M433 60 V81 M441 60 V81 M449 60 V81 M457 60 V81 M465 60 V81 M473 60 V81 M481 60 V81 M489 60 V81 M497 60 V81 M505 60 V81 M407 83 L500 84 L501 94 H410"/>
+    <path stroke="#72d0d3" d="M432 92 H492 L492 101 Q480 107 480 117 Q479 126 485 133 L489 147 Q487 151 480 151 H439 L435 145 L438 130 Q442 109 432 98 Z M447 100 Q454 121 446 141 M476 106 Q469 114 472 126"/>
+    <path stroke="#72d0d3" d="M224 97 H274 L271 107 L246 160 Q241 164 235 162 L208 154 Q203 151 207 144 L226 107 Z M230 105 Q218 130 213 149 M252 114 L235 151"/>
+    <path stroke="#e7f5f2" d="M272 97 L268 108 Q269 122 281 123 H305 Q317 123 326 97 M294 97 Q286 104 293 115 M346 97 H382 V155 H345 Z M342 155 H385 V161 H342 Z"/>
+    <path stroke="#72d0d3" d="M352 102 V151 M376 102 V151 M198 57 V51 H218 V57 M205 51 V43 H211 V51 M303 58 H339 M320 58 V49 H314 V44 H334 V49 H328 V58"/>
+    <path stroke="#e37275" d="M243 81 H252 L254 84 L246 88 M259 80 H269 L271 83 L265 87 M365 79 H378"/>
+    <path stroke="#83cb93" d="M171 115 L187 110 M353 93 H377 M449 92 H469"/>
+    <path stroke="#ebcb81" d="M77 143 L92 139 L96 142 L81 147 Z M206 45 H210 M570 53 H576"/>
+  </g>
+  <g id="fittings" display="none">
+    <image id="buddy_portrait" href="fittings/buddy_portrait.svg" x="69" y="105" width="46.67" height="53.33"/>
+    <image id="extended_magazine" href="fittings/extended_magazine.svg" x="344" y="104" width="40" height="40"/>
+    <image id="scope" href="fittings/scope.svg" x="225" y="24" width="83.33" height="26.67"/>
+    <image id="calibration_screw" href="fittings/calibration_screw.svg" x="550" y="56" width="46.67" height="23.33"/>
+    <image id="quick_release" href="fittings/quick_release.svg" x="468" y="74" width="43.33" height="26.67"/>
+  </g>
+</svg>
