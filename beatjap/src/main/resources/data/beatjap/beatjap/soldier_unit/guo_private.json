@@ -9,5 +9,10 @@
     "beatjap:expedition_soldier",
     "beatjap:northeast_army",
     "beatjap:sichuan_soldier"
+  ],
+  "parts": [
+    "beatjap:m35_helmet",
+    "beatjap:backpack_guo",
+    "beatjap:ammo_pouch_cn"
   ]
 }

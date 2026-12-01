@@ -6,5 +6,8 @@
   "aliases": [
     "beatjap:central_squad_leader",
     "beatjap:military_police"
+  ],
+  "parts": [
+    "beatjap:canteen"
   ]
 }

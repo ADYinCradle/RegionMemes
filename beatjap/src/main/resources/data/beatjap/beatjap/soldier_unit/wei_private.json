@@ -6,5 +6,8 @@
   "aliases": [
     "beatjap:wei_soldier",
     "beatjap:wei_translator"
+  ],
+  "parts": [
+    "beatjap:ammo_pouch_cn"
   ]
 }

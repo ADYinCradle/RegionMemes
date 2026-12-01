@@ -6,5 +6,8 @@
   "aliases": [
     "beatjap:balu_squad_leader",
     "beatjap:cook_squad_leader"
+  ],
+  "parts": [
+    "beatjap:canteen"
   ]
 }

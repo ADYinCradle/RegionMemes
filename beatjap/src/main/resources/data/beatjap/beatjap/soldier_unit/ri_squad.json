@@ -6,5 +6,8 @@
   "aliases": [
     "beatjap:ri_kempeitai",
     "beatjap:ri_sergeant"
+  ],
+  "parts": [
+    "beatjap:canteen"
   ]
 }

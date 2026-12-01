@@ -8,5 +8,10 @@
     "beatjap:ri_gas_soldier",
     "beatjap:ri_machine_gunner",
     "beatjap:ri_sniper"
+  ],
+  "parts": [
+    "beatjap:type90_helmet",
+    "beatjap:backpack_ri",
+    "beatjap:ammo_pouch_ri"
   ]
 }

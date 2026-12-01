@@ -4,7 +4,9 @@
   "texture": "beatjap:textures/entity/soldier/ri/rank_squad_leader.png",
   "weight": 0,
   "parts": [
-    "regionmemes_checks:test_helmet",
-    "regionmemes_checks:test_backpack"
+    "beatjap:type90_helmet",
+    "beatjap:backpack_ri",
+    "beatjap:ammo_pouch_ri",
+    "beatjap:canteen"
   ]
 }

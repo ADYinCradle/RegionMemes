@@ -13,5 +13,8 @@
     "beatjap:militia",
     "beatjap:n4a_soldier",
     "beatjap:nekou_soldier"
+  ],
+  "parts": [
+    "beatjap:ammo_pouch_cn"
   ]
 }
