@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "beatjap:block/g2_flag_red_cross_iron"
+    },
+    "facing=west": {
+      "model": "beatjap:block/g2_flag_red_cross_iron",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "beatjap:block/g2_flag_red_cross_iron",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "beatjap:block/g2_flag_red_cross_iron",
+      "y": 270
+    }
+  }
+}
