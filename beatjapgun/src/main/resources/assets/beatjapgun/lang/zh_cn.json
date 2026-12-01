@@ -118,5 +118,7 @@
   "entity.beatjapgun.i16": "伊-16 战斗机",
   "entity.beatjapgun.p40_avg": "P-40 飞虎队战斗机",
   "entity.beatjapgun.bofors_75mm_mountain_gun": "博福斯 75 mm 山炮",
-  "entity.beatjapgun.sfh18": "sFH 18 十五榴"
+  "entity.beatjapgun.sfh18": "sFH 18 十五榴",
+  "entity.beatjapgun.type92_infantry_gun": "九二式步兵炮",
+  "entity.beatjapgun.type92_infantry_gun_balu": "九二式步兵炮（八路军缴获）"
 }

@@ -118,5 +118,7 @@
   "entity.beatjapgun.i16": "Polikarpov I-16",
   "entity.beatjapgun.p40_avg": "P-40 Flying Tigers",
   "entity.beatjapgun.bofors_75mm_mountain_gun": "Bofors 75 mm Mountain Gun",
-  "entity.beatjapgun.sfh18": "15 cm sFH 18"
+  "entity.beatjapgun.sfh18": "15 cm sFH 18",
+  "entity.beatjapgun.type92_infantry_gun": "Type 92 Battalion Gun",
+  "entity.beatjapgun.type92_infantry_gun_balu": "Type 92 Battalion Gun (Captured)"
 }
