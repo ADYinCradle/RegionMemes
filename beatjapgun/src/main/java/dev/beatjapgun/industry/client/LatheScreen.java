@@ -1,5 +1,6 @@
 package dev.beatjapgun.industry.client;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import dev.beatjapgun.BeatjapGun;
 import dev.beatjapgun.armory.Armory;
 import dev.beatjapgun.industry.LatheBlockEntity;
@@ -31,25 +32,25 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
 @EventBusSubscriber(modid = BeatjapGun.MOD_ID, value = Dist.CLIENT)
 public final class LatheScreen extends AbstractContainerScreen<LatheMenu> {
-    private static final int WIDTH = 216, HEIGHT = 194;
-    private static final int LIST_X = 130, LIST_Y = 24, COLUMNS = 4, ROWS = 4, CELL = 18;
-    private static final int SCROLL_X = LIST_X + COLUMNS * CELL + 2, THUMB = 15, TRACK = ROWS * CELL;
-    private static final int LABEL_COLOR = 0xff404040;
+    private static final int WIDTH = 176, HEIGHT = 166;
+    private static final int LIST_X = 44, LIST_Y = 17, COLUMNS = 4, ROWS = 3, CELL_WIDTH = 16, CELL_HEIGHT = 18;
+    private static final int SCROLL_X = 111, SCROLL_WIDTH = 12, THUMB_HEIGHT = 15, SCROLL_TRAVEL = 39;
+    private static final int PROGRESS_X = 140, PROGRESS_Y = 25, PROGRESS_WIDTH = 24, PROGRESS_HEIGHT = 3;
     private static final Identifier BACKGROUND = Armory.id("textures/gui/container/machine_lathe.png");
     private static final Identifier SLOT = Identifier.withDefaultNamespace("container/slot");
     private static final Identifier RECIPE = sprite("recipe"), SELECTED = sprite("recipe_selected"),
-            HOVERED = sprite("recipe_highlighted"), SCROLLER = sprite("scroller"), DISABLED = sprite("scroller_disabled");
-    private static final String[] SLOT_LABELS = {"input", "fuel", "output", "blueprint", "template", "copy_base"};
+            HOVERED = sprite("recipe_highlighted"), SCROLLER = sprite("scroller"), DISABLED = sprite("scroller_disabled"),
+            BLUEPRINT_GHOST = sprite("blueprint_slot");
 
     private final List<ItemStack> previews;
     private int firstRow;
-    private boolean draggingScroll, hasBackground;
+    private boolean draggingScroll;
 
     public LatheScreen(LatheMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title, WIDTH, HEIGHT);
         previews = menu.recipes().stream().map(entry -> entry.recipe().result().create()).toList();
-        inventoryLabelX = 28;
-        inventoryLabelY = 101;
+        titleLabelY = 4;
+        inventoryLabelY = 71;
     }
 
     @SubscribeEvent public static void menus(RegisterMenuScreensEvent event) {
@@ -64,62 +65,66 @@ public final class LatheScreen extends AbstractContainerScreen<LatheMenu> {
         }
     }
 
-    @Override protected void init() {
-        super.init();
-        hasBackground = minecraft.getResourceManager().getResource(BACKGROUND).isPresent();
-    }
-
     @Override public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float partial) {
         super.extractBackground(g, mx, my, partial);
-        if (hasBackground) {
-            g.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, leftPos, topPos, 0, 0, WIDTH, HEIGHT, WIDTH, HEIGHT);
-        } else {
-            g.fill(leftPos, topPos, leftPos + WIDTH, topPos + HEIGHT, 0xff2b2b2b);
-            g.fill(leftPos + 1, topPos + 1, leftPos + WIDTH - 2, topPos + HEIGHT - 2, 0xffeeeeee);
-            g.fill(leftPos + 3, topPos + 3, leftPos + WIDTH - 3, topPos + HEIGHT - 3, 0xffc6c6c6);
-            for (var slot : menu.slots) {
-                g.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT, leftPos + slot.x - 1, topPos + slot.y - 1, 18, 18);
-            }
+        g.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, leftPos, topPos, 0, 0, WIDTH, HEIGHT, WIDTH, HEIGHT);
+        var blueprint = menu.getSlot(LatheBlockEntity.BLUEPRINT);
+        if (!blueprint.hasItem())
+            g.blitSprite(RenderPipelines.GUI_TEXTURED, BLUEPRINT_GHOST, leftPos + blueprint.x, topPos + blueprint.y, 16, 16);
+        // The panel has no wells for the two copy ingredients.
+        for (int i = LatheBlockEntity.TEMPLATE; i <= LatheBlockEntity.COPY_BASE; i++) {
+            var slot = menu.getSlot(i);
+            g.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT, leftPos + slot.x - 1, topPos + slot.y - 1, 18, 18);
         }
         int start = firstRow * COLUMNS;
         int end = Math.min(menu.recipes().size(), start + COLUMNS * ROWS);
         int hovered = recipeAt(mx, my);
         for (int i = start; i < end; i++) {
-            int x = leftPos + LIST_X + (i - start) % COLUMNS * CELL;
-            int y = topPos + LIST_Y + (i - start) / COLUMNS * CELL;
+            int x = leftPos + LIST_X + (i - start) % COLUMNS * CELL_WIDTH;
+            int y = topPos + LIST_Y + (i - start) / COLUMNS * CELL_HEIGHT;
             var result = previews.get(i);
             var background = i == menu.selectedRecipeIndex() ? SELECTED : i == hovered ? HOVERED : RECIPE;
-            g.blitSprite(RenderPipelines.GUI_TEXTURED, background, x, y, CELL, CELL);
-            g.fakeItem(result, x + 1, y + 1);
-            g.itemDecorations(font, result, x + 1, y + 1);
+            g.blitSprite(RenderPipelines.GUI_TEXTURED, background, x, y, CELL_WIDTH, CELL_HEIGHT);
+            g.fakeItem(result, x, y + 1);
+            g.itemDecorations(font, result, x, y + 1);
         }
         int scroll = maxFirstRow();
-        int thumbY = scroll == 0 ? 0 : firstRow * (TRACK - THUMB) / scroll;
-        g.fill(leftPos + SCROLL_X, topPos + LIST_Y, leftPos + SCROLL_X + 7, topPos + LIST_Y + TRACK, 0xff777777);
+        int thumbY = scroll == 0 ? 0 : firstRow * SCROLL_TRAVEL / scroll;
         g.blitSprite(RenderPipelines.GUI_TEXTURED, scroll == 0 ? DISABLED : SCROLLER,
-                leftPos + SCROLL_X, topPos + LIST_Y + thumbY, 7, THUMB);
+                leftPos + SCROLL_X, topPos + LIST_Y + thumbY, SCROLL_WIDTH, THUMB_HEIGHT);
     }
 
     @Override protected void extractLabels(GuiGraphicsExtractor g, int mx, int my) {
         super.extractLabels(g, mx, my);
-        for (int i = 0; i < SLOT_LABELS.length; i++) {
-            var slot = menu.getSlot(i);
-            var title = label(SLOT_LABELS[i]);
-            g.text(font, title, slot.x + 8 - font.width(title) / 2, slot.y - 12, LABEL_COLOR, false);
-        }
-        if (menu.paused()) {
-            g.text(font, label("paused"), 12, 89, LABEL_COLOR, false);
-        } else {
-            int filled = menu.progress() * 106 / LatheBlockEntity.WORK_TICKS;
-            g.fill(12, 91, 118, 95, 0xff717171);
-            g.fill(12, 91, 12 + filled, 95, 0xff507e53);
-        }
+        int filled = menu.progress() * PROGRESS_WIDTH / LatheBlockEntity.WORK_TICKS;
+        g.fill(PROGRESS_X, PROGRESS_Y, PROGRESS_X + PROGRESS_WIDTH, PROGRESS_Y + PROGRESS_HEIGHT,
+                menu.paused() ? 0xff80613e : 0xff717171);
+        if (filled > 0) g.fill(PROGRESS_X, PROGRESS_Y, PROGRESS_X + filled, PROGRESS_Y + PROGRESS_HEIGHT,
+                menu.paused() ? 0xffcca369 : 0xff507e53);
     }
 
     @Override protected void extractTooltip(GuiGraphicsExtractor g, int mx, int my) {
         super.extractTooltip(g, mx, my);
+        if (!menu.getCarried().isEmpty()) return;
+        if (hoveredSlot != null && !hoveredSlot.hasItem()) {
+            var name = switch (hoveredSlot.index) {
+                case LatheBlockEntity.BLUEPRINT -> "blueprint";
+                case LatheBlockEntity.TEMPLATE -> "template";
+                case LatheBlockEntity.COPY_BASE -> "copy_base";
+                default -> null;
+            };
+            if (name != null) {
+                g.setTooltipForNextFrame(font, label(name), mx, my);
+                return;
+            }
+        }
+        if (menu.paused() && mx >= leftPos + PROGRESS_X && mx < leftPos + PROGRESS_X + PROGRESS_WIDTH
+                && my >= topPos + PROGRESS_Y && my < topPos + PROGRESS_Y + PROGRESS_HEIGHT) {
+            g.setTooltipForNextFrame(font, label("paused"), mx, my);
+            return;
+        }
         int index = recipeAt(mx, my);
-        if (index < 0 || !menu.getCarried().isEmpty()) return;
+        if (index < 0) return;
         var recipe = menu.recipes().get(index).recipe();
         var lines = new ArrayList<>(getTooltipFromContainerItem(previews.get(index)));
         lines.add(requirement(recipe.input()));
@@ -145,7 +150,7 @@ public final class LatheScreen extends AbstractContainerScreen<LatheMenu> {
     }
 
     @Override public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (event.button() == 0) {
+        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
             int recipe = recipeAt(event.x(), event.y());
             if (recipe >= 0 && minecraft.gameMode != null) {
                 minecraft.gameMode.handleInventoryButtonClick(menu.containerId, recipe);
@@ -184,26 +189,26 @@ public final class LatheScreen extends AbstractContainerScreen<LatheMenu> {
     private int maxFirstRow() { return Math.max(0, Math.ceilDiv(menu.recipes().size(), COLUMNS) - ROWS); }
 
     private void scrollTo(double y) {
-        double fraction = (y - topPos - LIST_Y - THUMB / 2.0) / (TRACK - THUMB);
+        double fraction = (y - topPos - LIST_Y - THUMB_HEIGHT / 2.0) / SCROLL_TRAVEL;
         firstRow = (int) Math.round(Mth.clamp(fraction, 0, 1) * maxFirstRow());
     }
 
     private boolean inRecipeList(double x, double y) {
-        return x >= leftPos + LIST_X && x < leftPos + SCROLL_X + 7
-                && y >= topPos + LIST_Y && y < topPos + LIST_Y + TRACK;
+        return x >= leftPos + LIST_X && x < leftPos + SCROLL_X + SCROLL_WIDTH
+                && y >= topPos + LIST_Y && y < topPos + LIST_Y + ROWS * CELL_HEIGHT;
     }
 
     private boolean inScrollBar(double x, double y) { return inRecipeList(x, y) && x >= leftPos + SCROLL_X; }
 
     private int recipeAt(double x, double y) {
-        if (!inRecipeList(x, y) || x >= leftPos + LIST_X + COLUMNS * CELL) return -1;
-        int column = (int) (x - leftPos - LIST_X) / CELL;
-        int row = (int) (y - topPos - LIST_Y) / CELL + firstRow;
+        if (!inRecipeList(x, y) || x >= leftPos + LIST_X + COLUMNS * CELL_WIDTH) return -1;
+        int column = (int) (x - leftPos - LIST_X) / CELL_WIDTH;
+        int row = (int) (y - topPos - LIST_Y) / CELL_HEIGHT + firstRow;
         int recipe = row * COLUMNS + column;
         return recipe < menu.recipes().size() ? recipe : -1;
     }
 
     private static MutableComponent label(String key, Object... args) { return Component.translatable("gui.beatjapgun.lathe." + key, args); }
     private static Component gunName(String id) { return Component.translatable("item.beatjapgun." + id); }
-    private static Identifier sprite(String name) { return Identifier.withDefaultNamespace("container/stonecutter/" + name); }
+    private static Identifier sprite(String name) { return Armory.id("container/machine_lathe/" + name); }
 }

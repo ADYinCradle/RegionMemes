@@ -1,8 +1,8 @@
 package dev.beatjapgun.industry;
 
 import dev.beatjapgun.BeatjapGun;
+import dev.beatjapgun.armory.Armory;
 import dev.beatjapgun.industry.AmmoPressBlockEntity.Caliber;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
@@ -18,10 +18,11 @@ import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 
 @EventBusSubscriber(modid = BeatjapGun.MOD_ID, value = Dist.CLIENT)
 public final class AmmoPressScreen extends AbstractContainerScreen<AmmoPressMenu> {
-    private static final int WIDTH = 176, HEIGHT = 203;
-    private static final Identifier CHEST = Identifier.withDefaultNamespace("textures/gui/container/generic_54.png");
-    private static final String[] SLOT_LABELS = {"cases", "powder", "metal", "output"};
-    private final Button[] caliberButtons = new Button[Caliber.VALUES.length];
+    private static final int WIDTH = 176, HEIGHT = 166, BUTTON_WIDTH = 38, BUTTON_HEIGHT = 16;
+    private static final Identifier BACKGROUND = Armory.id("textures/gui/container/ammo_press.png");
+    private static final Identifier NORMAL = sprite("button"), HIGHLIGHTED = sprite("button_highlighted"),
+            SELECTED = sprite("button_selected"), DISABLED = sprite("button_disabled");
+    private static final Identifier[] GHOSTS = {sprite("case_slot"), sprite("powder_slot"), sprite("lead_slot")};
     private Button press;
 
     @SubscribeEvent public static void register(RegisterMenuScreensEvent event) {
@@ -30,59 +31,61 @@ public final class AmmoPressScreen extends AbstractContainerScreen<AmmoPressMenu
 
     public AmmoPressScreen(AmmoPressMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title, WIDTH, HEIGHT);
+        titleLabelY = 4;
+        inventoryLabelY = 71;
     }
-
-    private static Component label(String key) { return Component.translatable("ammo_press.beatjapgun." + key); }
 
     @Override protected void init() {
         super.init();
         for (var caliber : Caliber.VALUES) {
             int index = caliber.ordinal();
-            caliberButtons[index] = addButton(index, Component.literal(caliber.label), caliber.batch().getHoverName());
+            addButton(index, 44 + 42 * (index % 2), 17 + 18 * (index / 2),
+                    Component.literal(caliber.label), caliber.batch().getHoverName());
         }
-        press = addButton(AmmoPressMenu.PRESS, label("press"), label("materials"));
-        refreshButtons();
-    }
-
-    private Button addButton(int index, Component caption, Component tooltip) {
-        return addRenderableWidget(Button.builder(caption, button -> {
-            if (minecraft.gameMode != null) minecraft.gameMode.handleInventoryButtonClick(menu.containerId, index);
-        }).bounds(leftPos + 8 + 54 * (index % 3), topPos + 60 + 23 * (index / 3), 52, 20)
-                .tooltip(Tooltip.create(tooltip)).build());
-    }
-
-    private void refreshButtons() {
-        for (var caliber : Caliber.VALUES) {
-            int index = caliber.ordinal();
-            var caption = Component.literal(caliber.label);
-            if (menu.selection() == index) caption.withStyle(ChatFormatting.YELLOW, ChatFormatting.UNDERLINE);
-            caliberButtons[index].setMessage(caption);
-        }
+        press = addButton(AmmoPressMenu.PRESS, 133, 53, Component.translatable("container.beatjapgun.ammo_press.press"),
+                Component.translatable("ammo_press.beatjapgun.materials"));
         press.active = menu.manualReady();
+    }
+
+    private Button addButton(int index, int x, int y, Component caption, Component tooltip) {
+        var button = new PressButton(index, leftPos + x, topPos + y, caption);
+        button.setTooltip(Tooltip.create(tooltip));
+        return addRenderableWidget(button);
     }
 
     @Override protected void containerTick() {
         super.containerTick();
-        refreshButtons();
+        press.active = menu.manualReady();
     }
 
     @Override public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         super.extractBackground(g, mouseX, mouseY, partialTick);
-        g.blit(RenderPipelines.GUI_TEXTURED, CHEST, leftPos, topPos, 0, 0, WIDTH, 107, 256, 256);
-        g.blit(RenderPipelines.GUI_TEXTURED, CHEST, leftPos, topPos + 107, 0, 126, WIDTH, 96, 256, 256);
-        g.fill(leftPos + 7, topPos + 17, leftPos + 169, topPos + 107, 0xffc6c6c6);
-        for (int i = 0; i < SLOT_LABELS.length; i++) {
+        g.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, leftPos, topPos, 0, 0, WIDTH, HEIGHT, WIDTH, HEIGHT);
+        for (int i = 0; i < GHOSTS.length; i++) {
             var slot = menu.getSlot(i);
-            g.blit(RenderPipelines.GUI_TEXTURED, CHEST, leftPos + slot.x - 1, topPos + slot.y - 1, 7, 17, 18, 18, 256, 256);
+            if (!slot.hasItem())
+                g.blitSprite(RenderPipelines.GUI_TEXTURED, GHOSTS[i], leftPos + slot.x, topPos + slot.y, 16, 16);
         }
     }
 
-    @Override protected void extractLabels(GuiGraphicsExtractor g, int mouseX, int mouseY) {
-        super.extractLabels(g, mouseX, mouseY);
-        for (int i = 0; i < SLOT_LABELS.length; i++) {
-            var label = label(SLOT_LABELS[i]);
-            int x = menu.getSlot(i).x + 8 - font.width(label) / 2;
-            g.text(font, label, x, 23, 0xff404040, false);
+    private final class PressButton extends Button {
+        private final int index;
+
+        PressButton(int index, int x, int y, Component caption) {
+            super(x, y, BUTTON_WIDTH, BUTTON_HEIGHT, caption, button -> {
+                if (minecraft.gameMode != null) minecraft.gameMode.handleInventoryButtonClick(menu.containerId, index);
+            }, DEFAULT_NARRATION);
+            this.index = index;
+        }
+
+        @Override protected void extractContents(GuiGraphicsExtractor g, int mx, int my, float partial) {
+            var texture = !active ? DISABLED : menu.selection() == index ? SELECTED
+                    : isHoveredOrFocused() ? HIGHLIGHTED : NORMAL;
+            g.blitSprite(RenderPipelines.GUI_TEXTURED, texture, getX(), getY(), getWidth(), getHeight());
+            int x = getX() + (getWidth() - font.width(getMessage())) / 2;
+            g.text(font, getMessage(), x, getY() + (getHeight() - font.lineHeight) / 2, active ? -1 : 0xffb0b0b0, false);
         }
     }
+
+    private static Identifier sprite(String name) { return Armory.id("container/ammo_press/" + name); }
 }

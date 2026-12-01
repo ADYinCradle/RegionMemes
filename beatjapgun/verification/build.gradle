@@ -73,7 +73,8 @@ tasks.named('runClientCheck') {
     doFirst { java.nio.file.Files.deleteIfExists(clientReport.get().asFile.toPath()) }
     doLast {
         def report = clientReport.get().asFile.getText('UTF-8')
-        if (!report.contains('PASS: blank-driven workshop'))
-            throw new GradleException('BeatjapGun client verification did not finish')
+        ['blank-driven workshop', 'steel furnace screen', 'ammo press screen', 'machine lathe screen'].each {
+            if (!report.contains('PASS: ' + it)) throw new GradleException('Missing successful client check: ' + it)
+        }
     }
 }
