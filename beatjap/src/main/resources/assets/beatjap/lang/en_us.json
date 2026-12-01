@@ -438,5 +438,17 @@
   "block.beatjap.f6_hatch_stove": "Tunnel Hatch (Stove)",
   "block.beatjap.f6_hatch_well": "Tunnel Hatch (Well Wall)",
   "block.beatjap.f6_hatch_firewood": "Tunnel Hatch (Firewood Stack)",
-  "block.beatjap.f6_hatch_haystack": "Tunnel Hatch (Haystack)"
+  "block.beatjap.f6_hatch_haystack": "Tunnel Hatch (Haystack)",
+  "block.beatjap.r6_kang_edge": "Kang Hearth Edge",
+  "block.beatjap.r6_kang_mat": "Kang Reed Mat",
+  "block.beatjap.r6_kang_table": "Red Lacquer Kang Table",
+  "block.beatjap.r6_shrine": "Wooden Shrine",
+  "block.beatjap.r6_ancestor_tablet": "Ancestral Tablet",
+  "block.beatjap.r6_incense_altar": "Bronze Censer Altar",
+  "block.beatjap.r6_tool_rack_garden": "Hoe & Rake Rack",
+  "block.beatjap.r6_tool_rack_harvest": "Spade & Sickle Rack",
+  "block.beatjap.r6_corn_string": "Hanging Maize",
+  "block.beatjap.r6_chili_string": "Hanging Chillies",
+  "block.beatjap.r6_stone_trough": "Stone Trough",
+  "block.beatjap.r6_straw_chicken_nest": "Straw Chicken Nest"
 }

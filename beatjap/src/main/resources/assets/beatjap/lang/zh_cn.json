@@ -438,5 +438,17 @@
   "block.beatjap.f6_hatch_stove": "地道伪装口（灶台）",
   "block.beatjap.f6_hatch_well": "地道伪装口（井壁）",
   "block.beatjap.f6_hatch_firewood": "地道伪装口（柴垛）",
-  "block.beatjap.f6_hatch_haystack": "地道伪装口（草垛）"
+  "block.beatjap.f6_hatch_haystack": "地道伪装口（草垛）",
+  "block.beatjap.r6_kang_edge": "火炕（炕沿）",
+  "block.beatjap.r6_kang_mat": "火炕（席面）",
+  "block.beatjap.r6_kang_table": "红漆炕桌",
+  "block.beatjap.r6_shrine": "神龛",
+  "block.beatjap.r6_ancestor_tablet": "祖宗牌位",
+  "block.beatjap.r6_incense_altar": "香案",
+  "block.beatjap.r6_tool_rack_garden": "农具架（耙与锄）",
+  "block.beatjap.r6_tool_rack_harvest": "农具架（铲与镰）",
+  "block.beatjap.r6_corn_string": "玉米串",
+  "block.beatjap.r6_chili_string": "辣椒串",
+  "block.beatjap.r6_stone_trough": "石槽",
+  "block.beatjap.r6_straw_chicken_nest": "草鸡窝"
 }
