@@ -260,5 +260,16 @@
   "block.beatjap.shop_fitting_long_bench": "长条凳",
   "block.beatjap.shop_fitting_tea_set": "茶具摆件",
   "block.beatjap.shop_fitting_pawn_counter": "当铺高柜台",
-  "block.beatjap.shop_fitting_counter_grille": "柜台铁栅"
+  "block.beatjap.shop_fitting_counter_grille": "柜台铁栅",
+  "block.beatjap.blockhouse_mixed_bricks": "炮楼杂砖",
+  "block.beatjap.blockhouse_mixed_bricks_spalled": "剥落炮楼杂砖",
+  "block.beatjap.blockhouse_mixed_bricks_pocked": "弹孔炮楼杂砖",
+  "block.beatjap.blockhouse_mixed_brick_stairs": "炮楼杂砖楼梯",
+  "block.beatjap.blockhouse_mixed_brick_slab": "炮楼杂砖台阶",
+  "block.beatjap.blockhouse_wood_railing": "木栏杆直段",
+  "block.beatjap.blockhouse_wood_railing_corner": "木栏杆转角柱",
+  "block.beatjap.blockhouse_booth_plank_wall": "岗亭木板墙",
+  "block.beatjap.blockhouse_booth_window": "岗亭窗口",
+  "block.beatjap.blockhouse_booth_iron_roof": "铁皮斜顶",
+  "block.beatjap.blockhouse_rusted_iron_roof": "锈铁皮屋顶"
 }

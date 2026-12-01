@@ -260,5 +260,16 @@
   "block.beatjap.shop_fitting_long_bench": "Long Bench",
   "block.beatjap.shop_fitting_tea_set": "Gaiwan and Copper Kettle",
   "block.beatjap.shop_fitting_pawn_counter": "Tall Pawnshop Counter",
-  "block.beatjap.shop_fitting_counter_grille": "Iron Counter Grille"
+  "block.beatjap.shop_fitting_counter_grille": "Iron Counter Grille",
+  "block.beatjap.blockhouse_mixed_bricks": "Mixed Blockhouse Bricks",
+  "block.beatjap.blockhouse_mixed_bricks_spalled": "Spalled Blockhouse Bricks",
+  "block.beatjap.blockhouse_mixed_bricks_pocked": "Pocked Blockhouse Bricks",
+  "block.beatjap.blockhouse_mixed_brick_stairs": "Blockhouse Brick Stairs",
+  "block.beatjap.blockhouse_mixed_brick_slab": "Blockhouse Brick Slab",
+  "block.beatjap.blockhouse_wood_railing": "Straight Timber Railing",
+  "block.beatjap.blockhouse_wood_railing_corner": "Timber Corner Railing",
+  "block.beatjap.blockhouse_booth_plank_wall": "Guard Booth Plank Wall",
+  "block.beatjap.blockhouse_booth_window": "Guard Booth Window",
+  "block.beatjap.blockhouse_booth_iron_roof": "Sloped Sheet-Iron Roof",
+  "block.beatjap.blockhouse_rusted_iron_roof": "Rusted Sheet-Iron Roof"
 }
