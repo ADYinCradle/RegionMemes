@@ -1,0 +1,172 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.beatjap.type90_helmet",
+        "texture_width": 64,
+        "texture_height": 64
+      },
+      "bones": [
+        {
+          "name": "head",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -5,
+                -1,
+                -5
+              ],
+              "size": [
+                10,
+                10,
+                10
+              ],
+              "uv": {
+                "up": {
+                  "uv": [
+                    8,
+                    0
+                  ],
+                  "uv_size": [
+                    8,
+                    8
+                  ]
+                },
+                "down": {
+                  "uv": [
+                    24,
+                    8
+                  ],
+                  "uv_size": [
+                    -8,
+                    -8
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    0,
+                    8
+                  ],
+                  "uv_size": [
+                    8,
+                    8
+                  ]
+                },
+                "north": {
+                  "uv": [
+                    8,
+                    8
+                  ],
+                  "uv_size": [
+                    8,
+                    8
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    16,
+                    8
+                  ],
+                  "uv_size": [
+                    8,
+                    8
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    24,
+                    8
+                  ],
+                  "uv_size": [
+                    8,
+                    8
+                  ]
+                }
+              }
+            },
+            {
+              "origin": [
+                -5.24,
+                5.07,
+                -5.26
+              ],
+              "size": [
+                10.48,
+                0.64,
+                10.52
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    1,
+                    17
+                  ],
+                  "uv_size": [
+                    10,
+                    1
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    13,
+                    17
+                  ],
+                  "uv_size": [
+                    10,
+                    1
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    25,
+                    17
+                  ],
+                  "uv_size": [
+                    11,
+                    1
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    38,
+                    17
+                  ],
+                  "uv_size": [
+                    11,
+                    1
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    51,
+                    17
+                  ],
+                  "uv_size": [
+                    10,
+                    11
+                  ]
+                },
+                "down": {
+                  "uv": [
+                    11,
+                    41
+                  ],
+                  "uv_size": [
+                    -10,
+                    -11
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
