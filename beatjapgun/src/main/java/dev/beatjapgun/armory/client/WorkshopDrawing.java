@@ -148,11 +148,20 @@ final class WorkshopDrawing {
 
     private static Path2D.Float path(String data) {
         var path = new Path2D.Float();
-        try (var tokens = new Scanner(data.replaceAll("([MLHVQCZ])", " $1 ")).useDelimiter("[,\\s]+").useLocale(Locale.ROOT)) {
+        try (var tokens = new Scanner(data.replaceAll("([MLHVQCAZmlhvz])", " $1 ")).useDelimiter("[,\\s]+").useLocale(Locale.ROOT)) {
             while (tokens.hasNext()) {
+                var at = path.getCurrentPoint();
+                double x = at == null ? 0 : at.getX(), y = at == null ? 0 : at.getY();
                 switch (tokens.next()) {
                     case "M" -> path.moveTo(tokens.nextFloat(), tokens.nextFloat());
+                    case "m" -> path.moveTo(x + tokens.nextFloat(), y + tokens.nextFloat());
+                    case "l" -> path.lineTo(x + tokens.nextFloat(), y + tokens.nextFloat());
+                    case "h" -> path.lineTo(x + tokens.nextFloat(), y);
+                    case "v" -> path.lineTo(x, y + tokens.nextFloat());
+                    case "z" -> path.closePath();
                     case "L" -> path.lineTo(tokens.nextFloat(), tokens.nextFloat());
+                    case "A" -> arc(path, tokens.nextFloat(), tokens.nextFloat(), tokens.nextFloat(),
+                            tokens.nextFloat() != 0, tokens.nextFloat() != 0, tokens.nextFloat(), tokens.nextFloat());
                     case "H" -> path.lineTo(tokens.nextFloat(), path.getCurrentPoint().getY());
                     case "V" -> path.lineTo(path.getCurrentPoint().getX(), tokens.nextFloat());
                     case "Q" -> path.quadTo(tokens.nextFloat(), tokens.nextFloat(), tokens.nextFloat(), tokens.nextFloat());
@@ -163,6 +172,35 @@ final class WorkshopDrawing {
             }
         }
         return path;
+    }
+
+    // SVG elliptical arc: endpoint-to-center conversion from the SVG spec, drawn as short line segments.
+    private static void arc(Path2D.Float path, double rx, double ry, double degrees, boolean large, boolean sweep,
+                            double x2, double y2) {
+        var from = path.getCurrentPoint();
+        double x1 = from.getX(), y1 = from.getY();
+        rx = Math.abs(rx);
+        ry = Math.abs(ry);
+        if (x1 == x2 && y1 == y2) return;
+        if (rx == 0 || ry == 0) { path.lineTo(x2, y2); return; }
+        double phi = Math.toRadians(degrees), cos = Math.cos(phi), sin = Math.sin(phi);
+        double dx = (x1 - x2) / 2, dy = (y1 - y2) / 2;
+        double xp = cos * dx + sin * dy, yp = -sin * dx + cos * dy;
+        double lambda = xp * xp / (rx * rx) + yp * yp / (ry * ry);
+        if (lambda > 1) { rx *= Math.sqrt(lambda); ry *= Math.sqrt(lambda); }
+        double num = rx * rx * ry * ry - rx * rx * yp * yp - ry * ry * xp * xp;
+        double coef = (large == sweep ? -1 : 1) * Math.sqrt(Math.max(0, num / (rx * rx * yp * yp + ry * ry * xp * xp)));
+        double cxp = coef * rx * yp / ry, cyp = -coef * ry * xp / rx;
+        double cx = cos * cxp - sin * cyp + (x1 + x2) / 2, cy = sin * cxp + cos * cyp + (y1 + y2) / 2;
+        double start = Math.atan2((yp - cyp) / ry, (xp - cxp) / rx);
+        double turn = Math.atan2((-yp - cyp) / ry, (-xp - cxp) / rx) - start;
+        if (sweep && turn < 0) turn += 2 * Math.PI;
+        if (!sweep && turn > 0) turn -= 2 * Math.PI;
+        int steps = Math.max(4, (int) Math.ceil(Math.abs(turn) / (Math.PI / 16)));
+        for (int i = 1; i <= steps; i++) {
+            double t = start + turn * i / steps, ex = rx * Math.cos(t), ey = ry * Math.sin(t);
+            path.lineTo(cx + cos * ex - sin * ey, cy + sin * ex + cos * ey);
+        }
     }
 
     private List<Span> pixelRows(Layout layout) {

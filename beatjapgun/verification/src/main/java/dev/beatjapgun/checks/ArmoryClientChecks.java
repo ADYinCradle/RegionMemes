@@ -294,7 +294,8 @@ public final class ArmoryClientChecks {
             var lines = gun.getTooltipLines(Item.TooltipContext.of(client.level),client.player,TooltipFlag.NORMAL)
                     .stream().map(Component::getString).toList();
             if (!lines.contains(Component.translatable("faction.beatjapgun."+body.faction).getString()) ||
-                    lines.stream().anyMatch(line -> line.contains(Integer.toString(body.year))))
+                    // Skip the item name: some model names carry their year (Thompson M1928).
+                    lines.stream().skip(1).anyMatch(line -> line.contains(Integer.toString(body.year))))
                 throw new AssertionError("Tooltip faction or unwanted date on " + body);
             var drawing = Armory.id("workshop/"+body.id()+".svg");
             if (client.getResourceManager().getResource(drawing).isEmpty()) throw new AssertionError("Missing vector " + drawing);
