@@ -26,6 +26,7 @@ public final class GunReleaseChecks {
         tests.register("lathe_template", () -> LatheChecks::template);
         tests.register("fitting_tiers", () -> IndustryChecks::fittingTiers);
         tests.register("crafting_recipe_collisions", () -> CraftingRecipeChecks::collisions);
+        tests.register("gun_smithing", () -> SmithingChecks::upgrades);
         tests.register(bus);
     }
 }

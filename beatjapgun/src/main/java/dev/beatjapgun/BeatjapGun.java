@@ -2,6 +2,7 @@ package dev.beatjapgun;
 
 import dev.beatjapgun.armory.Armory;
 import dev.beatjapgun.industry.GunTierEffects;
+import dev.beatjapgun.industry.GunTierUpgradeRecipe;
 import dev.beatjapgun.industry.SteelFurnaceBlock;
 import dev.beatjapgun.industry.AmmoPressBlock;
 import dev.beatjapgun.industry.MachineLathe;
@@ -18,6 +19,7 @@ public final class BeatjapGun {
         var items = DeferredRegister.createItems(MOD_ID);
         Armory.register(items, bus);
         GunTierEffects.register(bus);
+        GunTierUpgradeRecipe.register(bus);
         AmmoPressBlock.register(bus);
         MachineLathe.register(bus);
         items.register(bus);
