@@ -288,5 +288,12 @@
   "item.beatjap.o1_yamato_ni_beef_can": "Japanese Yamato-ni Beef Can",
   "item.beatjap.o1_kanmenpo": "Kanmenpo (Hardtack)",
   "item.beatjap.o1_umeboshi_rice_ball": "Umeboshi Rice Ball",
-  "item.beatjap.o1_nationalist_ration_bag": "Nationalist Army Ration Bag"
+  "item.beatjap.o1_nationalist_ration_bag": "Nationalist Army Ration Bag",
+  "block.beatjap.t7_arcade_brick_column": "Arcade brick column",
+  "block.beatjap.t7_arcade_eaves": "Arcade eaves",
+  "block.beatjap.t7_arcade_wooden_railing": "Arcade wooden railing",
+  "block.beatjap.t7_horse_head_gable": "Horse-head gable step",
+  "block.beatjap.t7_dark_tile_coping": "Dark tile coping slab",
+  "block.beatjap.t7_ice_crackle_window": "Ice-crackle lattice window",
+  "block.beatjap.t7_ground_set_chimney": "Ground-set chimney"
 }
