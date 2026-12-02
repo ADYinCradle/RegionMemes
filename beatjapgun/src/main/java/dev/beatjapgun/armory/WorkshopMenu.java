@@ -197,7 +197,7 @@ public final class WorkshopMenu extends AbstractContainerMenu {
             var changed = previous.changeModule(target, gun.body, position, next, tier);
             int refund = previous.rounds() - changed.rounds();
             if (refund > 0 && owner.level() instanceof ServerLevel)
-                WorkshopInventory.give(owner, new ItemStack(Armory.AMMO.get(), refund));
+                WorkshopInventory.give(owner, new ItemStack(Armory.ammoFor(target), refund));
             work.setChanged();
         }
     }

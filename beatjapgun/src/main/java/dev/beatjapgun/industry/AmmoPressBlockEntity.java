@@ -37,33 +37,31 @@ public final class AmmoPressBlockEntity extends BaseContainerBlockEntity impleme
     private static final int[] INPUT_SLOTS = {CASES, POWDER, METAL}, OUTPUT_SLOTS = {OUTPUT}, NO_SLOTS = {};
 
     enum Caliber {
-        MAUSER_792("ammo_792x57_mauser", "7.92", 16),
-        ARISAKA("ammo_65x50_arisaka", "6.5", 16),
-        MAUSER_763("ammo_763_mauser", "7.63", 32),
-        NAMBU("ammo_8x22_nambu", "8 mm", 32),
-        ACP("ammo_45_acp", ".45", 32);
+        RIFLE("rifle_round", 16),
+        PISTOL("pistol_round", 32);
 
         static final Caliber[] VALUES = values();
         final ResourceKey<Item> ammo;
-        final String label;
         final int rounds;
 
-        Caliber(String id, String label, int rounds) {
+        Caliber(String id, int rounds) {
             ammo = ResourceKey.create(Registries.ITEM, Armory.id(id));
-            this.label = label;
             this.rounds = rounds;
         }
 
         ItemStack batch() { return new ItemStack(BuiltInRegistries.ITEM.getValueOrThrow(ammo), rounds); }
 
         static Caliber fromSave(String id) {
-            for (var caliber : VALUES) if (caliber.ammo.identifier().getPath().equals(id)) return caliber;
-            return MAUSER_792;
+            return switch (id) {
+                case "pistol_round", "ammo_763_mauser", "ammo_8x22_nambu", "ammo_45_acp",
+                        "7.63", "8mm", "8 mm", ".45" -> PISTOL;
+                default -> RIFLE;
+            };
         }
     }
 
     private NonNullList<ItemStack> items = NonNullList.withSize(OUTPUT + 1, ItemStack.EMPTY);
-    private Caliber caliber = Caliber.MAUSER_792;
+    private Caliber caliber = Caliber.RIFLE;
     private long readyAt;
     private boolean powered;
     private boolean checkPowerOnTick = true;

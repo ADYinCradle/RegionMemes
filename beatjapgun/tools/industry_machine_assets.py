@@ -10,8 +10,8 @@ machine_lathe: input (18,18), fuel (18,37), blueprint (18,56), result (144,36).
   Recipe grid (44,17), 4×3 at 16×18 per entry. Scroll thumb (111,17) travels
   39 px down. Show blueprint_slot at (18,56) when empty.
 ammo_press: case (17,18), powder (17,37), lead (17,56), result (145,25).
-  Caliber buttons at (44,17), (86,17), (44,35), (86,35), (44,53) in the
-  code task's ammunition order. Press button at (133,53). All are 38×16.
+  Caliber buttons are 80×16 at (44,17) and (44,35).
+  The 38×16 press button is at (133,53).
   The press label uses container.beatjapgun.ammo_press.press.
   Draw the case_slot, powder_slot and lead_slot sprites only when empty.
 
@@ -43,7 +43,8 @@ MACHINES = {
     "ammo_press": ("Ammo Press", "装弹机", "pressed", "pressed", "grindstone"),
 }
 FACING = {"north": 0, "east": 90, "south": 180, "west": 270}
-CALIBER_BUTTONS = ((44, 17), (86, 17), (44, 35), (86, 35), (44, 53))
+CALIBER_BUTTONS = ((44, 17), (44, 35))
+CALIBER_WIDTH = 80
 PRESS_BUTTON = (133, 53)
 AMMO_GHOSTS = {"case_slot": (17, 18), "powder_slot": (17, 37), "lead_slot": (17, 56)}
 BASE = "#c6c6c6"
@@ -425,8 +426,10 @@ def ammo_gui():
         "button_selected": press_button("#746446", "#524735", "#b29a67"),
         "button_disabled": press_button("#565656", "#707070", "#424242"),
     }
-    for point in (*CALIBER_BUTTONS, PRESS_BUTTON):
-        panel.alpha_composite(sprites["button"], point)
+    caliber_button = sprites["button"].resize((CALIBER_WIDTH, 16), Image.Resampling.NEAREST)
+    for point in CALIBER_BUTTONS:
+        panel.alpha_composite(caliber_button, point)
+    panel.alpha_composite(sprites["button"], PRESS_BUTTON)
 
     for name in AMMO_GHOSTS:
         sprites[name] = Image.new("RGBA", (16, 16))
@@ -544,11 +547,12 @@ def gui_example(read, name):
     else:
         for key, point in AMMO_GHOSTS.items():
             panel.alpha_composite(sprite(key), point)
-        panel.alpha_composite(sprite("button_selected"), CALIBER_BUTTONS[0])
+        panel.alpha_composite(sprite("button_selected").resize((CALIBER_WIDTH, 16), Image.Resampling.NEAREST),
+                              CALIBER_BUTTONS[0])
         panel.alpha_composite(sprite("button_disabled"), PRESS_BUTTON)
-        for (x, y), label in zip((*CALIBER_BUTTONS, PRESS_BUTTON),
-                                 ("7.92", "6.5", "7.63", "8 mm", ".45", "Press")):
-            draw.text((x + 19, y + 7), label, font=font, anchor="mm", fill="#ffffff")
+        for (x, y), label in zip(CALIBER_BUTTONS, ("Rifle Round", "Pistol Round")):
+            draw.text((x + CALIBER_WIDTH // 2, y + 7), label, font=font, anchor="mm", fill="#ffffff")
+        draw.text((PRESS_BUTTON[0] + 19, PRESS_BUTTON[1] + 7), "Press", font=font, anchor="mm", fill="#ffffff")
     return panel.resize((352, 332), Image.Resampling.NEAREST)
 
 

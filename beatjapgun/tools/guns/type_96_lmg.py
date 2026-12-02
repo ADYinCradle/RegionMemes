@@ -5,7 +5,7 @@ from pathlib import Path
 from runpy import run_path
 
 
-SPEC = {"gui_scale": .49, "blank_mark": 5, "registered": True}
+SPEC = {"gui_scale": .49, "blank": False, "registered": True}
 
 # AWM REL44943: 1054 mm overall. Use the Zhongzheng/Type 38 world scale.
 UNITS_PER_MM = 35.41 / 1275
@@ -130,7 +130,6 @@ def main():
     spec = generator["GunSpec"]("type_96_lmg", build=build, **SPEC)
     geometry = generator["Geometry"](generator["BASE_TILES"])
     generator["write_body"](spec, geometry)
-    generator["sprite"](spec.name + "_blank", spec.blank_mark)
 
     assets = generator["ASSETS"]
     (assets / "workshop/type_96_lmg.svg").write_text(workshop_svg(), encoding="utf-8", newline="\n")
@@ -138,11 +137,9 @@ def main():
     language = {
         "zh_cn": {
             "item.beatjapgun.type_96_lmg": "九六式轻机枪",
-            "item.beatjapgun.type_96_lmg_blank": "九六式轻机枪枪身毛坯",
         },
         "en_us": {
             "item.beatjapgun.type_96_lmg": "Type 96 Light Machine Gun",
-            "item.beatjapgun.type_96_lmg_blank": "Type 96 Light Machine Gun Body Blank",
         },
     }
     (tools_dir.parents[1] / "_lang_fragment.json").write_text(

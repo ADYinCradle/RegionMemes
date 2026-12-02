@@ -1,6 +1,12 @@
 package dev.beatjapgun.checks;
 
 import dev.beatjapgun.BeatjapGun;
+import dev.beatjapgun.armory.Armory;
+import dev.beatjapgun.armory.HistoricGun;
+import dev.beatjapgun.armory.WeaponBody;
+import dev.beatjapgun.industry.GunTierUpgradeRecipe;
+import dev.beatjapgun.industry.LatheRecipe;
+import dev.beatjapgun.industry.SteelSmeltingRecipe;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -26,6 +32,52 @@ import net.minecraft.world.level.block.entity.BannerPatternLayers;
 import net.minecraft.world.level.block.entity.BannerPatterns;
 
 final class CraftingRecipeChecks {
+    static void captureOnly(GameTestHelper test) {
+        var level = test.getLevel();
+        var context = SlotDisplayContext.fromLevel(level);
+        var captured = new ArrayList<ItemStack>();
+        for (var body : WeaponBody.values()) {
+            if (!body.faction.equals("japan")) continue;
+            test.assertTrue(Armory.blank(body) == null, "No body blank for " + body);
+            captured.add(new ItemStack(Armory.gun(body)));
+        }
+
+        for (var holder : level.recipeAccess().getRecipes()) {
+            var id = holder.id().identifier();
+            switch (holder.value()) {
+                case LatheRecipe lathe -> assertNoJapaneseGun(test, id, lathe.result().create());
+                case SteelSmeltingRecipe steel -> assertNoJapaneseGun(test, id, steel.result().create());
+                case GunTierUpgradeRecipe upgrade -> upgrade.baseIngredient().items().forEach(base -> {
+                    var input = new ItemStack(base.value());
+                    var result = upgrade.assemble(new SmithingRecipeInput(ItemStack.EMPTY, input, ItemStack.EMPTY));
+                    if (isJapaneseGun(result))
+                        test.assertTrue(result.is(input.getItem()), "Smithing " + id + " must retain the original gun");
+                });
+                case CraftingRecipe crafting when crafting.display().isEmpty() -> {
+                    if (crafting instanceof RepairItemRecipe) {
+                        for (var gun : captured) {
+                            var input = grid(List.of(gun, gun.copy()));
+                            test.assertFalse(crafting.matches(input, level), id + " accepts two captured guns");
+                            assertNoJapaneseGun(test, id, crafting.assemble(input));
+                        }
+                    }
+                    for (var input : inputs(test, id, crafting)) assertNoJapaneseGun(test, id, crafting.assemble(input));
+                }
+                default -> holder.value().display().forEach(display -> display.result().resolveForStacks(context)
+                        .forEach(result -> assertNoJapaneseGun(test, id, result)));
+            }
+        }
+        test.succeed();
+    }
+
+    private static boolean isJapaneseGun(ItemStack stack) {
+        return stack.getItem() instanceof HistoricGun gun && gun.body.faction.equals("japan");
+    }
+
+    private static void assertNoJapaneseGun(GameTestHelper test, Identifier id, ItemStack result) {
+        test.assertFalse(isJapaneseGun(result), "Recipe " + id + " produces a Japanese gun");
+    }
+
     static void collisions(GameTestHelper test) {
         var level = test.getLevel();
         var crafting = new LinkedHashMap<Identifier, CraftingRecipe>();

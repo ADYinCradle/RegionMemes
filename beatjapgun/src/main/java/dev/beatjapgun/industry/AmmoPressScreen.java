@@ -18,7 +18,7 @@ import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 
 @EventBusSubscriber(modid = BeatjapGun.MOD_ID, value = Dist.CLIENT)
 public final class AmmoPressScreen extends AbstractContainerScreen<AmmoPressMenu> {
-    private static final int WIDTH = 176, HEIGHT = 166, BUTTON_WIDTH = 38, BUTTON_HEIGHT = 16;
+    private static final int WIDTH = 176, HEIGHT = 166, CALIBER_WIDTH = 80, BUTTON_HEIGHT = 16;
     private static final Identifier BACKGROUND = Armory.id("textures/gui/container/ammo_press.png");
     private static final Identifier NORMAL = sprite("button"), HIGHLIGHTED = sprite("button_highlighted"),
             SELECTED = sprite("button_selected"), DISABLED = sprite("button_disabled");
@@ -39,16 +39,16 @@ public final class AmmoPressScreen extends AbstractContainerScreen<AmmoPressMenu
         super.init();
         for (var caliber : Caliber.VALUES) {
             int index = caliber.ordinal();
-            addButton(index, 44 + 42 * (index % 2), 17 + 18 * (index / 2),
-                    Component.literal(caliber.label), caliber.batch().getHoverName());
+            var label = caliber.batch().getHoverName();
+            addButton(index, 44, 17 + 18 * index, CALIBER_WIDTH, label, label);
         }
-        press = addButton(AmmoPressMenu.PRESS, 133, 53, Component.translatable("container.beatjapgun.ammo_press.press"),
+        press = addButton(AmmoPressMenu.PRESS, 133, 53, 38, Component.translatable("container.beatjapgun.ammo_press.press"),
                 Component.translatable("ammo_press.beatjapgun.materials"));
         press.active = menu.manualReady();
     }
 
-    private Button addButton(int index, int x, int y, Component caption, Component tooltip) {
-        var button = new PressButton(index, leftPos + x, topPos + y, caption);
+    private Button addButton(int index, int x, int y, int width, Component caption, Component tooltip) {
+        var button = new PressButton(index, leftPos + x, topPos + y, width, caption);
         button.setTooltip(Tooltip.create(tooltip));
         return addRenderableWidget(button);
     }
@@ -71,8 +71,8 @@ public final class AmmoPressScreen extends AbstractContainerScreen<AmmoPressMenu
     private final class PressButton extends Button {
         private final int index;
 
-        PressButton(int index, int x, int y, Component caption) {
-            super(x, y, BUTTON_WIDTH, BUTTON_HEIGHT, caption, button -> {
+        PressButton(int index, int x, int y, int width, Component caption) {
+            super(x, y, width, BUTTON_HEIGHT, caption, button -> {
                 if (minecraft.gameMode != null) minecraft.gameMode.handleInventoryButtonClick(menu.containerId, index);
             }, DEFAULT_NARRATION);
             this.index = index;

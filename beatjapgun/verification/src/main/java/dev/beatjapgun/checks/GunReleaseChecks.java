@@ -31,6 +31,10 @@ public final class GunReleaseChecks {
         tests.register("arsenal_worker_furnace", () -> ArsenalWorkerChecks::furnace);
         tests.register("arsenal_settlements", () -> ArsenalSettlementChecks::generate);
         tests.register("workshop_parts", () -> ArmoryChecks::assembleParts);
+        tests.register("ammo_classes", () -> ArmoryChecks::ammoClasses);
+        tests.register("capture_only", () -> CraftingRecipeChecks::captureOnly);
+        tests.register("japanese_capture_loot", () -> JapaneseCaptureChecks::lootTables);
+        tests.register("japanese_soldier_drops", () -> JapaneseCaptureChecks::soldierDrops);
         tests.register(bus);
     }
 }

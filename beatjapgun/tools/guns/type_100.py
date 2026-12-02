@@ -1,12 +1,7 @@
 SPEC = {
     "registered": True,
     "gui_scale": .59,
-    "blank_mark": 3,
-    "blank_recipe": (
-        [" CP", "IGI", " C "],
-        {"I": "#c:ingots/iron", "C": "#c:ingots/copper", "G": "#c:ingots/gold", "P": "minecraft:paper"},
-        "#c:ingots/gold",
-    ),
+    "blank": False,
 }
 
 

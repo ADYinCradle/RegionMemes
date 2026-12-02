@@ -66,7 +66,7 @@ final class WorkshopPlatingChecks {
     }
 
     private static void checkStarLimit(GameTestHelper test, WorkshopMenu menu, Player player) {
-        var body = WeaponBody.TYPE_11_LMG;
+        var body = WeaponBody.CZECH_ZB26;
         int first = WorkshopMenu.slotFor(0), second = WorkshopMenu.slotFor(1);
         place(menu, player, 0, new ItemStack(Armory.blank(body)));
         menu.clicked(WorkshopMenu.PLATING_FITTING, 0, ContainerInput.PICKUP, player);
@@ -91,7 +91,8 @@ final class WorkshopPlatingChecks {
         test.assertTrue(menu.getSlot(second).getItem().isEmpty() && MaterialTier.of(player.getInventory().getItem(0)) == MaterialTier.STAR,
                 "Shift-click cannot add a second star fitting to a finished gun");
 
-        var starBody = new ItemStack(Armory.gun(WeaponBody.BERGMANN_MP18));
+        var captured = WeaponBody.TYPE_11_LMG;
+        var starBody = new ItemStack(Armory.gun(captured));
         GunTierEffects.apply(starBody, MaterialTier.STAR, test.getLevel().registryAccess());
         starBody.setDamageValue(starBody.getMaxDamage() / 2);
         place(menu, player, 0, starBody);
@@ -102,7 +103,7 @@ final class WorkshopPlatingChecks {
 
         test.assertTrue(menu.clickMenuButton(player, WorkshopMenu.STRIP_GUN)
                         && MaterialTier.of(menu.workpiece()) == MaterialTier.FACTORY
-                        && menu.workpiece().getDamageValue() == Math.round(WeaponBody.BERGMANN_MP18.durability / 2F),
+                        && menu.workpiece().getDamageValue() == Math.round(captured.durability / 2F),
                 "Stripping the gun frees its star allowance and preserves proportional wear");
         menu.clicked(first, 0, ContainerInput.SWAP, player);
         test.assertTrue(MaterialTier.of(menu.getSlot(first).getItem()) == MaterialTier.STAR && player.getInventory().getItem(0).isEmpty(),

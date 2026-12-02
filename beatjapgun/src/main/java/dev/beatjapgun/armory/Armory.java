@@ -21,6 +21,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.BlockItem;
@@ -69,7 +70,7 @@ public final class Armory {
     public static final DeferredHolder<MenuType<?>,MenuType<WorkshopMenu>> MENU = MENUS.register("workshop",
             () -> new MenuType<>(WorkshopMenu::new, FeatureFlags.VANILLA_SET));
     public static DeferredItem<BlockItem> WORKSHOP_ITEM;
-    public static DeferredItem<Item> AMMO;
+    public static DeferredItem<Item> LEGACY_ROUND, RIFLE_ROUND, PISTOL_ROUND;
     public static DeferredItem<Item> STEEL_INGOT, BRASS_INGOT, GUN_BARREL, GUN_RECEIVER, GUN_STOCK,
             CARTRIDGE_CASE, GUN_BLUEPRINT, ORDNANCE_UPGRADE_TEMPLATE;
     private static final EnumMap<WeaponBody,DeferredItem<HistoricGun>> GUNS = new EnumMap<>(WeaponBody.class);
@@ -78,6 +79,8 @@ public final class Armory {
     private static final List<DeferredItem<? extends Item>> COMBAT_ITEMS = new ArrayList<>();
     private static final List<DeferredItem<Item>> ACCESSORIES = new ArrayList<>();
     public static final TagKey<EntityType<?>> JAPANESE_FACTION = TagKey.create(Registries.ENTITY_TYPE, id("japanese_faction"));
+    public static final TagKey<Item> USES_RIFLE_ROUNDS = TagKey.create(Registries.ITEM, id("uses_rifle_rounds"));
+    public static final TagKey<Item> USES_PISTOL_ROUNDS = TagKey.create(Registries.ITEM, id("uses_pistol_rounds"));
     public static final TagKey<Item> STEEL_INGOTS = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", "ingots/steel"));
     public static final TagKey<Item> BRASS_INGOTS = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", "ingots/brass"));
     public static final TagKey<Item> UPGRADEABLE_GUNS = TagKey.create(Registries.ITEM, id("upgradeable_guns"));
@@ -86,8 +89,25 @@ public final class Armory {
 
     public static Identifier id(String name) { return Identifier.fromNamespaceAndPath(BeatjapGun.MOD_ID, name); }
     public static HistoricGun gun(WeaponBody body) { return GUNS.get(body).get(); }
-    public static Item blank(WeaponBody body) { return BLANKS.get(body).get(); }
+    public static Item blank(WeaponBody body) {
+        var blank = BLANKS.get(body);
+        return blank == null ? null : blank.get();
+    }
     public static Item module(WorkshopModule part) { return MODULES.get(part).get(); }
+
+    public static Item ammoFor(ItemStack gun) {
+        if (gun.is(USES_RIFLE_ROUNDS)) return RIFLE_ROUND.get();
+        if (gun.is(USES_PISTOL_ROUNDS)) return PISTOL_ROUND.get();
+        return switch (((HistoricGun) gun.getItem()).body.type) {
+            case BOLT_ACTION_RIFLE, LIGHT_MACHINE_GUN -> RIFLE_ROUND.get();
+            case PISTOL, SUBMACHINE_GUN -> PISTOL_ROUND.get();
+        };
+    }
+
+    public static boolean hasReserve(Player player, ItemStack gun) {
+        return player.hasInfiniteMaterials() || player.getInventory().countItem(LEGACY_ROUND.get()) > 0
+                || player.getInventory().countItem(ammoFor(gun)) > 0;
+    }
 
     private static DeferredBlock<HeavyWeaponBlock> heavyWeapon(String id, float hardness, VoxelShape shape) {
         return BLOCKS.registerBlock(id, p -> new HeavyWeaponBlock(p, shape),
@@ -97,7 +117,7 @@ public final class Armory {
     public static WeaponBody bodyOf(ItemStack stack) {
         if (stack.isEmpty()) return null;
         if (stack.getItem() instanceof HistoricGun gun) return gun.body;
-        for (var body : WeaponBody.values()) if (stack.is(blank(body))) return body;
+        for (var entry : BLANKS.entrySet()) if (stack.is(entry.getValue().get())) return entry.getKey();
         return null;
     }
 
@@ -111,10 +131,12 @@ public final class Armory {
     public static void register(DeferredRegister.Items items, IEventBus bus) {
         for (var body : WeaponBody.values()) {
             GUNS.put(body, items.registerItem(body.id(), props -> new HistoricGun(props, body)));
-            BLANKS.put(body, items.registerSimpleItem(body.id() + "_blank"));
+            if (!body.faction.equals("japan")) BLANKS.put(body, items.registerSimpleItem(body.id() + "_blank"));
         }
         for (var part : WorkshopModule.values()) MODULES.put(part, items.registerSimpleItem(part.getSerializedName()));
-        AMMO = items.registerSimpleItem("arcade_round");
+        LEGACY_ROUND = items.registerSimpleItem("arcade_round");
+        RIFLE_ROUND = items.registerSimpleItem("rifle_round");
+        PISTOL_ROUND = items.registerSimpleItem("pistol_round");
         WORKSHOP_ITEM = items.registerSimpleBlockItem(WORKSHOP);
         registerEquipment(items);
         registerIndustryItems(items);
@@ -130,6 +152,7 @@ public final class Armory {
         NeoForge.EVENT_BUS.addListener(Armory::blockAttack);
         NeoForge.EVENT_BUS.addListener(Armory::entityAttack);
         NeoForge.EVENT_BUS.addListener(Armory::tooltip);
+        JapaneseCapture.register();
     }
 
     private static void blockAttack(PlayerInteractEvent.LeftClickBlock event) {
@@ -144,7 +167,6 @@ public final class Armory {
     private static void registerEquipment(DeferredRegister.Items items) {
         for (String name : List.of("bayonet", "bipod", "sling")) ACCESSORIES.add(items.registerSimpleItem(name));
         for (String name : List.of("mukden_sealed_rifle", "skyward_rifle",
-                "ammo_45_acp", "ammo_65x50_arisaka", "ammo_763_mauser", "ammo_792x57_mauser", "ammo_8x22_nambu",
                 "arisaka_5_round_clip", "mauser_5_round_clip", "thompson_50_round_drum", "zb26_magazine",
                 "mortar_shell_82mm", "type_89_discharger_round",
                 "gyokusai_rebate_tanto", "stick_grenade", "type97_grenade", "satchel_charge", "watermelon_mine", "stone_mine",
@@ -181,9 +203,29 @@ public final class Armory {
         // Only items shipped under beatjap need save aliases.
         for (var body : List.of(WeaponBody.C96, WeaponBody.BAYI_CARBINE, WeaponBody.TYPE_38, WeaponBody.TYPE_100)) {
             items.addAlias(oldId(body.id()), GUNS.get(body).getId());
+        }
+        for (var body : List.of(WeaponBody.C96, WeaponBody.BAYI_CARBINE)) {
             items.addAlias(oldId(body.id() + "_blank"), BLANKS.get(body).getId());
         }
-        for (var item : List.of(AMMO, WORKSHOP_ITEM, MODULES.get(WorkshopModule.SCOPE),
+        for (var body : WeaponBody.values()) {
+            if (!body.faction.equals("japan")) continue;
+            var replacement = switch (body.type) {
+                case BOLT_ACTION_RIFLE -> WeaponBody.ZHONGZHENG_RIFLE;
+                case SUBMACHINE_GUN -> WeaponBody.BERGMANN_MP18;
+                case PISTOL -> WeaponBody.C96;
+                case LIGHT_MACHINE_GUN -> WeaponBody.CZECH_ZB26;
+            };
+            var target = BLANKS.get(replacement).getId();
+            items.addAlias(id(body.id() + "_blank"), target);
+            if (body == WeaponBody.TYPE_38 || body == WeaponBody.TYPE_100)
+                items.addAlias(oldId(body.id() + "_blank"), target);
+        }
+        items.addAlias(oldId("arcade_round"), LEGACY_ROUND.getId());
+        for (String name : List.of("ammo_792x57_mauser", "ammo_65x50_arisaka"))
+            items.addAlias(id(name), RIFLE_ROUND.getId());
+        for (String name : List.of("ammo_763_mauser", "ammo_8x22_nambu", "ammo_45_acp"))
+            items.addAlias(id(name), PISTOL_ROUND.getId());
+        for (var item : List.of(WORKSHOP_ITEM, MODULES.get(WorkshopModule.SCOPE),
                 MODULES.get(WorkshopModule.EXTENDED_MAGAZINE))) {
             items.addAlias(oldId(item.getId().getPath()), item.getId());
         }
@@ -209,7 +251,8 @@ public final class Armory {
     private static void addToTabs(BuildCreativeModeTabContentsEvent e) {
         if (e.getTabKey().equals(CreativeModeTabs.COMBAT)) {
             GUNS.values().forEach(e::accept);
-            e.accept(AMMO);
+            e.accept(RIFLE_ROUND);
+            e.accept(PISTOL_ROUND);
             COMBAT_ITEMS.forEach(e::accept);
         } else if (e.getTabKey().equals(CreativeModeTabs.INGREDIENTS)) {
             BLANKS.values().forEach(e::accept);
@@ -227,6 +270,8 @@ public final class Armory {
             var text = e.getToolTip();
             text.add(Component.translatable("faction.beatjapgun." + gun.body.faction).withStyle(ChatFormatting.GOLD));
             text.add(Component.translatable("armory.beatjapgun.ammo_count", state.rounds(), state.capacity(gun.body)).withStyle(ChatFormatting.AQUA));
+            text.add(Component.translatable("armory.beatjapgun.ammo_type", ammoFor(stack).getDefaultInstance().getHoverName())
+                    .withStyle(ChatFormatting.GRAY));
             text.add(Component.translatable("armory.beatjapgun.controls", Component.keybind("key.attack"),
                     Component.keybind("key.use"), Component.keybind(RELOAD_KEY), Component.keybind(MELEE_KEY)).withStyle(ChatFormatting.GRAY));
             text.add(Component.translatable("armory.beatjapgun.stats", displayNumber(gun.body.damage), gun.body.interval,

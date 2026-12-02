@@ -3,7 +3,7 @@
 from pathlib import Path
 from runpy import run_path
 
-SPEC = {"gui_scale": .48, "registered": True, "blank_mark": 5}
+SPEC = {"gui_scale": .48, "registered": True, "blank": False}
 
 # Australian War Memorial RELAWM31060, using the Zhongzheng / Type 38 scale.
 UNITS_PER_MM = 35.41 / 1275
@@ -129,7 +129,6 @@ def main():
     spec = next(spec for spec in specs if spec.name == Path(__file__).stem)
     geometry = tool["Geometry"](tool["material_tiles"](specs))
     tool["write_body"](spec, geometry)
-    tool["sprite"](spec.name + "_blank", spec.blank_mark)
     write_workshop(tool["ASSETS"] / "workshop" / f"{spec.name}.svg")
 
 
