@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "beatjapgun:item/compressed_enchanted_gold"
+  }
+}
