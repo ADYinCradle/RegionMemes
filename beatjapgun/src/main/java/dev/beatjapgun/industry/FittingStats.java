@@ -21,5 +21,5 @@ public record FittingStats(Calibration calibration, double quickReleaseReloadTim
             MaterialTier.STAR, new FittingStats(new Calibration(.40, 1), .68, .85,
                     new Scope(.80, 1), new Bayonet(9, 1, 1), new Bipod(.22, 1), .40));
 
-    public static FittingStats of(MaterialTier tier) { return BY_TIER.get(tier); }
+    public static FittingStats of(MaterialTier tier) { return BY_TIER.get(tier == MaterialTier.COMPRESSED_GOLD ? MaterialTier.GOLD : tier); }
 }

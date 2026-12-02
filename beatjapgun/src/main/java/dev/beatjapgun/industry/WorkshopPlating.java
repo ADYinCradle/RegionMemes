@@ -26,7 +26,7 @@ public final class WorkshopPlating {
             case FACTORY -> material.is(GOLD) ? MaterialTier.GOLD : material.is(DIAMOND) ? MaterialTier.DIAMOND : null;
             case DIAMOND -> material.is(NETHERITE) ? MaterialTier.NETHERITE : null;
             case NETHERITE -> material.is(STAR) ? MaterialTier.STAR : null;
-            case GOLD, STAR -> null;
+            case GOLD, STAR, COMPRESSED_GOLD -> null;
         };
     }
 }
