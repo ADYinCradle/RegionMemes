@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "facing=up": {
+      "model": "beatjapgun:block/wire_post"
+    },
+    "facing=north": {
+      "model": "beatjapgun:block/wire_post_wall"
+    },
+    "facing=east": {
+      "model": "beatjapgun:block/wire_post_wall",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "beatjapgun:block/wire_post_wall",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "beatjapgun:block/wire_post_wall",
+      "y": 270
+    }
+  }
+}

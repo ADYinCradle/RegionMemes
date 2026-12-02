@@ -1,0 +1,90 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north",
+        "active": "false"
+      },
+      "apply": {
+        "model": "beatjapgun:block/water_wheel_generator"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "active": "true"
+      },
+      "apply": {
+        "model": "beatjapgun:block/water_wheel_generator_active"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "active": "false"
+      },
+      "apply": {
+        "model": "beatjapgun:block/water_wheel_generator",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "active": "true"
+      },
+      "apply": {
+        "model": "beatjapgun:block/water_wheel_generator_active",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "active": "false"
+      },
+      "apply": {
+        "model": "beatjapgun:block/water_wheel_generator",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "active": "true"
+      },
+      "apply": {
+        "model": "beatjapgun:block/water_wheel_generator_active",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "active": "false"
+      },
+      "apply": {
+        "model": "beatjapgun:block/water_wheel_generator",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "active": "true"
+      },
+      "apply": {
+        "model": "beatjapgun:block/water_wheel_generator_active",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "damaged": "true"
+      },
+      "apply": {
+        "model": "beatjapgun:block/damaged_overlay"
+      }
+    }
+  ]
+}
