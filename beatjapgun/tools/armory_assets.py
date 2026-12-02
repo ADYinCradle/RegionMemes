@@ -719,12 +719,16 @@ def sprite(name, blank_mark=None):
     put(ASSETS/f"items/{name}.json",{"model":{"type":"minecraft:model","model":"beatjapgun:item/"+name}})
 
 
-def recipe(name, pattern, keys, trigger, count=1):
-    put(DATA/f"recipe/{name}.json",{"type":"minecraft:crafting_shaped","category":"equipment","pattern":pattern,
-        "key":keys,"result":{"id":"beatjapgun:"+name,"count":count}})
+def write_recipe(name, recipe_type, ingredients, trigger, result, count):
+    put(DATA/f"recipe/{name}.json",{"type":recipe_type,"category":"equipment",**ingredients,
+        "result":{"id":"beatjapgun:"+result,"count":count}})
     put(DATA/f"advancement/recipes/{name}.json",{"parent":"minecraft:recipes/root",
         "criteria":{"has_material":{"trigger":"minecraft:inventory_changed","conditions":{"items":[{"items":trigger}]}}},
         "rewards":{"recipes":["beatjapgun:"+name]}})
+
+
+def recipe(name, pattern, keys, trigger, count=1, *, result=None):
+    write_recipe(name,"minecraft:crafting_shaped",{"pattern":pattern,"key":keys},trigger,result or name,count)
 
 
 def recipes():
@@ -732,8 +736,11 @@ def recipes():
     paper, planks = "minecraft:paper", "#minecraft:planks"
     recipe("workshop",["ICI","WTW","W W"],{"C":copper,"I":iron,"W":planks,"T":"minecraft:crafting_table"},iron)
     ammo_keys = {"C": copper, "N": "#c:nuggets/iron", "G": "#c:gunpowders"}
-    recipe("rifle_round",["CGN"," GG","NGC"],ammo_keys,copper,16)
-    recipe("pistol_round",["CG","GN"],ammo_keys,copper,16)
+    recipe("rifle_ammo",["CGN"," GG","NGC"],ammo_keys,copper,16)
+    recipe("pistol_ammo",["CG","GN","N "],ammo_keys,copper,16)
+    legacy = "beatjapgun:arcade_round"
+    write_recipe("rifle_ammo_from_arcade_round","minecraft:crafting_shapeless",{"ingredients":[legacy]},legacy,"rifle_ammo",1)
+    recipe("pistol_ammo_from_arcade_round",["A","A"],{"A":legacy},legacy,4,result="pistol_ammo")
     recipe("extended_magazine",["CI"," L"],{"C":copper,"I":iron,"L":"minecraft:leather"},copper)
     recipe("scope",["GC"," A"],{"G":"minecraft:glass_pane","C":copper,"A":"minecraft:amethyst_shard"},"minecraft:glass_pane")
     recipe("buddy_portrait",["PY","GL"],{"P":paper,"Y":"minecraft:yellow_dye","G":"minecraft:green_dye","L":"minecraft:leather"},paper)

@@ -1,0 +1,20 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_material": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "beatjapgun:arcade_round"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "beatjapgun:pistol_ammo_from_arcade_round"
+    ]
+  }
+}

@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "beatjapgun:item/pistol_round"
+    "layer0": "beatjapgun:item/rifle_ammo"
   }
 }

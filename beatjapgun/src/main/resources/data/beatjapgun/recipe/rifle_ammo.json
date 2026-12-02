@@ -2,8 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "pattern": [
-    "CG",
-    "GN"
+    "CGN",
+    " GG",
+    "NGC"
   ],
   "key": {
     "C": "#c:ingots/copper",
@@ -11,7 +12,7 @@
     "G": "#c:gunpowders"
   },
   "result": {
-    "id": "beatjapgun:pistol_round",
+    "id": "beatjapgun:rifle_ammo",
     "count": 16
   }
 }

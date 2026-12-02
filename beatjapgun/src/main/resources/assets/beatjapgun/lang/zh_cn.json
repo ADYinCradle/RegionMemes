@@ -166,8 +166,6 @@
   "armory.beatjapgun.parts_plain_receiver": "需要普通机匣",
   "armory.beatjapgun.parts_blueprint_receiver": "需要带该型号蓝图的机匣",
   "item.beatjapgun.arcade_round.tooltip": "可装任何枪，已停产",
-  "item.beatjapgun.rifle_round": "步枪弹",
-  "item.beatjapgun.pistol_round": "手枪弹",
   "armory.beatjapgun.ammo_type": "弹药：%s",
   "item.beatjapgun.compressed_enchanted_gold": "压缩附魔金",
   "item.beatjapgun.iron_plate_insert": "土制铁插板",
@@ -187,5 +185,7 @@
   "item.beatjapgun.engine": "发动机",
   "item.beatjapgun.track_link": "履带节",
   "item.beatjapgun.tire": "轮胎",
-  "material_tier.beatjapgun.compressed_gold": "压缩附魔金"
+  "material_tier.beatjapgun.compressed_gold": "压缩附魔金",
+  "item.beatjapgun.rifle_ammo": "步枪弹",
+  "item.beatjapgun.pistol_ammo": "手枪弹"
 }

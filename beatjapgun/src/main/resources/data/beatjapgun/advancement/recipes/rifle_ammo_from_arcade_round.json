@@ -6,7 +6,7 @@
       "conditions": {
         "items": [
           {
-            "items": "#c:ingots/copper"
+            "items": "beatjapgun:arcade_round"
           }
         ]
       }
@@ -14,7 +14,7 @@
   },
   "rewards": {
     "recipes": [
-      "beatjapgun:pistol_round"
+      "beatjapgun:rifle_ammo_from_arcade_round"
     ]
   }
 }

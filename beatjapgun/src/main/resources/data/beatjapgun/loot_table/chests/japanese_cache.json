@@ -97,7 +97,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "beatjapgun:rifle_round",
+          "name": "beatjapgun:rifle_ammo",
           "weight": 2,
           "modifier": {
             "type": "minecraft:set_count",
@@ -110,7 +110,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "beatjapgun:pistol_round",
+          "name": "beatjapgun:pistol_ammo",
           "weight": 1,
           "modifier": {
             "type": "minecraft:set_count",

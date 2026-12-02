@@ -54,6 +54,7 @@ tasks.named('downloadAssets') {
 }
 tasks.named('runGameTestServer') {
     dependsOn stageMods
+    timeout = java.time.Duration.ofMinutes(5)
     def report = output.map { it.file('gametest.xml') }
     doFirst { java.nio.file.Files.deleteIfExists(report.get().asFile.toPath()) }
     doLast {
@@ -62,7 +63,8 @@ tasks.named('runGameTestServer') {
             it.name() == 'testcase' && !it.children().any { child -> child.name() in ['failure','error','skipped'] }
         }.collect { it.@name.text() }
         def required = ['rack_cycle', 'ingredients_and_drops', 'creative_and_recipe', 'infantry_combat', 'soldier_unit_persistence', 'field_telephone', 'japanese_squad', 'japanese_battle', 'shandong_head_table', 'fake_pass', 'recruitment', 'humor_core', 'humor_feud', 'humor_trade', 'humor_talk', 'ransom_chest', 'humor_world']
-        if (withBeatjapgun) required.addAll(['industrial_sabotage', 'arsenal_recruitment'])
+        if (withBeatjapgun) required.addAll(['industrial_sabotage', 'arsenal_recruitment', 'japanese_capture_normal', 'japanese_capture_officer'])
+        else required.add('japanese_capture_without_guns')
         required.each {
             if (!passed.contains('regionmemes_checks:' + it)) throw new GradleException("Missing successful test " + it)
         }

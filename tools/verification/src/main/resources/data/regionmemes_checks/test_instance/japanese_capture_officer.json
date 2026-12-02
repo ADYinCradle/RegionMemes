@@ -1,0 +1,10 @@
+{
+  "neoforge:conditions": [
+    { "type": "neoforge:mod_loaded", "modid": "beatjapgun" }
+  ],
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "structure": "regionmemes_checks:release_check_arena",
+  "function": "regionmemes_checks:japanese_capture_officer",
+  "max_ticks": 20
+}

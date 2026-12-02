@@ -35,7 +35,7 @@ class Icon:
 
 
 ROUNDS = (
-    Icon("rifle_round", "步枪弹", "Rifle Round", "Rifle Round", """
+    Icon("rifle_ammo", "步枪弹", "Rifle Round", "Rifle Round", """
         ............o
         ...........oco
         ..........oaco
@@ -53,7 +53,7 @@ ROUNDS = (
         ..obo
         ...o
     """),
-    Icon("pistol_round", "手枪弹", "Pistol Round", "Pistol Round", """
+    Icon("pistol_ammo", "手枪弹", "Pistol Round", "Pistol Round", """
         .......ooo
         .....ooacco
         ....oahaccrro
