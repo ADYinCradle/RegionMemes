@@ -7,6 +7,8 @@ import dev.beatjapgun.armory.WeaponBody;
 import dev.beatjapgun.armory.WorkshopMenu;
 import dev.beatjapgun.armory.WorkshopModule;
 import dev.beatjapgun.industry.FittingItems;
+import dev.beatjapgun.industry.FittingStats;
+import dev.beatjapgun.industry.GunTierEffects;
 import dev.beatjapgun.industry.MaterialTier;
 import java.util.List;
 import net.minecraft.core.component.DataComponents;
@@ -55,13 +57,40 @@ final class IndustryChecks {
         test.succeed();
     }
 
+    static void redesignRegistry(GameTestHelper test) {
+        var items = BuiltInRegistries.ITEM;
+        for (var name : List.of("compressed_enchanted_gold",
+                "iron_plate_insert", "iron_plate_insert_broken", "carburized_steel_plate", "carburized_steel_plate_broken",
+                "diamond_laminate_plate", "diamond_laminate_plate_broken", "netherite_lined_plate", "netherite_lined_plate_broken",
+                "copper_wire_coil", "electric_motor", "rubber", "diesel_bucket", "wrench",
+                "armor_steel_sheet", "engine", "track_link", "tire")) {
+            test.assertTrue(items.containsKey(Armory.id(name)), "Registered redesign item " + name);
+        }
+        for (var name : List.of("diesel_bucket", "wrench")) {
+            test.assertTrue(new ItemStack(items.getValue(Armory.id(name))).getMaxStackSize() == 1, "Unstackable " + name);
+        }
+
+        var body = WeaponBody.C96;
+        var gun = new ItemStack(Armory.gun(body));
+        gun.set(Armory.MATERIAL_TIER.get(), MaterialTier.COMPRESSED_GOLD);
+        var ops = test.getLevel().registryAccess().createSerializationContext(JsonOps.INSTANCE);
+        var saved = ItemStack.CODEC.encodeStart(ops, gun).getOrThrow();
+        var tier = MaterialTier.of(ItemStack.CODEC.parse(ops, saved).getOrThrow());
+        test.assertTrue(saved.getAsJsonObject().getAsJsonObject("components").get("beatjapgun:material_tier").getAsString().equals("compressed_gold")
+                && tier == MaterialTier.COMPRESSED_GOLD, "Compressed gold tier saves and reloads");
+        test.assertTrue(GunTierEffects.maxDamage(body, tier) == 173 && GunTierEffects.enchantability(tier) == 30,
+                "Compressed gold durability and enchantability");
+        test.assertTrue(FittingStats.of(MaterialTier.GOLD).equals(FittingStats.of(tier)), "Fitting stats fall back to gold");
+        test.succeed();
+    }
+
     @SuppressWarnings("removal")
     static void fittingTiers(GameTestHelper test) {
         var body = WeaponBody.TYPE_11_LMG;
         var gun = new ItemStack(Armory.gun(body));
-        double[] ranges = {52.5, 52.5, 54.6, 56.7, 58.8};
-        int[] quickReloads = {38, 35, 36, 35, 34};
-        int[] magazineReloads = {50, 43, 48, 45, 43};
+        double[] ranges = {52.5, 52.5, 54.6, 56.7, 58.8, 52.5};
+        int[] quickReloads = {38, 35, 36, 35, 34, 35};
+        int[] magazineReloads = {50, 43, 48, 45, 43, 43};
         for (var tier : MaterialTier.values()) {
             int index = tier.ordinal();
             var state = GunLoadout.of(gun).changeModule(gun, body, 0, WorkshopModule.CALIBRATION_SCREW, tier);

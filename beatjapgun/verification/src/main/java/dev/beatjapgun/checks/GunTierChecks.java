@@ -50,22 +50,22 @@ final class GunTierChecks {
         GameType.SURVIVAL.updatePlayerAbilities(player.getAbilities());
         player.setNoGravity(true);
         player.setPos(test.absoluteVec(new Vec3(.5, 2, .5)));
-        int[] durability = {144, 86, 288, 432, 576};
-        int[] enchantability = {14, 22, 10, 15, 15};
+        int[] durability = {144, 86, 288, 432, 576, 173};
+        int[] enchantability = {14, 22, 10, 15, 15, 30};
         for (var tier : MaterialTier.values()) {
             GunTierEffects.apply(gun, tier, level.registryAccess());
             int i = tier.ordinal();
-            test.assertTrue(gun.getMaxDamage() == durability[i] && 2 * gun.getDamageValue() == gun.getMaxDamage(),
+            test.assertTrue(gun.getMaxDamage() == durability[i] && gun.getDamageValue() == (gun.getMaxDamage() + 1) / 2,
                     "Tier changes preserve the worn fraction: " + tier);
             test.assertTrue(gun.get(DataComponents.ENCHANTABLE).value() == enchantability[i], "Enchantability: " + tier);
             var shotGun = gun.copy();
             test.runAfterDelay(2 + i * (BODY.interval + 1), () -> shoot(test, player, shotGun, tier));
+            if (tier == MaterialTier.STAR) testHazards(test, gun);
         }
         var model = gun.get(DataComponents.CUSTOM_MODEL_DATA);
-        test.assertTrue(model.strings().equals(List.of("star", "none", "none", "diamond", "none", "none", "gold", "diamond", "extra"))
+        test.assertTrue(model.strings().equals(List.of("compressed_gold", "none", "none", "diamond", "none", "none", "gold", "diamond", "extra"))
                 && model.flags().equals(List.of(true, false, true)) && model.floats().equals(floats) && model.colors().equals(colors),
                 "Gun and fitting tiers update their model entries and keep other model data");
-        testHazards(test, gun);
     }
 
     private static void shoot(GameTestHelper test, ServerPlayer player, ItemStack gun, MaterialTier tier) {

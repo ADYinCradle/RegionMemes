@@ -7,7 +7,7 @@ import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.ItemStack;
 
 public enum MaterialTier implements StringRepresentable {
-    FACTORY, GOLD, DIAMOND, NETHERITE, STAR;
+    FACTORY, GOLD, DIAMOND, NETHERITE, STAR, COMPRESSED_GOLD;
 
     public static final Codec<MaterialTier> CODEC = StringRepresentable.fromEnum(MaterialTier::values);
 

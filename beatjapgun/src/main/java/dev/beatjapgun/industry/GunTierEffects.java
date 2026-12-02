@@ -46,6 +46,7 @@ public final class GunTierEffects {
             case DIAMOND -> 2 * body.durability;
             case NETHERITE -> 3 * body.durability;
             case STAR -> 4 * body.durability;
+            case COMPRESSED_GOLD -> (int) Math.round(1.2 * body.durability);
         };
     }
 
@@ -55,6 +56,7 @@ public final class GunTierEffects {
             case GOLD -> 22;
             case DIAMOND -> 10;
             case NETHERITE, STAR -> 15;
+            case COMPRESSED_GOLD -> 30;
         };
     }
 
