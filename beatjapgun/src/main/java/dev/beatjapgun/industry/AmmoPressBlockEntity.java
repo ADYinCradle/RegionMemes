@@ -37,8 +37,8 @@ public final class AmmoPressBlockEntity extends BaseContainerBlockEntity impleme
     private static final int[] INPUT_SLOTS = {CASES, POWDER, METAL}, OUTPUT_SLOTS = {OUTPUT}, NO_SLOTS = {};
 
     enum Caliber {
-        RIFLE("rifle_round", 16),
-        PISTOL("pistol_round", 32);
+        RIFLE("rifle_ammo", 16),
+        PISTOL("pistol_ammo", 32);
 
         static final Caliber[] VALUES = values();
         final ResourceKey<Item> ammo;
@@ -53,7 +53,7 @@ public final class AmmoPressBlockEntity extends BaseContainerBlockEntity impleme
 
         static Caliber fromSave(String id) {
             return switch (id) {
-                case "pistol_round", "ammo_763_mauser", "ammo_8x22_nambu", "ammo_45_acp",
+                case "pistol_ammo", "pistol_round", "ammo_763_mauser", "ammo_8x22_nambu", "ammo_45_acp",
                         "7.63", "8mm", "8 mm", ".45" -> PISTOL;
                 default -> RIFLE;
             };

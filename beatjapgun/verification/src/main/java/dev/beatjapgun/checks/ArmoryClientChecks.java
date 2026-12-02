@@ -130,7 +130,7 @@ public final class ArmoryClientChecks {
             player.setGameMode(GameType.SURVIVAL);
             player.getInventory().setItem(0,new ItemStack(Armory.gun(WeaponBody.TYPE_100)));
             player.getInventory().setItem(1,new ItemStack(Armory.module(WorkshopModule.SCOPE)));
-            player.getInventory().setItem(2,Armory.PISTOL_ROUND.toStack(4));
+            player.getInventory().setItem(2,Armory.PISTOL_AMMO.toStack(4));
             player.getInventory().setItem(3,new ItemStack(Armory.module(WorkshopModule.BUDDY_PORTRAIT)));
             player.getInventory().setItem(4,new ItemStack(Armory.module(WorkshopModule.EXTENDED_MAGAZINE)));
             player.getInventory().setItem(5,new ItemStack(Armory.module(WorkshopModule.QUICK_RELEASE)));
@@ -184,8 +184,8 @@ public final class ArmoryClientChecks {
             }
             case PRESS_OPEN -> {
                 if (!(client.gui.screen() instanceof AmmoPressScreen screen)) return;
-                var choice = find(screen, Armory.PISTOL_ROUND.toStack().getHoverName());
-                if (choice == null || find(screen, Armory.RIFLE_ROUND.toStack().getHoverName()) == null)
+                var choice = find(screen, Armory.PISTOL_AMMO.toStack().getHoverName());
+                if (choice == null || find(screen, Armory.RIFLE_AMMO.toStack().getHoverName()) == null)
                     throw new AssertionError("Missing rifle or pistol ammo press choice");
                 click(screen, 84, 43);
                 stage = Stage.PRESS_SELECTED;
@@ -203,7 +203,7 @@ public final class ArmoryClientChecks {
                 if (!(client.gui.screen() instanceof AmmoPressScreen screen)) return;
                 var output = screen.getMenu().getSlot(AmmoPressBlockEntity.OUTPUT).getItem();
                 if (output.isEmpty()) return;
-                if (!output.is(Armory.PISTOL_ROUND.get()) || output.getCount() != 32)
+                if (!output.is(Armory.PISTOL_AMMO.get()) || output.getCount() != 32)
                     throw new AssertionError("Ammo press must sync 32 pistol rounds");
                 pass("ammo press screen, selected pistol rounds and synced 32 rounds.");
                 openLathe(client);
@@ -354,7 +354,7 @@ public final class ArmoryClientChecks {
                 picture(client,"armory-scope.png",() -> {
                     var server = client.getSingleplayerServer();
                     var id = player.getUUID();
-                    server.execute(() -> server.getPlayerList().getPlayer(id).getInventory().add(Armory.PISTOL_ROUND.toStack(2)));
+                    server.execute(() -> server.getPlayerList().getPlayer(id).getInventory().add(Armory.PISTOL_AMMO.toStack(2)));
                     client.options.keyAttack.setDown(true);
                     stage=Stage.HOLD;
                 });
@@ -364,7 +364,7 @@ public final class ArmoryClientChecks {
                 client.options.keyAttack.setDown(false);
                 client.options.keyUse.setDown(false);
                 player.setXRot(0);
-                if (player.getInventory().countItem(Armory.PISTOL_ROUND.get())!=0) throw new AssertionError("Unsynced reserves");
+                if (player.getInventory().countItem(Armory.PISTOL_AMMO.get())!=0) throw new AssertionError("Unsynced reserves");
                 frames=0;
                 stage=Stage.HAND_PICTURE;
             }

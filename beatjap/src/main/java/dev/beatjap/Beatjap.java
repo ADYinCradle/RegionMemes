@@ -1,6 +1,7 @@
 package dev.beatjap;
 
 import dev.beatjap.battle.JapaneseBattles;
+import dev.beatjap.capture.JapaneseCapture;
 import dev.beatjap.content.BeatjapContent;
 import dev.beatjap.recruit.Recruitment;
 import dev.beatjap.soldier.FactionSoldier;
@@ -56,6 +57,7 @@ public final class Beatjap {
         Recruitment.register(modBus, container);
         SoldierSquads.register(container);
         JapaneseBattles.register(container);
+        JapaneseCapture.register(container);
         modBus.addListener(SoldierUnit::register);
         modBus.addListener(Beatjap::registerEntityAttributes);
         modBus.addListener(Beatjap::addToCreativeTab);

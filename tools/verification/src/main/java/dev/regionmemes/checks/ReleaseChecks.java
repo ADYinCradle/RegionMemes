@@ -54,6 +54,7 @@ public final class ReleaseChecks {
     public ReleaseChecks(IEventBus bus) {
         FakePassCheck.listenForConfig();
         RecruitmentCheck.listenForConfig();
+        JapaneseCaptureCheck.listenForConfig();
         var tests = DeferredRegister.create(Registries.TEST_FUNCTION, "regionmemes_checks");
         tests.register("rack_cycle", () -> ReleaseChecks::cycle);
         tests.register("ingredients_and_drops", () -> ReleaseChecks::ingredients);
@@ -65,6 +66,9 @@ public final class ReleaseChecks {
         tests.register("arsenal_recruitment", () -> RecruitmentCheck::runArsenal);
         tests.register("japanese_squad", () -> ReleaseChecks::japaneseSquad);
         tests.register("japanese_battle", () -> JapaneseBattleCheck::run);
+        tests.register("japanese_capture_normal", () -> JapaneseCaptureCheck::normal);
+        tests.register("japanese_capture_officer", () -> JapaneseCaptureCheck::officer);
+        tests.register("japanese_capture_without_guns", () -> JapaneseCaptureCheck::withoutGuns);
         tests.register("industrial_sabotage", () -> IndustrialSabotageCheck::run);
         tests.register("shandong_head_table", () -> ReleaseChecks::shandongHeadTable);
         tests.register("fake_pass", () -> FakePassCheck::run);

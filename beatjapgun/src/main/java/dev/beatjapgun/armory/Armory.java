@@ -70,7 +70,7 @@ public final class Armory {
     public static final DeferredHolder<MenuType<?>,MenuType<WorkshopMenu>> MENU = MENUS.register("workshop",
             () -> new MenuType<>(WorkshopMenu::new, FeatureFlags.VANILLA_SET));
     public static DeferredItem<BlockItem> WORKSHOP_ITEM;
-    public static DeferredItem<Item> LEGACY_ROUND, RIFLE_ROUND, PISTOL_ROUND;
+    public static DeferredItem<Item> LEGACY_ROUND, RIFLE_AMMO, PISTOL_AMMO;
     public static DeferredItem<Item> STEEL_INGOT, BRASS_INGOT, GUN_BARREL, GUN_RECEIVER, GUN_STOCK,
             CARTRIDGE_CASE, GUN_BLUEPRINT, ORDNANCE_UPGRADE_TEMPLATE;
     private static final EnumMap<WeaponBody,DeferredItem<HistoricGun>> GUNS = new EnumMap<>(WeaponBody.class);
@@ -79,8 +79,8 @@ public final class Armory {
     private static final List<DeferredItem<? extends Item>> COMBAT_ITEMS = new ArrayList<>();
     private static final List<DeferredItem<Item>> ACCESSORIES = new ArrayList<>();
     public static final TagKey<EntityType<?>> JAPANESE_FACTION = TagKey.create(Registries.ENTITY_TYPE, id("japanese_faction"));
-    public static final TagKey<Item> USES_RIFLE_ROUNDS = TagKey.create(Registries.ITEM, id("uses_rifle_rounds"));
-    public static final TagKey<Item> USES_PISTOL_ROUNDS = TagKey.create(Registries.ITEM, id("uses_pistol_rounds"));
+    public static final TagKey<Item> USES_RIFLE_AMMO = TagKey.create(Registries.ITEM, id("uses_rifle_ammo"));
+    public static final TagKey<Item> USES_PISTOL_AMMO = TagKey.create(Registries.ITEM, id("uses_pistol_ammo"));
     public static final TagKey<Item> STEEL_INGOTS = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", "ingots/steel"));
     public static final TagKey<Item> BRASS_INGOTS = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", "ingots/brass"));
     public static final TagKey<Item> UPGRADEABLE_GUNS = TagKey.create(Registries.ITEM, id("upgradeable_guns"));
@@ -96,11 +96,11 @@ public final class Armory {
     public static Item module(WorkshopModule part) { return MODULES.get(part).get(); }
 
     public static Item ammoFor(ItemStack gun) {
-        if (gun.is(USES_RIFLE_ROUNDS)) return RIFLE_ROUND.get();
-        if (gun.is(USES_PISTOL_ROUNDS)) return PISTOL_ROUND.get();
+        if (gun.is(USES_RIFLE_AMMO)) return RIFLE_AMMO.get();
+        if (gun.is(USES_PISTOL_AMMO)) return PISTOL_AMMO.get();
         return switch (((HistoricGun) gun.getItem()).body.type) {
-            case BOLT_ACTION_RIFLE, LIGHT_MACHINE_GUN -> RIFLE_ROUND.get();
-            case PISTOL, SUBMACHINE_GUN -> PISTOL_ROUND.get();
+            case BOLT_ACTION_RIFLE, LIGHT_MACHINE_GUN -> RIFLE_AMMO.get();
+            case PISTOL, SUBMACHINE_GUN -> PISTOL_AMMO.get();
         };
     }
 
@@ -135,8 +135,8 @@ public final class Armory {
         }
         for (var part : WorkshopModule.values()) MODULES.put(part, items.registerSimpleItem(part.getSerializedName()));
         LEGACY_ROUND = items.registerSimpleItem("arcade_round");
-        RIFLE_ROUND = items.registerSimpleItem("rifle_round");
-        PISTOL_ROUND = items.registerSimpleItem("pistol_round");
+        RIFLE_AMMO = items.registerSimpleItem("rifle_ammo");
+        PISTOL_AMMO = items.registerSimpleItem("pistol_ammo");
         WORKSHOP_ITEM = items.registerSimpleBlockItem(WORKSHOP);
         registerEquipment(items);
         registerIndustryItems(items);
@@ -152,7 +152,6 @@ public final class Armory {
         NeoForge.EVENT_BUS.addListener(Armory::blockAttack);
         NeoForge.EVENT_BUS.addListener(Armory::entityAttack);
         NeoForge.EVENT_BUS.addListener(Armory::tooltip);
-        JapaneseCapture.register();
     }
 
     private static void blockAttack(PlayerInteractEvent.LeftClickBlock event) {
@@ -222,9 +221,9 @@ public final class Armory {
         }
         items.addAlias(oldId("arcade_round"), LEGACY_ROUND.getId());
         for (String name : List.of("ammo_792x57_mauser", "ammo_65x50_arisaka"))
-            items.addAlias(id(name), RIFLE_ROUND.getId());
+            items.addAlias(id(name), RIFLE_AMMO.getId());
         for (String name : List.of("ammo_763_mauser", "ammo_8x22_nambu", "ammo_45_acp"))
-            items.addAlias(id(name), PISTOL_ROUND.getId());
+            items.addAlias(id(name), PISTOL_AMMO.getId());
         for (var item : List.of(WORKSHOP_ITEM, MODULES.get(WorkshopModule.SCOPE),
                 MODULES.get(WorkshopModule.EXTENDED_MAGAZINE))) {
             items.addAlias(oldId(item.getId().getPath()), item.getId());
@@ -251,8 +250,8 @@ public final class Armory {
     private static void addToTabs(BuildCreativeModeTabContentsEvent e) {
         if (e.getTabKey().equals(CreativeModeTabs.COMBAT)) {
             GUNS.values().forEach(e::accept);
-            e.accept(RIFLE_ROUND);
-            e.accept(PISTOL_ROUND);
+            e.accept(RIFLE_AMMO);
+            e.accept(PISTOL_AMMO);
             COMBAT_ITEMS.forEach(e::accept);
         } else if (e.getTabKey().equals(CreativeModeTabs.INGREDIENTS)) {
             BLANKS.values().forEach(e::accept);

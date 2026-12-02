@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "beatjapgun:arcade_round"
+  ],
+  "result": {
+    "id": "beatjapgun:rifle_ammo",
+    "count": 1
+  }
+}

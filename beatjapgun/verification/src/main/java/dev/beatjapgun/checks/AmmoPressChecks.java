@@ -30,7 +30,7 @@ final class AmmoPressChecks {
 
     static void redstone(GameTestHelper test) {
         var press = loadPress(test, 2);
-        var output = Armory.RIFLE_ROUND.get();
+        var output = Armory.RIFLE_AMMO.get();
         test.pulseRedstone(PRESS.east(), 2);
         var first = press.getItem(AmmoPressBlockEntity.OUTPUT);
         test.assertTrue(first.is(output) && first.getCount() == 16, "A rising edge produces 16 rifle rounds");
@@ -59,8 +59,9 @@ final class AmmoPressChecks {
         var player = test.makeMockPlayer(GameType.SURVIVAL);
         player.setPos(test.absoluteVec(Vec3.atCenterOf(PRESS)));
         var level = test.getLevel();
-        var savedCalibers = List.of(List.of("ammo_792x57_mauser", "ammo_65x50_arisaka", "7.92", "6.5", "rifle_round"),
-                List.of("ammo_763_mauser", "ammo_8x22_nambu", "ammo_45_acp", "7.63", "8mm", "8 mm", ".45", "pistol_round"));
+        var savedCalibers = List.of(
+                List.of("rifle_ammo", "rifle_round", "ammo_792x57_mauser", "ammo_65x50_arisaka", "7.92", "6.5"),
+                List.of("pistol_ammo", "pistol_round", "ammo_763_mauser", "ammo_8x22_nambu", "ammo_45_acp", "7.63", "8mm", "8 mm", ".45"));
         for (int i = 0; i < savedCalibers.size(); i++) {
             for (String saved : savedCalibers.get(i)) {
                 var tag = new CompoundTag();
@@ -79,7 +80,7 @@ final class AmmoPressChecks {
         test.assertTrue(menu != null && menu.clickMenuButton(player, AmmoPressMenu.PRESS),
                 "The reopened menu can press with two vanilla iron nuggets");
         var output = press.getItem(AmmoPressBlockEntity.OUTPUT);
-        test.assertTrue(output.is(Armory.PISTOL_ROUND.get()) && output.getCount() == 32,
+        test.assertTrue(output.is(Armory.PISTOL_AMMO.get()) && output.getCount() == 32,
                 "The selected pistol caliber is retained and yields 32 rounds");
         test.assertTrue(press.getItem(AmmoPressBlockEntity.CASES).isEmpty()
                         && press.getItem(AmmoPressBlockEntity.POWDER).isEmpty()

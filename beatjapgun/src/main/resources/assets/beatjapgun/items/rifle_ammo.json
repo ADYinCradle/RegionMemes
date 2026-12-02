@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "beatjapgun:item/pistol_round"
+    "model": "beatjapgun:item/rifle_ammo"
   }
 }

@@ -166,7 +166,7 @@
   "armory.beatjapgun.parts_plain_receiver": "需要普通机匣",
   "armory.beatjapgun.parts_blueprint_receiver": "需要带该型号蓝图的机匣",
   "item.beatjapgun.arcade_round.tooltip": "可装任何枪，已停产",
-  "item.beatjapgun.rifle_round": "步枪弹",
-  "item.beatjapgun.pistol_round": "手枪弹",
-  "armory.beatjapgun.ammo_type": "弹药：%s"
+  "armory.beatjapgun.ammo_type": "弹药：%s",
+  "item.beatjapgun.rifle_ammo": "步枪弹",
+  "item.beatjapgun.pistol_ammo": "手枪弹"
 }

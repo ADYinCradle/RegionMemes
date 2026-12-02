@@ -166,7 +166,7 @@
   "armory.beatjapgun.parts_plain_receiver": "Requires a standard receiver",
   "armory.beatjapgun.parts_blueprint_receiver": "Requires a receiver with this model's blueprint",
   "item.beatjapgun.arcade_round.tooltip": "Fits any gun. Production discontinued.",
-  "item.beatjapgun.rifle_round": "Rifle Round",
-  "item.beatjapgun.pistol_round": "Pistol Round",
-  "armory.beatjapgun.ammo_type": "Ammo: %s"
+  "armory.beatjapgun.ammo_type": "Ammo: %s",
+  "item.beatjapgun.rifle_ammo": "Rifle Round",
+  "item.beatjapgun.pistol_ammo": "Pistol Round"
 }
