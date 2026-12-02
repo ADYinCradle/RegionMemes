@@ -1,0 +1,135 @@
+{
+  "textures": {
+    "particle": "#atlas",
+    "atlas": "beatjapgun:item/armory_materials_compressed_gold"
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        18,
+        67,
+        -6
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.48,
+        0.48,
+        0.48
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        90,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.48,
+        0.48,
+        0.48
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        68,
+        0
+      ],
+      "translation": [
+        0,
+        2,
+        0
+      ],
+      "scale": [
+        0.46,
+        0.46,
+        0.46
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        1,
+        8,
+        0
+      ],
+      "translation": [
+        -1,
+        1.1,
+        0
+      ],
+      "scale": [
+        0.73,
+        0.73,
+        0.73
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        1,
+        -8,
+        0
+      ],
+      "translation": [
+        -1,
+        1.1,
+        0
+      ],
+      "scale": [
+        0.73,
+        0.73,
+        0.73
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        78,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        1,
+        1
+      ],
+      "scale": [
+        0.72,
+        0.72,
+        0.72
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        78,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        1,
+        1
+      ],
+      "scale": [
+        0.72,
+        0.72,
+        0.72
+      ]
+    }
+  },
+  "elements": [
+    {"from":[7.655,7.1,-9.870000000000001],"to":[8.345,8.47,-9.540000000000001],"faces":{"north":{"uv":[4,4,8,8],"texture":"#atlas"},"south":{"uv":[4,4,8,8],"texture":"#atlas"},"east":{"uv":[4,4,8,8],"texture":"#atlas"},"west":{"uv":[4,4,8,8],"texture":"#atlas"},"up":{"uv":[4,4,8,8],"texture":"#atlas"},"down":{"uv":[4,4,8,8],"texture":"#atlas"}}},
+    {"from":[7.69,7.39,-9.610000000000001],"to":[8.31,7.93,-7.49],"faces":{"north":{"uv":[0,0,4,4],"texture":"#atlas"},"south":{"uv":[0,0,4,4],"texture":"#atlas"},"east":{"uv":[0,0,4,4],"texture":"#atlas"},"west":{"uv":[0,0,4,4],"texture":"#atlas"},"up":{"uv":[0,0,4,4],"texture":"#atlas"},"down":{"uv":[0,0,4,4],"texture":"#atlas"}}},
+    {"from":[7.65,7.34,-7.74],"to":[8.35,8.01,-7.210000000000001],"faces":{"north":{"uv":[4,4,8,8],"texture":"#atlas"},"south":{"uv":[4,4,8,8],"texture":"#atlas"},"east":{"uv":[4,4,8,8],"texture":"#atlas"},"west":{"uv":[4,4,8,8],"texture":"#atlas"},"up":{"uv":[4,4,8,8],"texture":"#atlas"},"down":{"uv":[4,4,8,8],"texture":"#atlas"}}},
+    {"from":[7.835,7.34,-15.0],"to":[8.165,7.95,-9.73],"faces":{"north":{"uv":[0,4,4,8],"texture":"#atlas"},"south":{"uv":[0,4,4,8],"texture":"#atlas"},"east":{"uv":[0,4,4,8],"texture":"#atlas"},"west":{"uv":[0,4,4,8],"texture":"#atlas"},"up":{"uv":[0,4,4,8],"texture":"#atlas"},"down":{"uv":[0,4,4,8],"texture":"#atlas"}}},
+    {"from":[7.875,7.29,-14.9],"to":[8.125,7.44,-9.96],"faces":{"north":{"uv":[8,4,12,8],"texture":"#atlas"},"south":{"uv":[8,4,12,8],"texture":"#atlas"},"east":{"uv":[8,4,12,8],"texture":"#atlas"},"west":{"uv":[8,4,12,8],"texture":"#atlas"},"up":{"uv":[8,4,12,8],"texture":"#atlas"},"down":{"uv":[8,4,12,8],"texture":"#atlas"}}},
+    {"from":[7.86,7.41,-15.78],"to":[8.14,7.79,-14.83],"faces":{"north":{"uv":[0,4,4,8],"texture":"#atlas"},"south":{"uv":[0,4,4,8],"texture":"#atlas"},"east":{"uv":[0,4,4,8],"texture":"#atlas"},"west":{"uv":[0,4,4,8],"texture":"#atlas"},"up":{"uv":[0,4,4,8],"texture":"#atlas"},"down":{"uv":[0,4,4,8],"texture":"#atlas"}},"rotation":{"origin":[8,7.6,-14.879999999999999],"axis":"x","angle":22.5}}
+  ]
+}

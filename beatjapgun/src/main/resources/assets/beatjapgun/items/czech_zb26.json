@@ -54,6 +54,13 @@
                     "type": "minecraft:model",
                     "model": "beatjapgun:item/czech_zb26_star_body"
                   }
+                },
+                {
+                  "when": "compressed_gold",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "beatjapgun:item/czech_zb26_compressed_gold_body"
+                  }
                 }
               ],
               "fallback": {
@@ -101,6 +108,13 @@
               "model": {
                 "type": "minecraft:model",
                 "model": "beatjapgun:item/czech_zb26_star"
+              }
+            },
+            {
+              "when": "compressed_gold",
+              "model": {
+                "type": "minecraft:model",
+                "model": "beatjapgun:item/czech_zb26_compressed_gold"
               }
             }
           ],
@@ -162,50 +176,8 @@
           "property": "minecraft:custom_model_data",
           "index": 0,
           "on_true": {
-            "type": "minecraft:select",
-            "property": "minecraft:custom_model_data",
-            "index": 0,
-            "cases": [
-              {
-                "when": "factory",
-                "model": {
-                  "type": "minecraft:model",
-                  "model": "beatjapgun:item/czech_zb26_optic"
-                }
-              },
-              {
-                "when": "gold",
-                "model": {
-                  "type": "minecraft:model",
-                  "model": "beatjapgun:item/czech_zb26_gold_optic"
-                }
-              },
-              {
-                "when": "diamond",
-                "model": {
-                  "type": "minecraft:model",
-                  "model": "beatjapgun:item/czech_zb26_diamond_optic"
-                }
-              },
-              {
-                "when": "netherite",
-                "model": {
-                  "type": "minecraft:model",
-                  "model": "beatjapgun:item/czech_zb26_netherite_optic"
-                }
-              },
-              {
-                "when": "star",
-                "model": {
-                  "type": "minecraft:model",
-                  "model": "beatjapgun:item/czech_zb26_star_optic"
-                }
-              }
-            ],
-            "fallback": {
-              "type": "minecraft:model",
-              "model": "beatjapgun:item/czech_zb26_optic"
-            }
+            "type": "minecraft:model",
+            "model": "beatjapgun:item/czech_zb26_optic"
           },
           "on_false": {
             "type": "minecraft:empty"
@@ -264,50 +236,8 @@
           "property": "minecraft:custom_model_data",
           "index": 1,
           "on_true": {
-            "type": "minecraft:select",
-            "property": "minecraft:custom_model_data",
-            "index": 0,
-            "cases": [
-              {
-                "when": "factory",
-                "model": {
-                  "type": "minecraft:model",
-                  "model": "beatjapgun:item/czech_zb26_extension"
-                }
-              },
-              {
-                "when": "gold",
-                "model": {
-                  "type": "minecraft:model",
-                  "model": "beatjapgun:item/czech_zb26_gold_extension"
-                }
-              },
-              {
-                "when": "diamond",
-                "model": {
-                  "type": "minecraft:model",
-                  "model": "beatjapgun:item/czech_zb26_diamond_extension"
-                }
-              },
-              {
-                "when": "netherite",
-                "model": {
-                  "type": "minecraft:model",
-                  "model": "beatjapgun:item/czech_zb26_netherite_extension"
-                }
-              },
-              {
-                "when": "star",
-                "model": {
-                  "type": "minecraft:model",
-                  "model": "beatjapgun:item/czech_zb26_star_extension"
-                }
-              }
-            ],
-            "fallback": {
-              "type": "minecraft:model",
-              "model": "beatjapgun:item/czech_zb26_extension"
-            }
+            "type": "minecraft:model",
+            "model": "beatjapgun:item/czech_zb26_extension"
           },
           "on_false": {
             "type": "minecraft:empty"

@@ -19,7 +19,7 @@ from dataclasses import dataclass, field
 from math import cos, radians, sin
 from pathlib import Path
 from runpy import run_path
-from PIL import Image, ImageChops, ImageDraw
+from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1] / "src/main/resources"
 ASSETS = ROOT / "assets/beatjapgun"
@@ -37,13 +37,30 @@ BASE_TILES = {
     "blue": ("3a6877", "paper"), "glass": ("75b4aa", "glass"),
 }
 METAL_TONES = ("black", "blued", "inset", "vent", "steel", "brass", "edge")
+COMPRESSED_GOLD = "compressed_gold"
 TIER_METALS = {
     "gold": ("55431f", "7d6129", "8a6d31", "95773a", "b59449", "bba168", "cbb47c"),
     "diamond": ("26383f", "4a6b7c", "4d7183", "55788a", "5f8294", "678998", "6f95a8"),
     "netherite": ("201e21", "2c2a2e", "302d32", "343136", "3b383d", "413d44", "47434a"),
     "star": ("1a1c1e", "26282b", "323639", "393d41", "4b5055", "72787e", "bfc6cc"),
+    COMPRESSED_GOLD: ("5e4a1f", "6e5128", "775a2a", "81612d", "8c6f32", "9d7c3b", "b09048"),
 }
-TIERS = ("factory", *TIER_METALS)
+GUN_TIERS = ("factory", *TIER_METALS)
+# fittings_assets.py also uses this list for its five-column comparison sheet.
+TIERS = tuple(tier for tier in GUN_TIERS if tier != COMPRESSED_GOLD)
+BASE_TILE_UVS = {name: (i % 4 * 4, i // 4 * 4) for i, name in enumerate(BASE_TILES)}
+# The compressed gold gun atlas can reuse three tiles unused by the guns.
+ENGRAVED_TILES = {"blued": "enamel", "steel": "paper", "inset": "blue"}
+# Lower Y and front Z of the exposed receiver panel on each factory model.
+RECEIVER_PANELS = {
+    "bayi_carbine": (9.5, 2.12), "bergmann_mp18": (9.5986, 2.05),
+    "c96": (8.6, 3.7), "czech_zb26": (7.76, 10.96),
+    "hanyang_88": (9.34, 7.52), "liao13_rifle": (10.1758, 5.62),
+    "nambu_type14": (8.737, 7.4847), "thompson_m1928": (9.05, -.34),
+    "type_100": (9.41, 2.05), "type_11_lmg": (8.15, 2.17),
+    "type_38": (10.15, 5.04), "type_96_lmg": (9.48, 7.40),
+    "type_99_rifle": (10.0477, 4.4), "zhongzheng_rifle": (9.45, 4.1),
+}
 # strings[0] is the gun tier. Fitting indices are WorkshopModule ordinals + 1.
 # BAYONET and BIPOD follow QUICK_RELEASE when the code registers them.
 FITTING_INDEX = {"_extension": 2, "_optic": 3, "_bayonet": 6, "_bipod": 7}
@@ -152,6 +169,19 @@ def material_category(finish):
     return finish
 
 
+def save_tier_png(image, path):
+    # PNG encoders can produce different bytes for the same pixels.
+    if path.is_file():
+        try:
+            with Image.open(path) as current:
+                if (current.mode == image.mode and current.size == image.size
+                        and current.tobytes() == image.tobytes()):
+                    return
+        except OSError:
+            pass
+    image.save(path)
+
+
 def write_tier_atlases():
     folder = ASSETS / "textures/item"
     with Image.open(folder / "armory_materials.png") as source:
@@ -179,7 +209,13 @@ def write_tier_atlases():
                     else:
                         delta = 6 * round(delta / 10)
                     image.putpixel((x + u, y + v), shade(rgb, delta))
-        image.save(folder / f"armory_materials_{tier}.png")
+        if tier == COMPRESSED_GOLD:
+            for finish, engraved in ENGRAVED_TILES.items():
+                src_x, src_y = (4 * coordinate for coordinate in BASE_TILE_UVS[finish])
+                x, y = (4 * coordinate for coordinate in BASE_TILE_UVS[engraved])
+                image.paste(image.crop((src_x, src_y, src_x + 16, src_y + 16)), (x, y))
+                ImageDraw.Draw(image).line((x + 7, y + 4, x + 8, y + 4), fill="#c08a4a")
+        save_tier_png(image, folder / f"armory_materials_{tier}.png")
 
 
 def tier_name(name, tier):
@@ -196,8 +232,8 @@ def select_model(index, cases, fallback):
             "fallback": fallback}
 
 
-def tier_select(index, model_for, fallback, *, optional=False):
-    cases = [(tier, model_for(tier)) for tier in TIERS]
+def tier_select(index, model_for, fallback, *, tiers=TIERS, optional=False):
+    cases = [(tier, model_for(tier)) for tier in tiers]
     if optional:
         cases.append(("none", EMPTY_MODEL))
     return select_model(index, cases, fallback)
@@ -208,14 +244,14 @@ def gun_item_model(spec):
 
     def body_tier(suffix=""):
         return tier_select(0, lambda tier: item_model(tier_name(name, tier) + suffix),
-                           item_model(name + suffix))
+                           item_model(name + suffix), tiers=GUN_TIERS)
 
     def fitting(suffix, legacy_flag=None):
         fallback = EMPTY_MODEL
         if legacy_flag is not None:
-            # Older stacks have flags but no fitting tier strings.
+            # Older stacks with only flags render fitted parts in the factory finish.
             fallback = {"type": "minecraft:condition", "property": "minecraft:custom_model_data",
-                        "index": legacy_flag, "on_true": body_tier(suffix),
+                        "index": legacy_flag, "on_true": item_model(name + suffix),
                         "on_false": EMPTY_MODEL}
         return tier_select(FITTING_INDEX[suffix],
                            lambda tier: item_model(tier_name(name, tier) + suffix),
@@ -247,7 +283,6 @@ def material_slots(tiles, prop_tiles=()):
 
 
 def tier_elements(elements, tier, slots):
-    base_uvs = {name: (i % 4 * 4, i // 4 * 4) for i, name in enumerate(BASE_TILES)}
     for element in elements:
         span = max(b - a for a, b in zip(element["from"], element["to"]))
         faces = {}
@@ -265,7 +300,7 @@ def tier_elements(elements, tier, slots):
             if tier == "star" and name == "edge" and span > 2.5:
                 target = "brass"  # Long trims use matte gray. Nickel is reserved for small hardware.
             if target != name:
-                dst_u, dst_v = base_uvs[target]
+                dst_u, dst_v = BASE_TILE_UVS[target]
                 face = {**face, "texture": "#atlas", "uv": [
                     u0 - u + dst_u, v0 - v + dst_v, u1 - u + dst_u, v1 - v + dst_v,
                 ]}
@@ -287,6 +322,13 @@ def reticle(part, size):
 
 def write_tier_model(name, suffix, model, tier, slots):
     elements = list(tier_elements(model["elements"], tier, slots))
+    if tier == COMPRESSED_GOLD and not suffix and name in RECEIVER_PANELS:
+        panel = next(part for part in elements
+                     if tuple(round(value, 4) for value in part["from"][1:]) == RECEIVER_PANELS[name])
+        face = panel["faces"]["east"]
+        finish, _ = slots[(face["texture"], *face["uv"][:2])]
+        u, v = BASE_TILE_UVS[ENGRAVED_TILES[finish]]
+        panel["faces"]["east"] = {**face, "uv": [u, v, u + 4, v + 4]}
     if tier == "star":
         if not suffix and name in FRONT_SIGHT:
             blade = max((part for part in elements if round(part["to"][2], 4) == FRONT_SIGHT[name]),
@@ -345,22 +387,22 @@ def write_tier_icon(name, renderer, angles, height_scale):
     outline.alpha_composite(image)
     folder = ASSETS / "textures/item/icons"
     folder.mkdir(parents=True, exist_ok=True)
-    outline.save(folder / f"{name}.png")
+    save_tier_png(outline, folder / f"{name}.png")
 
 
-def write_tier_family(name, suffixes, slots, renderer, angles, *, icon_height=1):
+def write_tier_family(name, suffixes, slots, renderer, angles, *, icon_height=1, tiers=TIERS):
     for suffix in suffixes:
         path = ASSETS / f"models/item/{name}{suffix}.json"
         model = json.loads(path.read_text(encoding="utf-8"))
-        for tier in TIER_METALS:
+        for tier in tiers[1:]:
             write_tier_model(name, suffix, model, tier, slots)
-    for tier in TIERS:
+    for tier in tiers:
         write_tier_icon(tier_name(name, tier), renderer, angles, icon_height)
 
 
 def write_gun_tier(spec, g, renderer):
     write_tier_family(spec.name, ("", "_optic", "_extension"), material_slots(g.tiles), renderer,
-                      GUN_ICON_ANGLES, icon_height=1.45)
+                      GUN_ICON_ANGLES, icon_height=1.45, tiers=GUN_TIERS)
     write_gun_composite(spec, g)
 
 
@@ -379,7 +421,7 @@ def write_gun_composite(spec, g):
             if len(indices) != len(fittings["_bipod"]):
                 raise ValueError(f"{name}: the built-in bipod does not match the factory model")
             # Tier recoloring keeps the body element order and appends the star sight.
-            for tier in TIERS:
+            for tier in GUN_TIERS:
                 body_name = tier_name(name, tier)
                 body = json.loads((models / f"{body_name}.json").read_text(encoding="utf-8"))
                 body["elements"] = [part for i, part in enumerate(body["elements"]) if i not in indices]
@@ -388,9 +430,39 @@ def write_gun_composite(spec, g):
         for suffix, elements in fittings.items():
             model = {**factory, "elements": elements}
             put(models / f"{name}{suffix}.json", model)
-            for tier in TIER_METALS:
+            for tier in GUN_TIERS[1:]:
                 write_tier_model(name, suffix, model, tier, slots)
     put(ASSETS / f"items/{name}.json", {"model": gun_item_model(spec)})
+
+
+def write_compressed_gold_preview():
+    rows = (("type_38", "Type 38"), ("zhongzheng_rifle", "Zhongzheng"),
+            ("bergmann_mp18", "MP18"), ("czech_zb26", "ZB vz. 26"))
+    columns = (("gold", "Gold", "#b59449"),
+               (COMPRESSED_GOLD, "Compressed Gold", "#8c6f32"),
+               ("diamond", "Diamond", "#5f8294"))
+    sheet = Image.new("RGBA", (654, 588), "#eee9df")
+    draw = ImageDraw.Draw(sheet)
+    ink = "#302b23"
+    title = ImageFont.load_default(size=25)
+    label = ImageFont.load_default(size=15)
+    draw.text((24, 20), "BeatJapGun / Gun finishes", font=title, fill=ink)
+    draw.line((24, 57, 630, 57), fill="#c9bfb0")
+    for column, (_, caption, swatch) in enumerate(columns):
+        x = 150 + 160 * column
+        draw.rectangle((x, 72, x + 12, 84), fill=swatch)
+        draw.text((x + 20, 78), caption, font=label, fill=ink, anchor="lm")
+    for row, (name, caption) in enumerate(rows):
+        y = 98 + 119 * row
+        draw.text((24, y + 54), caption, font=label, fill=ink, anchor="lm")
+        for column, (tier, _, _) in enumerate(columns):
+            x = 150 + 160 * column
+            draw.rectangle((x, y, x + 150, y + 108), fill="#e2dacb")
+            with Image.open(ASSETS / f"textures/item/icons/{tier_name(name, tier)}.png") as icon:
+                sheet.alpha_composite(icon.resize((96, 96), Image.Resampling.NEAREST), (x + 27, y + 6))
+    output = GUNS.parents[2] / "_preview/art-gr-a1.png"
+    output.parent.mkdir(parents=True, exist_ok=True)
+    sheet.convert("RGB").save(output)
 
 
 class Geometry:
@@ -689,6 +761,7 @@ def main():
         renderer = run_path(str(GUNS.parent / "preview_models.py"))
         for spec in specs:
             write_gun_tier(spec, g, renderer)
+        write_compressed_gold_preview()
         return
     atlas(tiles)
     write_tier_atlases()
