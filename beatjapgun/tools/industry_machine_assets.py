@@ -405,12 +405,12 @@ def lathe_gui():
     }
 
 
-def press_button(fill, light, shade, border="#000000"):
-    image = Image.new("RGBA", (38, 16), border)
+def press_button(fill, light, shade, border="#000000", width=38):
+    image = Image.new("RGBA", (width, 16), border)
     draw = ImageDraw.Draw(image)
-    rectangles(draw, fill, (1, 1, 36, 14))
-    rectangles(draw, light, (1, 1, 35, 1), (1, 2, 1, 13))
-    rectangles(draw, shade, (1, 14, 36, 14), (36, 1, 36, 13))
+    rectangles(draw, fill, (1, 1, width - 2, 14))
+    rectangles(draw, light, (1, 1, width - 3, 1), (1, 2, 1, 13))
+    rectangles(draw, shade, (1, 14, width - 2, 14), (width - 2, 1, width - 2, 13))
     return image
 
 
@@ -426,7 +426,7 @@ def ammo_gui():
         "button_selected": press_button("#746446", "#524735", "#b29a67"),
         "button_disabled": press_button("#565656", "#707070", "#424242"),
     }
-    caliber_button = sprites["button"].resize((CALIBER_WIDTH, 16), Image.Resampling.NEAREST)
+    caliber_button = press_button("#707070", "#a9a9a9", "#515151", width=CALIBER_WIDTH)
     for point in CALIBER_BUTTONS:
         panel.alpha_composite(caliber_button, point)
     panel.alpha_composite(sprites["button"], PRESS_BUTTON)
@@ -451,7 +451,12 @@ def ammo_gui():
 def write_gui(name, panel, sprites):
     save_png(ASSETS / f"textures/gui/container/{name}.png", panel)
     for sprite, image in sprites.items():
-        save_png(ASSETS / f"textures/gui/sprites/container/{name}/{sprite}.png", image)
+        path = ASSETS / f"textures/gui/sprites/container/{name}/{sprite}.png"
+        save_png(path, image)
+        if name == "ammo_press" and sprite.startswith("button"):
+            # The 38-wide button sprites also draw the 80-wide ammo class buttons.
+            save_json(path.with_name(path.name + ".mcmeta"), {"gui": {"scaling": {
+                "type": "nine_slice", "width": image.width, "height": image.height, "border": 2}}})
 
 
 def resource(path):
@@ -547,8 +552,7 @@ def gui_example(read, name):
     else:
         for key, point in AMMO_GHOSTS.items():
             panel.alpha_composite(sprite(key), point)
-        panel.alpha_composite(sprite("button_selected").resize((CALIBER_WIDTH, 16), Image.Resampling.NEAREST),
-                              CALIBER_BUTTONS[0])
+        panel.alpha_composite(press_button("#746446", "#524735", "#b29a67", width=CALIBER_WIDTH), CALIBER_BUTTONS[0])
         panel.alpha_composite(sprite("button_disabled"), PRESS_BUTTON)
         for (x, y), label in zip(CALIBER_BUTTONS, ("Rifle Round", "Pistol Round")):
             draw.text((x + CALIBER_WIDTH // 2, y + 7), label, font=font, anchor="mm", fill="#ffffff")
