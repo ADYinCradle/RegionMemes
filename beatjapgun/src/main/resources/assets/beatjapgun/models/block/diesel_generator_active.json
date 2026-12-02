@@ -1,0 +1,6 @@
+{
+  "parent": "beatjapgun:block/diesel_generator",
+  "textures": {
+    "wheel": "beatjapgun:block/diesel_generator_wheel_active"
+  }
+}

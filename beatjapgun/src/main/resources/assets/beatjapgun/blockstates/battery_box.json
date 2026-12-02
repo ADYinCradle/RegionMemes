@@ -1,0 +1,47 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "beatjapgun:block/battery_box"
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "beatjapgun:block/battery_box",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "beatjapgun:block/battery_box",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "beatjapgun:block/battery_box",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "damaged": "true"
+      },
+      "apply": {
+        "model": "beatjapgun:block/damaged_overlay"
+      }
+    }
+  ]
+}
