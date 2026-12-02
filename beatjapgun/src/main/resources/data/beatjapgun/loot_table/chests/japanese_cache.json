@@ -1,0 +1,128 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:random_chance",
+        "chance": 0.2
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "beatjapgun:type_38",
+          "weight": 40,
+          "modifier": {
+            "type": "minecraft:set_damage",
+            "damage": {
+              "type": "minecraft:uniform",
+              "min": 0.4,
+              "max": 0.9
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "beatjapgun:type_99_rifle",
+          "weight": 20,
+          "modifier": {
+            "type": "minecraft:set_damage",
+            "damage": {
+              "type": "minecraft:uniform",
+              "min": 0.4,
+              "max": 0.9
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "beatjapgun:nambu_type14",
+          "weight": 15,
+          "modifier": {
+            "type": "minecraft:set_damage",
+            "damage": {
+              "type": "minecraft:uniform",
+              "min": 0.4,
+              "max": 0.9
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "beatjapgun:type_100",
+          "weight": 10,
+          "modifier": {
+            "type": "minecraft:set_damage",
+            "damage": {
+              "type": "minecraft:uniform",
+              "min": 0.4,
+              "max": 0.9
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "beatjapgun:type_11_lmg",
+          "weight": 10,
+          "modifier": {
+            "type": "minecraft:set_damage",
+            "damage": {
+              "type": "minecraft:uniform",
+              "min": 0.4,
+              "max": 0.9
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "beatjapgun:type_96_lmg",
+          "weight": 5,
+          "modifier": {
+            "type": "minecraft:set_damage",
+            "damage": {
+              "type": "minecraft:uniform",
+              "min": 0.4,
+              "max": 0.9
+            }
+          }
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:random_chance",
+        "chance": 0.6
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "beatjapgun:rifle_round",
+          "weight": 2,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 8,
+              "max": 20
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "beatjapgun:pistol_round",
+          "weight": 1,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 8,
+              "max": 16
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "random_sequence": "beatjapgun:chests/japanese_cache"
+}

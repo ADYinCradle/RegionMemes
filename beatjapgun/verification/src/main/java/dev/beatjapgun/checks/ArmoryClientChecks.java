@@ -31,7 +31,6 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.client.renderer.item.MissingItemModel;
 import net.minecraft.client.renderer.item.TrackingItemStackRenderState;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
@@ -63,14 +62,14 @@ public final class ArmoryClientChecks {
         HAND_PICTURE, INVENTORY_PICTURE, IRON_SIGHTS, PISTOL, SHIELD, SHIELD_FIRE, SAVING }
     private static Stage stage = Stage.TITLE;
     private static Path report;
-    private static final List<WeaponBody> PREVIEWS = List.of(WeaponBody.C96, WeaponBody.BAYI_CARBINE, WeaponBody.TYPE_38);
+    private static final List<WeaponBody> PREVIEWS = List.of(WeaponBody.C96, WeaponBody.BAYI_CARBINE, WeaponBody.HANYANG_88);
     private static int ticks, frames, preview, previousScale, testScale;
     private static byte[] fittedPixels, barePixels;
     private static int partPreview;
     private static final List<WorkshopModule> PARTS = List.of(WorkshopModule.BUDDY_PORTRAIT, WorkshopModule.EXTENDED_MAGAZINE,
             WorkshopModule.SCOPE, WorkshopModule.CALIBRATION_SCREW, WorkshopModule.QUICK_RELEASE);
     private static final int PREVIEW_BLANKS = WorkshopMenu.INVENTORY_START + 24;
-    private static final int ACP_CALIBER = 4;
+    private static final int PISTOL_CALIBER = 1;
     private static final int LATHE_RECIPE = 5;
     private static final int[] SOURCE = {3, 4, 1, 6, 5};
     private static final EnumMap<WorkshopModule, byte[]> singlePixels = new EnumMap<>(WorkshopModule.class);
@@ -129,9 +128,9 @@ public final class ArmoryClientChecks {
         server.execute(() -> {
             var player = server.getPlayerList().getPlayer(id);
             player.setGameMode(GameType.SURVIVAL);
-            player.getInventory().setItem(0,new ItemStack(Armory.blank(WeaponBody.TYPE_100)));
+            player.getInventory().setItem(0,new ItemStack(Armory.gun(WeaponBody.TYPE_100)));
             player.getInventory().setItem(1,new ItemStack(Armory.module(WorkshopModule.SCOPE)));
-            player.getInventory().setItem(2,new ItemStack(Armory.AMMO.get(),4));
+            player.getInventory().setItem(2,Armory.PISTOL_ROUND.toStack(4));
             player.getInventory().setItem(3,new ItemStack(Armory.module(WorkshopModule.BUDDY_PORTRAIT)));
             player.getInventory().setItem(4,new ItemStack(Armory.module(WorkshopModule.EXTENDED_MAGAZINE)));
             player.getInventory().setItem(5,new ItemStack(Armory.module(WorkshopModule.QUICK_RELEASE)));
@@ -185,11 +184,14 @@ public final class ArmoryClientChecks {
             }
             case PRESS_OPEN -> {
                 if (!(client.gui.screen() instanceof AmmoPressScreen screen)) return;
-                click(screen, 63, 61);
+                var choice = find(screen, Armory.PISTOL_ROUND.toStack().getHoverName());
+                if (choice == null || find(screen, Armory.RIFLE_ROUND.toStack().getHoverName()) == null)
+                    throw new AssertionError("Missing rifle or pistol ammo press choice");
+                click(screen, 84, 43);
                 stage = Stage.PRESS_SELECTED;
             }
             case PRESS_SELECTED -> {
-                if (!(client.gui.screen() instanceof AmmoPressScreen screen) || screen.getMenu().selection() != ACP_CALIBER)
+                if (!(client.gui.screen() instanceof AmmoPressScreen screen) || screen.getMenu().selection() != PISTOL_CALIBER)
                     return;
                 var action = find(screen, Component.translatable("container.beatjapgun.ammo_press.press"));
                 if (action == null) throw new AssertionError("Missing ammo press action");
@@ -201,9 +203,9 @@ public final class ArmoryClientChecks {
                 if (!(client.gui.screen() instanceof AmmoPressScreen screen)) return;
                 var output = screen.getMenu().getSlot(AmmoPressBlockEntity.OUTPUT).getItem();
                 if (output.isEmpty()) return;
-                if (!output.is(BuiltInRegistries.ITEM.getValue(Armory.id("ammo_45_acp"))) || output.getCount() != 32)
-                    throw new AssertionError("Ammo press must sync 32 rounds of .45 ACP");
-                pass("ammo press screen, selected .45 ACP and synced 32 rounds.");
+                if (!output.is(Armory.PISTOL_ROUND.get()) || output.getCount() != 32)
+                    throw new AssertionError("Ammo press must sync 32 pistol rounds");
+                pass("ammo press screen, selected pistol rounds and synced 32 rounds.");
                 openLathe(client);
             }
             case LATHE -> {
@@ -308,7 +310,7 @@ public final class ArmoryClientChecks {
                 stage = Stage.SAVING;
                 picture(client,"armory-workshop-rescaled.png",() -> {
                     client.options.guiScale().set(previousScale);
-                    press((WorkshopScreen)client.gui.screen(),Component.translatable("armory.beatjapgun.assemble"));
+                    press((WorkshopScreen)client.gui.screen(),Component.translatable("armory.beatjapgun.retrieve"));
                     stage=Stage.TAKE;
                 });
             }
@@ -317,7 +319,7 @@ public final class ArmoryClientChecks {
                 var result=menu.getCarried();
                 if (!result.is(Armory.gun(WeaponBody.TYPE_100))) return;
                 if (menu.body()!=null || GunLoadout.of(result).installed(1)!=WorkshopModule.SCOPE || GunLoadout.of(result).fittings().size()!=4)
-                    throw new AssertionError("Server result must contain the chosen fittings and consume the blank");
+                    throw new AssertionError("The retrieved gun must contain the chosen fittings and leave the bench clear");
                 client.gameMode.handleContainerInput(menu.containerId,WorkshopMenu.HOTBAR_START,0,ContainerInput.PICKUP,player);
                 player.closeContainer();
                 stage=Stage.RETURN;
@@ -352,7 +354,7 @@ public final class ArmoryClientChecks {
                 picture(client,"armory-scope.png",() -> {
                     var server = client.getSingleplayerServer();
                     var id = player.getUUID();
-                    server.execute(() -> server.getPlayerList().getPlayer(id).getInventory().add(new ItemStack(Armory.AMMO.get(),2)));
+                    server.execute(() -> server.getPlayerList().getPlayer(id).getInventory().add(Armory.PISTOL_ROUND.toStack(2)));
                     client.options.keyAttack.setDown(true);
                     stage=Stage.HOLD;
                 });
@@ -362,7 +364,7 @@ public final class ArmoryClientChecks {
                 client.options.keyAttack.setDown(false);
                 client.options.keyUse.setDown(false);
                 player.setXRot(0);
-                if (player.getInventory().countItem(Armory.AMMO.get())!=0) throw new AssertionError("Unsynced reserves");
+                if (player.getInventory().countItem(Armory.PISTOL_ROUND.get())!=0) throw new AssertionError("Unsynced reserves");
                 frames=0;
                 stage=Stage.HAND_PICTURE;
             }

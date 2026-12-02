@@ -58,12 +58,14 @@ final class ArmoryChecks {
         var level = test.getLevel();
         Item i=Items.IRON_INGOT, c=Items.COPPER_INGOT, w=Items.OAK_PLANKS, p=Items.PAPER, a=Items.AIR;
         var craftedBlanks = Map.of(WeaponBody.C96,craft(level,c,p,a,i,c),
-                WeaponBody.BAYI_CARBINE,craft(level,w,i,w,a,p,c),
-                WeaponBody.TYPE_38,craft(level,i,w,i,a,p,a,a,w),
-                WeaponBody.TYPE_100,craft(level,a,c,p,i,Items.GOLD_INGOT,i,a,c));
+                WeaponBody.BAYI_CARBINE,craft(level,w,i,w,a,p,c));
         test.assertTrue(craft(level,i,c,i,w,Items.CRAFTING_TABLE,w,w,a,w).is(Armory.WORKSHOP_ITEM.get()), "Workshop recipe");
-        var rounds = craft(level,Items.IRON_NUGGET,Items.REDSTONE);
-        test.assertTrue(rounds.is(Armory.AMMO.get()) && rounds.getCount()==12, "Round recipe");
+        Item n = Items.IRON_NUGGET, g = Items.GUNPOWDER;
+        var rifleRounds = craft(level,c,g,n,a,g,g,n,g,c);
+        var pistolRounds = craft(level,c,g,a,g,n);
+        test.assertTrue(rifleRounds.is(Armory.RIFLE_ROUND.get()) && rifleRounds.getCount() == 16
+                && pistolRounds.is(Armory.PISTOL_ROUND.get()) && pistolRounds.getCount() == 16, "Two hand-crafted round recipes");
+        test.assertTrue(craft(level,n,Items.REDSTONE).isEmpty(), "Legacy rounds no longer have a recipe");
         var parts = List.of(craft(level,p,Items.DYE.yellow(),a,Items.DYE.green(),Items.LEATHER),
                 craft(level,c,i,a,a,Items.LEATHER), craft(level,Items.GLASS_PANE,c,a,a,Items.AMETHYST_SHARD),
                 craft(level,a,Items.IRON_NUGGET,a,c), craft(level,Items.STRING,Items.IRON_NUGGET,a,a,c));
@@ -72,6 +74,7 @@ final class ArmoryChecks {
         var player = test.makeMockPlayer(GameType.SURVIVAL);
         var menu = open(test,player);
         for (var body : WeaponBody.values()) {
+            if (body.faction.equals("japan")) continue;
             var blank = craftedBlanks.get(body);
             if (blank == null) blank = new ItemStack(Armory.blank(body));
             else test.assertTrue(blank.is(Armory.blank(body)), "Unique blank recipe for " + body);
@@ -170,10 +173,10 @@ final class ArmoryChecks {
                 """)).getOrThrow();
         test.assertTrue(oldPart.is(Items.GOLD_INGOT) && oldPart.getCount()==3, "Old parts return as ingots");
 
-        var oldItems = new ArrayList<Item>(List.of(Armory.AMMO.get(), Armory.WORKSHOP_ITEM.get()));
+        var oldItems = new ArrayList<Item>(List.of(Armory.LEGACY_ROUND.get(), Armory.WORKSHOP_ITEM.get()));
         for (var body : List.of(WeaponBody.C96, WeaponBody.BAYI_CARBINE, WeaponBody.TYPE_38, WeaponBody.TYPE_100)) {
             oldItems.add(Armory.gun(body));
-            oldItems.add(Armory.blank(body));
+            if (Armory.blank(body) != null) oldItems.add(Armory.blank(body));
         }
         oldItems.add(Armory.module(WorkshopModule.SCOPE));
         oldItems.add(Armory.module(WorkshopModule.EXTENDED_MAGAZINE));
@@ -184,7 +187,23 @@ final class ArmoryChecks {
             var decoded = ItemStack.CODEC.parse(saveOps, stored).getOrThrow();
             test.assertTrue(decoded.is(item) && canonical.getNamespace().equals("beatjapgun"), "Moved item " + canonical);
         }
-        for (String path : List.of("bergmann_mp18", "bergmann_mp18_blank", "maxim_type24", "bayonet")) {
+        var migratedItems = Map.of(
+                Armory.blank(WeaponBody.ZHONGZHENG_RIFLE), List.of("beatjapgun:type_38_blank", "beatjapgun:type_99_rifle_blank", "beatjap:type_38_blank"),
+                Armory.blank(WeaponBody.BERGMANN_MP18), List.of("beatjapgun:type_100_blank", "beatjap:type_100_blank"),
+                Armory.blank(WeaponBody.C96), List.of("beatjapgun:nambu_type14_blank"),
+                Armory.blank(WeaponBody.CZECH_ZB26), List.of("beatjapgun:type_11_lmg_blank", "beatjapgun:type_96_lmg_blank"),
+                Armory.RIFLE_ROUND.get(), List.of("beatjapgun:ammo_792x57_mauser", "beatjapgun:ammo_65x50_arisaka"),
+                Armory.PISTOL_ROUND.get(), List.of("beatjapgun:ammo_763_mauser", "beatjapgun:ammo_8x22_nambu", "beatjapgun:ammo_45_acp"));
+        for (var entry : migratedItems.entrySet()) {
+            for (String oldId : entry.getValue()) {
+                var stored = new JsonObject();
+                stored.addProperty("id", oldId);
+                stored.addProperty("count", 3);
+                var decoded = ItemStack.CODEC.parse(saveOps, stored).getOrThrow();
+                test.assertTrue(decoded.is(entry.getKey()) && decoded.getCount() == 3, "Migrated item " + oldId);
+            }
+        }
+        for (String path : List.of("bergmann_mp18", "bergmann_mp18_blank", "maxim_type24", "bayonet", "rifle_round", "pistol_round")) {
             var stored = new JsonObject();
             stored.addProperty("id", "beatjap:" + path);
             test.assertTrue(ItemStack.CODEC.parse(saveOps, stored).error().isPresent(), "No old alias for " + path);
@@ -211,13 +230,13 @@ final class ArmoryChecks {
                 """)).getOrThrow();
         test.assertTrue(GunLoadout.of(bayi).fittings().equals(List.of(new GunLoadout.Fitting(1, WorkshopModule.SCOPE, MaterialTier.FACTORY))),
                 "Indexed loadout without a tier keeps the factory fitting in its original slot");
-        int reserve = player.getInventory().countItem(Armory.AMMO.get());
+        int reserve = player.getInventory().countItem(Armory.RIFLE_ROUND.get());
         bayi.getItem().inventoryTick(bayi, level, player, null);
         bayi.getItem().inventoryTick(bayi, level, player, null);
         var model = bayi.get(DataComponents.CUSTOM_MODEL_DATA);
         test.assertTrue(model.flags().equals(List.of(true, false)) && model.strings().get(1 + WorkshopModule.SCOPE.ordinal()).equals("factory"),
                 "Legacy fitted gun refreshes its model data");
-        test.assertTrue(GunLoadout.of(bayi).rounds()==5 && player.getInventory().countItem(Armory.AMMO.get())==reserve+1,
+        test.assertTrue(GunLoadout.of(bayi).rounds()==5 && player.getInventory().countItem(Armory.RIFLE_ROUND.get())==reserve+1,
                 "Bayi capacity migration refunds exactly one existing round");
         var thompson = new ItemStack(Armory.gun(WeaponBody.THOMPSON_M1928));
         for (int slot = 0; slot < WeaponBody.THOMPSON_M1928.slotCount; slot++)
@@ -258,7 +277,7 @@ final class ArmoryChecks {
         var scope = Armory.module(WorkshopModule.SCOPE);
         var extension = Armory.module(WorkshopModule.EXTENDED_MAGAZINE);
         int first=WorkshopMenu.slotFor(0), second=WorkshopMenu.slotFor(1), third=WorkshopMenu.slotFor(2), fourth=WorkshopMenu.slotFor(3);
-        inv.setItem(0,new ItemStack(Armory.blank(body)));
+        inv.setItem(0,new ItemStack(Armory.gun(body)));
         inv.setItem(1,new ItemStack(scope,2));
         inv.setItem(2,new ItemStack(extension,2));
         inv.setItem(3,new ItemStack(Armory.module(WorkshopModule.BUDDY_PORTRAIT)));
@@ -275,7 +294,7 @@ final class ArmoryChecks {
         test.assertTrue(menu.fitting(0)==WorkshopModule.EXTENDED_MAGAZINE && menu.fitting(1)==WorkshopModule.EXTENDED_MAGAZINE
                 && menu.fitting(2)==WorkshopModule.BUDDY_PORTRAIT && menu.fitting(3)==WorkshopModule.SCOPE
                 && inv.getItem(4).getCount()==1,"Repeated modules, physical positions and full board");
-        test.assertTrue(menu.clickMenuButton(player,WorkshopMenu.ASSEMBLE), "Commit staged parts");
+        test.assertTrue(menu.clickMenuButton(player,WorkshopMenu.ASSEMBLE), "Retrieve the refitted Japanese gun");
         var gun = menu.getCarried();
         test.assertTrue(GunLoadout.of(gun).capacity(body)==60 && inv.countItem(extension)==0, "Both expansions applied");
         GunLoadout.of(gun).setRounds(gun,52);
@@ -285,7 +304,7 @@ final class ArmoryChecks {
         menu.clicked(second,0,ContainerInput.QUICK_MOVE,player);
         menu.clicked(second,0,ContainerInput.QUICK_MOVE,player);
         test.assertTrue(inv.countItem(extension)==1 && GunLoadout.of(gun).rounds()==45 &&
-                inv.countItem(Armory.AMMO.get())==7 && menu.fitting(1)==null && menu.fitting(3)==WorkshopModule.SCOPE,
+                inv.countItem(Armory.PISTOL_ROUND.get())==7 && menu.fitting(1)==null && menu.fitting(3)==WorkshopModule.SCOPE,
                 "Removing from the middle preserves its gap and refunds excess once");
         menu.clicked(hotbar+4,0,ContainerInput.PICKUP,player);
         menu.clicked(third,0,ContainerInput.PICKUP,player);
@@ -299,12 +318,12 @@ final class ArmoryChecks {
         test.assertTrue(inv.countItem(Armory.gun(body))==1 && inv.countItem(scope)==1, "Closing refit returns only the gun");
 
         menu = open(test,player);
-        menu.setCarried(new ItemStack(Armory.blank(body)));
+        menu.setCarried(new ItemStack(Armory.blank(WeaponBody.BERGMANN_MP18)));
         menu.clicked(0,0,ContainerInput.PICKUP,player);
         menu.clicked(hotbar+1,0,ContainerInput.QUICK_MOVE,player);
-        menu.setCarried(new ItemStack(Armory.blank(WeaponBody.TYPE_38)));
+        menu.setCarried(new ItemStack(Armory.blank(WeaponBody.HANYANG_88)));
         menu.clicked(0,0,ContainerInput.PICKUP,player);
-        test.assertTrue(menu.body()==WeaponBody.TYPE_38 && !menu.getSlot(first).hasItem() && inv.countItem(scope)==1,
+        test.assertTrue(menu.body()==WeaponBody.HANYANG_88 && !menu.getSlot(first).hasItem() && inv.countItem(scope)==1,
                 "Changing workpieces refunds uncommitted fittings");
         menu.clicked(hotbar+5,0,ContainerInput.PICKUP,player);
         menu.clicked(hotbar+1,0,ContainerInput.QUICK_MOVE,player);
@@ -312,10 +331,56 @@ final class ArmoryChecks {
         menu.clicked(second,0,ContainerInput.PICKUP,player);
         test.assertTrue(menu.getCarried().is(extension) && !menu.getSlot(second).hasItem(),"Inactive slot rejects clicks");
         menu.removed(player);
-        test.assertTrue(inv.countItem(Armory.blank(WeaponBody.TYPE_38))==1 && inv.countItem(scope)==1
+        test.assertTrue(inv.countItem(Armory.blank(WeaponBody.HANYANG_88))==1 && inv.countItem(scope)==1
                 && inv.countItem(extension)==2, "Cancelling returns all loose items");
         test.getLevel().getServer().getPlayerList().remove(player);
         test.succeed();
+    }
+
+    @SuppressWarnings("removal")
+    static void ammoClasses(GameTestHelper test) {
+        var player = test.makeMockServerPlayerInLevel();
+        GameType.SURVIVAL.updatePlayerAbilities(player.getAbilities());
+        player.setNoGravity(true);
+        player.setPos(test.absoluteVec(new Vec3(.5,2,.5)));
+        test.onEachTick(player::doTick);
+        var inventory = player.getInventory();
+        inventory.add(Armory.LEGACY_ROUND.toStack(2));
+        for (var body : WeaponBody.values()) {
+            var stack = new ItemStack(Armory.gun(body));
+            boolean rifle = switch (body.type) {
+                case BOLT_ACTION_RIFLE, LIGHT_MACHINE_GUN -> true;
+                case PISTOL, SUBMACHINE_GUN -> false;
+            };
+            test.assertTrue(stack.is(Armory.USES_RIFLE_ROUNDS) == rifle && stack.is(Armory.USES_PISTOL_ROUNDS) != rifle
+                    && Armory.ammoFor(stack) == (rifle ? Armory.RIFLE_ROUND.get() : Armory.PISTOL_ROUND.get()),
+                    "Exactly the expected ammo tag on " + body);
+            test.assertTrue(Armory.hasReserve(player, stack), "Legacy rounds are valid reserves for " + body);
+        }
+
+        inventory.clearContent();
+        var rifle = new ItemStack(Armory.gun(WeaponBody.TYPE_38));
+        player.setItemInHand(HAND, rifle);
+        inventory.add(Armory.PISTOL_ROUND.toStack(8));
+        test.assertFalse(HistoricGun.startReload(player, HAND), "A rifle cannot reload with only pistol rounds");
+        inventory.add(Armory.RIFLE_ROUND.toStack(5));
+        inventory.add(Armory.LEGACY_ROUND.toStack(2));
+        test.assertTrue(HistoricGun.startReload(player, HAND), "Rifle reload starts");
+        test.runAfterDelay(32, () -> {
+            test.assertTrue(GunLoadout.of(rifle).rounds() == 5 && inventory.countItem(Armory.RIFLE_ROUND.get()) == 2
+                    && inventory.countItem(Armory.LEGACY_ROUND.get()) == 0 && inventory.countItem(Armory.PISTOL_ROUND.get()) == 8,
+                    "Rifle takes legacy rounds first and leaves pistol rounds untouched");
+            inventory.clearContent();
+            player.setItemInHand(HAND, new ItemStack(Armory.gun(WeaponBody.C96)));
+            inventory.add(Armory.LEGACY_ROUND.toStack(2));
+            test.assertTrue(HistoricGun.startReload(player, HAND), "Pistol reloads with only legacy rounds");
+        });
+        test.runAfterDelay(60, () -> {
+            test.assertTrue(GunLoadout.of(player.getMainHandItem()).rounds() == 2 && inventory.countItem(Armory.LEGACY_ROUND.get()) == 0,
+                    "Pistol loads and consumes its legacy reserve");
+            test.getLevel().getServer().getPlayerList().remove(player);
+            test.succeed();
+        });
     }
 
     @SuppressWarnings("removal")
@@ -329,7 +394,7 @@ final class ArmoryChecks {
         player.setPos(test.absoluteVec(new Vec3(.5,2,.5)));
         var gun = new ItemStack(Armory.gun(WeaponBody.TYPE_100));
         player.setItemInHand(HAND,gun);
-        player.getInventory().add(new ItemStack(Armory.AMMO.get(),6));
+        player.getInventory().add(Armory.PISTOL_ROUND.toStack(6));
         test.assertTrue(!shoot(player), "Empty gun cannot fire");
         test.assertTrue(HistoricGun.startReload(player,HAND) && !HistoricGun.startReload(player,HAND), "Reload must start once");
         player.setItemInHand(HAND,ItemStack.EMPTY);
@@ -338,13 +403,13 @@ final class ArmoryChecks {
         target.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1);
         float health = target.getHealth();
         test.runAfterDelay(3,() -> {
-            test.assertTrue(player.getInventory().countItem(Armory.AMMO.get())==6 && GunLoadout.of(gun).rounds()==0,
+            test.assertTrue(player.getInventory().countItem(Armory.PISTOL_ROUND.get())==6 && GunLoadout.of(gun).rounds()==0,
                     "Cancelled reload consumed stock");
             player.setItemInHand(HAND,gun);
             test.assertTrue(HistoricGun.startReload(player,HAND), "Restart reload");
         });
         test.runAfterDelay(39,() -> {
-            test.assertTrue(GunLoadout.of(gun).rounds()==6 && player.getInventory().countItem(Armory.AMMO.get())==0,
+            test.assertTrue(GunLoadout.of(gun).rounds()==6 && player.getInventory().countItem(Armory.PISTOL_ROUND.get())==0,
                     "Partial reload with six rounds");
             test.setBlock(new BlockPos(0,2,2),Blocks.STONE);
             test.setBlock(new BlockPos(0,3,2),Blocks.STONE);
@@ -368,18 +433,18 @@ final class ArmoryChecks {
             var load = GunLoadout.of(quick).changeModule(quick,WeaponBody.TYPE_100,0,WorkshopModule.QUICK_RELEASE);
             load.setRounds(quick,1);
             player.setItemInHand(HAND,quick);
-            player.getInventory().add(new ItemStack(Armory.AMMO.get(),2));
+            player.getInventory().add(Armory.PISTOL_ROUND.toStack(2));
             test.assertTrue(shoot(player) && GunLoadout.of(quick).rounds()==0 && load.reloadTicks(WeaponBody.TYPE_100)==26,
                     "Quick release starts after the last hip-fired round");
         });
-        test.runAfterDelay(77,() -> test.assertTrue(player.getInventory().countItem(Armory.AMMO.get())==2,
+        test.runAfterDelay(77,() -> test.assertTrue(player.getInventory().countItem(Armory.PISTOL_ROUND.get())==2,
                 "Auto reload takes time and reserves are charged on completion"));
         for (int tick : new int[]{94, 97})
             test.runAfterDelay(tick, () -> test.assertTrue(shoot(player), "Attack requests resume after automatic reload"));
         test.runAfterDelay(100,() -> {
             var quick = player.getMainHandItem();
             test.assertTrue(GunLoadout.of(quick).rounds()==0 && quick.getDamageValue()==3
-                    && player.getInventory().countItem(Armory.AMMO.get())==0, "Automatic reload consumes only the available reserve");
+                    && player.getInventory().countItem(Armory.PISTOL_ROUND.get())==0, "Automatic reload consumes only the available reserve");
             level.getServer().getPlayerList().remove(player);
             test.succeed();
         });
@@ -424,7 +489,7 @@ final class ArmoryChecks {
             });
             var quick = GunLoadout.of(gun).changeModule(gun, body, 0, WorkshopModule.QUICK_RELEASE);
             quick.setRounds(gun, 1);
-            player.getInventory().add(new ItemStack(Armory.AMMO.get(),2));
+            player.getInventory().add(Armory.PISTOL_ROUND.toStack(2));
         });
         test.runAfterDelay(18,() -> {
             test.assertTrue(player.isUsingItem() && shoot(player), "Scoped and quick-release coexist");

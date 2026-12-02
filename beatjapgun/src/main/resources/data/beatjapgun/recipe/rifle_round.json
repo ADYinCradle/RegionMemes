@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "CGN",
+    " GG",
+    "NGC"
+  ],
+  "key": {
+    "C": "#c:ingots/copper",
+    "N": "#c:nuggets/iron",
+    "G": "#c:gunpowders"
+  },
+  "result": {
+    "id": "beatjapgun:rifle_round",
+    "count": 16
+  }
+}

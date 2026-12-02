@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "beatjapgun:item/type_96_lmg_blank"
-  }
-}

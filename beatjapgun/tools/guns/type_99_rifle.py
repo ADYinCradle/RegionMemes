@@ -3,7 +3,7 @@
 SPEC = {
     "registered": True,
     "gui_scale": .48,
-    "blank_mark": 5,
+    "blank": False,
 }
 
 # Use the Zhongzheng spec's Type 38 scale and the AWM RELAWM24865 length.

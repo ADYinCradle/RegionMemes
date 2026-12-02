@@ -87,7 +87,7 @@ public final class HistoricGun extends Item {
         int capacity = load.capacity(body);
         if (load.rounds() <= capacity) return load;
         load.setRounds(stack, capacity);
-        WorkshopInventory.give(player, new ItemStack(Armory.AMMO.get(), load.rounds() - capacity));
+        WorkshopInventory.give(player, new ItemStack(Armory.ammoFor(stack), load.rounds() - capacity));
         return GunLoadout.of(stack);
     }
 
@@ -102,8 +102,9 @@ public final class HistoricGun extends Item {
         if (!(stack.getItem() instanceof HistoricGun gun)) return false;
         var state = gun.refundOverflow(player, stack);
         if (state.rounds() >= state.capacity(gun.body)) return false;
-        if (!player.hasInfiniteMaterials() && player.getInventory().countItem(Armory.AMMO.get()) == 0) {
-            if (manual) player.sendOverlayMessage(Component.translatable("armory.beatjapgun.no_reserve"));
+        if (!Armory.hasReserve(player, stack)) {
+            if (manual) player.sendOverlayMessage(Component.translatable("armory.beatjapgun.no_reserve",
+                    Armory.ammoFor(stack).getDefaultInstance().getHoverName()));
             return false;
         }
         int ticks = state.reloadTicks(gun.body, MaterialTier.of(stack));
@@ -137,7 +138,9 @@ public final class HistoricGun extends Item {
         RELOADS.remove(player);
         var state = GunLoadout.of(job.stack());
         int capacity = state.capacity(gun.body);
-        int added = WorkshopInventory.take(player, Armory.AMMO.get(), Math.max(0, capacity - state.rounds()));
+        int needed = Math.max(0, capacity - state.rounds());
+        int added = WorkshopInventory.take(player, Armory.LEGACY_ROUND.get(), needed);
+        if (added < needed) added += WorkshopInventory.take(player, Armory.ammoFor(job.stack()), needed - added);
         state.setRounds(job.stack(), state.rounds() + added);
         player.sendOverlayMessage(Component.translatable("armory.beatjapgun.ammo_count", state.rounds() + added, capacity));
         level.playSound(null, player.blockPosition(), SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.PLAYERS, 0.45F, 1.6F);

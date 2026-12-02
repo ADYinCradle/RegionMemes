@@ -74,6 +74,8 @@ tasks.named('runGameTestServer') {
             it.name() == 'testcase' && !it.children().any { child -> child.name() in ['failure', 'error', 'skipped'] }
         }.collect { it.@name.text() }
         def required = ['armory_assembly', 'armory_fittings', 'armory_cycle', 'scoped_fittings', 'legacy_saves', 'shot_damage', 'industry_materials', 'gun_tiers', 'steel_furnace_smelts', 'steel_furnace_no_zinc', 'ammo_press_redstone', 'ammo_press_iron_fallback', 'lathe_barrel', 'lathe_blueprint', 'lathe_template', 'fitting_tiers', 'crafting_recipe_collisions', 'gun_smithing', 'workshop_plating', 'arsenal_worker_furnace', 'workshop_parts']
+        required.addAll('ammo_classes', 'capture_only', 'japanese_capture_loot')
+        if (withBeatjap) required.add('japanese_soldier_drops')
         if (withWorld) required.add('arsenal_settlements')
         required.each {
             if (!passed.contains("beatjapgun_checks:" + it)) throw new GradleException("Missing successful test " + it)
@@ -82,6 +84,7 @@ tasks.named('runGameTestServer') {
 }
 tasks.named('runClientCheck') {
     dependsOn stageGun
+    timeout = java.time.Duration.ofMinutes(5)
     doFirst { java.nio.file.Files.deleteIfExists(clientReport.get().asFile.toPath()) }
     doLast {
         def report = clientReport.get().asFile.getText('UTF-8')

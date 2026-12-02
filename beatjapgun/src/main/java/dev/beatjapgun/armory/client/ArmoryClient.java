@@ -97,10 +97,12 @@ public final class ArmoryClient {
         }
         updateAim(client);
         var hand = HistoricGun.heldGunHand(player);
-        if (hand == null || !(player.getItemInHand(hand).getItem() instanceof HistoricGun gun)) return;
-        var load = GunLoadout.of(player.getItemInHand(hand));
+        if (hand == null) return;
+        var stack = player.getItemInHand(hand);
+        if (!(stack.getItem() instanceof HistoricGun gun)) return;
+        var load = GunLoadout.of(stack);
         boolean canContinue = load.rounds() > 0 || (load.has(WorkshopModule.QUICK_RELEASE)
-                && (player.hasInfiniteMaterials() || player.getInventory().countItem(Armory.AMMO.get()) > 0));
+                && Armory.hasReserve(player, stack));
         if (attackTapped || (gun.body.type.automatic && client.options.keyAttack.isDown() && canContinue)) {
             if (!HistoricGun.canFire(player, gun.body) || (gun.body == lastGun && player.tickCount < nextRequestTick)) return;
             boolean stoppedSprint = load.rounds() > 0 && (sprintBeforeInput || player.isSprinting());

@@ -385,6 +385,7 @@ class GunSpec:
     gui_scale: float
     build: Callable[[Geometry], tuple[list, list, list]]
     registered: bool = False
+    blank: bool = True
     blank_mark: int = 4
     blank_recipe: tuple | None = None
     tiles: dict[str, tuple[str, str]] = field(default_factory=dict)
@@ -573,7 +574,9 @@ def recipes():
     iron, copper = ("#c:ingots/"+m for m in ("iron","copper"))
     paper, planks = "minecraft:paper", "#minecraft:planks"
     recipe("workshop",["ICI","WTW","W W"],{"C":copper,"I":iron,"W":planks,"T":"minecraft:crafting_table"},iron)
-    recipe("arcade_round",["NR"],{"N":"minecraft:iron_nugget","R":"minecraft:redstone"},"minecraft:iron_nugget",12)
+    ammo_keys = {"C": copper, "N": "#c:nuggets/iron", "G": "#c:gunpowders"}
+    recipe("rifle_round",["CGN"," GG","NGC"],ammo_keys,copper,16)
+    recipe("pistol_round",["CG","GN"],ammo_keys,copper,16)
     recipe("extended_magazine",["CI"," L"],{"C":copper,"I":iron,"L":"minecraft:leather"},copper)
     recipe("scope",["GC"," A"],{"G":"minecraft:glass_pane","C":copper,"A":"minecraft:amethyst_shard"},"minecraft:glass_pane")
     recipe("buddy_portrait",["PY","GL"],{"P":paper,"Y":"minecraft:yellow_dye","G":"minecraft:green_dye","L":"minecraft:leather"},paper)
@@ -600,10 +603,11 @@ def main():
     write_tier_atlases()
     for spec in specs:
         write_body(spec, g)
-        blank = spec.name + "_blank"
-        sprite(blank, spec.blank_mark)
-        if spec.registered and spec.blank_recipe is not None:
-            recipe(blank, *spec.blank_recipe)
+        if spec.blank:
+            blank = spec.name + "_blank"
+            sprite(blank, spec.blank_mark)
+            if spec.registered and spec.blank_recipe is not None:
+                recipe(blank, *spec.blank_recipe)
     portrait_print()
     for name, (elements, angle, size) in fitting_models(g).items():
         write_fitting(name, elements, angle, size)

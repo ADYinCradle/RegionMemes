@@ -1,12 +1,7 @@
 SPEC = {
     "registered": True,
     "gui_scale": .48,
-    "blank_mark": 2,
-    "blank_recipe": (
-        ["IWI", " P ", " W "],
-        {"I": "#c:ingots/iron", "W": "#minecraft:planks", "P": "minecraft:paper"},
-        "#c:ingots/iron",
-    ),
+    "blank": False,
 }
 
 

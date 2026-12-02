@@ -6,7 +6,7 @@
       "conditions": {
         "items": [
           {
-            "items": "#c:ingots/gold"
+            "items": "#c:ingots/copper"
           }
         ]
       }
@@ -14,7 +14,7 @@
   },
   "rewards": {
     "recipes": [
-      "beatjapgun:type_100_blank"
+      "beatjapgun:pistol_round"
     ]
   }
 }

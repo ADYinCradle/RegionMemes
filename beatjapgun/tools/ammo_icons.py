@@ -35,8 +35,7 @@ class Icon:
 
 
 ROUNDS = (
-    Icon("ammo_792x57_mauser", "7.92×57 毛瑟步枪弹", "7.92×57mm Mauser Rifle Round",
-         "7.92x57 Mauser", """
+    Icon("rifle_round", "步枪弹", "Rifle Round", "Rifle Round", """
         ............o
         ...........oco
         ..........oaco
@@ -54,57 +53,7 @@ ROUNDS = (
         ..obo
         ...o
     """),
-    Icon("ammo_65x50_arisaka", "6.5×50 有坂步枪弹", "6.5×50mm Arisaka Rifle Round",
-         "6.5x50 Arisaka", """
-        .............o
-        ............owo
-        ...........olto
-        ..........olsto
-        .........oltso
-        ........ogtso
-        .......ohmoo
-        ......ohgmo
-        .....ohgmbo
-        ....ohgmbo
-        ...ohgmbo
-        .oohgmbo
-        oghombo
-        .ogmbo
-        ..obo
-        ...o
-    """),
-    Icon("ammo_763_mauser", "7.63 毛瑟手枪弹", "7.63mm Mauser Pistol Round",
-         "7.63 Mauser", """
-        .........oo
-        ........oaco
-        .......oaccro
-        ......oaccroo
-        .....ogorro
-        ....ohgboo
-        ...ohggbo
-        ..ohgmbo
-        .ogogbo
-        obmgbo
-        .obbo
-        ..oo
-    """),
-    Icon("ammo_8x22_nambu", "8×22 南部手枪弹", "8×22mm Nambu Pistol Round",
-         "8x22 Nambu", """
-        ........ooo
-        .......owlto
-        ......olttsdo
-        .....ohossdo
-        ....ohgmbdo
-        ...ohggmboo
-        ..ohggmbo
-        .ohggmbo
-        obobmbo
-        .ogmbo
-        ..obo
-        ...o
-    """),
-    Icon("ammo_45_acp", ".45 ACP 手枪弹", ".45 ACP Pistol Round",
-         ".45 ACP", """
+    Icon("pistol_round", "手枪弹", "Pistol Round", "Pistol Round", """
         .......ooo
         .....ooacco
         ....oahaccrro

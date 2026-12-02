@@ -81,7 +81,7 @@ final class IndustryChecks {
 
         var player = test.makeMockServerPlayerInLevel();
         var menu = new WorkshopMenu(1, player.getInventory());
-        menu.setCarried(new ItemStack(Armory.blank(body)));
+        menu.setCarried(new ItemStack(Armory.gun(body)));
         menu.clicked(0, 0, ContainerInput.PICKUP, player);
         int first = WorkshopMenu.slotFor(0), second = WorkshopMenu.slotFor(1);
         var scope = Armory.module(WorkshopModule.SCOPE);
@@ -94,7 +94,7 @@ final class IndustryChecks {
         FittingItems.setTier(diamond, MaterialTier.DIAMOND);
         menu.setCarried(diamond);
         menu.clicked(second, 0, ContainerInput.PICKUP, player);
-        test.assertTrue(menu.clickMenuButton(player, WorkshopMenu.ASSEMBLE), "Assemble with tiered scopes");
+        test.assertTrue(menu.clickMenuButton(player, WorkshopMenu.ASSEMBLE), "Retrieve the captured gun with tiered scopes");
 
         var fitted = menu.getCarried();
         var loadout = GunLoadout.of(fitted);
