@@ -1,222 +1,308 @@
 {
   "model": {
-    "type": "minecraft:select",
-    "property": "minecraft:custom_model_data",
-    "index": 0,
-    "cases": [
+    "type": "minecraft:composite",
+    "models": [
       {
-        "when": "factory",
-        "model": {
-          "type": "minecraft:composite",
-          "models": [
-            {
+        "type": "minecraft:select",
+        "property": "minecraft:custom_model_data",
+        "index": 0,
+        "cases": [
+          {
+            "when": "factory",
+            "model": {
               "type": "minecraft:model",
               "model": "beatjapgun:item/type_99_rifle"
-            },
-            {
-              "type": "minecraft:condition",
-              "property": "minecraft:custom_model_data",
-              "index": 0,
-              "on_true": {
-                "type": "minecraft:model",
-                "model": "beatjapgun:item/type_99_rifle_optic"
-              },
-              "on_false": {
-                "type": "minecraft:empty"
-              }
-            },
-            {
-              "type": "minecraft:condition",
-              "property": "minecraft:custom_model_data",
-              "index": 1,
-              "on_true": {
-                "type": "minecraft:model",
-                "model": "beatjapgun:item/type_99_rifle_extension"
-              },
-              "on_false": {
-                "type": "minecraft:empty"
-              }
             }
-          ]
-        }
-      },
-      {
-        "when": "gold",
-        "model": {
-          "type": "minecraft:composite",
-          "models": [
-            {
+          },
+          {
+            "when": "gold",
+            "model": {
               "type": "minecraft:model",
               "model": "beatjapgun:item/type_99_rifle_gold"
-            },
-            {
-              "type": "minecraft:condition",
-              "property": "minecraft:custom_model_data",
-              "index": 0,
-              "on_true": {
-                "type": "minecraft:model",
-                "model": "beatjapgun:item/type_99_rifle_gold_optic"
-              },
-              "on_false": {
-                "type": "minecraft:empty"
-              }
-            },
-            {
-              "type": "minecraft:condition",
-              "property": "minecraft:custom_model_data",
-              "index": 1,
-              "on_true": {
-                "type": "minecraft:model",
-                "model": "beatjapgun:item/type_99_rifle_gold_extension"
-              },
-              "on_false": {
-                "type": "minecraft:empty"
-              }
             }
-          ]
-        }
-      },
-      {
-        "when": "diamond",
-        "model": {
-          "type": "minecraft:composite",
-          "models": [
-            {
+          },
+          {
+            "when": "diamond",
+            "model": {
               "type": "minecraft:model",
               "model": "beatjapgun:item/type_99_rifle_diamond"
-            },
-            {
-              "type": "minecraft:condition",
-              "property": "minecraft:custom_model_data",
-              "index": 0,
-              "on_true": {
-                "type": "minecraft:model",
-                "model": "beatjapgun:item/type_99_rifle_diamond_optic"
-              },
-              "on_false": {
-                "type": "minecraft:empty"
-              }
-            },
-            {
-              "type": "minecraft:condition",
-              "property": "minecraft:custom_model_data",
-              "index": 1,
-              "on_true": {
-                "type": "minecraft:model",
-                "model": "beatjapgun:item/type_99_rifle_diamond_extension"
-              },
-              "on_false": {
-                "type": "minecraft:empty"
-              }
             }
-          ]
-        }
-      },
-      {
-        "when": "netherite",
-        "model": {
-          "type": "minecraft:composite",
-          "models": [
-            {
+          },
+          {
+            "when": "netherite",
+            "model": {
               "type": "minecraft:model",
               "model": "beatjapgun:item/type_99_rifle_netherite"
-            },
-            {
-              "type": "minecraft:condition",
-              "property": "minecraft:custom_model_data",
-              "index": 0,
-              "on_true": {
-                "type": "minecraft:model",
-                "model": "beatjapgun:item/type_99_rifle_netherite_optic"
-              },
-              "on_false": {
-                "type": "minecraft:empty"
-              }
-            },
-            {
-              "type": "minecraft:condition",
-              "property": "minecraft:custom_model_data",
-              "index": 1,
-              "on_true": {
-                "type": "minecraft:model",
-                "model": "beatjapgun:item/type_99_rifle_netherite_extension"
-              },
-              "on_false": {
-                "type": "minecraft:empty"
-              }
             }
-          ]
+          },
+          {
+            "when": "star",
+            "model": {
+              "type": "minecraft:model",
+              "model": "beatjapgun:item/type_99_rifle_star"
+            }
+          }
+        ],
+        "fallback": {
+          "type": "minecraft:model",
+          "model": "beatjapgun:item/type_99_rifle"
         }
       },
       {
-        "when": "star",
-        "model": {
-          "type": "minecraft:composite",
-          "models": [
-            {
+        "type": "minecraft:select",
+        "property": "minecraft:custom_model_data",
+        "index": 3,
+        "cases": [
+          {
+            "when": "factory",
+            "model": {
               "type": "minecraft:model",
-              "model": "beatjapgun:item/type_99_rifle_star"
-            },
-            {
-              "type": "minecraft:condition",
-              "property": "minecraft:custom_model_data",
-              "index": 0,
-              "on_true": {
-                "type": "minecraft:model",
-                "model": "beatjapgun:item/type_99_rifle_star_optic"
-              },
-              "on_false": {
-                "type": "minecraft:empty"
-              }
-            },
-            {
-              "type": "minecraft:condition",
-              "property": "minecraft:custom_model_data",
-              "index": 1,
-              "on_true": {
-                "type": "minecraft:model",
-                "model": "beatjapgun:item/type_99_rifle_star_extension"
-              },
-              "on_false": {
-                "type": "minecraft:empty"
-              }
+              "model": "beatjapgun:item/type_99_rifle_optic"
             }
-          ]
-        }
-      }
-    ],
-    "fallback": {
-      "type": "minecraft:composite",
-      "models": [
-        {
-          "type": "minecraft:model",
-          "model": "beatjapgun:item/type_99_rifle"
-        },
-        {
+          },
+          {
+            "when": "gold",
+            "model": {
+              "type": "minecraft:model",
+              "model": "beatjapgun:item/type_99_rifle_gold_optic"
+            }
+          },
+          {
+            "when": "diamond",
+            "model": {
+              "type": "minecraft:model",
+              "model": "beatjapgun:item/type_99_rifle_diamond_optic"
+            }
+          },
+          {
+            "when": "netherite",
+            "model": {
+              "type": "minecraft:model",
+              "model": "beatjapgun:item/type_99_rifle_netherite_optic"
+            }
+          },
+          {
+            "when": "star",
+            "model": {
+              "type": "minecraft:model",
+              "model": "beatjapgun:item/type_99_rifle_star_optic"
+            }
+          },
+          {
+            "when": "none",
+            "model": {
+              "type": "minecraft:empty"
+            }
+          }
+        ],
+        "fallback": {
           "type": "minecraft:condition",
           "property": "minecraft:custom_model_data",
           "index": 0,
           "on_true": {
-            "type": "minecraft:model",
-            "model": "beatjapgun:item/type_99_rifle_optic"
-          },
-          "on_false": {
-            "type": "minecraft:empty"
-          }
-        },
-        {
-          "type": "minecraft:condition",
-          "property": "minecraft:custom_model_data",
-          "index": 1,
-          "on_true": {
-            "type": "minecraft:model",
-            "model": "beatjapgun:item/type_99_rifle_extension"
+            "type": "minecraft:select",
+            "property": "minecraft:custom_model_data",
+            "index": 0,
+            "cases": [
+              {
+                "when": "factory",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "beatjapgun:item/type_99_rifle_optic"
+                }
+              },
+              {
+                "when": "gold",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "beatjapgun:item/type_99_rifle_gold_optic"
+                }
+              },
+              {
+                "when": "diamond",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "beatjapgun:item/type_99_rifle_diamond_optic"
+                }
+              },
+              {
+                "when": "netherite",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "beatjapgun:item/type_99_rifle_netherite_optic"
+                }
+              },
+              {
+                "when": "star",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "beatjapgun:item/type_99_rifle_star_optic"
+                }
+              }
+            ],
+            "fallback": {
+              "type": "minecraft:model",
+              "model": "beatjapgun:item/type_99_rifle_optic"
+            }
           },
           "on_false": {
             "type": "minecraft:empty"
           }
         }
-      ]
-    }
+      },
+      {
+        "type": "minecraft:select",
+        "property": "minecraft:custom_model_data",
+        "index": 2,
+        "cases": [
+          {
+            "when": "factory",
+            "model": {
+              "type": "minecraft:model",
+              "model": "beatjapgun:item/type_99_rifle_extension"
+            }
+          },
+          {
+            "when": "gold",
+            "model": {
+              "type": "minecraft:model",
+              "model": "beatjapgun:item/type_99_rifle_gold_extension"
+            }
+          },
+          {
+            "when": "diamond",
+            "model": {
+              "type": "minecraft:model",
+              "model": "beatjapgun:item/type_99_rifle_diamond_extension"
+            }
+          },
+          {
+            "when": "netherite",
+            "model": {
+              "type": "minecraft:model",
+              "model": "beatjapgun:item/type_99_rifle_netherite_extension"
+            }
+          },
+          {
+            "when": "star",
+            "model": {
+              "type": "minecraft:model",
+              "model": "beatjapgun:item/type_99_rifle_star_extension"
+            }
+          },
+          {
+            "when": "none",
+            "model": {
+              "type": "minecraft:empty"
+            }
+          }
+        ],
+        "fallback": {
+          "type": "minecraft:condition",
+          "property": "minecraft:custom_model_data",
+          "index": 1,
+          "on_true": {
+            "type": "minecraft:select",
+            "property": "minecraft:custom_model_data",
+            "index": 0,
+            "cases": [
+              {
+                "when": "factory",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "beatjapgun:item/type_99_rifle_extension"
+                }
+              },
+              {
+                "when": "gold",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "beatjapgun:item/type_99_rifle_gold_extension"
+                }
+              },
+              {
+                "when": "diamond",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "beatjapgun:item/type_99_rifle_diamond_extension"
+                }
+              },
+              {
+                "when": "netherite",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "beatjapgun:item/type_99_rifle_netherite_extension"
+                }
+              },
+              {
+                "when": "star",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "beatjapgun:item/type_99_rifle_star_extension"
+                }
+              }
+            ],
+            "fallback": {
+              "type": "minecraft:model",
+              "model": "beatjapgun:item/type_99_rifle_extension"
+            }
+          },
+          "on_false": {
+            "type": "minecraft:empty"
+          }
+        }
+      },
+      {
+        "type": "minecraft:select",
+        "property": "minecraft:custom_model_data",
+        "index": 6,
+        "cases": [
+          {
+            "when": "factory",
+            "model": {
+              "type": "minecraft:model",
+              "model": "beatjapgun:item/type_99_rifle_bayonet"
+            }
+          },
+          {
+            "when": "gold",
+            "model": {
+              "type": "minecraft:model",
+              "model": "beatjapgun:item/type_99_rifle_gold_bayonet"
+            }
+          },
+          {
+            "when": "diamond",
+            "model": {
+              "type": "minecraft:model",
+              "model": "beatjapgun:item/type_99_rifle_diamond_bayonet"
+            }
+          },
+          {
+            "when": "netherite",
+            "model": {
+              "type": "minecraft:model",
+              "model": "beatjapgun:item/type_99_rifle_netherite_bayonet"
+            }
+          },
+          {
+            "when": "star",
+            "model": {
+              "type": "minecraft:model",
+              "model": "beatjapgun:item/type_99_rifle_star_bayonet"
+            }
+          },
+          {
+            "when": "none",
+            "model": {
+              "type": "minecraft:empty"
+            }
+          }
+        ],
+        "fallback": {
+          "type": "minecraft:empty"
+        }
+      }
+    ]
   }
 }

@@ -13,6 +13,22 @@ MUZZLE = -6.65
 BUTT = round(MUZZLE + 1054 * UNITS_PER_MM, 3)
 
 
+def bipod(g):
+    parts = []
+    for x, angle in ((6.94, -22.5), (9.06, 22.5)):
+        rotation = {"origin": [x, 8.21, -3.47], "axis": "z", "angle": angle}
+        parts.extend([
+            g.box([x - .51, 7.54, -3.97], [x + .51, 8.71, -2.92], "blued"),
+            g.box([x - .31, -.23, -3.72], [x + .31, 8.24, -3.19], "steel", rotation),
+            g.box([x - .24, -.10, -3.81], [x + .24, 3.14, -3.10], "blued", rotation),
+            g.box([x - .55, -.52, -4.66], [x + .55, .04, -2.96], "blued", rotation),
+        ])
+    return parts
+
+
+SPEC["bipod"] = bipod
+
+
 def build(g):
     body = [
         *g.stock(14.0, BUTT - .11, 5.65, 9.45, "walnut"),
@@ -66,14 +82,7 @@ def build(g):
         g.tilted_strip(5.03, 5.37, 15.60, 17.21, .08, "inset", [8, 15.53, 6.31], -45, 8.55),
     ])
 
-    for x, angle in ((6.94, -22.5), (9.06, 22.5)):
-        rotation = {"origin": [x, 8.21, -3.47], "axis": "z", "angle": angle}
-        body.extend([
-            g.box([x - .51, 7.54, -3.97], [x + .51, 8.71, -2.92], "blued"),
-            g.box([x - .31, -.23, -3.72], [x + .31, 8.24, -3.19], "steel", rotation),
-            g.box([x - .24, -.10, -3.81], [x + .24, 3.14, -3.10], "blued", rotation),
-            g.box([x - .55, -.52, -4.66], [x + .55, .04, -2.96], "blued", rotation),
-        ])
+    body.extend(bipod(g))
 
     extension = [
         g.tilted_strip(4.60, 8.02, 17.46, 18.68, 1.08, "blued", [8, 15.53, 6.31], -45),
