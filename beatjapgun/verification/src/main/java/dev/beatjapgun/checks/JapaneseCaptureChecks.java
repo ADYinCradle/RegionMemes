@@ -35,7 +35,7 @@ final class JapaneseCaptureChecks {
 
     static void lootTables(GameTestHelper test) {
         var level = test.getLevel();
-        var target = test.spawn(EntityTypes.COW, new BlockPos(1, 1, 1));
+        var target = test.spawnWithNoFreeWill(EntityTypes.COW, new BlockPos(1, 1, 1));
         var player = test.makeMockPlayer(GameType.SURVIVAL);
         var source = level.damageSources().playerAttack(player);
         var table = level.getServer().reloadableRegistries().getLootTable(CAPTURE);
@@ -68,6 +68,7 @@ final class JapaneseCaptureChecks {
             }
         }
         test.assertTrue(chestGuns >= 25 && chestGuns <= 80 && vanillaLoot, "Fortress loot adds the Japanese cache to existing loot");
+        target.discard();
         test.succeed();
     }
 
