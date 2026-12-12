@@ -2,18 +2,18 @@ package dev.beatjapgun.industry;
 
 import static dev.beatjapgun.industry.SteelFurnaceBlockEntity.*;
 
+import dev.beatjapgun.power.io.menu.MachineIOMenu;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
-public final class SteelFurnaceMenu extends AbstractContainerMenu {
+public final class SteelFurnaceMenu extends MachineIOMenu {
     static final int HEAT = 0, PROGRESS = 1, DAMAGED = 2, RECIPE = 3, WORKING = 4, DATA_COUNT = 5, SCALE = 1000;
     private static final int HOTBAR_START = SLOT_COUNT + 27;
     private final Container furnace;
@@ -24,7 +24,7 @@ public final class SteelFurnaceMenu extends AbstractContainerMenu {
     }
 
     SteelFurnaceMenu(int id, Inventory inventory, Container furnace, ContainerData data) {
-        super(SteelFurnaceBlock.MENU.get(), id);
+        super(SteelFurnaceBlock.MENU.get(), id, furnace instanceof SteelFurnaceBlockEntity machine ? machine : null);
         this.furnace = furnace;
         this.data = data;
         addSlot(new Slot(furnace, INPUT_LEFT, 11, 53));
@@ -37,6 +37,7 @@ public final class SteelFurnaceMenu extends AbstractContainerMenu {
         });
         addStandardInventorySlots(inventory, 8, 120);
         addDataSlots(data);
+        addFaceData();
     }
 
     public float heat() { return data.get(HEAT) / (float) SCALE; }
