@@ -97,19 +97,21 @@ final class DirectTransfer {
         }
     }
 
-    private static @Nullable ResourceHandler<ItemResource> handler(
+    static @Nullable ResourceHandler<ItemResource> handler(
             BlockCapabilityCache<ResourceHandler<ItemResource>, Direction> neighbor, boolean pulling) {
-        var level = neighbor.level();
-        var pos = neighbor.pos();
-        var target = loadedNeighbor(level, pos);
+        var target = loadedNeighbor(neighbor.level(), neighbor.pos());
         if (target == null || !allows(target.state, neighbor.context(), pulling)) return null;
-        // The cache only watches pos. A second chest chunk can unload and replace its half independently.
-        if (target.otherHalf != null && ChunkPos.pack(pos) != ChunkPos.pack(target.otherHalf))
-            return level.getCapability(Capabilities.Item.BLOCK, pos, target.state, null, neighbor.context());
-        return neighbor.getCapability();
+        return target.handler(neighbor);
     }
 
-    record Neighbor(BlockState state, @Nullable BlockPos otherHalf) {}
+    record Neighbor(BlockState state, @Nullable BlockPos otherHalf) {
+        @Nullable ResourceHandler<ItemResource> handler(BlockCapabilityCache<ResourceHandler<ItemResource>, Direction> port) {
+            // The cache only watches this position. The far half can be replaced independently.
+            if (otherHalf != null && ChunkPos.pack(port.pos()) != ChunkPos.pack(otherHalf))
+                return port.level().getCapability(Capabilities.Item.BLOCK, port.pos(), state, null, port.context());
+            return port.getCapability();
+        }
+    }
 
     static @Nullable Neighbor loadedNeighbor(ServerLevel level, BlockPos pos) {
         var chunk = loadedChunk(level, pos);
@@ -123,12 +125,13 @@ final class DirectTransfer {
         return new Neighbor(state, other);
     }
 
-    private static @Nullable LevelChunk loadedChunk(ServerLevel level, BlockPos pos) {
+    static @Nullable LevelChunk loadedChunk(ServerLevel level, BlockPos pos) {
         return level.getChunkSource().getChunkNow(SectionPos.blockToSectionCoord(pos.getX()),
                 SectionPos.blockToSectionCoord(pos.getZ()));
     }
 
     static boolean allows(BlockState state, Direction face, boolean pulling) {
+        if (state.getBlock() instanceof ConveyorBeltBlock || state.getBlock() instanceof BeltLoaderBlock) return !pulling;
         if (state.getBlock() instanceof HopperBlock) return !pulling && state.getValue(HopperBlock.FACING) != face;
         return !pulling || !(state.getBlock() instanceof AbstractFurnaceBlock || state.is(Blocks.BREWING_STAND)
                 || state.is(Blocks.CRAFTER) || state.is(Blocks.COMPOSTER));

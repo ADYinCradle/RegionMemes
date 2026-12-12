@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "IHI",
+    " R "
+  ],
+  "key": {
+    "I": "#c:ingots/iron",
+    "H": "minecraft:hopper",
+    "R": "#c:dusts/redstone"
+  },
+  "result": {
+    "id": "beatjapgun:belt_loader",
+    "count": 2
+  }
+}
