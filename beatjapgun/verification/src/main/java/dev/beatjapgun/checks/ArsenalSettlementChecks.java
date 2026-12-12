@@ -25,7 +25,8 @@ import net.minecraft.world.phys.AABB;
 final class ArsenalSettlementChecks {
     static void generate(GameTestHelper helper) {
         var level = helper.getLevel();
-        var origin = helper.absolutePos(BlockPos.ZERO);
+        // The GameTest grid grows east and south from the server spawn. Keep both settlements north of it.
+        var origin = level.getRespawnData().pos().north(256);
         long seed = level.getSeed();
         var town = generate(level, "county_town", origin.offset(256, 0, 0), seed);
         var countyArsenal = piece(town, "arsenal/arsenal_county");
