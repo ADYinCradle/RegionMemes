@@ -1,6 +1,7 @@
 """Generate BeatJap's F5 item art and language fragment.
 
 Run python -I beatjap/tools/blueprint_icons.py --preview from the worktree.
+仅生成炮兵阵地图纸和三图对照：python -I beatjap/tools/blueprint_icons.py --site-plan --preview
 """
 
 import argparse
@@ -299,6 +300,19 @@ BLUEPRINTS = (
     )),
 )
 
+# 与原 F5 分开生成。俯视图压缩一行过道，保留中央 3×3 空格和下方三格开口。
+ARTILLERY_POSITION = Blueprint(21, "artillery_position", "nationalist",
+                               "炮兵阵地", "Artillery Position", (
+    ".#######..",
+    "##.....##.",
+    "#.+++++.#.",
+    "#.+HHH#.#.",
+    "#.+HHH+.#.",
+    "#.+HHH+.#.",
+    "##+++++##.",
+    ".##...##..",
+))
+
 REFERENCES = (
     ("map", "Map"),
     ("book", "Book"),
@@ -334,21 +348,25 @@ def write_json(path, value):
     )
 
 
-def build_assets(icons):
+def write_icon(name, icon):
     textures = ASSETS / "textures/item"
     textures.mkdir(parents=True, exist_ok=True)
+    resource = f"beatjap:item/{name}"
+    icon.save(textures / f"{name}.png")
+    write_json(ASSETS / "items" / f"{name}.json", {
+        "model": {"type": "minecraft:model", "model": resource},
+    })
+    write_json(ASSETS / "models/item" / f"{name}.json", {
+        "parent": "minecraft:item/generated",
+        "textures": {"layer0": resource},
+    })
+
+
+def build_assets(icons):
     languages = {"zh_cn": {}, "en_us": {}}
     for blueprint, icon in icons:
         name = blueprint.item_id
-        resource = f"beatjap:item/{name}"
-        icon.save(textures / f"{name}.png")
-        write_json(ASSETS / "items" / f"{name}.json", {
-            "model": {"type": "minecraft:model", "model": resource},
-        })
-        write_json(ASSETS / "models/item" / f"{name}.json", {
-            "parent": "minecraft:item/generated",
-            "textures": {"layer0": resource},
-        })
+        write_icon(name, icon)
         key = f"item.beatjap.{name}"
         languages["zh_cn"][key] = f"{blueprint.chinese}图纸"
         languages["en_us"][key] = f"{blueprint.english} Blueprint"
@@ -409,12 +427,79 @@ def build_preview(icons, jar_path):
     board.save(output)
 
 
+def build_site_preview():
+    sites = json.loads(Path(__file__).with_name("emplaced_sites.json").read_text("utf-8"))["sites"]
+    plans = {b.structure_id: b for b in (*BLUEPRINTS, ARTILLERY_POSITION)}
+    board = Image.new("RGB", (960, 748), "#faf8f2")
+    draw = ImageDraw.Draw(board)
+    ink, muted, blue = "#253243", "#566578", "#5275ab"
+    title = ImageFont.truetype("msyhbd.ttc", 31)
+    heading = ImageFont.truetype("msyhbd.ttc", 20)
+    label = ImageFont.truetype("msyh.ttc", 16)
+
+    draw.rectangle((0, 0, 959, 87), fill=ink)
+    draw.text((28, 44), "工事图纸", "#faf8f2", font=title, anchor="lm")
+    draw.text((735, 44), "原尺寸物品栏  ·  16 × 16", "#e2e9f1", font=label, anchor="rm")
+    draw.rectangle((751, 31, 920, 56), fill="#c6c6c6")
+    for i in range(9):
+        x = 755 + i * 18
+        draw.rectangle((x, 35, x + 17, 52), fill="#ffffff")
+        draw.rectangle((x, 35, x + 16, 51), fill="#373737")
+        draw.rectangle((x + 1, 36, x + 16, 51), fill="#8b8b8b")
+
+    for top, bg, caption, color in ((158, "#e2ded4", "浅底", ink), (358, "#343d47", "深底", "#faf8f2")):
+        draw.rectangle((28, top, 931, top + 199), fill=bg)
+        draw.text((84, top + 86), caption, color, font=heading, anchor="mm")
+        draw.text((84, top + 115), "10 ×", color, font=label, anchor="mm")
+    draw.text((84, 630), "俯视", ink, font=heading, anchor="mm")
+    draw.rectangle((53, 654, 64, 665), fill=blue)
+    draw.text((74, 660), "留空", blue, font=label, anchor="lm")
+
+    # 从落盘的贴图取样，旧图不重绘。俯视图只显示摆放层与预留格。
+    for i, (key, site) in enumerate(sites.items()):
+        plan = plans[key]
+        center = 272 + 264 * i
+        draw.text((center, 123), plan.chinese + "图纸", ink, font=heading, anchor="mm")
+        with Image.open(ASSETS / f"textures/item/{plan.item_id}.png") as source:
+            icon = source.convert("RGBA")
+        board.paste(icon, (810 + 18 * i, 36), icon)
+        large = icon.resize((160, 160), Image.Resampling.NEAREST)
+        for top in (158, 358):
+            board.paste(large, (center - 80, top + 20), large)
+
+        cells = {}
+        for block in site["blocks"]:
+            x, y, z = block["pos"]
+            if y == 0:
+                cells[x, z] = ink
+        cells.update({(x, z): blue for x, _, z in site["reserved"]})
+        width, _, depth = site["size"]
+        for z in range(-(depth // 2), depth // 2 + 1):
+            for x in range(-(width // 2), width // 2 + 1):
+                left, top = center + 12 * x - 6, 629 + 12 * z
+                draw.rectangle((left, top, left + 10, top + 10), cells.get((x, z), "#e2ded4"))
+        span = len({x for x, _, _ in site["reserved"]})
+        caption = f"占地 {width}×{depth}   ·   留空 {span}×{span}"
+        draw.text((center, 710), caption, muted, font=label, anchor="mm")
+
+    output = WORKTREE / "_preview/art-site-plan.png"
+    output.parent.mkdir(parents=True, exist_ok=True)
+    board.save(output)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--preview", action="store_true", help="make the comparison sheet")
+    parser.add_argument("--site-plan", action="store_true", help="只生成炮兵阵地图纸资源")
     parser.add_argument("--client-jar", type=Path, default=CLIENT_JAR,
                         help="path to a local Minecraft 26.3 client jar")
     args = parser.parse_args()
+
+    if args.site_plan:
+        write_icon(ARTILLERY_POSITION.item_id, draw_blueprint(ARTILLERY_POSITION))
+        if args.preview:
+            build_site_preview()
+        return
 
     icons = [(blueprint, draw_blueprint(blueprint)) for blueprint in BLUEPRINTS]
     build_assets(icons)
