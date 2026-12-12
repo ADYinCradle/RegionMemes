@@ -408,5 +408,14 @@
   "gui.beatjapgun.panel.locked": "Locked",
   "gui.beatjapgun.panel.available": "Enabled",
   "gui.beatjapgun.panel.empty": "Empty",
-  "gui.beatjapgun.panel.residue": "Fuel %s s"
+  "gui.beatjapgun.panel.residue": "Fuel %s s",
+  "gui.beatjapgun.panel.material": "Input",
+  "gui.beatjapgun.panel.product": "Result",
+  "gui.beatjapgun.panel.idle": "Idle",
+  "gui.beatjapgun.panel.any_order": "Any order",
+  "gui.beatjapgun.panel.lack": "Low stock",
+  "gui.beatjapgun.panel.check": "Check",
+  "gui.beatjapgun.panel.rate": "Cost %s/t",
+  "gui.beatjapgun.panel.percent": "%s%%",
+  "gui.beatjapgun.panel.plate_mode": "Press or recycle"
 }

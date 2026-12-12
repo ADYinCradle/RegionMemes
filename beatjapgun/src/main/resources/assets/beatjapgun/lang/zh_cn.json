@@ -408,5 +408,14 @@
   "gui.beatjapgun.panel.locked": "只充不放",
   "gui.beatjapgun.panel.available": "可充放电",
   "gui.beatjapgun.panel.empty": "储能已空",
-  "gui.beatjapgun.panel.residue": "燃料剩余 %s 秒"
+  "gui.beatjapgun.panel.residue": "燃料剩余 %s 秒",
+  "gui.beatjapgun.panel.material": "原料",
+  "gui.beatjapgun.panel.product": "成品",
+  "gui.beatjapgun.panel.idle": "空闲",
+  "gui.beatjapgun.panel.any_order": "顺序不限",
+  "gui.beatjapgun.panel.lack": "原料不足",
+  "gui.beatjapgun.panel.check": "检查槽位",
+  "gui.beatjapgun.panel.rate": "每刻耗电 %s",
+  "gui.beatjapgun.panel.percent": "%s%%",
+  "gui.beatjapgun.panel.plate_mode": "压制/回收"
 }
