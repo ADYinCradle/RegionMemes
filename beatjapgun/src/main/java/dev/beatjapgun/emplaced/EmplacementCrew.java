@@ -1,5 +1,6 @@
 package dev.beatjapgun.emplaced;
 
+import com.mojang.datafixers.util.Pair;
 import dev.beatjapgun.BeatjapGun;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -47,6 +48,10 @@ public final class EmplacementCrew {
                             ByteBufCodecs.VAR_INT, Selection::id, ByteBufCodecs.VAR_LONG, Selection::until, Selection::new)).build());
     private static final DeferredHolder<AttachmentType<?>, AttachmentType<Map<Mob, EmplacementCrew>>> ORDERS =
             DATA.register("crew_orders", () -> AttachmentType.<Map<Mob, EmplacementCrew>>builder(() -> new HashMap<>()).build());
+    private static final DeferredHolder<AttachmentType<?>, AttachmentType<Pair<Boolean, BlockPos>>> DUTY =
+            DATA.register("crew_pose", () -> AttachmentType.builder(() -> Pair.of(false, BlockPos.ZERO))
+                    .sync(StreamCodec.composite(ByteBufCodecs.BOOL, Pair::getFirst,
+                            BlockPos.STREAM_CODEC, Pair::getSecond, Pair::of)).build());
 
     private final EmplacementBlockEntity station;
     private final Mob soldier;
@@ -190,6 +195,7 @@ public final class EmplacementCrew {
             release();
         } else if (!onDuty && arrived) {
             onDuty = true;
+            soldier.setData(DUTY, Pair.of(role == Role.OPERATOR, anchor()));
             station.sync();
             message(owner, role == Role.OPERATOR ? "arrived" : "waiting");
         }
@@ -215,6 +221,7 @@ public final class EmplacementCrew {
 
     public void release() {
         if (!station.getLevel().getData(ORDERS).remove(soldier, this)) return;
+        if (onDuty) soldier.removeData(DUTY);
         onDuty = false;
         var follow = soldier.getCapability(POST, null);
         if (follow != null) follow.run();
