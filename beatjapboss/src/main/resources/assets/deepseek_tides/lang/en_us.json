@@ -1,0 +1,22 @@
+{
+  "entity.deepseek_tides.whale_empress": "Deepseek",
+  "entity.deepseek_tides.deepseek": "Deepseek",
+  "phase.deepseek_tides.1": "Low Tide",
+  "phase.deepseek_tides.2": "Sky Tide",
+  "phase.deepseek_tides.3": "The Abyss",
+  "item.deepseek_tides.tide_seal": "Tide Seal",
+  "tides.seal": "%s to enter or leave the Still Sea. Reusable.",
+  "tides.controls": "%s to roll while moving or backstep while standing still",
+  "tides.risk": "Your world's usual death and item loss rules apply.",
+  "item.deepseek_tides.abyssal_tear": "Abyssal Tear",
+  "item.deepseek_tides.whale_empress_spawn_egg": "Deepseek Spawn Egg",
+  "key.deepseek_tides.dodge": "Dodge / backstep",
+  "tides.unavailable": "The Still Sea is unavailable. Check world data and difficulty. Peaceful is unsupported.",
+  "tides.entry": "Dismount and leave the Still Sea before entering again.",
+  "tides.blocked": "No safe landing. Check the entrance or your return point.",
+  "tides.missing": "No Deepseek nearby.",
+  "tides.practice": "Deepseek reset. Practice form %s (0 for a full encounter)",
+  "tides.enter": "Still Sea  ·  Use the seal again or /tides return to leave. A party wipe resets the fight.",
+  "tides.exit": "Dismount in the Still Sea to return.",
+  "tides.leave": "You left the Still Sea."
+}

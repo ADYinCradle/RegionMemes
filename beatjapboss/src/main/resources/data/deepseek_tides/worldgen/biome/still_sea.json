@@ -1,0 +1,19 @@
+{
+  "attributes": {
+    "minecraft:gameplay/natural_mob_spawns": {
+      "modifier": "overlay",
+      "argument": {
+        "spawn_costs": {},
+        "spawns_by_category": {}
+      }
+    }
+  },
+  "effects": {
+    "water_color": "#243960"
+  },
+  "downfall": 0,
+  "has_precipitation": false,
+  "temperature": 0.6,
+  "carvers": [],
+  "features": []
+}

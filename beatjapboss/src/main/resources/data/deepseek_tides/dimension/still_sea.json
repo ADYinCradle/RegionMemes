@@ -1,0 +1,18 @@
+{
+  "type": "deepseek_tides:still_sea",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "deepseek_tides:still_sea",
+      "features": false,
+      "lakes": false,
+      "structure_overrides": [],
+      "layers": [
+        {
+          "block": "minecraft:air",
+          "height": 1
+        }
+      ]
+    }
+  }
+}
