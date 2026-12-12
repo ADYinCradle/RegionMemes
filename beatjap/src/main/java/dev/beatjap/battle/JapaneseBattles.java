@@ -25,6 +25,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gamerules.GameRules;
@@ -310,16 +311,30 @@ public final class JapaneseBattles {
     }
 
     public static @Nullable BattlePost postFor(ServerLevel level, FactionSoldier soldier) {
-        var battle = memberBattle(level, soldier);
-        return battle == null ? null : battle.postFor(soldier.getUUID());
+        return postFor(level, soldier.getBattleId(), soldier.getUUID());
+    }
+
+    public static @Nullable BattlePost postFor(ServerLevel level, @Nullable UUID battleId, UUID member) {
+        var battle = memberBattle(level, battleId, member);
+        return battle == null ? null : battle.postFor(member);
+    }
+
+    /** Server thread. Accept the whole kit (equipment first, then reserves) or leave the destination unchanged. */
+    public static boolean tryTransferKit(ServerLevel level, UUID battleId, UUID member, Predicate<ItemContainerContents> receiver) {
+        var battle = memberBattle(level, battleId, member);
+        if (battle == null || !battle.tryTransferKit(member, receiver)) return false;
+        BattleData.get(level).setDirty();
+        return true;
     }
 
     private static @Nullable Battle memberBattle(ServerLevel level, FactionSoldier soldier) {
-        if (!level.dimension().equals(Level.OVERWORLD) || soldier.getBattleId() == null) {
-            return null;
-        }
-        var battle = BattleData.get(level).active.get(soldier.getBattleId());
-        return battle != null && battle.members.contains(soldier.getUUID()) ? battle : null;
+        return memberBattle(level, soldier.getBattleId(), soldier.getUUID());
+    }
+
+    private static @Nullable Battle memberBattle(ServerLevel level, @Nullable UUID battleId, UUID member) {
+        if (!level.dimension().equals(Level.OVERWORLD) || battleId == null) return null;
+        var battle = BattleData.get(level).active.get(battleId);
+        return battle != null && battle.members.contains(member) ? battle : null;
     }
 
     private static void leave(EntityLeaveLevelEvent event) {

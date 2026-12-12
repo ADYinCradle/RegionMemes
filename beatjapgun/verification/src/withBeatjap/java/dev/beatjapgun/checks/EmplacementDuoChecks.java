@@ -52,6 +52,8 @@ public final class EmplacementDuoChecks {
                 () -> EmplacementDuoChecks::capture);
         event.register(Registries.TEST_FUNCTION, Identifier.parse("beatjapgun_checks:emplacement_crew"),
                 () -> EmplacementCrewChecks::run);
+        event.register(Registries.TEST_FUNCTION, Identifier.parse("beatjapgun_checks:emplacement_supply"),
+                () -> EmplacementCrewChecks::supply);
     }
 
     private static void capture(GameTestHelper test) {

@@ -40,7 +40,7 @@ import net.neoforged.neoforge.client.settings.KeyModifier;
 import net.neoforged.neoforge.common.NeoForge;
 
 final class EmplacementClientChecks {
-    private static BlockPos center;
+    static BlockPos center;
     private static int fov;
     private static InputConstants.Key use, shift;
     private static KeyModifier useModifier, shiftModifier;
@@ -253,7 +253,7 @@ final class EmplacementClientChecks {
         camera(client, ground.add(5, 1.6, 5), ground.add(0, .9, 0));
     }
 
-    private static void camera(Minecraft client, Vec3 pos, Vec3 focus) {
+    static void camera(Minecraft client, Vec3 pos, Vec3 focus) {
         var camera = new ArmorStand(client.level, pos.x, pos.y, pos.z);
         camera.lookAt(Anchor.EYES, focus);
         camera.setOldPosAndRot();
@@ -310,15 +310,5 @@ final class EmplacementClientChecks {
         if (client.player.isPassenger() || !prompt.contains(arrived ? "士兵驻守中" : "派士兵驻守阵位"))
             throw new AssertionError("Expected Chinese recruit prompt, got " + prompt);
         return true;
-    }
-
-    static void clearGuard(Minecraft client) {
-        var server = client.getSingleplayerServer();
-        server.execute(() -> {
-            var level = server.overworld();
-            var station = (EmplacementBlockEntity) level.getBlockEntity(center);
-            station.crew(EmplacementCrew.Role.OPERATOR).soldier().discard();
-            level.removeBlock(center, false);
-        });
     }
 }

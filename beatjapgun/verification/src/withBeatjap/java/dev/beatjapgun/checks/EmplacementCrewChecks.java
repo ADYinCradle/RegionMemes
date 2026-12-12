@@ -1,11 +1,16 @@
 package dev.beatjapgun.checks;
 
 import dev.beatjap.Beatjap;
+import dev.beatjap.content.AmmoCrateBlockEntity;
+import dev.beatjap.content.BeatjapContent;
 import dev.beatjap.recruit.PlayerRecruitData;
 import dev.beatjap.soldier.FactionSoldier;
 import dev.beatjap.soldier.SoldierFaction;
+import dev.beatjapgun.emplaced.EmplacementBlockEntity;
 import dev.beatjapgun.emplaced.EmplacementCrew;
 import dev.beatjapgun.emplaced.EmplacementCrew.Role;
+import dev.beatjapgun.emplaced.EmplacementSeat;
+import dev.beatjapgun.emplaced.Emplacements;
 import io.netty.channel.embedded.EmbeddedChannel;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -22,6 +27,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.scores.PlayerTeam;
 
 final class EmplacementCrewChecks {
     private static void toggle(ServerPlayer player, FactionSoldier soldier) {
@@ -42,15 +48,8 @@ final class EmplacementCrewChecks {
                 .filter(mob -> owner.getUUID().equals(mob.getOwnerId())).findFirst().orElseThrow();
     }
 
-    static void run(GameTestHelper test) {
-        var at = new BlockPos(7, 1, 2);
+    private static PlayerTeam team(GameTestHelper test, ServerPlayer first, ServerPlayer second) {
         var level = test.getLevel();
-        for (var pos : BlockPos.betweenClosed(0, 0, 0, 10, 0, 4)) test.setBlock(pos, Blocks.STONE);
-        test.setBlock(new BlockPos(1, 1, 0), Blocks.BELL);
-        var station = EmplacementChecks.deployLarge(test, at, "type92_infantry_gun");
-        var original = station.equipment();
-        var first = EmplacementDuoChecks.join(test, "GuardA", test.absoluteVec(new Vec3(4.5, 1, 2.5)));
-        var second = EmplacementDuoChecks.join(test, "GuardB", test.absoluteVec(new Vec3(3.5, 1, 1.5)));
         var board = level.getScoreboard();
         var team = board.addPlayerTeam("crew_" + first.getId());
         test.testInfo.addListener(new GameTestListener() {
@@ -67,6 +66,93 @@ final class EmplacementCrewChecks {
             @Override public void testFailed(GameTestInfo info, GameTestRunner runner) { cleanup(); }
             @Override public void testAddedForRerun(GameTestInfo info, GameTestInfo copy, GameTestRunner runner) {}
         });
+        return team;
+    }
+
+    private static AmmoCrateBlockEntity crate(GameTestHelper test, BlockPos at, ServerPlayer owner) {
+        var block = BeatjapContent.AMMO_CRATE.get();
+        test.setBlock(at, block);
+        var crate = test.getBlockEntity(at, AmmoCrateBlockEntity.class);
+        block.setPlacedBy(test.getLevel(), crate.getBlockPos(), crate.getBlockState(), owner, new ItemStack(block));
+        return crate;
+    }
+
+    static void supply(GameTestHelper test) {
+        var at = new BlockPos(7, 1, 2);
+        var seat = at.east(6);
+        for (var pos : BlockPos.betweenClosed(0, 0, 0, 15, 0, 4)) test.setBlock(pos, Blocks.STONE);
+        test.setBlock(new BlockPos(1, 1, 0), Blocks.BELL);
+        var first = EmplacementDuoChecks.join(test, "SupplyA", test.absoluteVec(new Vec3(5.5, 1, 2.5)));
+        var second = EmplacementDuoChecks.join(test, "SupplyB", test.absoluteVec(new Vec3(11.5, 1, 1.5)));
+        var team = team(test, first, second);
+        first.setYRot(0);
+        test.assertTrue(EmplacementChecks.place(test, at, first, EmplacementChecks.kit("type92_infantry_gun", 0)),
+                "Cannot place empty crew station");
+        var large = test.getBlockEntity(at, EmplacementBlockEntity.class);
+        var small = EmplacementChecks.setup(test, seat, "type92_hmg", 0);
+        var side = crate(test, at.east(2).north(), second);
+        side.setItem(0, new ItemStack(large.kind.ammo(), 3));
+        var main = crate(test, seat.south(), second);
+        var ammo = small.kind.ammo();
+        main.setItem(0, new ItemStack(ammo, 6));
+        main.setItem(26, new ItemStack(ammo, 34));
+
+        test.runAfterDelay(61, () -> {
+            var guard = recruit(test, first, at.south());
+            toggle(first, guard);
+            test.useBlock(at, first);
+            test.runAfterDelay(25, () -> {
+                test.assertTrue(large.guarded() && !large.reloading() && side.getItem(0).getCount() == 3,
+                        "An unrelated player supplied the guard");
+                for (var player : List.of(first, second))
+                    test.getLevel().getScoreboard().addPlayerToTeam(player.getScoreboardName(), team);
+                first.snapTo(Vec3.atBottomCenterOf(small.getBlockPos().east()));
+                test.useBlock(seat, first);
+                var helper = recruit(test, second, seat.west().north());
+                toggle(second, helper);
+                test.useBlock(seat, second);
+                test.runAfterDelay(24, () -> {
+                    test.assertTrue(large.supplyingSoldier() == guard && small.operator() == first
+                            && small.supplyingSoldier() == helper && side.getItem(0).getCount() == 3,
+                            "Expected a solo guard and a player's assistant to fetch without prepayment");
+                    toggle(second, helper);
+                    test.assertTrue(!small.reloading() && small.supplyingSoldier() == null && main.countItem(ammo) == 40,
+                            "Recall must cancel without debiting the crate");
+                    toggle(second, helper);
+                    test.useBlock(seat, second);
+                });
+                test.runAfterDelay(65, () -> {
+                    test.assertTrue(small.supplyingSoldier() == helper && small.rounds() == 0,
+                            "Reassignment must wait a full reload");
+                    main.removeItem(26, 8);
+                    first.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ammo, 4));
+                    second.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ammo, 5));
+                    EmplacementSeat.control(first, new Emplacements.Control(first.getVehicle().getId(), true));
+                    test.useBlock(seat, second);
+                });
+            });
+        });
+        test.runAfterDelay(185, () -> {
+            test.assertTrue(ItemStack.matches(large.equipment(), EmplacementChecks.kit("type92_infantry_gun", 1))
+                    && side.getItem(0).getCount() == 2, "The teammate's corner crate must pay for exactly one round");
+            test.assertTrue(small.rounds() == 30 && !small.reloading() && main.getItem(0).isEmpty()
+                    && main.getItem(26).getCount() == 2 && first.getMainHandItem().getCount() == 4
+                    && second.getMainHandItem().getCount() == 5, "Only the live crate should pay for the available space");
+            test.succeed();
+        });
+    }
+
+    static void run(GameTestHelper test) {
+        var at = new BlockPos(7, 1, 2);
+        var level = test.getLevel();
+        for (var pos : BlockPos.betweenClosed(0, 0, 0, 10, 0, 4)) test.setBlock(pos, Blocks.STONE);
+        test.setBlock(new BlockPos(1, 1, 0), Blocks.BELL);
+        var station = EmplacementChecks.deployLarge(test, at, "type92_infantry_gun");
+        var original = station.equipment();
+        var first = EmplacementDuoChecks.join(test, "GuardA", test.absoluteVec(new Vec3(4.5, 1, 2.5)));
+        var second = EmplacementDuoChecks.join(test, "GuardB", test.absoluteVec(new Vec3(3.5, 1, 1.5)));
+        var board = level.getScoreboard();
+        var team = team(test, first, second);
 
         test.runAfterDelay(61, () -> {
             var guard = recruit(test, first, at.west(4).south());
