@@ -2,7 +2,6 @@ package dev.beatjapgun.compat;
 
 import dev.beatjapgun.BeatjapGun;
 import dev.beatjapgun.armory.GunCombat;
-import dev.beatjapgun.armory.HistoricGun;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -39,9 +38,9 @@ public final class SkillLink {
     // After armor and lining, before the victim's LOWEST resistance listener.
     @SubscribeEvent(priority = EventPriority.LOW)
     public static void shot(LivingDamageEvent.Pre event) {
-        if (event.getSource() instanceof GunCombat.Gunshot shot && shot.getWeaponItem().getItem() instanceof HistoricGun) {
+        // Handheld and mounted shots share this source. Blasts have their own.
+        if (event.getSource() instanceof GunCombat.Gunshot shot)
             event.setNewDamage((float) (event.getNewDamage() * gunDamageMultiplier((Player) shot.getEntity())));
-        }
     }
 
     public static void tooltip(Player player, List<Component> text) {

@@ -119,8 +119,8 @@ public final class Armory {
                 || player.getInventory().countItem(ammoFor(gun)) > 0;
     }
 
-    static double carriedReloadMultiplier(Player player, ItemStack gun) {
-        var group = ammoFor(gun) == RIFLE_AMMO.get() ? RIFLE_GROUP : PISTOL_GROUP;
+    static double carriedReloadMultiplier(Player player, Item ammo) {
+        var group = ammo == RIFLE_AMMO.get() ? RIFLE_GROUP : PISTOL_GROUP;
         boolean carried = matchesReloadItem(player.getOffhandItem(), group)
                 || player.getInventory().getNonEquipmentItems().stream().anyMatch(stack -> matchesReloadItem(stack, group));
         return carried ? .65 : 1;

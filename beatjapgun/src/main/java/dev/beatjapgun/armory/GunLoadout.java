@@ -15,6 +15,7 @@ import java.util.List;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomModelData;
 import org.jspecify.annotations.Nullable;
@@ -103,18 +104,21 @@ public record GunLoadout(int rounds, List<Fitting> fittings) {
     }
     public int reloadTicks(WeaponBody body) { return reloadTicks(body, MaterialTier.FACTORY); }
     public int reloadTicks(WeaponBody body, ItemStack gun, @Nullable Player player) {
+        return reloadTicks(body.reloadTicks, gun, Armory.ammoFor(gun), player);
+    }
+    public int reloadTicks(int baseTicks, ItemStack gun, Item ammo, @Nullable Player player) {
+        double gear = GunEnchantConfig.reloadMultiplier(gun);
         var tier = MaterialTier.of(gun);
-        double enchanted = GunEnchantConfig.reloadMultiplier(gun);
-        if (player == null) return reloadTicks(body, tier, enchanted);
-        return reloadTicks(body, tier, Armory.carriedReloadMultiplier(player, gun) * enchanted, SkillLink.reloadTimeMultiplier(player));
+        if (player == null) return reloadTicks(baseTicks, tier, gear, 1);
+        return reloadTicks(baseTicks, tier, Armory.carriedReloadMultiplier(player, ammo) * gear, SkillLink.reloadTimeMultiplier(player));
     }
     public int reloadTicks(WeaponBody body, MaterialTier bodyTier) {
         return reloadTicks(body, bodyTier, 1);
     }
     public int reloadTicks(WeaponBody body, MaterialTier bodyTier, double extraMultiplier) {
-        return reloadTicks(body, bodyTier, extraMultiplier, 1);
+        return reloadTicks(body.reloadTicks, bodyTier, extraMultiplier, 1);
     }
-    private int reloadTicks(WeaponBody body, MaterialTier bodyTier, double extraMultiplier, double personal) {
+    private int reloadTicks(int baseTicks, MaterialTier bodyTier, double extraMultiplier, double personal) {
         double multiplier = extraMultiplier * GunTierEffects.handlingMultiplier(bodyTier);
         for (var fitting : fittings) {
             switch (fitting.part) {
@@ -123,7 +127,7 @@ public record GunLoadout(int rounds, List<Fitting> fittings) {
                 default -> {}
             }
         }
-        double equipmentTime = body.reloadTicks * Math.max(.40, multiplier);
+        double equipmentTime = baseTicks * Math.max(.40, multiplier);
         return (int)Math.ceil(equipmentTime * personal);
     }
     public double aimTimeMultiplier(MaterialTier bodyTier) {
