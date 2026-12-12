@@ -57,10 +57,18 @@ public final class RopewayClient {
                 });
             }
         });
-        event.register(Motion.TYPE, (motion, context) -> changes.add(() -> {
-            var view = lines.get(motion.id());
-            if (view != null) view.apply(motion);
-        }));
+        event.register(Motion.TYPE, (motion, context) -> {
+            if (motion.headCount() < 0 || motion.headCount() > 64 || motion.dispatch().getCount() > 64) return;
+            // Bound prediction between frames. Apply all changes in wire order at the level tick.
+            if (!motion.running()) {
+                var view = lines.get(motion.id());
+                if (view != null) view.pauseAt(motion.tick());
+            }
+            changes.add(() -> {
+                var view = lines.get(motion.id());
+                if (view != null) view.apply(motion);
+            });
+        });
         // The server drops the last watch even when a cache center jump skips client chunk unloads.
         event.register(Forget.TYPE, (packet, context) -> {
             pending.remove(packet.id());
@@ -124,6 +132,7 @@ public final class RopewayClient {
         final RopewayPath path;
         final List<Carrier> queue = new ArrayList<>();
         long base;
+        long pendingStop = Long.MAX_VALUE;
         boolean running;
 
         View(RopewayPath path, List<Load> loads, long tick, boolean running) {
@@ -146,10 +155,14 @@ public final class RopewayClient {
             return path.length() / RopewayCargo.SPEED - index * RopewayCargo.GAP_TICKS;
         }
 
+        void pauseAt(long tick) {
+            pendingStop = Math.min(pendingStop, tick);
+        }
+
         void apply(Motion motion) {
-            if (motion.delivered() && queue.isEmpty() || motion.headCount() < 0 || motion.headCount() > 64
-                    || motion.dispatch().getCount() > 64) return;
+            pendingStop = Long.MAX_VALUE;
             if (motion.delivered()) {
+                if (queue.isEmpty()) return;
                 queue.removeFirst();
                 // Rebase at the old stops one tick before delivery. Followers can move on the delivery tick.
                 for (int i = 0; i < queue.size(); i++) {
@@ -168,11 +181,13 @@ public final class RopewayClient {
         List<RopewayRenderer.Bucket> buckets(float partial) {
             var buckets = new ArrayList<RopewayRenderer.Bucket>(queue.size());
             long now = running ? base + clock : base;
+            boolean interpolate = running && now <= pendingStop;
+            now = Math.min(now, pendingStop);
             for (int i = 0; i < queue.size(); i++) {
                 var carrier = queue.get(i);
                 double travel = now - carrier.departure;
                 double current = Math.min(travel, limit(i));
-                double previous = running ? Math.clamp(travel - 1, 0, current) : current;
+                double previous = interpolate ? Math.clamp(travel - 1, 0, current) : current;
                 // A clock correction can replay a step with a smaller partial tick.
                 double travelAtFrame = previous + (current - previous) * partial;
                 carrier.shownTravel = Math.max(carrier.shownTravel, travelAtFrame);
