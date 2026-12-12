@@ -290,7 +290,6 @@ def press_model(pressed):
 
 def write_models(name, make_model):
     _, _, prop, suffix, _ = MACHINES[name]
-    variants = {}
     parts = []
     for powered, variant_suffix in ((False, ""), (True, "_" + suffix)):
         model_id = name + variant_suffix
@@ -300,13 +299,9 @@ def write_models(name, make_model):
             if angle:
                 value["y"] = angle
             flag = str(powered).lower()
-            if name == "steel_furnace":
-                variants[f"facing={direction},{prop}={flag}"] = value
-            else:
-                parts.append({"when": {"facing": direction, prop: flag}, "apply": value})
-    if parts:
-        parts.append({"when": {"damaged": "true"}, "apply": {"model": "beatjapgun:block/damaged_overlay"}})
-    save_json(ASSETS / f"blockstates/{name}.json", {"multipart": parts} if parts else {"variants": variants})
+            parts.append({"when": {"facing": direction, prop: flag}, "apply": value})
+    parts.append({"when": {"damaged": "true"}, "apply": {"model": "beatjapgun:block/damaged_overlay"}})
+    save_json(ASSETS / f"blockstates/{name}.json", {"multipart": parts})
 
 
 def write_block(name, tiles, make_model):

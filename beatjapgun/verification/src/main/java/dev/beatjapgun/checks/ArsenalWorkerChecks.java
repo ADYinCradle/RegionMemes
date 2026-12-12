@@ -8,6 +8,7 @@ import dev.beatjapgun.industry.SteelFurnaceBlock;
 import dev.beatjapgun.industry.SteelFurnaceBlockEntity;
 import dev.beatjapgun.power.BatteryBoxBlock;
 import dev.beatjapgun.power.BatteryBoxBlockEntity;
+import dev.beatjapgun.power.IndustryMetrics;
 import dev.beatjapgun.power.processor.ProcessorBlock;
 import dev.beatjapgun.power.processor.ProcessorBlockEntity;
 import dev.beatjapgun.power.processor.ProcessorKind;
@@ -63,6 +64,8 @@ final class ArsenalWorkerChecks {
 
         claim(test, villager)
                 .thenExecute(() -> checkOffers(test, villager))
+                .thenWaitUntil(() -> test.assertTrue(IndustryMetrics.snapshot(test.getLevel()).activeArsenalWorkers() == 1,
+                        "The worker counts when on duty at the claimed furnace"))
                 .thenWaitUntil(() -> test.assertTrue(chest.countItem(Armory.STEEL_INGOT.get()) == 1,
                         "The worker fuels the furnace and returns the steel to the chest"))
                 .thenExecute(() -> {

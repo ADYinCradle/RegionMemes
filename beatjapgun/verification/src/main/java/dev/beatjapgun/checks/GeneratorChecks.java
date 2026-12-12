@@ -3,6 +3,7 @@ package dev.beatjapgun.checks;
 import dev.beatjapgun.armory.Armory;
 import dev.beatjapgun.power.BatteryBoxBlock;
 import dev.beatjapgun.power.BatteryBoxBlockEntity;
+import dev.beatjapgun.power.IndustryMetrics;
 import dev.beatjapgun.power.PowerCableBlock;
 import dev.beatjapgun.power.PoweredMachineBlock;
 import dev.beatjapgun.power.generator.AmbientGeneratorBlockEntity;
@@ -67,6 +68,14 @@ final class GeneratorChecks {
             test.useBlock(boiler, player);
             test.assertTrue(player.getMainHandItem().is(Items.BUCKET) && steam.water() == 1000,
                     "Pouring a water bucket returns the empty bucket");
+        });
+        test.runAfterDelay(3, () -> {
+            var generating = IndustryMetrics.snapshot(level);
+            PoweredMachineBlock.setDamaged(level, steam.getBlockPos(), true);
+            var stopped = IndustryMetrics.snapshot(level);
+            test.assertTrue(generating.generationFePerTick() - stopped.generationFePerTick() == 10,
+                    "The snapshot counts the 10 FE that fit, then excludes the damaged generator");
+            PoweredMachineBlock.setDamaged(level, steam.getBlockPos(), false);
         });
         test.runAfterDelay(5, () -> {
             test.assertTrue(battery.energyStorage().getAmountAsInt() == 360 && diesel.fuelTicks() == 1197

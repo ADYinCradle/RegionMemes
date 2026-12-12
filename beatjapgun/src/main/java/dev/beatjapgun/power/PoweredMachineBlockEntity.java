@@ -32,8 +32,10 @@ public abstract class PoweredMachineBlockEntity extends BlockEntity {
 
     public static <T extends PoweredMachineBlockEntity> void registerEnergy(
             IEventBus bus, Supplier<? extends BlockEntityType<T>> type) {
-        bus.addListener((RegisterCapabilitiesEvent e) ->
-                e.registerBlockEntity(Capabilities.Energy.BLOCK, type.get(), (machine, side) -> machine.energyStorage()));
+        bus.addListener((RegisterCapabilitiesEvent e) -> {
+            e.registerBlockEntity(Capabilities.Energy.BLOCK, type.get(), (machine, side) -> machine.energyStorage());
+            MachineSabotage.register(e, type.get());
+        });
     }
 
     public final EnergyHandler energyStorage() { return energy; }

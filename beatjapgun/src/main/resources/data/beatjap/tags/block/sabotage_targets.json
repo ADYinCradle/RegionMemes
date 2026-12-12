@@ -2,6 +2,17 @@
   "values": [
     "beatjapgun:steel_furnace",
     "beatjapgun:machine_lathe",
-    "beatjapgun:ammo_press"
+    "beatjapgun:ammo_press",
+    "beatjapgun:steam_generator",
+    "beatjapgun:charcoal_gas_generator",
+    "beatjapgun:diesel_generator",
+    "beatjapgun:water_wheel_generator",
+    "beatjapgun:wind_turbine",
+    "beatjapgun:arc_furnace",
+    "beatjapgun:plate_press",
+    "beatjapgun:vehicle_part_press",
+    "beatjapgun:oil_refinery",
+    "beatjapgun:battery_box",
+    "beatjapgun:wire_post"
   ]
 }

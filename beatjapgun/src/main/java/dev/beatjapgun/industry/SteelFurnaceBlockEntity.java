@@ -1,5 +1,6 @@
 package dev.beatjapgun.industry;
 
+import dev.beatjapgun.power.PoweredMachineBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
@@ -122,7 +123,7 @@ public final class SteelFurnaceBlockEntity extends BaseContainerBlockEntity impl
         else output.grow(result.getCount());
     }
 
-    public boolean isWorking() { return working && !isRemoved(); }
+    public boolean isWorking() { return working && !isRemoved() && !getBlockState().getValue(PoweredMachineBlock.DAMAGED); }
 
     int remainingFuelTicks() { return burnTime; }
 
