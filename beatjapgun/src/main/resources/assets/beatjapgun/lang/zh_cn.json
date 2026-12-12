@@ -401,5 +401,12 @@
   "emplaced.beatjapgun.crew.guarded": "士兵驻守中",
   "emplaced.beatjapgun.crew.full": "阵位有人，助手已到岗",
   "emplaced.beatjapgun.crew.recalled": "士兵已离岗，恢复跟随",
-  "subtitles.beatjapgun.tinnitus": "耳中嗡鸣"
+  "subtitles.beatjapgun.tinnitus": "耳中嗡鸣",
+  "gui.beatjapgun.panel.fuel": "燃料",
+  "gui.beatjapgun.panel.return": "回桶",
+  "gui.beatjapgun.panel.blocked": "出口已满",
+  "gui.beatjapgun.panel.locked": "只充不放",
+  "gui.beatjapgun.panel.available": "可充放电",
+  "gui.beatjapgun.panel.empty": "储能已空",
+  "gui.beatjapgun.panel.residue": "燃料剩余 %s 秒"
 }

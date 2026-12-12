@@ -32,16 +32,16 @@ public final class GeneratorMenu extends AbstractContainerMenu {
         this.kind = kind;
         if (!kind.ambient()) {
             Container fuel = machine == null ? new SimpleContainer(kind.slots()) : (FuelGeneratorBlockEntity) machine;
-            addSlot(new Slot(fuel, FuelGeneratorBlockEntity.FUEL, 55, 51) {
+            addSlot(new Slot(fuel, FuelGeneratorBlockEntity.FUEL, 17, 73) {
                 @Override public boolean mayPlace(ItemStack stack) { return kind.accepts(stack); }
             });
             if (kind == GeneratorKind.DIESEL) {
-                addSlot(new Slot(fuel, FuelGeneratorBlockEntity.EMPTY_BUCKET, 92, 51) {
+                addSlot(new Slot(fuel, FuelGeneratorBlockEntity.EMPTY_BUCKET, 119, 73) {
                     @Override public boolean mayPlace(ItemStack stack) { return false; }
                 });
             }
         }
-        addStandardInventorySlots(inventory, 8, 84);
+        addStandardInventorySlots(inventory, 8, 120);
         data = machine == null ? new SimpleContainerData(DATA_COUNT) : new ContainerData() {
             @Override public int get(int index) {
                 return switch (index) {
