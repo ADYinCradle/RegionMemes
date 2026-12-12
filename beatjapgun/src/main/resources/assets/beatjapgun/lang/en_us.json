@@ -358,5 +358,18 @@
   "block.beatjapgun.pak36": "3.7 cm PaK 36",
   "block.beatjapgun.type96_150mm_howitzer": "Type 96 15 cm Howitzer",
   "block.beatjapgun.sfh18": "15 cm sFH 18",
-  "block.beatjapgun.emplacement_part": "Emplacement Footprint"
+  "block.beatjapgun.emplacement_part": "Emplacement Footprint",
+  "armory.beatjapgun.show_kits": "Kits",
+  "armory.beatjapgun.show_blanks": "Blanks",
+  "armory.beatjapgun.make_kit": "Make 1",
+  "armory.beatjapgun.kit_preview": "Kit Preview",
+  "armory.beatjapgun.kit_inputs": "From bag",
+  "armory.beatjapgun.kit_output": "To bag",
+  "armory.beatjapgun.kit_info": "One empty kit, no power needed",
+  "armory.beatjapgun.kit_full": "No room in inventory",
+  "armory.beatjapgun.kit_steel": "Steel",
+  "armory.beatjapgun.kit_iron": "Iron",
+  "armory.beatjapgun.kit_redstone": "Redstone",
+  "armory.beatjapgun.kit_ready": "Ready",
+  "armory.beatjapgun.kit_missing": "Need %s"
 }

@@ -358,5 +358,18 @@
   "block.beatjapgun.pak36": "三七战防炮",
   "block.beatjapgun.type96_150mm_howitzer": "九六式十五糎榴弹炮",
   "block.beatjapgun.sfh18": "sFH 18 十五榴",
-  "block.beatjapgun.emplacement_part": "阵位占用格"
+  "block.beatjapgun.emplacement_part": "阵位占用格",
+  "armory.beatjapgun.show_kits": "阵位制作",
+  "armory.beatjapgun.show_blanks": "返回毛坯",
+  "armory.beatjapgun.make_kit": "制作 1 件",
+  "armory.beatjapgun.kit_preview": "阵位预览",
+  "armory.beatjapgun.kit_inputs": "背包取材",
+  "armory.beatjapgun.kit_output": "成品入包",
+  "armory.beatjapgun.kit_info": "每次制作一个空阵位，无需供电",
+  "armory.beatjapgun.kit_full": "背包空间不足",
+  "armory.beatjapgun.kit_steel": "钢锭",
+  "armory.beatjapgun.kit_iron": "铁锭",
+  "armory.beatjapgun.kit_redstone": "红石",
+  "armory.beatjapgun.kit_ready": "齐备",
+  "armory.beatjapgun.kit_missing": "缺 %s"
 }
