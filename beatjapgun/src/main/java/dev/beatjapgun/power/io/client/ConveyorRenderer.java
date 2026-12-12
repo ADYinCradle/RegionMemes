@@ -73,7 +73,13 @@ public final class ConveyorRenderer implements BlockEntityRenderer<ConveyorBeltE
             return;
         }
         var previous = tracked.put(id, packet);
-        if (previous == null || previous.route() != Route.PENDING) return;
+        if (previous == null) return;
+        if (previous.route() != Route.PENDING) {
+            // Same-belt stops and restarts already include this tick's move.
+            if ((previous.step() == 0 || packet.step() == 0) && previous.pos().equals(packet.pos()))
+                starts.putIfAbsent(id, previous);
+            return;
+        }
         var start = starts.computeIfAbsent(id, key -> previous);
         if (packet.route() != Route.PENDING && start.pos().equals(packet.pos()))
             starts.put(id, new BeltMotion(id, start.pos(), packet.stack(), start.progress(), start.step(), packet.route()));
@@ -131,7 +137,7 @@ public final class ConveyorRenderer implements BlockEntityRenderer<ConveyorBeltE
         return new BeltMotion(motion.id(), pos, motion.stack(), progress, motion.step(), route);
     }
 
-    // Route decisions and handoffs already include the move. Draw up to that packet once.
+    // Draw up to a post-move packet once.
     private static @Nullable BeltMotion transition(Level level, BeltMotion motion) {
         var start = starts.get(motion.id());
         if (start == null || start.route() == Route.PENDING) return null;
@@ -226,10 +232,9 @@ public final class ConveyorRenderer implements BlockEntityRenderer<ConveyorBeltE
             models.updateForTopItem(state.sample, sorter.sample(), ItemDisplayContext.GUI, belt.getLevel(), null, 0);
         }
         var loads = visible.getOrDefault(belt.getBlockPos(), List.of());
-        // Preserve the sorter's half-block gap when the tail stops.
+        // Preserve the server's half-block gap when the tail stops.
         boolean queued = loads.size() == 2 && loads.getFirst().step() == 0 && loads.getLast().step() == 0
-                && (!(belt instanceof SortingBeltEntity)
-                    || Math.abs(loads.getFirst().progress() - loads.getLast().progress()) < 5);
+                && Math.abs(loads.getFirst().progress() - loads.getLast().progress()) < 5;
         for (var motion : loads) {
             var model = new ItemStackRenderState();
             models.updateForTopItem(model, motion.stack(), ItemDisplayContext.GROUND, belt.getLevel(), null, (int) motion.id());
