@@ -12,9 +12,11 @@ public final class GunReleaseChecks {
         tests.register("armory_assembly", () -> ArmoryChecks::assembly);
         tests.register("armory_fittings", () -> ArmoryChecks::fittings);
         tests.register("armory_cycle", () -> ArmoryChecks::cycle);
+        tests.register("armory_handling", () -> ArmoryChecks::handling);
         tests.register("scoped_fittings", () -> ArmoryChecks::scopedFittings);
         tests.register("legacy_saves", () -> ArmoryChecks::legacySaves);
         tests.register("shot_damage", () -> ArmoryChecks::shotDamage);
+        tests.register("armor_plates", () -> ArmorPlateChecks::plates);
         tests.register("industry_materials", () -> IndustryChecks::materials);
         tests.register("gun_tiers", () -> GunTierChecks::tiers);
         tests.register("redesign_registry", () -> IndustryChecks::redesignRegistry);
@@ -25,6 +27,8 @@ public final class GunReleaseChecks {
         tests.register("lathe_barrel", () -> LatheChecks::barrel);
         tests.register("lathe_blueprint", () -> LatheChecks::blueprint);
         tests.register("lathe_template", () -> LatheChecks::template);
+        tests.register("lathe_power", () -> LatheChecks::power);
+        tests.register("ammo_press_power", () -> AmmoPressChecks::power);
         tests.register("fitting_tiers", () -> IndustryChecks::fittingTiers);
         tests.register("crafting_recipe_collisions", () -> CraftingRecipeChecks::collisions);
         tests.register("gun_smithing", () -> SmithingChecks::upgrades);
@@ -36,9 +40,12 @@ public final class GunReleaseChecks {
         tests.register("ammo_classes", () -> ArmoryChecks::ammoClasses);
         tests.register("capture_only", () -> CraftingRecipeChecks::captureOnly);
         tests.register("japanese_capture_loot", () -> JapaneseCaptureChecks::lootTables);
+        tests.register("japanese_capture_repair", () -> JapaneseCaptureChecks::repair);
         tests.register("power_cable_transfer", () -> PowerGridChecks::cableTransfer);
         tests.register("power_aerial_wire", () -> PowerGridChecks::aerialWire);
         tests.register("power_battery_storage", () -> PowerGridChecks::batteryStorage);
+        tests.register("generator_fuel", () -> GeneratorChecks::fuel);
+        tests.register("generator_ambient", () -> GeneratorChecks::ambient);
         tests.register(bus);
     }
 }

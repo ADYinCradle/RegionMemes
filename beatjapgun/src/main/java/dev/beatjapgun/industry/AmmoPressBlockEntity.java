@@ -3,35 +3,31 @@ package dev.beatjapgun.industry;
 import dev.beatjapgun.armory.Armory;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
-import net.minecraft.world.ContainerHelper;
-import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DiodeBlock;
 import net.minecraft.world.level.block.RedstoneWireBlock;
-import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.common.Tags;
 
-public final class AmmoPressBlockEntity extends BaseContainerBlockEntity implements WorldlyContainer {
+public final class AmmoPressBlockEntity extends PoweredContainerBlockEntity {
     public static final int CASES = 0, POWDER = 1, METAL = 2, OUTPUT = 3;
     static final int CASE_COST = 16, POWDER_COST = 3;
     private static final int COOLDOWN = 20;
+    static final int FE_PER_TICK = 30, AUTO_TICKS = 10;
+    private static final int CAPACITY = 2 * AUTO_TICKS * FE_PER_TICK;
     private static final TagKey<Item> LEAD_INGOTS = TagKey.create(Registries.ITEM,
             Identifier.fromNamespaceAndPath("c", "ingots/lead"));
     private static final int[] INPUT_SLOTS = {CASES, POWDER, METAL}, OUTPUT_SLOTS = {OUTPUT}, NO_SLOTS = {};
@@ -60,25 +56,22 @@ public final class AmmoPressBlockEntity extends BaseContainerBlockEntity impleme
         }
     }
 
-    private NonNullList<ItemStack> items = NonNullList.withSize(OUTPUT + 1, ItemStack.EMPTY);
     private Caliber caliber = Caliber.RIFLE;
+    private int progress;
     private long readyAt;
     private boolean powered;
     private boolean checkPowerOnTick = true;
 
-    AmmoPressBlockEntity(BlockPos pos, BlockState state) { super(AmmoPressBlock.BLOCK_ENTITY.get(), pos, state); }
+    AmmoPressBlockEntity(BlockPos pos, BlockState state) {
+        super(AmmoPressBlock.BLOCK_ENTITY.get(), pos, state, OUTPUT + 1, CAPACITY, FE_PER_TICK);
+    }
 
-    @Override public int getContainerSize() { return OUTPUT + 1; }
-    @Override protected NonNullList<ItemStack> getItems() { return items; }
-    @Override protected void setItems(NonNullList<ItemStack> items) { this.items = items; }
-    @Override protected Component getDefaultName() { return Component.translatable("block.beatjapgun.ammo_press"); }
     @Override protected AmmoPressMenu createMenu(int id, Inventory inventory) { return new AmmoPressMenu(id, inventory, this); }
 
     @Override protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        items.clear();
-        ContainerHelper.loadAllItems(input, items);
         caliber = Caliber.fromSave(input.getStringOr("caliber", ""));
+        progress = Math.clamp(input.getIntOr("progress", 0), 0, AUTO_TICKS - 1);
         readyAt = input.getLongOr("ready_at", 0);
         powered = input.getBooleanOr("powered", false);
         checkPowerOnTick = true;
@@ -86,22 +79,34 @@ public final class AmmoPressBlockEntity extends BaseContainerBlockEntity impleme
 
     @Override protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
-        ContainerHelper.saveAllItems(output, items);
         output.putString("caliber", caliber.ammo.identifier().getPath());
+        output.putInt("progress", progress);
         output.putLong("ready_at", readyAt);
         output.putBoolean("powered", powered);
     }
 
-    @Override public void onLoad() { checkPowerOnTick = true; }
+    @Override public void onLoad() {
+        super.onLoad();
+        checkPowerOnTick = true;
+    }
 
-    static void tick(Level level, BlockPos pos, BlockState state, AmmoPressBlockEntity press) {
-        if (!(level instanceof ServerLevel server)) return;
-        if (press.checkPowerOnTick) {
-            press.checkPowerOnTick = false;
-            press.updatePower(server);
+    @Override protected void tickMachine(ServerLevel level, BlockState state) {
+        if (checkPowerOnTick) {
+            checkPowerOnTick = false;
+            updatePower(level);
         }
-        if (state.getValue(AmmoPressBlock.PRESSED) && level.getGameTime() >= press.readyAt) {
-            press.setPressed(server, false);
+        if (hasMotorPower()) {
+            var batch = caliber.batch();
+            if (canPress(batch)) {
+                consumeEnergy(FE_PER_TICK);
+                if (++progress == AUTO_TICKS) {
+                    finish(level, batch);
+                    return;
+                }
+            }
+        }
+        if (state.getValue(AmmoPressBlock.PRESSED) && (level.getGameTime() >= readyAt || progress == AUTO_TICKS / 2)) {
+            setPressed(level, false);
         }
     }
 
@@ -117,16 +122,25 @@ public final class AmmoPressBlockEntity extends BaseContainerBlockEntity impleme
     }
 
     Caliber caliber() { return caliber; }
+    int progress() { return progress; }
+    private boolean hasMotorPower() { return energyStorage().getAmountAsInt() >= FE_PER_TICK; }
 
-    void select(Caliber selected) {
+    boolean select(Caliber selected) {
+        if (isDamaged()) return false;
         if (caliber != selected) {
             caliber = selected;
+            progress = 0;
             setChanged();
         }
+        return true;
+    }
+
+    private boolean canTrigger(ServerLevel server) {
+        return !isDamaged() && !hasMotorPower() && server.getGameTime() >= readyAt;
     }
 
     boolean canPressManually() {
-        return level instanceof ServerLevel server && server.getGameTime() >= readyAt
+        return level instanceof ServerLevel server && canTrigger(server)
                 && canPress(caliber.batch()) && !isRedstoneControlled(server);
     }
 
@@ -151,10 +165,14 @@ public final class AmmoPressBlockEntity extends BaseContainerBlockEntity impleme
     /** Attempts one batch on the server for automation, including arsenal workers. */
     public boolean tryPress() {
         if (!(level instanceof ServerLevel server) || isRemoved() || !server.isLoaded(worldPosition)
-                || server.getGameTime() < readyAt) return false;
+                || !canTrigger(server)) return false;
         var batch = caliber.batch();
         if (!canPress(batch)) return false;
+        finish(server, batch);
+        return true;
+    }
 
+    private void finish(ServerLevel server, ItemStack batch) {
         var metal = getItem(METAL);
         getItem(CASES).shrink(CASE_COST);
         getItem(POWDER).shrink(POWDER_COST);
@@ -162,10 +180,11 @@ public final class AmmoPressBlockEntity extends BaseContainerBlockEntity impleme
         var output = getItem(OUTPUT);
         if (output.isEmpty()) items.set(OUTPUT, batch);
         else output.grow(batch.getCount());
+        progress = 0;
+        // All batches lock out external triggers. The motor pays for its own next cycle.
         readyAt = server.getGameTime() + COOLDOWN;
         setPressed(server, true);
         setChanged();
-        return true;
     }
 
     private boolean canPress(ItemStack batch) {

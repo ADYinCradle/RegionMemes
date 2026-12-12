@@ -33,10 +33,6 @@ final class IndustryChecks {
         for (var part : WorkshopModule.values()) {
             test.assertTrue(Armory.module(part).builtInRegistryHolder().is(Armory.FITTINGS), "Workshop fitting " + part.getSerializedName());
         }
-        for (var part : List.of("bayonet", "bipod", "sling")) {
-            var item = BuiltInRegistries.ITEM.getValue(Armory.id(part));
-            test.assertTrue(item.builtInRegistryHolder().is(Armory.FITTINGS), "Loose fitting " + part);
-        }
 
         var saveOps = test.getLevel().registryAccess().createSerializationContext(JsonOps.INSTANCE);
         var gun = new ItemStack(Armory.gun(WeaponBody.BERGMANN_MP18));
@@ -89,8 +85,8 @@ final class IndustryChecks {
         var body = WeaponBody.TYPE_11_LMG;
         var gun = new ItemStack(Armory.gun(body));
         double[] ranges = {52.5, 52.5, 54.6, 56.7, 58.8, 52.5};
-        int[] quickReloads = {38, 35, 36, 35, 34, 35};
-        int[] magazineReloads = {50, 43, 48, 45, 43, 43};
+        int[] quickReloads = {38, 35, 36, 35, 33, 35};
+        int[] magazineReloads = {50, 44, 48, 45, 43, 44};
         for (var tier : MaterialTier.values()) {
             int index = tier.ordinal();
             var state = GunLoadout.of(gun).changeModule(gun, body, 0, WorkshopModule.CALIBRATION_SCREW, tier);
@@ -102,11 +98,19 @@ final class IndustryChecks {
                     tier + " extended magazine reload time and capacity");
         }
         var both = GunLoadout.of(gun).changeModule(gun, body, 1, WorkshopModule.QUICK_RELEASE, MaterialTier.DIAMOND);
-        test.assertTrue(both.reloadTicks(body) == 31, "Fitting reload multipliers combine before rounding");
+        test.assertTrue(both.reloadTicks(body) == 32, "Fitting reload multipliers combine before rounding");
         both = both.changeModule(gun, body, 0, WorkshopModule.EXTENDED_MAGAZINE, MaterialTier.NETHERITE)
                 .changeModule(gun, body, 1, WorkshopModule.QUICK_RELEASE);
         test.assertTrue(both.reloadTicks(body, MaterialTier.GOLD) == 30,
                 "Gun and fitting reload multipliers combine before rounding");
+        test.assertTrue(both.reloadTicks(body, MaterialTier.COMPRESSED_GOLD, .65 * .64) == 13,
+                "Stacked reload bonuses respect the 25% floor, rounded up from 12.5 ticks");
+        var aim = new GunLoadout(0, List.of(new GunLoadout.Fitting(0, WorkshopModule.BUDDY_PORTRAIT, MaterialTier.GOLD),
+                new GunLoadout.Fitting(1, WorkshopModule.SCOPE, MaterialTier.STAR),
+                new GunLoadout.Fitting(2, WorkshopModule.CALIBRATION_SCREW, MaterialTier.GOLD)));
+        test.assertTrue(Math.abs(aim.aimTimeMultiplier(MaterialTier.FACTORY) - .95 * .80 * .90) < 1e-9
+                        && aim.aimTimeMultiplier(MaterialTier.COMPRESSED_GOLD) == .60 && aim.scopeSwayMultiplier() == .80F,
+                "Portrait, scope and calibration combine with the body up to the 60% aim floor");
 
         var player = test.makeMockServerPlayerInLevel();
         var menu = new WorkshopMenu(1, player.getInventory());
@@ -134,7 +138,7 @@ final class IndustryChecks {
         test.assertTrue(loadout.fittings().equals(List.of(new GunLoadout.Fitting(0, WorkshopModule.SCOPE, MaterialTier.GOLD),
                         new GunLoadout.Fitting(1, WorkshopModule.SCOPE, MaterialTier.DIAMOND)))
                         && GunLoadout.of(reloaded).equals(loadout) && model.flags().equals(List.of(true, false))
-                        && model.strings().equals(List.of("factory", "none", "none", "diamond", "none", "none")),
+                        && model.strings().equals(List.of("factory", "none", "none", "diamond", "none", "none", "none", "none", "none")),
                 "Both fitting tiers survive saving and the highest tier drives the scope model");
 
         menu.clicked(0, 0, ContainerInput.PICKUP, player);

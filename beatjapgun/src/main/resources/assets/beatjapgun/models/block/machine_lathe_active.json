@@ -7,6 +7,7 @@
     "gauge": "beatjapgun:block/machine_lathe_gauge",
     "chuck": "beatjapgun:block/machine_lathe_chuck",
     "spindle": "beatjapgun:block/machine_lathe_spindle_active",
+    "motor_side": "beatjapgun:block/machine_lathe_motor_side",
     "particle": "#bed"
   },
   "elements": [
@@ -49,7 +50,7 @@
             16,
             16
           ],
-          "texture": "#bed",
+          "texture": "#motor_side",
           "cullface": "west"
         },
         "east": {
@@ -59,7 +60,7 @@
             16,
             16
           ],
-          "texture": "#bed",
+          "texture": "#motor_side",
           "cullface": "east"
         },
         "up": {

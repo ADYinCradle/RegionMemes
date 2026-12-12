@@ -1,5 +1,6 @@
 package dev.beatjapgun;
 
+import dev.beatjapgun.armor.ArmorPlates;
 import dev.beatjapgun.armory.Armory;
 import dev.beatjapgun.armory.RedesignItems;
 import dev.beatjapgun.industry.ArsenalWorker;
@@ -14,6 +15,7 @@ import dev.beatjapgun.industry.FittingItems;
 import dev.beatjapgun.power.BatteryBoxBlock;
 import dev.beatjapgun.power.PowerCableBlock;
 import dev.beatjapgun.power.WirePostBlock;
+import dev.beatjapgun.power.generator.GeneratorBlock;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -26,7 +28,9 @@ public final class BeatjapGun {
     public BeatjapGun(IEventBus bus, ModContainer container) {
         var items = DeferredRegister.createItems(MOD_ID);
         Armory.register(items, bus);
+        dev.beatjapgun.capture.DamagedBlank.register(items);
         RedesignItems.register(items, bus);
+        ArmorPlates.register(bus);
         GunTierConfig.register(container);
         GunTierEffects.register(bus);
         GunTierUpgradeRecipe.register(bus);
@@ -39,6 +43,7 @@ public final class BeatjapGun {
         WirePostBlock.register(bus);
         PowerCableBlock.register(bus);
         BatteryBoxBlock.register(bus);
+        GeneratorBlock.register(bus);
         bus.addListener(FittingItems::setDefaults);
     }
 }

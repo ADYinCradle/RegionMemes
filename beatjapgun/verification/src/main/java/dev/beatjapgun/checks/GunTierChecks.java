@@ -9,12 +9,16 @@ import dev.beatjapgun.industry.GunTierConfig;
 import dev.beatjapgun.industry.GunTierEffects;
 import dev.beatjapgun.industry.MaterialTier;
 import java.util.List;
+import java.util.function.Function;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
@@ -22,7 +26,9 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomModelData;
+import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
@@ -43,11 +49,9 @@ final class GunTierChecks {
         var floats = List.of(.5F);
         var colors = List.of(0x112233);
         gun.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(floats, List.of(false, false, true),
-                List.of("factory", "none", "none", "none", "none", "none", "gold", "diamond", "extra"), colors));
+                List.of("factory", "none", "none", "none", "none", "none", "gold", "diamond", "star", "extra"), colors));
         gun.setDamageValue(BODY.durability / 2);
-        var enchants = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
-        test.assertTrue(enchants.getOrThrow(Enchantments.UNBREAKING).value().isPrimaryItem(gun)
-                && enchants.getOrThrow(Enchantments.MENDING).value().isSupportedItem(gun), "Gun accepts durability enchantments");
+        checkEnchantments(test, gun);
 
         var player = test.makeMockServerPlayerInLevel();
         GameType.SURVIVAL.updatePlayerAbilities(player.getAbilities());
@@ -58,7 +62,7 @@ final class GunTierChecks {
         target.getAttribute(Attributes.MAX_HEALTH).setBaseValue(40);
         int[] durability = {144, 86, 288, 432, 576, 173};
         int[] enchantability = {14, 22, 10, 15, 15, 30};
-        float[] pistolBonuses = {0, .25F, .5F, 1, 1.5F, .75F};
+        float[] pistolBonuses = {0, .75F, 1.5F, 3, 4, 2.5F};
         for (var tier : MaterialTier.values()) {
             GunTierEffects.apply(gun, tier, level.registryAccess());
             int i = tier.ordinal();
@@ -67,14 +71,14 @@ final class GunTierChecks {
             test.assertTrue(gun.get(DataComponents.ENCHANTABLE).value() == enchantability[i], "Enchantability: " + tier);
             var shotGun = gun.copy();
             test.runAfterDelay(2 + i * (BODY.interval + 1), () -> {
-                assertShotDamage(test, player, shotGun, target, BODY.damage + pistolBonuses[i]);
+                assertShotDamage(test, player, shotGun, target, 11 + pistolBonuses[i]);
                 if (tier == MaterialTier.STAR) testRepair(test, player, shotGun);
             });
             if (tier == MaterialTier.STAR) testHazards(test, gun);
         }
         var rifle = WeaponBody.ZHONGZHENG_RIFLE;
         var rifleTiers = List.of(MaterialTier.FACTORY, MaterialTier.DIAMOND, MaterialTier.STAR);
-        int[] rifleBonuses = {0, 1, 3};
+        int[] rifleBonuses = {0, 4, 12};
         int rifleTick = 2 + MaterialTier.values().length * (BODY.interval + 1);
         var scoped = new ItemStack(Armory.gun(rifle));
         GunLoadout.EMPTY.changeModule(scoped, rifle, 0, WorkshopModule.SCOPE).setRounds(scoped, 1);
@@ -83,7 +87,7 @@ final class GunTierChecks {
             var rifleGun = scoped.copy();
             GunTierEffects.apply(rifleGun, tier, level.registryAccess());
             int bonus = rifleBonuses[i];
-            test.runAfterDelay(rifleTick, () -> assertShotDamage(test, player, rifleGun, target, rifle.damage + bonus));
+            test.runAfterDelay(rifleTick, () -> assertShotDamage(test, player, rifleGun, target, 18 + bonus));
             rifleTick += rifle.interval + 1;
         }
         GunTierEffects.apply(scoped, MaterialTier.STAR, level.registryAccess());
@@ -102,9 +106,49 @@ final class GunTierChecks {
                         && GunLoadout.EMPTY.aimTimeMultiplier(MaterialTier.GOLD) == .9,
                 "Compressed gold speeds up reload and aim by 15%, and gold speeds up aim by 10%");
         var model = gun.get(DataComponents.CUSTOM_MODEL_DATA);
-        test.assertTrue(model.strings().equals(List.of("compressed_gold", "none", "none", "diamond", "none", "none", "gold", "diamond", "extra"))
+        test.assertTrue(model.strings().equals(List.of("compressed_gold", "none", "none", "diamond", "none", "none", "none", "none", "none", "extra"))
                 && model.flags().equals(List.of(true, false, true)) && model.floats().equals(floats) && model.colors().equals(colors),
                 "Gun and fitting tiers update their model entries and keep other model data");
+    }
+
+    private static void checkEnchantments(GameTestHelper test, ItemStack pistol) {
+        var registry = test.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+        var mending = registry.getOrThrow(Enchantments.MENDING);
+        test.assertTrue(registry.getOrThrow(Enchantments.UNBREAKING).value().isPrimaryItem(pistol)
+                        && mending.value().isSupportedItem(pistol) && !mending.is(EnchantmentTags.IN_ENCHANTING_TABLE)
+                        && registry.getOrThrow(Enchantments.VANISHING_CURSE).value().isSupportedItem(pistol)
+                        && !registry.getOrThrow(Enchantments.KNOCKBACK).value().isSupportedItem(pistol),
+                "Guns accept durability books and vanishing without inheriting melee enchantments");
+
+        Function<String, Holder<Enchantment>> get = id -> registry.getOrThrow(ResourceKey.create(Registries.ENCHANTMENT, Armory.id(id)));
+        var rifle = new ItemStack(Armory.gun(WeaponBody.ZHONGZHENG_RIFLE));
+        var lmg = new ItemStack(Armory.gun(WeaponBody.CZECH_ZB26));
+        var piercing = get.apply("armor_piercing");
+        var through = get.apply("overpenetration");
+        var steady = get.apply("steady_aim");
+        var distant = get.apply("long_shot");
+        var quiet = get.apply("suppressed");
+        var lining = get.apply("flak_lining");
+        test.assertTrue(piercing.value().isPrimaryItem(pistol) && through.value().isPrimaryItem(lmg)
+                        && !through.value().isSupportedItem(pistol) && steady.value().isPrimaryItem(lmg)
+                        && distant.value().isPrimaryItem(rifle) && !distant.value().isSupportedItem(lmg)
+                        && quiet.value().isSupportedItem(pistol) && !quiet.value().isSupportedItem(rifle),
+                "All guns, bolt rifles, light machine guns and sidearms use distinct enchantment groups");
+        test.assertTrue(!Enchantment.areCompatible(piercing, through) && !Enchantment.areCompatible(steady, distant)
+                        && Enchantment.areCompatible(through, steady), "Only the two defined pairs conflict");
+        test.assertTrue(lining.value().isPrimaryItem(new ItemStack(Items.IRON_CHESTPLATE))
+                        && !lining.value().isSupportedItem(new ItemStack(Items.IRON_HELMET))
+                        && Enchantment.areCompatible(lining, registry.getOrThrow(Enchantments.PROTECTION)),
+                "Flak lining accepts chest armor alongside protection");
+        var quick = get.apply("quick_hands");
+        var feed = get.apply("extended_feed");
+        var saver = get.apply("ammo_saver");
+        test.assertTrue(quick.is(EnchantmentTags.IN_ENCHANTING_TABLE) && quick.is(EnchantmentTags.TRADEABLE)
+                        && !quick.is(EnchantmentTags.ON_RANDOM_LOOT) && feed.is(EnchantmentTags.ON_RANDOM_LOOT)
+                        && !feed.is(EnchantmentTags.TRADEABLE) && saver.is(EnchantmentTags.TREASURE)
+                        && quiet.is(EnchantmentTags.TREASURE) && !quiet.is(EnchantmentTags.IN_ENCHANTING_TABLE)
+                        && quiet.is(EnchantmentTags.TRADEABLE) && quiet.is(EnchantmentTags.ON_RANDOM_LOOT),
+                "Table, trade, random loot and treasure pools remain independent");
     }
 
     private static void assertShotDamage(GameTestHelper test, ServerPlayer player, ItemStack gun, LivingEntity target, float damage) {

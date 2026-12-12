@@ -94,7 +94,10 @@ public record GunLoadout(int rounds, List<Fitting> fittings) {
     }
     public int reloadTicks(WeaponBody body) { return reloadTicks(body, MaterialTier.FACTORY); }
     public int reloadTicks(WeaponBody body, MaterialTier bodyTier) {
-        double multiplier = 1;
+        return reloadTicks(body, bodyTier, 1);
+    }
+    public int reloadTicks(WeaponBody body, MaterialTier bodyTier, double extraMultiplier) {
+        double multiplier = extraMultiplier * GunTierEffects.handlingMultiplier(bodyTier);
         for (var fitting : fittings) {
             switch (fitting.part) {
                 case QUICK_RELEASE -> multiplier *= FittingStats.of(fitting.tier).quickReleaseReloadTime();
@@ -102,7 +105,8 @@ public record GunLoadout(int rounds, List<Fitting> fittings) {
                 default -> {}
             }
         }
-        return Math.max(1, (int)Math.round(body.reloadTicks * multiplier * GunTierEffects.handlingMultiplier(bodyTier)));
+        // Only round the combined time. The minimum must still hold for fractional ticks.
+        return Math.max(Math.ceilDiv(body.reloadTicks, 4), (int)Math.round(body.reloadTicks * multiplier));
     }
     public double aimTimeMultiplier(MaterialTier bodyTier) {
         var scope = highestTier(WorkshopModule.SCOPE);
@@ -110,8 +114,10 @@ public record GunLoadout(int rounds, List<Fitting> fittings) {
         for (var fitting : fittings) {
             if (fitting.part == WorkshopModule.CALIBRATION_SCREW)
                 multiplier *= FittingStats.of(fitting.tier).calibration().aimTime();
+            if (fitting.part == WorkshopModule.BUDDY_PORTRAIT)
+                multiplier *= FittingStats.of(fitting.tier).portrait().aimTime();
         }
-        return multiplier * GunTierEffects.handlingMultiplier(bodyTier);
+        return Math.max(.60, multiplier * GunTierEffects.handlingMultiplier(bodyTier));
     }
     public float scopeSwayMultiplier() {
         var scope = highestTier(WorkshopModule.SCOPE);
@@ -119,7 +125,14 @@ public record GunLoadout(int rounds, List<Fitting> fittings) {
     }
     public float damage(WeaponBody body, Player shooter, ItemStack gun, Entity target) {
         double damage = GunTierEffects.bodyDamage(body, MaterialTier.of(gun), conditionalDamageBonus(shooter, gun, target));
-        if (target.typeHolder().is(Armory.JAPANESE_FACTION)) damage *= 1 + .25 * count(WorkshopModule.BUDDY_PORTRAIT);
+        if (target.typeHolder().is(Armory.JAPANESE_FACTION)) {
+            double bonus = 0;
+            for (var fitting : fittings) {
+                if (fitting.part == WorkshopModule.BUDDY_PORTRAIT)
+                    bonus += FittingStats.of(fitting.tier).portrait().damageBonus();
+            }
+            damage *= 1 + bonus;
+        }
         return (float) damage;
     }
 

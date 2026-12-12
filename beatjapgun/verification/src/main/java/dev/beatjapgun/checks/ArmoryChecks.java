@@ -80,7 +80,8 @@ final class ArmoryChecks {
         var parts = List.of(craft(level,p,Items.DYE.yellow(),a,Items.DYE.green(),Items.LEATHER),
                 craft(level,c,i,a,a,Items.LEATHER), craft(level,Items.GLASS_PANE,c,a,a,Items.AMETHYST_SHARD),
                 craft(level,a,Items.IRON_NUGGET,a,c), craft(level,Items.STRING,Items.IRON_NUGGET,a,a,c));
-        for (var part : WorkshopModule.values())
+        for (var part : List.of(WorkshopModule.BUDDY_PORTRAIT, WorkshopModule.EXTENDED_MAGAZINE, WorkshopModule.SCOPE,
+                WorkshopModule.CALIBRATION_SCREW, WorkshopModule.QUICK_RELEASE))
             test.assertTrue(parts.get(part.ordinal()).is(Armory.module(part)), "Recipe for " + part);
         var player = test.makeMockPlayer(GameType.SURVIVAL);
         var menu = open(test,player);
@@ -376,20 +377,25 @@ final class ArmoryChecks {
         player.setItemInHand(HAND, rifle);
         inventory.add(Armory.PISTOL_AMMO.toStack(8));
         var clip = BuiltInRegistries.ITEM.getOptional(Armory.id("arisaka_5_round_clip")).orElseThrow();
-        inventory.add(new ItemStack(clip));
+        inventory.setItem(12, new ItemStack(clip, 2));
         test.assertFalse(HistoricGun.startReload(player, HAND), "A rifle cannot reload with pistol ammo or a tagged clip");
         inventory.add(Armory.RIFLE_AMMO.toStack(5));
         inventory.add(Armory.LEGACY_ROUND.toStack(2));
         test.assertTrue(HistoricGun.startReload(player, HAND), "Rifle reload starts");
-        test.runAfterDelay(32, () -> {
+        test.runAfterDelay(18, () -> test.assertTrue(GunLoadout.of(rifle).rounds() == 0,
+                "Two carried clips do not stack their reload bonus"));
+        test.runAfterDelay(21, () -> {
             test.assertTrue(GunLoadout.of(rifle).rounds() == 5 && inventory.countItem(Armory.RIFLE_AMMO.get()) == 2
-                    && inventory.countItem(Armory.LEGACY_ROUND.get()) == 0 && inventory.countItem(Armory.PISTOL_AMMO.get()) == 8,
-                    "Rifle takes legacy rounds first and leaves pistol rounds untouched");
+                    && inventory.countItem(Armory.LEGACY_ROUND.get()) == 0 && inventory.countItem(Armory.PISTOL_AMMO.get()) == 8
+                    && inventory.countItem(clip) == 2, "Faster rifle reload takes legacy rounds first and keeps clips and pistol ammo");
             inventory.clearContent();
             player.setItemInHand(HAND, new ItemStack(Armory.gun(WeaponBody.C96)));
+            inventory.setItem(1, new ItemStack(clip));
             inventory.add(Armory.LEGACY_ROUND.toStack(2));
             test.assertTrue(HistoricGun.startReload(player, HAND), "Pistol reloads with only legacy rounds");
         });
+        test.runAfterDelay(42, () -> test.assertTrue(GunLoadout.of(player.getMainHandItem()).rounds() == 0,
+                "A rifle clip cannot speed up a pistol reload"));
         test.runAfterDelay(60, () -> {
             test.assertTrue(GunLoadout.of(player.getMainHandItem()).rounds() == 2 && inventory.countItem(Armory.LEGACY_ROUND.get()) == 0,
                     "Pistol loads and consumes its legacy reserve");
@@ -422,6 +428,8 @@ final class ArmoryChecks {
         player.setItemInHand(HAND,ItemStack.EMPTY);
         var target = test.spawnWithNoFreeWill(EntityTypes.COW,new BlockPos(0,2,4));
         target.setNoGravity(true);
+        target.getAttribute(Attributes.MAX_HEALTH).setBaseValue(40);
+        target.setHealth(40);
         target.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1);
         float health = target.getHealth();
         test.runAfterDelay(3,() -> {
@@ -430,6 +438,8 @@ final class ArmoryChecks {
             player.setItemInHand(HAND,gun);
             test.assertTrue(HistoricGun.startReload(player,HAND), "Restart reload");
         });
+        test.runAfterDelay(34, () -> test.assertTrue(GunLoadout.of(gun).rounds() == 0,
+                "Ordinary ammunition does not shorten a reload"));
         test.runAfterDelay(39,() -> {
             test.assertTrue(GunLoadout.of(gun).rounds()==6 && player.getInventory().countItem(Armory.PISTOL_AMMO.get())==0,
                     "Partial reload with six rounds");
@@ -456,11 +466,17 @@ final class ArmoryChecks {
             load.setRounds(quick,1);
             player.setItemInHand(HAND,quick);
             player.getInventory().add(Armory.PISTOL_AMMO.toStack(2));
+            var drum = BuiltInRegistries.ITEM.getValue(Armory.id("thompson_50_round_drum"));
+            player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(drum));
             test.assertTrue(shoot(player) && GunLoadout.of(quick).rounds()==0 && load.reloadTicks(WeaponBody.TYPE_100)==26,
                     "Quick release starts after the last hip-fired round");
+            test.assertTrue(player.getOffhandItem().is(drum), "Offhand drum is reusable");
+            player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
         });
         test.runAfterDelay(77,() -> test.assertTrue(player.getInventory().countItem(Armory.PISTOL_AMMO.get())==2,
                 "Auto reload takes time and reserves are charged on completion"));
+        test.runAfterDelay(83,() -> test.assertTrue(GunLoadout.of(player.getMainHandItem()).rounds()==2,
+                "Auto reload uses the offhand bonus captured at the start"));
         for (int tick : new int[]{94, 97})
             test.runAfterDelay(tick, () -> test.assertTrue(shoot(player), "Attack requests resume after automatic reload"));
         test.runAfterDelay(100,() -> {
@@ -482,6 +498,8 @@ final class ArmoryChecks {
         player.setPos(test.absoluteVec(new Vec3(.5,18,.5)));
         var target = test.spawnWithNoFreeWill(EntityTypes.COW, new BlockPos(0,18,24));
         target.setNoGravity(true);
+        target.getAttribute(Attributes.MAX_HEALTH).setBaseValue(20);
+        target.setHealth(20);
         target.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1);
         float initialHealth = target.getHealth();
         var body = WeaponBody.C96;
@@ -539,6 +557,57 @@ final class ArmoryChecks {
         });
     }
 
+    @SuppressWarnings("removal")
+    static void handling(GameTestHelper test) {
+        var player = test.makeMockServerPlayerInLevel();
+        GameType.SURVIVAL.updatePlayerAbilities(player.getAbilities());
+        player.setNoGravity(true);
+        player.setPos(test.absoluteVec(new Vec3(.5,12,.5)));
+        test.onEachTick(player::doTick);
+        var body = WeaponBody.TYPE_100;
+        var gun = new ItemStack(Armory.gun(body));
+        GunLoadout.EMPTY.changeModule(gun, body, 0, WorkshopModule.SLING)
+                .changeModule(gun, body, 1, WorkshopModule.BIPOD, MaterialTier.GOLD).setRounds(gun, 3);
+        var other = new ItemStack(Armory.gun(WeaponBody.C96));
+        GunLoadout.EMPTY.setRounds(other, 1);
+        var inventory = player.getInventory();
+        player.setItemInHand(HAND, gun);
+        inventory.setItem(1, other);
+        test.assertTrue(shoot(player), "First equip has no raise delay");
+        inventory.setSelectedSlot(1);
+        test.assertFalse(shoot(player), "Switching before the next player tick still delays fire");
+        test.runAfterDelay(3, () -> test.assertFalse(shoot(player), "The unmodified gun is still being raised"));
+        test.runAfterDelay(4, () -> {
+            test.assertTrue(shoot(player), "The factory raise takes four ticks");
+            inventory.setSelectedSlot(0);
+            test.assertFalse(shoot(player), "A sling shortens the delay without removing it");
+        });
+        test.runAfterDelay(6, () -> test.assertTrue(shoot(player), "A slung gun is ready after two ticks"));
+        test.runAfterDelay(10, () -> {
+            GunLoadout.of(gun).changeModule(gun, body, 2, WorkshopModule.BAYONET, MaterialTier.STAR);
+            test.assertTrue(shoot(player), "Updating components in the selected slot does not restart raising");
+            var target = test.spawnWithNoFreeWill(EntityTypes.COW, new Vec3(.5,12,2.5));
+            player.lookAt(EntityAnchorArgument.Anchor.EYES, target.getBoundingBox().getCenter());
+            float health = target.getHealth();
+            HistoricGun.melee(player);
+            test.assertTrue(target.getHealth() == health - 9.5F, "Star bayonet retains fractional damage");
+            target.discard();
+            player.setShiftKeyDown(true);
+        });
+        test.runAfterDelay(16, () -> test.assertTrue(HistoricGun.recoilMultiplier(player, gun) == 1,
+                "A bipod needs time to deploy"));
+        test.runAfterDelay(19, () -> {
+            test.assertTrue(HistoricGun.recoilMultiplier(player, gun) == .30F, "Gold bipod is ready before tick ten");
+            player.setKnownMovement(new Vec3(.1, 0, 0));
+            test.assertTrue(HistoricGun.recoilMultiplier(player, gun) == 1, "Movement immediately ends bracing");
+            player.setKnownMovement(Vec3.ZERO);
+            player.setShiftKeyDown(false);
+            test.assertTrue(HistoricGun.recoilMultiplier(player, gun) == 1, "Standing immediately ends bracing");
+            test.getLevel().getServer().getPlayerList().remove(player);
+            test.succeed();
+        });
+    }
+
     private static boolean shoot(Player player) {
         return HistoricGun.shoot(player, player.getXRot(), player.getYRot(), false);
     }
@@ -548,8 +617,8 @@ final class ArmoryChecks {
         boolean body = GunCombat.isHeadshot(box, 1.49), head = GunCombat.isHeadshot(box, 1.5);
         var none = GunCombat.HelmetImpact.NONE;
         float capped = (float) GunTierEffects.bodyDamage(WeaponBody.TYPE_99_RIFLE, MaterialTier.STAR, .5);
-        test.assertTrue(!body && head && GunCombat.damage(capped, 30, 50, body, false, none)==19
-                && GunCombat.damage(capped, 30, 50, head, false, none)==38, "Top quarter doubles damage after the torso cap");
+        test.assertTrue(!body && head && GunCombat.damage(capped, 30, 50, body, false, none)==37
+                && GunCombat.damage(capped, 30, 50, head, false, none)==74, "Top quarter doubles damage after the torso cap");
         test.assertTrue(GunCombat.damage(10, 40, 50, body, false, none)==8
                 && GunCombat.damage(10, 50, 50, body, false, none)==6
                 && GunCombat.damage(10, 51, 50, body, false, none)==0, "Linear falloff and range limit");

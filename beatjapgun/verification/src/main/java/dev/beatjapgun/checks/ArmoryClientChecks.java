@@ -5,6 +5,8 @@ import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
+import dev.beatjapgun.armor.ArmorPlates;
+import dev.beatjapgun.armor.PlateTier;
 import dev.beatjapgun.armory.*;
 import dev.beatjapgun.armory.client.WorkshopScreen;
 import dev.beatjapgun.industry.AmmoPressBlock;
@@ -44,6 +46,7 @@ import net.minecraft.client.renderer.item.TrackingItemStackRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
@@ -66,13 +69,15 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.ComputeFovModifierEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 @EventBusSubscriber(modid = "beatjapgun_checks", value = Dist.CLIENT)
 public final class ArmoryClientChecks {
-    private enum Stage { TITLE, WORLD, POWER, FURNACE, PRESS_OPEN, PRESS_SELECTED, PRESS_OUTPUT, LATHE, LATHE_SELECTED,
+    private enum Stage { TITLE, WORLD, POWER, GENERATOR_FUEL, GENERATOR_AMBIENT, FURNACE, PRESS_OPEN, PRESS_SELECTED, PRESS_OUTPUT, LATHE, LATHE_SELECTED,
         OPEN, PREVIEW, BARE, SINGLE, FIT, BENCH_PICTURE, SCALED, TAKE, RETURN, LOAD, AIM, HOLD,
         HAND_PICTURE, INVENTORY_PICTURE, IRON_SIGHTS, PISTOL, SHIELD, SHIELD_FIRE, SAVING }
     private static Stage stage = Stage.TITLE;
@@ -83,20 +88,24 @@ public final class ArmoryClientChecks {
     private static byte[] fittedPixels, barePixels;
     private static int partPreview;
     private static final List<WorkshopModule> PARTS = List.of(WorkshopModule.BUDDY_PORTRAIT, WorkshopModule.EXTENDED_MAGAZINE,
-            WorkshopModule.SCOPE, WorkshopModule.CALIBRATION_SCREW, WorkshopModule.QUICK_RELEASE);
+            WorkshopModule.SCOPE, WorkshopModule.CALIBRATION_SCREW, WorkshopModule.QUICK_RELEASE,
+            WorkshopModule.BAYONET, WorkshopModule.BIPOD, WorkshopModule.SLING);
     private static final int PREVIEW_BLANKS = WorkshopMenu.INVENTORY_START + 24;
     private static final int PISTOL_CALIBER = 1;
     private static final int LATHE_RECIPE = 5;
-    private static final int[] SOURCE = {3, 4, 1, 6, 5};
+    private static final int PLATE_SAMPLE = 32;
+    private static final int FIRST_PART = WorkshopMenu.HOTBAR_START + 1;
     private static final EnumMap<WorkshopModule, byte[]> singlePixels = new EnumMap<>(WorkshopModule.class);
 
     private static void placeWire(Minecraft client) {
         var models = client.getModelManager();
         var blockModels = models.getBlockStateModelSet();
-        for (var item : List.of(WirePostBlock.ITEM, PowerCableBlock.ITEM, BatteryBoxBlock.ITEM)) {
+        for (var item : List.of(WirePostBlock.ITEM, PowerCableBlock.ITEM, BatteryBoxBlock.ITEM,
+                MachineLathe.ITEM, AmmoPressBlock.ITEM)) {
             if (models.getItemModel(item.getId()) instanceof MissingItemModel) throw new AssertionError("Missing " + item.getId());
         }
-        for (var block : List.of(WirePostBlock.BLOCK.get(), PowerCableBlock.BLOCK.get(), BatteryBoxBlock.BLOCK.get())) {
+        for (var block : List.of(WirePostBlock.BLOCK.get(), PowerCableBlock.BLOCK.get(), BatteryBoxBlock.BLOCK.get(),
+                MachineLathe.BLOCK.get(), AmmoPressBlock.BLOCK.get())) {
             for (var state : block.getStateDefinition().getPossibleStates()) {
                 if (blockModels.get(state) == blockModels.missingModel()) throw new AssertionError("Missing model for " + state);
             }
@@ -192,6 +201,10 @@ public final class ArmoryClientChecks {
             var pos = player.blockPosition().offset(2, 0, 0);
             var level = player.level();
             level.setBlockAndUpdate(pos, MachineLathe.BLOCK.get().defaultBlockState());
+            try (var tx = Transaction.openRoot()) {
+                level.getCapability(Capabilities.Energy.BLOCK, pos, null).insert(40, tx);
+                tx.commit();
+            }
             player.openMenu(level.getBlockState(pos).getMenuProvider(level, pos));
         });
     }
@@ -204,15 +217,16 @@ public final class ArmoryClientChecks {
             var player = server.getPlayerList().getPlayer(id);
             player.setGameMode(GameType.SURVIVAL);
             player.getInventory().setItem(0,new ItemStack(Armory.gun(WeaponBody.TYPE_100)));
-            player.getInventory().setItem(1,new ItemStack(Armory.module(WorkshopModule.SCOPE)));
-            player.getInventory().setItem(2,Armory.PISTOL_AMMO.toStack(4));
-            player.getInventory().setItem(3,new ItemStack(Armory.module(WorkshopModule.BUDDY_PORTRAIT)));
-            player.getInventory().setItem(4,new ItemStack(Armory.module(WorkshopModule.EXTENDED_MAGAZINE)));
-            player.getInventory().setItem(5,new ItemStack(Armory.module(WorkshopModule.QUICK_RELEASE)));
-            player.getInventory().setItem(6,new ItemStack(Armory.module(WorkshopModule.CALIBRATION_SCREW)));
+            player.getInventory().setItem(17,Armory.PISTOL_AMMO.toStack(4));
             // Keep the inventory models visible next to their weapon set while previewing the CAD fittings.
-            for (int i=0; i<PARTS.size(); i++)
+            for (int i=0; i<PARTS.size(); i++) {
+                player.getInventory().setItem(1+i,new ItemStack(Armory.module(PARTS.get(i))));
                 player.getInventory().setItem(9+i,new ItemStack(Armory.module(PARTS.get(i))));
+            }
+            var chest = new ItemStack(Items.NETHERITE_CHESTPLATE);
+            chest.setDamageValue(80);
+            chest.set(ArmorPlates.PLATES.get(), List.of(new ArmorPlates.Plate(PlateTier.STEEL, 12)));
+            player.getInventory().setItem(PLATE_SAMPLE, chest);
             for (var body : WeaponBody.values())
                 player.getInventory().setItem(18+body.ordinal(),new ItemStack(Armory.gun(body)));
             for (int i=0; i<PREVIEWS.size(); i++)
@@ -250,7 +264,22 @@ public final class ArmoryClientChecks {
             case POWER -> {
                 if (!checkWire(client)) return;
                 pass("power grid models and aerial wire geometry.");
-                openSteelFurnace(client);
+                stage = Stage.GENERATOR_FUEL;
+                GeneratorClientChecks.openFuel(client);
+            }
+            case GENERATOR_FUEL -> {
+                if (!GeneratorClientChecks.fuelReady(client)) return;
+                stage = Stage.SAVING;
+                picture(client, "generator-fuel.png", () -> {
+                    stage = Stage.GENERATOR_AMBIENT;
+                    GeneratorClientChecks.openAmbient(client);
+                });
+            }
+            case GENERATOR_AMBIENT -> {
+                if (!GeneratorClientChecks.ambientReady(client)) return;
+                pass("generator models, menus and rotating geometry. Wind 15/28/35 FE/t, water wheel 15 FE/t.");
+                stage = Stage.SAVING;
+                picture(client, "generator-ambient.png", () -> openSteelFurnace(client));
             }
             case FURNACE -> {
                 if (!(client.gui.screen() instanceof SteelFurnaceScreen screen)) return;
@@ -299,7 +328,8 @@ public final class ArmoryClientChecks {
             case LATHE_SELECTED -> {
                 if (!(client.gui.screen() instanceof LatheScreen screen)
                         || screen.getMenu().selectedRecipeIndex() != LATHE_RECIPE) return;
-                pass("machine lathe screen, synced recipes and server-confirmed selection.");
+                if (screen.getMenu().energy() != 40) throw new AssertionError("Missing lathe FE sync");
+                pass("machine lathe screen, synced FE, recipes and server-confirmed selection.");
                 openWorkshop(client);
             }
             case OPEN -> {
@@ -343,7 +373,7 @@ public final class ArmoryClientChecks {
                 if (menu.body()!=WeaponBody.TYPE_100 || ++frames<6) return;
                 stage=Stage.SAVING;
                 picture(client,"armory-workshop-type_100.png",() -> {
-                    move(client,WorkshopMenu.HOTBAR_START+SOURCE[0],WorkshopMenu.slotFor(3));
+                    move(client,FIRST_PART,WorkshopMenu.slotFor(3));
                     frames=0;
                     stage=Stage.SINGLE;
                 });
@@ -352,12 +382,15 @@ public final class ArmoryClientChecks {
                 var menu = (WorkshopMenu)player.containerMenu;
                 var part = PARTS.get(partPreview);
                 if (menu.fitting(3)!=part || ++frames<5) return;
+                var model = menu.previewGun().get(DataComponents.CUSTOM_MODEL_DATA);
+                if (!model.strings().get(1 + partPreview).equals("factory"))
+                    throw new AssertionError("Wrong fitting model index for "+part);
                 stage=Stage.SAVING;
                 picture(client,"armory-fitting-"+part.getSerializedName()+".png",() -> {
-                    move(client,WorkshopMenu.slotFor(3),WorkshopMenu.HOTBAR_START+SOURCE[partPreview]);
+                    move(client,WorkshopMenu.slotFor(3),FIRST_PART+partPreview);
                     if (++partPreview==PARTS.size()) stage=Stage.FIT;
                     else {
-                        move(client,WorkshopMenu.HOTBAR_START+SOURCE[partPreview],WorkshopMenu.slotFor(3));
+                        move(client,FIRST_PART+partPreview,WorkshopMenu.slotFor(3));
                         stage=Stage.SINGLE;
                     }
                     frames=0;
@@ -366,10 +399,10 @@ public final class ArmoryClientChecks {
             case FIT -> {
                 var menu=(WorkshopMenu)player.containerMenu;
                 if (menu.body()!=WeaponBody.TYPE_100) return;
-                move(client,WorkshopMenu.HOTBAR_START+3,WorkshopMenu.slotFor(0));
-                move(client,WorkshopMenu.HOTBAR_START+1,WorkshopMenu.slotFor(1));
-                move(client,WorkshopMenu.HOTBAR_START+5,WorkshopMenu.slotFor(2));
-                move(client,WorkshopMenu.HOTBAR_START+4,WorkshopMenu.slotFor(3));
+                move(client,FIRST_PART+WorkshopModule.BUDDY_PORTRAIT.ordinal(),WorkshopMenu.slotFor(0));
+                move(client,FIRST_PART+WorkshopModule.SCOPE.ordinal(),WorkshopMenu.slotFor(1));
+                move(client,FIRST_PART+WorkshopModule.QUICK_RELEASE.ordinal(),WorkshopMenu.slotFor(2));
+                move(client,FIRST_PART+WorkshopModule.EXTENDED_MAGAZINE.ordinal(),WorkshopMenu.slotFor(3));
                 frames=0;
                 stage=Stage.BENCH_PICTURE;
             }
@@ -459,6 +492,10 @@ public final class ArmoryClientChecks {
             }
             case INVENTORY_PICTURE -> {
                 if (!(client.gui.screen() instanceof InventoryScreen) || ++frames<6) return;
+                var chest = player.getInventory().getItem(PLATE_SAMPLE);
+                var tooltip = chest.getTooltipLines(Item.TooltipContext.of(client.level), player, TooltipFlag.NORMAL);
+                String count = Component.translatable("armory.beatjapgun.plates", 1, 3).getString();
+                if (tooltip.stream().noneMatch(line -> line.getString().equals(count))) throw new AssertionError("Missing plate count");
                 stage=Stage.SAVING;
                 picture(client,"armory-inventory.png",() -> {
                     player.closeContainer();
@@ -572,16 +609,27 @@ public final class ArmoryClientChecks {
         }
         for (var part : PARTS)
             verifyMaterialModel(client, new ItemStack(Armory.module(part)), Armory.id(part.getSerializedName()));
+        for (String name : List.of("type98_officer_sword", "type98_officer_sword_sheathed")) {
+            var sample = new ItemStack(Items.IRON_SWORD);
+            sample.set(DataComponents.ITEM_MODEL, Armory.id(name));
+            verifyModel(client, sample, Armory.id(name), Armory.id("item/" + name), Armory.id("item/officer_sword_materials"));
+        }
+        pass("officer sword display contexts, drawn and sheathed.");
     }
 
     private static void verifyMaterialModel(Minecraft client, ItemStack stack, Identifier id) {
+        var material = Armory.id("item/armory_materials");
+        verifyModel(client, stack, id, material, material);
+    }
+
+    private static void verifyModel(Minecraft client, ItemStack stack, Identifier id, Identifier icon, Identifier held) {
         if (client.getModelManager().getItemModel(id) instanceof MissingItemModel) throw new AssertionError("Missing "+id);
         for (var context:List.of(ItemDisplayContext.GUI,ItemDisplayContext.FIRST_PERSON_RIGHT_HAND,ItemDisplayContext.THIRD_PERSON_RIGHT_HAND)) {
             var state=new TrackingItemStackRenderState();
             client.getItemModelResolver().updateForLiving(state,stack,context,client.player);
             var material=state.pickParticleMaterial(RandomSource.create(0));
             if (state.getModelBoundingBox().getSize()<=0 || material==null ||
-                    !material.sprite().contents().name().equals(Armory.id("item/armory_materials")))
+                    !material.sprite().contents().name().equals(context == ItemDisplayContext.GUI ? icon : held))
                 throw new AssertionError("Missing weapon geometry or shared material for "+id+" in "+context);
         }
     }
@@ -602,10 +650,17 @@ public final class ArmoryClientChecks {
                         verifySlot(image, screen, menu.getSlot(WorkshopMenu.INVENTORY_START+partPreview), scale, false);
                     }
                 }
-                if (inventory != null) for (int i=0; i<PARTS.size(); i++) {
-                    var slot = inventory.getMenu().getSlot(9+i);
-                    if (!slot.getItem().is(Armory.module(PARTS.get(i)))) throw new AssertionError("Missing inventory sample "+PARTS.get(i));
-                    verifySlot(image, inventory, slot, scale, false);
+                if (inventory != null) {
+                    for (int i=0; i<PARTS.size(); i++) {
+                        var sample = inventory.getMenu().getSlot(9+i);
+                        if (!sample.getItem().is(Armory.module(PARTS.get(i)))) throw new AssertionError("Missing inventory sample "+PARTS.get(i));
+                        verifySlot(image, inventory, sample, scale, false);
+                    }
+                    var slot = inventory.getMenu().getSlot(PLATE_SAMPLE);
+                    int x = inventory.getLeftPos() + slot.x + 2, y = inventory.getTopPos() + slot.y + 15;
+                    for (int i = 0; i < 13; i++)
+                        if (((image.getPixel((x + i) * scale, y * scale) & 0xffffff) == 0x985e3a) != (i < 7))
+                            throw new AssertionError("Expected half a plate bar below the durability bar");
                 }
                 image.writeToFile(report.resolveSibling(name));
             }
