@@ -16,6 +16,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.level.gamerules.GameRules;
@@ -63,7 +64,7 @@ public final class SoldierSquads {
         }
         var population = loadedMembers(level);
         for (var player : rolledPlayers) {
-            population.addAll(spawnNear(player, randomSize(level), population));
+            population.addAll(spawnNear(player, randomSize(level), population, EntitySpawnReason.PATROL));
         }
     }
 
@@ -90,7 +91,8 @@ public final class SoldierSquads {
         return members;
     }
 
-    private static List<FactionSoldier> spawnNear(ServerPlayer player, int size, List<FactionSoldier> population) {
+    private static List<FactionSoldier> spawnNear(ServerPlayer player, int size, List<FactionSoldier> population,
+            EntitySpawnReason reason) {
         if (population.stream().map(FactionSoldier::getSquadId).distinct().count() >= SquadConfig.SERVER_CAP.get()) {
             return List.of();
         }
@@ -123,7 +125,7 @@ public final class SoldierSquads {
             double distance = Math.sqrt(Mth.lerp(level.getRandom().nextDouble(), minSquared, maxSquared));
             BlockPos center = BlockPos.containing(player.getX() + Math.cos(angle) * distance, player.getY(),
                     player.getZ() + Math.sin(angle) * distance);
-            var members = SquadSpawner.spawn(level, center, roster, allowed);
+            var members = SquadSpawner.spawn(level, center, roster, allowed, reason);
             if (!members.isEmpty()) {
                 return members;
             }
@@ -167,7 +169,7 @@ public final class SoldierSquads {
             source.sendFailure(Component.translatable(MESSAGE + "invalid_size", min, max));
             return 0;
         }
-        var members = spawnNear(player, size, loadedMembers(player.level()));
+        var members = spawnNear(player, size, loadedMembers(player.level()), EntitySpawnReason.EVENT);
         if (members.isEmpty()) {
             source.sendFailure(Component.translatable(MESSAGE + "no_spawn"));
             return 0;

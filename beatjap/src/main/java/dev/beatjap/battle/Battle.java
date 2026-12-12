@@ -25,7 +25,8 @@ public final class Battle {
             Codec.LONG.fieldOf("next_wave").forGetter(battle -> battle.nextWave),
             Codec.INT.fieldOf("deployed").forGetter(battle -> battle.deployed),
             Codec.INT.fieldOf("directions").forGetter(battle -> battle.directions),
-            UUIDUtil.CODEC.listOf().fieldOf("members").forGetter(battle -> List.copyOf(battle.members))
+            UUIDUtil.CODEC.listOf().fieldOf("members").forGetter(battle -> List.copyOf(battle.members)),
+            Codec.BOOL.optionalFieldOf("random_attack", false).forGetter(battle -> battle.randomAttack)
     ).apply(instance, Battle::new));
 
     private final UUID id;
@@ -38,12 +39,13 @@ public final class Battle {
     private final Component name;
     final ServerBossEvent bar;
     final Set<UUID> members;
+    final boolean randomAttack;
     long nextWave;
     int deployed;
     int directions;
 
     Battle(UUID id, BlockPos target, BattleNames.Place place, String suffix, int occurrence, int size, long deadline,
-            long nextWave, int deployed, int directions, List<UUID> members) {
+            long nextWave, int deployed, int directions, List<UUID> members, boolean randomAttack) {
         this.id = id;
         this.target = target.immutable();
         this.place = place;
@@ -55,6 +57,7 @@ public final class Battle {
         this.deployed = deployed;
         this.directions = directions;
         this.members = new LinkedHashSet<>(members);
+        this.randomAttack = randomAttack;
         name = BattleNames.title(place, suffix, occurrence);
         bar = new ServerBossEvent(id, name, BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.PROGRESS);
     }

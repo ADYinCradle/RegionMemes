@@ -3,6 +3,7 @@ package dev.regionmemes.checks;
 import dev.beatjap.Beatjap;
 import dev.beatjap.recruit.CombatRecord;
 import dev.beatjap.recruit.PlayerRecruitData;
+import dev.beatjap.skill.SkillProgress;
 import dev.beatjap.soldier.FactionSoldier;
 import dev.beatjap.soldier.SoldierFaction;
 import dev.beatjap.soldier.SoldierTier;
@@ -101,6 +102,7 @@ final class RecruitmentCheck {
 
         strikeOfficer(test, recruit, EntitySpawnReason.STRUCTURE);
         test.assertTrue(CombatRecord.summary(player).score() == 5, "A recruit's structure-origin company kill should grant five points");
+        test.assertTrue(SkillProgress.get(player).experience() == 0, "A recruit earned personal experience for its owner");
         strikeOfficer(test, recruit, EntitySpawnReason.SPAWN_ITEM_USE);
         test.assertTrue(CombatRecord.summary(player).score() == 5, "A spawn egg kill granted points");
 

@@ -116,7 +116,7 @@ public final class JapaneseBattles {
                 if (target != null) {
                     var site = data.sites.get(cell(target));
                     if (site == null || day - site.lastDay() >= BattleConfig.COOLDOWN_DAYS.get()) {
-                        start(level, target, null);
+                        start(level, target, null, true);
                     }
                 }
             }
@@ -156,6 +156,10 @@ public final class JapaneseBattles {
 
     /** Starts an attack at a chosen site, bypassing the random roll and site cooldown. */
     public static @Nullable Battle start(ServerLevel level, BlockPos target, @Nullable Integer force) {
+        return start(level, target, force, false);
+    }
+
+    private static @Nullable Battle start(ServerLevel level, BlockPos target, @Nullable Integer force, boolean randomAttack) {
         if (!allowed(level) || !level.isLoaded(target) || !level.getWorldBorder().isWithinBounds(target)
                 || (force != null && (force < 1 || force > BattleConfig.MAX_FORCE))) {
             return null;
@@ -173,7 +177,7 @@ public final class JapaneseBattles {
         int occurrence = site == null ? 1 : Math.incrementExact(site.count());
         long time = level.getGameTime();
         var battle = new Battle(UUID.randomUUID(), target, name, BattleNames.suffix(size), occurrence, size,
-                time + 1200L * BattleConfig.TIMEOUT_MINUTES.get(), time, 0, 0, List.of());
+                time + 1200L * BattleConfig.TIMEOUT_MINUTES.get(), time, 0, 0, List.of(), randomAttack);
         if (!spawnWave(level, battle)) {
             return null;
         }
@@ -298,11 +302,19 @@ public final class JapaneseBattles {
     }
 
     public static boolean isActiveMember(ServerLevel level, FactionSoldier soldier) {
+        return isMember(level, soldier, false);
+    }
+
+    public static boolean isRandomMember(ServerLevel level, FactionSoldier soldier) {
+        return isMember(level, soldier, true);
+    }
+
+    private static boolean isMember(ServerLevel level, FactionSoldier soldier, boolean randomOnly) {
         if (!level.dimension().equals(Level.OVERWORLD) || soldier.getBattleId() == null) {
             return false;
         }
         var battle = BattleData.get(level).active.get(soldier.getBattleId());
-        return battle != null && battle.members.contains(soldier.getUUID());
+        return battle != null && (!randomOnly || battle.randomAttack) && battle.members.contains(soldier.getUUID());
     }
 
     private static void leave(EntityLeaveLevelEvent event) {
