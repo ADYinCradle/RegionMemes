@@ -47,10 +47,29 @@ final class SettlementChecks {
         helper.assertValueEqual(weavers, 1, "weaver courtyards");
 
         var town = place(helper, "county_town", origin.offset(256, 0, 0));
-        helper.assertValueEqual(town.getPieces().size(), 5, "county piece count");
+        helper.assertValueEqual(town.getPieces().size(), 17, "county piece count");
         var wallBounds = piece(town, "county/walls").getBoundingBox();
         for (var corner : wallCorners(wallBounds)) assertBlock(helper, corner, Blocks.STONE_BRICKS);
-        assertMarker(helper, town, "county/house", new BlockPos(2, 3, 2), Blocks.DARK_OAK_PLANKS);
+        var streetOrigin = new BlockPos(wallBounds.minX(), wallBounds.minY(), wallBounds.minZ());
+        // Walk both streets from gate to gate and check the full width of each entrance.
+        for (int i = 1; i < 95; i++) {
+            assertStreet(helper, streetOrigin.offset(i, 0, 47));
+            assertStreet(helper, streetOrigin.offset(47, 0, i));
+        }
+        for (int end : new int[]{0, 95}) {
+            for (int lane = 46; lane <= 49; lane++) {
+                assertStreet(helper, streetOrigin.offset(end, 0, lane));
+                assertStreet(helper, streetOrigin.offset(lane, 0, end));
+            }
+        }
+        assertMarker(helper, town, "county/house", new BlockPos(5, 1, 6), Blocks.SPRUCE_DOOR);
+        assertMarker(helper, town, "county/court", new BlockPos(7, 1, 2), Blocks.BED.blue());
+        assertMarker(helper, town, "county/teahouse", new BlockPos(6, 1, 3), Blocks.BARREL);
+        assertMarker(helper, town, "county/pawnshop", new BlockPos(8, 1, 4), Blocks.LECTERN);
+        var residents = level.getEntitiesOfClass(Villager.class, AABB.of(wallBounds));
+        helper.assertValueEqual(residents.size(), 11, "county residents");
+        helper.assertTrue(residents.stream().allMatch(v -> !v.isBaby() && v.getVillagerData().profession().is(VillagerProfession.NONE)),
+                "Expected adults without preset jobs");
 
         var city = place(helper, "city", origin.offset(512, 0, 0));
         helper.assertValueInBetween(25, city.getPieces().size(), 49, "city piece count");
@@ -59,7 +78,7 @@ final class SettlementChecks {
         }
 
         var template = level.getStructureTemplateManager().get(id("county/walls")).orElseThrow();
-        helper.assertValueEqual(template.getSize(), new Vec3i(96, 5, 96), "single county template size");
+        helper.assertValueEqual(template.getSize(), new Vec3i(96, 8, 96), "single county template size");
         var rawOrigin = origin.offset(256, 24, 160);
         template.getBoundingBox(new StructurePlaceSettings(), rawOrigin).intersectingChunks()
                 .forEach(chunk -> level.getChunk(chunk.x(), chunk.z()));
@@ -69,9 +88,16 @@ final class SettlementChecks {
             assertBlock(helper, corner, Blocks.STONE_BRICKS);
         }
 
-        LogUtils.getLogger().info("Settlement pieces: rural={} county={} city={}; raw county template 96x5x96, four corners placed",
+        LogUtils.getLogger().info("Settlement pieces: rural={} county={} city={}; raw county template 96x8x96, four corners placed",
                 rural.getPieces().size(), town.getPieces().size(), city.getPieces().size());
         helper.succeed();
+    }
+
+    private static void assertStreet(GameTestHelper helper, BlockPos floor) {
+        var level = helper.getLevel();
+        helper.assertTrue(level.getBlockState(floor).is(Blocks.POLISHED_ANDESITE)
+                && level.isEmptyBlock(floor.above()) && level.isEmptyBlock(floor.above(2)) && level.isEmptyBlock(floor.above(3)),
+                "Missing or obstructed county street at " + floor);
     }
 
     private static void assertCourtyard(GameTestHelper helper, PoolElementStructurePiece lot, Block job, int... beds) {
@@ -135,7 +161,7 @@ final class SettlementChecks {
     }
 
     static BlockPos[] wallCorners(BoundingBox box) {
-        int y = box.maxY();
+        int y = box.minY() + 4;
         return new BlockPos[]{
                 new BlockPos(box.minX(), y, box.minZ()), new BlockPos(box.minX(), y, box.maxZ()),
                 new BlockPos(box.maxX(), y, box.minZ()), new BlockPos(box.maxX(), y, box.maxZ())
