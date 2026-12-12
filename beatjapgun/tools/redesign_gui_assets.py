@@ -1,4 +1,4 @@
-"""Generate the redesigned industrial GUIs. Run with python -I and Pillow.
+"""Generate processor GUIs and the historical comparison sheet. Run with python -I and Pillow.
 
 GUI textures are 256×256, with a 176×166 panel at (0,0). Coordinates are
 relative to the panel. Slot coordinates refer to the top-left of a 16×16
@@ -337,7 +337,9 @@ def main():
 
     guis = {}
     for name, panel, sprites in machine_guis():
-        write_gui(name, panel, sprites)
+        # The legacy comparison sheet still shows the original power panels.
+        if name in PROCESS_INPUTS:
+            write_gui(name, panel, sprites)
         guis[name] = (panel, sprites)
     if not args.assets_only:
         write_preview(args.client_jar, guis)

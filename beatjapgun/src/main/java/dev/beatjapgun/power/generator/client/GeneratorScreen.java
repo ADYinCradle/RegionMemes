@@ -1,8 +1,7 @@
 package dev.beatjapgun.power.generator.client;
 
 import dev.beatjapgun.BeatjapGun;
-import dev.beatjapgun.armory.Armory;
-import dev.beatjapgun.industry.client.MachineScreen;
+import dev.beatjapgun.industry.client.PanelScreen;
 import dev.beatjapgun.power.generator.FuelGeneratorBlockEntity;
 import dev.beatjapgun.power.generator.GeneratorBlock;
 import dev.beatjapgun.power.generator.GeneratorBlockEntity;
@@ -12,7 +11,6 @@ import java.util.List;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -21,17 +19,26 @@ import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import org.jspecify.annotations.Nullable;
 
 @EventBusSubscriber(modid = BeatjapGun.MOD_ID, value = Dist.CLIENT)
-public final class GeneratorScreen extends MachineScreen<GeneratorMenu> {
-    private static final Identifier FUEL = Armory.id("textures/gui/container/fuel_generator.png");
-    private static final Identifier AMBIENT = Armory.id("textures/gui/container/ambient_generator.png");
-    private static final Identifier AMBIENT_POWER = Armory.id("container/ambient_generator/energy_fill");
-    private static final Identifier FUEL_POWER = sprite("energy_fill"), FLAME = sprite("lit_progress"),
-            WATER_TRACK = sprite("water_track"), WATER = sprite("water_fill"), BUCKET = sprite("empty_bucket_slot");
+public final class GeneratorScreen extends PanelScreen<GeneratorMenu> {
+    private static final int CAPACITY = GeneratorBlockEntity.CAPACITY;
 
-    private static Identifier sprite(String name) { return Armory.id("container/fuel_generator/" + name); }
+    private enum Status {
+        DAMAGED(Lamp.STOP, machine("damaged")), PAUSED(Lamp.IDLE, machine("paused")), RUNNING(Lamp.RUN, machine("generating")),
+        FULL(Lamp.IDLE, machine("full")), READY(Lamp.IDLE, machine("ready")), NO_WIND(Lamp.WAIT, machine("no_wind")),
+        NO_FLOW(Lamp.WAIT, machine("no_flow")), FUEL(Lamp.WAIT, machine("no_fuel")), WATER(Lamp.WAIT, machine("no_water")),
+        BLOCKED(Lamp.STOP, panel("blocked"));
+
+        final Lamp lamp;
+        final Component label;
+
+        Status(Lamp lamp, Component label) {
+            this.lamp = lamp;
+            this.label = label;
+        }
+    }
 
     private GeneratorScreen(GeneratorMenu menu, Inventory inventory, Component title) {
-        super(menu, inventory, title);
+        super(menu, inventory, title, menu.kind.ambient() ? "ambient_generator" : "fuel_generator");
     }
 
     @SubscribeEvent public static void register(RegisterMenuScreensEvent event) {
@@ -39,45 +46,72 @@ public final class GeneratorScreen extends MachineScreen<GeneratorMenu> {
         event.register(GeneratorBlock.AMBIENT_MENU.get(), GeneratorScreen::new);
     }
 
+    private Status status() {
+        if (menu.damaged()) return Status.DAMAGED;
+        if (menu.paused()) return Status.PAUSED;
+        if (menu.generated() > 0) return Status.RUNNING;
+        if (menu.energy() == CAPACITY) return Status.FULL;
+        if (menu.kind.ambient()) return menu.kind == GeneratorKind.WIND ? Status.NO_WIND : Status.NO_FLOW;
+        if (menu.fuelTicks() > 0) return Status.READY;
+        if (!menu.getSlot(FuelGeneratorBlockEntity.FUEL).hasItem()) return Status.FUEL;
+        if (menu.kind == GeneratorKind.STEAM && menu.water() == 0) return Status.WATER;
+        if (menu.kind == GeneratorKind.DIESEL) {
+            var buckets = menu.getSlot(FuelGeneratorBlockEntity.EMPTY_BUCKET).getItem();
+            if (!buckets.isEmpty() && buckets.getCount() == buckets.getMaxStackSize()) return Status.BLOCKED;
+        }
+        return Status.READY;
+    }
+
     @Override public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float partial) {
         super.extractBackground(g, mx, my, partial);
-        boolean ambient = menu.kind.ambient();
-        g.blit(RenderPipelines.GUI_TEXTURED, ambient ? AMBIENT : FUEL, leftPos, topPos, 0, 0, 176, 166, 256, 256);
-        gauge(g, ambient ? AMBIENT_POWER : FUEL_POWER, ambient ? 43 : 153, 23, 8, 40,
-                menu.energy(), GeneratorBlockEntity.CAPACITY);
-        if (ambient) return;
-        gauge(g, FLAME, 56, 33, 14, 14, menu.fuelTicks(), menu.kind.burnTicks);
-        if (menu.kind == GeneratorKind.STEAM) {
-            g.blitSprite(RenderPipelines.GUI_TEXTURED, WATER_TRACK, leftPos + 135, topPos + 22, 13, 42);
-            gauge(g, WATER, 139, 23, 8, 40, menu.water(), FuelGeneratorBlockEntity.TANK);
-        } else if (menu.kind == GeneratorKind.DIESEL) {
-            g.blitSprite(RenderPipelines.GUI_TEXTURED, BUCKET, leftPos + 89, topPos + 48, 22, 22);
+        gauge(g, sprite("energy_fill"), 152, 48, 10, 46, menu.energy(), CAPACITY);
+        if (menu.kind.ambient()) {
+            needle(g, 17, menu.efficiency(), 100);
+            needle(g, 87, menu.generated(), menu.kind.output);
+            return;
+        }
+        needle(g, 55, menu.generated(), menu.kind.output);
+        gauge(g, sprite("lit_progress"), 18, 49, 14, 14, menu.fuelTicks(), menu.kind.burnTicks);
+        if (!menu.getSlot(FuelGeneratorBlockEntity.FUEL).hasItem())
+            icon(g, menu.kind == GeneratorKind.DIESEL ? "bucket_slot" : "coal_slot", 17, 73, 16, 16);
+        switch (menu.kind) {
+            case STEAM -> {
+                icon(g, "water_track", 117, 32, 20, 66);
+                gauge(g, sprite("water_fill"), 122, 48, 10, 46, menu.water(), FuelGeneratorBlockEntity.TANK);
+            }
+            case CHARCOAL -> icon(g, "coil", 117, 40, 20, 30);
+            case DIESEL -> {
+                icon(g, "empty_bucket_slot", 113, 39, 28, 56);
+                if (!menu.getSlot(FuelGeneratorBlockEntity.EMPTY_BUCKET).hasItem()) icon(g, "bucket_slot", 119, 73, 16, 16);
+            }
         }
     }
 
-    private Component status() {
-        if (menu.damaged()) return machine("damaged");
-        if (menu.paused()) return machine("paused");
-        if (menu.generated() > 0) return machine("generating");
-        if (menu.energy() == GeneratorBlockEntity.CAPACITY) return machine("full");
-        if (menu.kind.ambient()) return machine(menu.kind == GeneratorKind.WIND ? "no_wind" : "no_flow");
-        if (menu.fuelTicks() > 0) return machine("ready");
-        if (!menu.getSlot(FuelGeneratorBlockEntity.FUEL).hasItem()) return machine("no_fuel");
-        if (menu.kind == GeneratorKind.STEAM && menu.water() == 0) return machine("no_water");
-        if (menu.kind == GeneratorKind.DIESEL) {
-            var buckets = menu.getSlot(FuelGeneratorBlockEntity.EMPTY_BUCKET).getItem();
-            if (!buckets.isEmpty() && buckets.getCount() == buckets.getMaxStackSize()) return machine("clear_output");
-        }
-        return machine("ready");
+    private Component efficiency() {
+        return Component.translatable("container.beatjapgun.generator.efficiency", menu.efficiency());
     }
 
     @Override protected void extractLabels(GuiGraphicsExtractor g, int mx, int my) {
-        labels(g, mx, my, status(), menu.damaged());
+        var state = status();
+        header(g, mx, my, state.lamp, state.label);
+        switch (state) {
+            case FUEL -> g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite("alert_slot"), 15, 71, 20, 20);
+            case WATER -> g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite("alert_gauge"), 117, 44, 20, 54);
+            case BLOCKED -> g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite("alert_output"), 113, 67, 28, 28);
+        }
         var output = machine("generation", menu.generated());
+        g.text(font, machine("charge", menu.energy() * 100 / CAPACITY), 47, inventoryLabelY, TEXT, false);
         if (menu.kind.ambient()) {
-            readout(g, Component.translatable("container.beatjapgun.generator.efficiency", menu.efficiency()), 33);
-            readout(g, output, 45);
-        } else g.text(font, output, 168 - font.width(output), inventoryLabelY, INK, false);
+            centered(g, efficiency(), 40, 85, TEXT);
+            centered(g, output, 110, 85, TEXT);
+        } else {
+            centered(g, panel("fuel"), 25, 32, state == Status.FUEL ? ALERT : TEXT);
+            centered(g, output, 78, 85, TEXT);
+            if (menu.kind == GeneratorKind.DIESEL)
+                centered(g, panel("return"), 127, 32, state == Status.BLOCKED ? ALERT : TEXT);
+            var remaining = panel("residue", Math.ceilDiv(menu.fuelTicks(), 20));
+            g.text(font, remaining, 168 - font.width(remaining), inventoryLabelY, TEXT, false);
+        }
     }
 
     @Override protected @Nullable Component slotHint(int index) {
@@ -94,12 +128,16 @@ public final class GeneratorScreen extends MachineScreen<GeneratorMenu> {
 
     @Override protected void extractTooltip(GuiGraphicsExtractor g, int mx, int my) {
         super.extractTooltip(g, mx, my);
-        if (isHovering(menu.kind.ambient() ? 43 : 153, 23, 8, 40, mx, my)) {
-            g.setTooltipForNextFrame(font, machine("energy", menu.energy(), GeneratorBlockEntity.CAPACITY), mx, my);
-        } else if (menu.kind == GeneratorKind.STEAM && isHovering(135, 22, 13, 42, mx, my)) {
+        if (isHovering(147, 32, 20, 66, mx, my)) {
+            g.setTooltipForNextFrame(font, machine("energy", menu.energy(), CAPACITY), mx, my);
+        } else if (isHovering(menu.kind.ambient() ? 77 : 45, 32, 66, 46, mx, my)) {
+            g.setTooltipForNextFrame(font, machine("generation", menu.generated()), mx, my);
+        } else if (menu.kind.ambient() && isHovering(7, 32, 66, 46, mx, my)) {
+            g.setTooltipForNextFrame(font, efficiency(), mx, my);
+        } else if (menu.kind == GeneratorKind.STEAM && isHovering(117, 32, 20, 66, mx, my)) {
             g.setComponentTooltipForNextFrame(font, List.of(Component.translatable("container.beatjapgun.generator.water",
                     menu.water(), FuelGeneratorBlockEntity.TANK), machine("refill")), mx, my);
-        } else if (!menu.kind.ambient() && isHovering(56, 33, 14, 14, mx, my)) {
+        } else if (!menu.kind.ambient() && (isHovering(14, 46, 22, 20, mx, my) || isHovering(98, 108, 70, 9, mx, my))) {
             g.setTooltipForNextFrame(font, Component.translatable("container.beatjapgun.generator.fuel",
                     Math.ceilDiv(menu.fuelTicks(), 20)), mx, my);
         }

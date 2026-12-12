@@ -401,5 +401,12 @@
   "emplaced.beatjapgun.crew.guarded": "Soldier on duty",
   "emplaced.beatjapgun.crew.full": "Station occupied with an assistant",
   "emplaced.beatjapgun.crew.recalled": "Soldier off duty and following.",
-  "subtitles.beatjapgun.tinnitus": "Ears ring"
+  "subtitles.beatjapgun.tinnitus": "Ears ring",
+  "gui.beatjapgun.panel.fuel": "Fuel",
+  "gui.beatjapgun.panel.return": "Return",
+  "gui.beatjapgun.panel.blocked": "Full",
+  "gui.beatjapgun.panel.locked": "Locked",
+  "gui.beatjapgun.panel.available": "Enabled",
+  "gui.beatjapgun.panel.empty": "Empty",
+  "gui.beatjapgun.panel.residue": "Fuel %s s"
 }
