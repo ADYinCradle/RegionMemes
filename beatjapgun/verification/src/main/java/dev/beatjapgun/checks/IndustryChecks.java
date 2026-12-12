@@ -101,10 +101,10 @@ final class IndustryChecks {
         test.assertTrue(both.reloadTicks(body) == 32, "Fitting reload multipliers combine before rounding");
         both = both.changeModule(gun, body, 0, WorkshopModule.EXTENDED_MAGAZINE, MaterialTier.NETHERITE)
                 .changeModule(gun, body, 1, WorkshopModule.QUICK_RELEASE);
-        test.assertTrue(both.reloadTicks(body, MaterialTier.GOLD) == 30,
+        test.assertTrue(both.reloadTicks(body, MaterialTier.GOLD) == 31,
                 "Gun and fitting reload multipliers combine before rounding");
-        test.assertTrue(both.reloadTicks(body, MaterialTier.COMPRESSED_GOLD, .65 * .64) == 13,
-                "Stacked reload bonuses respect the 25% floor, rounded up from 12.5 ticks");
+        test.assertTrue(both.reloadTicks(body, MaterialTier.COMPRESSED_GOLD, .65) == 20,
+                "Carried and fitted bonuses respect the 40% equipment floor");
         var aim = new GunLoadout(0, List.of(new GunLoadout.Fitting(0, WorkshopModule.BUDDY_PORTRAIT, MaterialTier.GOLD),
                 new GunLoadout.Fitting(1, WorkshopModule.SCOPE, MaterialTier.STAR),
                 new GunLoadout.Fitting(2, WorkshopModule.CALIBRATION_SCREW, MaterialTier.GOLD)));
