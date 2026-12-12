@@ -533,5 +533,15 @@
   "ropeway.beatjapgun.changed": "Starting point changed or unloaded. Select again.",
   "ropeway.beatjapgun.too_far": "Maximum span is %s blocks. Add a relay tower and select again.",
   "ropeway.beatjapgun.unlinked": "No ropeway connected here.",
-  "ropeway.beatjapgun.cut": "Ropeway dismantled. Rope coils returned: %s"
+  "ropeway.beatjapgun.cut": "Ropeway dismantled. Rope coils returned: %s",
+  "gui.beatjapgun.industrial_io.status.loader_paused": "Redstone pause",
+  "gui.beatjapgun.industrial_io.hint.loader_paused": "A redstone signal has paused the loader.",
+  "gui.beatjapgun.industrial_io.status.loader_cooldown": "Loader cooldown",
+  "gui.beatjapgun.industrial_io.hint.loader_cooldown": "The loader must finish cooling down before it can send another batch.",
+  "gui.beatjapgun.industrial_io.status.loader_full": "Outlet full",
+  "gui.beatjapgun.industrial_io.hint.loader_full": "There is no room for the product at the loader's outlet.",
+  "gui.beatjapgun.industrial_io.status.loader_blocked": "Outlet blocked",
+  "gui.beatjapgun.industrial_io.hint.loader_blocked": "The loader's outlet cannot accept this item right now.",
+  "gui.beatjapgun.industrial_io.status.unverified": "Route unknown",
+  "gui.beatjapgun.industrial_io.hint.unverified": "The loader's destination cannot be verified. Check which inventory receives the items."
 }

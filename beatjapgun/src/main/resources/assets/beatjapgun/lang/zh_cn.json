@@ -533,5 +533,15 @@
   "ropeway.beatjapgun.changed": "起点已变动或未加载，请重新选点",
   "ropeway.beatjapgun.too_far": "每段最长 %s 格，请加设中继塔后重新选点",
   "ropeway.beatjapgun.unlinked": "此处未连接索道",
-  "ropeway.beatjapgun.cut": "已拆除整条索道，退回 %s 卷钢丝绳"
+  "ropeway.beatjapgun.cut": "已拆除整条索道，退回 %s 卷钢丝绳",
+  "gui.beatjapgun.industrial_io.status.loader_paused": "红石暂停",
+  "gui.beatjapgun.industrial_io.hint.loader_paused": "红石信号暂停了装卸口。",
+  "gui.beatjapgun.industrial_io.status.loader_cooldown": "装卸口冷却中",
+  "gui.beatjapgun.industrial_io.hint.loader_cooldown": "装卸口刚送过货，冷却结束后才能再送。",
+  "gui.beatjapgun.industrial_io.status.loader_full": "装卸口出口已满",
+  "gui.beatjapgun.industrial_io.hint.loader_full": "装卸口前方没有空位接收成品。",
+  "gui.beatjapgun.industrial_io.status.loader_blocked": "装卸口出口不通",
+  "gui.beatjapgun.industrial_io.hint.loader_blocked": "装卸口前方当前不能接收此物。",
+  "gui.beatjapgun.industrial_io.status.unverified": "去向未确定",
+  "gui.beatjapgun.industrial_io.hint.unverified": "无法预判装卸口能否转送，请以实际收货为准。"
 }

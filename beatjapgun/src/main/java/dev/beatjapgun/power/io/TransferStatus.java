@@ -11,16 +11,19 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ComposterBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.item.VanillaContainerWrapper;
 import net.neoforged.neoforge.transfer.item.WorldlyContainerWrapper;
 import org.jspecify.annotations.Nullable;
 
 /** Availability at the next transfer attempt, never a receipt for a past delivery. */
 public enum TransferStatus {
     DISCONNECTED, UNLOADED, CLOSED, OTHER_CLOSED, DAMAGED, OTHER_DAMAGED, INPUTS, OUTPUTS,
-    NO_OUTPUT, RESTRICTED, IDLE, REJECTED, BLOCKED, NO_MATCH, FULL, WAITING, IN, OUT, BOTH;
+    NO_OUTPUT, RESTRICTED, IDLE, REJECTED, BLOCKED, NO_MATCH, FULL, WAITING, IN, OUT, BOTH,
+    LOADER_PAUSED, LOADER_COOLDOWN, LOADER_FULL, LOADER_BLOCKED, UNVERIFIED;
 
     private static final Direction[] SIDES = Direction.values();
 
@@ -32,12 +35,15 @@ public enum TransferStatus {
         }
         var routes = new Routes(result);
         for (var side : SIDES) result[side.get3DDataValue()] = routes.check(level, pos, machine, side);
+        // A higher-priority opaque outlet might take the batch before the fallback.
+        if (routes.bestRank != Integer.MAX_VALUE && routes.unknownRank < routes.bestRank)
+            result[routes.destination] = result[routes.destination] == BOTH ? IN : UNVERIFIED;
         return result;
     }
 
     private static final class Routes {
         private final TransferStatus[] result;
-        private int bestRank = Integer.MAX_VALUE, destination;
+        private int bestRank = Integer.MAX_VALUE, unknownRank = Integer.MAX_VALUE, destination;
         private boolean pulling;
 
         Routes(TransferStatus[] result) { this.result = result; }
@@ -61,7 +67,7 @@ public enum TransferStatus {
                 if (!mode.canInsert() && !opposite.canInsert()) return OUTPUTS;
             }
             // Even reading an unopened loot container can generate its contents.
-            if (unopened(entity) || target.otherHalf() != null && unopened(level.getBlockEntity(target.otherHalf()))) return RESTRICTED;
+            if (unopened(level, target, entity)) return RESTRICTED;
             var port = level.getCapability(Capabilities.Item.BLOCK, next, state, entity, face);
             if (port == null) return DISCONNECTED;
             boolean send = mode.canExtract() && (other != null ? other.itemFaces().mode(face).canInsert()
@@ -78,14 +84,18 @@ public enum TransferStatus {
                     var stack = local.getItem(slots[i]);
                     if (stack.isEmpty() || !local.canTakeItemThroughFace(slots[i], stack, side)) continue;
                     var status = other != null ? input(other, face, stack)
+                            : port instanceof BeltLoaderPort loader ? loader.inspect(stack)
                             : storage(port, entity, face, stack, state);
-                    if (status == IN) {
+                    if (status == IN || status == UNVERIFIED) {
                         // Same priority as pushBlocked: all machines before storage, then slot and side order.
-                        int rank = (other != null ? 0 : slots.length) + i;
-                        out = reserve(side, rank);
+                        int rank = ((other != null ? 0 : slots.length) + i) * SIDES.length + side.get3DDataValue();
+                        if (status == UNVERIFIED) {
+                            unknownRank = Math.min(unknownRank, rank);
+                            out = UNVERIFIED;
+                        } else out = reserve(side, rank);
                         break;
                     }
-                    out = status == FULL ? BLOCKED : REJECTED;
+                    out = status == FULL ? BLOCKED : status == NO_MATCH ? REJECTED : status;
                 }
             }
             var in = IDLE;
@@ -123,8 +133,29 @@ public enum TransferStatus {
         }
     }
 
+    private static boolean unopened(ServerLevel level, DirectTransfer.Neighbor target, @Nullable BlockEntity entity) {
+        return unopened(entity) || target.otherHalf() != null && unopened(level.getBlockEntity(target.otherHalf()));
+    }
+
     private static boolean unopened(@Nullable BlockEntity entity) {
         return entity instanceof RandomizableContainer container && container.getLootTable() != null;
+    }
+
+    static TransferStatus outlet(BlockCapabilityCache<ResourceHandler<ItemResource>, Direction> front, ItemStack stack) {
+        var level = front.level();
+        var target = DirectTransfer.loadedNeighbor(level, front.pos());
+        var face = front.context();
+        if (target == null || !DirectTransfer.allows(target.state(), face, false)) return LOADER_BLOCKED;
+        var entity = level.getBlockEntity(front.pos());
+        if (unopened(level, target, entity)) return UNVERIFIED;
+        var port = target.handler(front);
+        if (port == null) return LOADER_BLOCKED;
+        // Stop at one hop. A forwarding port's advertised capacity is not an insertion guarantee.
+        if (!(port instanceof VanillaContainerWrapper || port instanceof WorldlyContainerWrapper
+                || entity instanceof ConveyorBeltEntity || target.otherHalf() != null || target.state().is(Blocks.COMPOSTER)))
+            return UNVERIFIED;
+        var status = storage(port, entity, face, stack, target.state());
+        return status == IN ? IN : status == FULL ? LOADER_FULL : LOADER_BLOCKED;
     }
 
     private static TransferStatus incoming(ServerLevel level, BlockPos pos, MachineIO source, Direction face, MachineIO local) {
