@@ -266,5 +266,6 @@
   "emplaced.beatjapgun.enter": "Empty hand + %1$s to sit | Hold %2$s + %1$s for 1 s to pack up",
   "emplaced.beatjapgun.occupied": "Seat occupied",
   "emplaced.beatjapgun.leave": "Press %s to leave",
-  "emplaced.beatjapgun.no_room": "No room behind the emplacement"
+  "emplaced.beatjapgun.no_room": "No room behind the emplacement",
+  "item.beatjapgun.wrench.tooltip": "Aim at a damaged machine and hold Use for 2 seconds to repair it"
 }

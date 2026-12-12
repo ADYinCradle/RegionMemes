@@ -43,7 +43,7 @@ public final class FuelGeneratorBlockEntity extends GeneratorBlockEntity impleme
             return;
         }
         // A partial last tick must leave the unused fraction of the fuel intact.
-        remainingFE -= generateEnergy(Math.min(kind.output, remainingFE));
+        remainingFE -= produce(Math.min(kind.output, remainingFE));
         setActive(level, true);
     }
 

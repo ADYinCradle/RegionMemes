@@ -1,6 +1,7 @@
 package dev.beatjapgun.armory;
 
 import dev.beatjapgun.armor.PlateTier;
+import dev.beatjapgun.power.WrenchItem;
 import java.util.List;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.CreativeModeTabs;
@@ -29,7 +30,7 @@ public final class RedesignItems {
                 items.registerSimpleItem("track_link"),
                 items.registerSimpleItem("tire"));
         var plates = PlateTier.register(items);
-        var wrench = items.registerSimpleItem("wrench", p -> p.stacksTo(1));
+        var wrench = items.registerItem("wrench", WrenchItem::new);
         bus.addListener((BuildCreativeModeTabContentsEvent event) -> {
             if (event.getTabKey().equals(CreativeModeTabs.INGREDIENTS)) ingredients.forEach(event::accept);
             else if (event.getTabKey().equals(CreativeModeTabs.COMBAT)) plates.forEach(event::accept);

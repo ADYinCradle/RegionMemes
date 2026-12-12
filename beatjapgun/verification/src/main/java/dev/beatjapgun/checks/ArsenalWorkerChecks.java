@@ -4,6 +4,7 @@ import dev.beatjapgun.armory.Armory;
 import dev.beatjapgun.industry.ArsenalWorker;
 import dev.beatjapgun.industry.SteelFurnaceBlock;
 import dev.beatjapgun.industry.SteelFurnaceBlockEntity;
+import dev.beatjapgun.power.IndustryMetrics;
 import java.util.Set;
 import java.util.stream.Collectors;
 import net.minecraft.core.BlockPos;
@@ -46,6 +47,8 @@ final class ArsenalWorkerChecks {
                         && villager.getBrain().getMemory(MemoryModuleType.JOB_SITE).filter(job::equals).isPresent(),
                         "The villager claims the furnace through its vanilla brain"))
                 .thenExecute(() -> checkOffers(test, villager))
+                .thenWaitUntil(() -> test.assertTrue(IndustryMetrics.snapshot(test.getLevel()).activeArsenalWorkers() == 1,
+                        "The worker counts when on duty at the claimed furnace"))
                 .thenWaitUntil(() -> test.assertTrue(chest.countItem(Armory.STEEL_INGOT.get()) == 1,
                         "The worker fuels the furnace and returns the steel to the chest"))
                 .thenExecute(() -> {

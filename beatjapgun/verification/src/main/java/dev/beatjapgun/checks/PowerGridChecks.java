@@ -2,10 +2,12 @@ package dev.beatjapgun.checks;
 
 import dev.beatjapgun.power.BatteryBoxBlock;
 import dev.beatjapgun.power.BatteryBoxBlockEntity;
+import dev.beatjapgun.power.IndustryMetrics;
 import dev.beatjapgun.power.PowerCableBlock;
 import dev.beatjapgun.power.PowerGrid;
 import dev.beatjapgun.power.PoweredMachineBlock;
 import dev.beatjapgun.power.WirePostBlock;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -18,11 +20,13 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.capabilities.BlockCapability;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 
@@ -56,7 +60,11 @@ final class PowerGridChecks {
         test.runAfterDelay(6, () -> {
             test.assertTrue(energy(target) == 4 * PowerGrid.TRANSFER_LIMIT && energy(source) + energy(target) == CAPACITY,
                     "The cable transfers without loss into a redstone-powered battery");
+            var before = IndustryMetrics.snapshot(level);
             test.assertTrue(PoweredMachineBlock.setDamaged(level, sourcePos, true), "The charged battery can be damaged");
+            var after = IndustryMetrics.snapshot(level);
+            test.assertTrue(after.storedFe() == before.storedFe() && before.connectedMachines() == after.connectedMachines() + 2,
+                    "Damage leaves all stored FE in the snapshot but isolates both endpoints");
             test.assertTrue(level.getBlockEntity(sourcePos) == source, "Damage preserves the block entity");
             var handler = level.getCapability(Capabilities.Energy.BLOCK, sourcePos, Direction.EAST);
             test.assertTrue(handler.getAmountAsInt() == CAPACITY - 4 * PowerGrid.TRANSFER_LIMIT,
@@ -68,7 +76,20 @@ final class PowerGridChecks {
         });
         test.runAfterDelay(8, () -> {
             test.assertTrue(energy(target) == 4 * PowerGrid.TRANSFER_LIMIT, "Damage suspends grid output");
-            test.assertTrue(PoweredMachineBlock.setDamaged(level, sourcePos, false), "The battery can be repaired");
+            var player = test.makeMockPlayer(GameType.SURVIVAL);
+            player.setNoGravity(true);
+            player.snapTo(Vec3.atBottomCenterOf(sourcePos.south(2)));
+            player.lookAt(EntityAnchorArgument.Anchor.EYES, Vec3.atCenterOf(sourcePos));
+            var wrench = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath("beatjapgun", "wrench")));
+            player.setItemInHand(InteractionHand.MAIN_HAND, wrench);
+            var use = new UseOnContext(player, InteractionHand.MAIN_HAND, (BlockHitResult) player.pick(4, 1, false));
+            wrench.onItemUseFirst(use);
+            for (int i = 0; i < 39; i++) player.tick();
+            player.releaseUsingItem();
+            test.assertTrue(source.isDamaged(), "Releasing the wrench one tick early cancels repair");
+            wrench.onItemUseFirst(use);
+            for (int i = 0; i < 40; i++) player.tick();
+            test.assertTrue(!source.isDamaged() && level.getBlockEntity(sourcePos) == source, "Forty ticks repair in place");
         });
         test.runAfterDelay(9, () -> {
             test.assertTrue(energy(target) == 5 * PowerGrid.TRANSFER_LIMIT, "After repair the grid resumes");
@@ -112,6 +133,18 @@ final class PowerGridChecks {
         test.runAfterDelay(3, () -> {
             test.assertTrue(energy(target) == PowerGrid.TRANSFER_LIMIT && energy(source) == CAPACITY - PowerGrid.TRANSFER_LIMIT,
                     "The severed wire no longer conducts");
+            test.setBlock(FIRST.north(), Blocks.AIR);
+            test.useBlock(FIRST, player);
+            test.useBlock(near, player);
+            var post = level.getBlockState(nearPos);
+            var cut = level.getCapability(BlockCapability.createVoid(
+                    Identifier.fromNamespaceAndPath("beatjap", "sabotage"), Runnable.class), nearPos, null);
+            cut.run();
+            cut.run();
+            test.assertTrue(stack.isEmpty() && level.getBlockState(nearPos) == post
+                    && PowerGrid.wireLinks(level, firstPos).isEmpty() && PowerGrid.wireLinks(level, nearPos).isEmpty(),
+                    "Sabotage preserves the post and removes the paid link at both ends");
+            test.assertItemEntityCountIs(coil, near, 1, 1);
             test.succeed();
         });
     }
