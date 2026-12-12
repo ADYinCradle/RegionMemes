@@ -288,6 +288,9 @@ def han_tomb():
         if 9 <= z <= 12:
             for x in (4, 5, 6):
                 tomb.stair(x, y, z, "tuff_brick_stairs", "south")
+    # Back the upper rung below the cover; the lower one rests against the landing.
+    tomb.put(5, 6, 13, "tuff_bricks")
+    tomb.box((5, 5, 12), (5, 6, 12), "ladder", facing="north", waterlogged="false")
     tomb.box((3, 4, 7), (7, 4, 7), "chiseled_tuff_bricks")
     tomb.box((0, 7, 0), (10, 7, 8), "coarse_dirt")
     tomb.box((2, 7, 9), (8, 7, 13), "coarse_dirt")
@@ -388,6 +391,7 @@ PREVIEW_COLORS = {
     "tuff_brick": "#7a8172",
     "chiseled_tuff_bricks": "#91988a",
     "polished_tuff": "#969c83",
+    "ladder": "#b18a50",
     "chest": "#a56e3b",
     "chest_lid": "#ba864d",
     "iron_door": "#c1c6c2",
