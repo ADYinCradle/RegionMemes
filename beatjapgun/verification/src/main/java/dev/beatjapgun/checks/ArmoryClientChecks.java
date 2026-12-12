@@ -834,7 +834,7 @@ public final class ArmoryClientChecks {
     static boolean checkingCrewPoses() { return stage == Stage.CREW_POSES; }
 
     static void crewPosesPassed(Minecraft client) {
-        pass("crew poses, empty assistant, bow and offer demos, recall.");
+        pass("crew poses, empty assistant, synced suppression, crate offer, solo pickup and recall.");
         openFuel(client);
     }
 

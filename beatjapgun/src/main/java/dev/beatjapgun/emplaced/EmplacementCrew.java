@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -16,6 +17,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
@@ -52,6 +55,10 @@ public final class EmplacementCrew {
             DATA.register("crew_pose", () -> AttachmentType.builder(() -> Pair.of(false, BlockPos.ZERO))
                     .sync(StreamCodec.composite(ByteBufCodecs.BOOL, Pair::getFirst,
                             BlockPos.STREAM_CODEC, Pair::getSecond, Pair::of)).build());
+    private static final DeferredHolder<AttachmentType<?>, AttachmentType<Pair<Item, Long>>> SUPPLY =
+            DATA.register("crew_supply_pose", () -> AttachmentType.builder(() -> Pair.of(Items.AIR, 0L))
+                    .sync(StreamCodec.composite(ByteBufCodecs.registry(Registries.ITEM), Pair::getFirst,
+                            ByteBufCodecs.VAR_LONG, Pair::getSecond, Pair::of)).build());
 
     private final EmplacementBlockEntity station;
     private final Mob soldier;
@@ -184,7 +191,17 @@ public final class EmplacementCrew {
         // Validate both posts before advancing one transfer per station.
         for (var order : orders.values())
             if (order.onDuty() && (order.role == Role.ASSISTANT || !order.station.assisted()))
-                order.station.tickSupply(order);
+                order.tickSupply(level);
+    }
+
+    private void tickSupply(ServerLevel level) {
+        // An arriving assistant does not take over a transfer already started by the operator.
+        var before = station.supplyingSoldier();
+        station.tickSupply(this);
+        var after = station.supplyingSoldier();
+        if (before == after) return;
+        if (before != null) before.removeData(SUPPLY);
+        if (after != null) after.setData(SUPPLY, Pair.of(station.kind.ammo(), level.getGameTime()));
     }
 
     private void update(ServerLevel level) {
@@ -221,6 +238,7 @@ public final class EmplacementCrew {
 
     public void release() {
         if (!station.getLevel().getData(ORDERS).remove(soldier, this)) return;
+        if (soldier.hasData(SUPPLY)) soldier.removeData(SUPPLY);
         if (onDuty) soldier.removeData(DUTY);
         onDuty = false;
         var follow = soldier.getCapability(POST, null);

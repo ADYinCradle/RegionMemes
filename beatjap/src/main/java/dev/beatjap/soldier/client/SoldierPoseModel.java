@@ -29,14 +29,12 @@ final class SoldierPoseModel extends HumanoidModel<State> {
         var pose = state.crew;
         if (pose == null) return;
         var clips = CrewPoseLibrary.clips();
-        if (pose.guardFrame() < LAST) apply(clips.guard(), pose.guardFrame());
-        if (pose.action() != null) apply(switch (pose.action()) {
-            case BOW -> clips.bow();
-            case OFFER -> clips.offer();
-        }, pose.actionFrame());
+        if (pose.guardFrame() < LAST) apply(clips.guard(), pose.guardFrame(), state.isCrouching);
+        if (pose.offerFrame() < LAST) apply(clips.offer(), pose.offerFrame(), state.isCrouching);
+        if (pose.bowFrame() < LAST) apply(clips.bow(), pose.bowFrame(), false);
     }
 
-    private void apply(CrewPoseLibrary.Clip clip, float frame) {
+    private void apply(CrewPoseLibrary.Clip clip, float frame, boolean crouching) {
         int index = (int) frame;
         float partial = frame - index;
         var frames = clip.frames();
@@ -45,11 +43,13 @@ final class SoldierPoseModel extends HumanoidModel<State> {
         float restore = t * t * (3 - 2 * t);
         for (int i = 0; i < bones.length; i++) {
             var bone = bones[i];
+            // Keep the vanilla crouch and its shoulder height under the arm animation.
+            if (crouching && bone != rightArm && bone != leftArm) continue;
             var a = frames[index][i];
             var b = frames[Math.min(index + 1, LAST)][i];
             var idle = frames[LAST][i];
             bone.setPos(Mth.lerp(partial, a[0], b[0]) + restore * (bone.x - idle[0]),
-                    Mth.lerp(partial, a[1], b[1]) + restore * (bone.y - idle[1]),
+                    crouching ? bone.y : Mth.lerp(partial, a[1], b[1]) + restore * (bone.y - idle[1]),
                     Mth.lerp(partial, a[2], b[2]) + restore * (bone.z - idle[2]));
             bone.setRotation(Mth.lerp(partial, a[3], b[3]) + restore * (bone.xRot - idle[3]),
                     Mth.lerp(partial, a[4], b[4]) + restore * (bone.yRot - idle[4]),
