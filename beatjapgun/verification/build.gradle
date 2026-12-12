@@ -84,7 +84,7 @@ tasks.named('runGameTestServer') {
         required.add('melee')
         if (withBeatjap) required.add('skill_link')
         required.addAll('power_cable_transfer', 'power_aerial_wire', 'power_battery_storage')
-        required.add('ropeway_link')
+        required.addAll('ropeway_link', 'ropeway_cargo')
         required.addAll('generator_fuel', 'generator_ambient')
         required.addAll('lathe_power', 'ammo_press_power')
         required.addAll('processor_power', 'processor_batches')
