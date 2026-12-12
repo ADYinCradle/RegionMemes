@@ -408,5 +408,11 @@
   "gui.beatjapgun.panel.locked": "Locked",
   "gui.beatjapgun.panel.available": "Enabled",
   "gui.beatjapgun.panel.empty": "Empty",
-  "gui.beatjapgun.panel.residue": "Fuel %s s"
+  "gui.beatjapgun.panel.residue": "Fuel %s s",
+  "item.beatjapgun.wrench.faces": "Right-click a machine face to cycle item modes. Sneak to cycle backward.",
+  "io.beatjapgun.both": "Input and output",
+  "io.beatjapgun.input": "Input",
+  "io.beatjapgun.output": "Output",
+  "io.beatjapgun.fuel": "Fuel",
+  "io.beatjapgun.off": "Off"
 }

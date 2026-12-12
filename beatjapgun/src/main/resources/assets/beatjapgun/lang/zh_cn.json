@@ -408,5 +408,11 @@
   "gui.beatjapgun.panel.locked": "只充不放",
   "gui.beatjapgun.panel.available": "可充放电",
   "gui.beatjapgun.panel.empty": "储能已空",
-  "gui.beatjapgun.panel.residue": "燃料剩余 %s 秒"
+  "gui.beatjapgun.panel.residue": "燃料剩余 %s 秒",
+  "item.beatjapgun.wrench.faces": "右键切换机器面的出入料模式，潜行右键反向切换",
+  "io.beatjapgun.both": "进出",
+  "io.beatjapgun.input": "进料",
+  "io.beatjapgun.output": "出料",
+  "io.beatjapgun.fuel": "燃料",
+  "io.beatjapgun.off": "关"
 }

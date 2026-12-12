@@ -1,11 +1,12 @@
 package dev.beatjapgun.power.processor;
 
 import dev.beatjapgun.industry.PoweredContainerBlockEntity;
+import dev.beatjapgun.power.io.ItemFaces;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
+import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Inventory;
@@ -19,6 +20,7 @@ import org.jspecify.annotations.Nullable;
 public final class ProcessorBlockEntity extends PoweredContainerBlockEntity {
     public static final int BUCKET_MB = 1000;
     public final ProcessorKind kind;
+    private final ItemFaces faces;
     private final int[] costs;
     private @Nullable ProcessorRecipe running;
     private int progress;
@@ -30,6 +32,7 @@ public final class ProcessorBlockEntity extends PoweredContainerBlockEntity {
     private ProcessorBlockEntity(BlockPos pos, BlockState state, ProcessorKind kind) {
         super(ProcessorBlock.ENTITY.get(), pos, state, kind.output + 1, kind.capacity, kind.fePerTick);
         this.kind = kind;
+        faces = new ItemFaces(this, IntStream.range(0, kind.output).toArray(), new int[]{kind.output});
         costs = new int[kind.output];
     }
 
@@ -105,19 +108,9 @@ public final class ProcessorBlockEntity extends PoweredContainerBlockEntity {
         return kind == ProcessorKind.OIL_REFINERY ? 15 * oil() / BUCKET_MB : Math.ceilDiv(15 * progress, kind.ticks);
     }
 
-    @Override public int[] getSlotsForFace(Direction side) { return kind.slots(side); }
+    @Override public ItemFaces itemFaces() { return faces; }
 
     @Override public boolean canPlaceItem(int slot, ItemStack stack) { return kind.accepts(slot, stack); }
-
-    @Override public boolean canPlaceItemThroughFace(int slot, ItemStack stack, @Nullable Direction side) {
-        if (side == null) return canPlaceItem(slot, stack);
-        for (int input : kind.slots(side)) if (slot == input) return canPlaceItem(slot, stack);
-        return false;
-    }
-
-    @Override public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction side) {
-        return side == Direction.DOWN && slot == kind.output;
-    }
 
     @Override protected ProcessorMenu createMenu(int id, Inventory inventory) {
         return new ProcessorMenu(id, inventory, this);

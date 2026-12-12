@@ -1,15 +1,19 @@
 package dev.beatjapgun.industry;
 
 import dev.beatjapgun.power.PoweredMachineBlock;
+import dev.beatjapgun.power.io.FaceMode;
+import dev.beatjapgun.power.io.ItemFaces;
+import dev.beatjapgun.power.io.MachineIO;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.ContainerHelper;
-import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
@@ -24,10 +28,15 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.loot.providers.number.ints.ResolvableInt;
 import org.jspecify.annotations.Nullable;
 
-public final class SteelFurnaceBlockEntity extends BaseContainerBlockEntity implements WorldlyContainer {
+public final class SteelFurnaceBlockEntity extends BaseContainerBlockEntity implements MachineIO {
     public static final int INPUT_LEFT = 0, INPUT_RIGHT = 1, FUEL = 2, OUTPUT = 3;
     static final int SLOT_COUNT = 4;
     private static final int[] INPUT_SLOTS = {INPUT_LEFT, INPUT_RIGHT}, FUEL_SLOTS = {FUEL}, OUTPUT_SLOTS = {OUTPUT};
+    private final ItemFaces faces = new ItemFaces(this, side -> switch (side) {
+        case UP -> FaceMode.INPUT;
+        case DOWN -> FaceMode.OUTPUT;
+        default -> FaceMode.FUEL;
+    }, INPUT_SLOTS, OUTPUT_SLOTS, FUEL_SLOTS);
 
     private NonNullList<ItemStack> items = NonNullList.withSize(SLOT_COUNT, ItemStack.EMPTY);
     private int burnTime, fuelDuration, progress, cookingTime;
@@ -138,32 +147,25 @@ public final class SteelFurnaceBlockEntity extends BaseContainerBlockEntity impl
         return total == 0 ? 0 : (int) Math.min(scale, ((long) value * scale + total - 1) / total);
     }
 
-    @Override public int[] getSlotsForFace(Direction side) {
-        return switch (side) {
-            case UP -> INPUT_SLOTS;
-            case DOWN -> OUTPUT_SLOTS;
-            default -> FUEL_SLOTS;
-        };
-    }
+    @Override public ItemFaces itemFaces() { return faces; }
 
     @Override public boolean canPlaceItem(int slot, ItemStack stack) {
         if (slot == FUEL) return stack.has(DataComponents.COOKING_FUEL);
-        if (slot != INPUT_LEFT && slot != INPUT_RIGHT || !(level instanceof ServerLevel server)) return false;
-        ItemStack other = getItem(slot == INPUT_LEFT ? INPUT_RIGHT : INPUT_LEFT);
+        return (slot == INPUT_LEFT || slot == INPUT_RIGHT)
+                && acceptsMaterial(stack, getItem(slot == INPUT_LEFT ? INPUT_RIGHT : INPUT_LEFT));
+    }
+
+    private boolean acceptsMaterial(ItemStack stack, ItemStack other) {
+        if (!(level instanceof ServerLevel server)) return false;
         for (var holder : server.recipeAccess().getRecipes()) {
             if (holder.value() instanceof SteelSmeltingRecipe recipe && recipe.accepts(stack, other)) return true;
         }
         return false;
     }
 
-    @Override public boolean canPlaceItemThroughFace(int slot, ItemStack stack, @Nullable Direction side) {
-        if (side == Direction.DOWN || side == Direction.UP && slot == FUEL) return false;
-        if (side != null && side.getAxis().isHorizontal() && slot != FUEL) return false;
-        return canPlaceItem(slot, stack);
-    }
-
-    @Override public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction side) {
-        return side == Direction.DOWN && slot == OUTPUT;
+    @Override public boolean acceptsInput(int slot, ItemStack stack, FaceMode mode) {
+        // A full or mismatched material slot must not divert recipe coal into the fire.
+        return canPlaceItem(slot, stack) && (slot != FUEL || mode == FaceMode.FUEL || !acceptsMaterial(stack, ItemStack.EMPTY));
     }
 
     @Override public int getContainerSize() { return SLOT_COUNT; }
@@ -174,8 +176,15 @@ public final class SteelFurnaceBlockEntity extends BaseContainerBlockEntity impl
         return new SteelFurnaceMenu(id, inventory, this, menuData);
     }
 
+    @Override public ClientboundBlockEntityDataPacket getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    @Override public CompoundTag getUpdateTag(HolderLookup.Provider registries) { return faces.updateTag(); }
+
     @Override protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
+        faces.load(input);
         items = NonNullList.withSize(SLOT_COUNT, ItemStack.EMPTY);
         ContainerHelper.loadAllItems(input, items);
         burnTime = Math.max(0, input.getIntOr("burn_time", 0));
@@ -187,6 +196,7 @@ public final class SteelFurnaceBlockEntity extends BaseContainerBlockEntity impl
 
     @Override protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
+        faces.save(output);
         ContainerHelper.saveAllItems(output, items);
         output.putInt("burn_time", burnTime);
         output.putInt("fuel_duration", fuelDuration);
