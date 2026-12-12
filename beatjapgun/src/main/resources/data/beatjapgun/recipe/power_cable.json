@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "PCP"
+  ],
+  "key": {
+    "P": "minecraft:paper",
+    "C": "beatjapgun:copper_wire_coil"
+  },
+  "result": {
+    "id": "beatjapgun:power_cable",
+    "count": 8
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " B ",
+    "SMS",
+    " F "
+  ],
+  "key": {
+    "B": "minecraft:bucket",
+    "S": "#c:ingots/steel",
+    "M": "beatjapgun:electric_motor",
+    "F": "minecraft:furnace"
+  },
+  "result": {
+    "id": "beatjapgun:oil_refinery",
+    "count": 1
+  }
+}

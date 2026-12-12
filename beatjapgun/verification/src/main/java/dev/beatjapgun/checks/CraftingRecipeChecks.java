@@ -1,6 +1,7 @@
 package dev.beatjapgun.checks;
 
 import dev.beatjapgun.BeatjapGun;
+import dev.beatjapgun.armor.PlateTier;
 import dev.beatjapgun.armory.Armory;
 import dev.beatjapgun.armory.HistoricGun;
 import dev.beatjapgun.armory.WeaponBody;
@@ -11,6 +12,7 @@ import dev.beatjapgun.industry.SteelSmeltingRecipe;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import net.minecraft.core.component.DataComponents;
@@ -95,12 +97,28 @@ final class CraftingRecipeChecks {
         }
         var modRecipes = crafting.entrySet().stream()
                 .filter(entry -> entry.getKey().getNamespace().equals(BeatjapGun.MOD_ID)).toList();
-        var machines = List.of("steel_furnace", "machine_lathe", "ammo_press").stream()
-                .map(path -> Identifier.fromNamespaceAndPath(BeatjapGun.MOD_ID, path)).toList();
-        for (var id : machines) {
-            test.assertTrue(crafting.get(id) instanceof ShapedRecipe, "Missing shaped machine recipe " + id);
+        // Survival order: the fuel furnace supplies steel before the first powered machines.
+        var industry = List.of("iron_plate_insert", "copper_wire_coil", "steel_furnace",
+                "steam_generator", "power_cable", "arc_furnace", "electric_motor",
+                "charcoal_gas_generator", "water_wheel_generator", "wind_turbine", "diesel_generator",
+                "wire_post", "battery_box", "wrench", "plate_press", "vehicle_part_press", "oil_refinery",
+                "machine_lathe", "ammo_press");
+        var available = new HashSet<Identifier>();
+        for (var name : industry) {
+            var id = Armory.id(name);
+            var recipe = crafting.get(id);
+            test.assertTrue(recipe instanceof ShapedRecipe, "Missing shaped recipe " + id);
+            for (var slot : ((ShapedRecipe) recipe).getIngredients()) {
+                if (slot.isEmpty()) continue;
+                test.assertTrue(slot.get().items().map(item -> BuiltInRegistries.ITEM.getKey(item.value()))
+                                .anyMatch(key -> key.getNamespace().equals("minecraft") || available.contains(key)),
+                        id + " requires an unavailable ingredient " + slot.get());
+            }
+            available.add(id);
+            if (name.equals("steel_furnace")) available.add(Armory.id("steel_ingot"));
         }
 
+        var pressOnly = List.of(PlateTier.STEEL.plate(), PlateTier.DIAMOND.plate(), PlateTier.NETHERITE.plate());
         for (var entry : modRecipes) {
             var id = entry.getKey();
             var recipe = entry.getValue();
@@ -108,10 +126,16 @@ final class CraftingRecipeChecks {
                 var matches = crafting.entrySet().stream().filter(other -> other.getValue().matches(input, level))
                         .map(other -> other.getKey()).toList();
                 test.assertTrue(matches.equals(List.of(id)), id + " input matches " + matches);
-                if (machines.contains(id)) {
-                    var result = recipe.assemble(input);
-                    test.assertTrue(result.getCount() == 1 && id.equals(BuiltInRegistries.ITEM.getKey(result.getItem())),
-                            id + " must craft one matching machine");
+                var result = recipe.assemble(input);
+                test.assertFalse(pressOnly.contains(result.getItem()), id + " crafts a press-only plate");
+                if (industry.contains(id.getPath())) {
+                    int count = switch (id.getPath()) {
+                        case "wire_post" -> 2;
+                        case "power_cable" -> 8;
+                        default -> 1;
+                    };
+                    test.assertTrue(result.getCount() == count && id.equals(BuiltInRegistries.ITEM.getKey(result.getItem())),
+                            id + " must craft " + count + " matching items, got " + result);
                 }
             }
         }

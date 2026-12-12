@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "SCS",
+    "RIR",
+    "SCS"
+  ],
+  "key": {
+    "S": "#c:ingots/steel",
+    "C": "beatjapgun:copper_wire_coil",
+    "R": "#c:dusts/redstone",
+    "I": "#c:ingots/iron"
+  },
+  "result": {
+    "id": "beatjapgun:electric_motor",
+    "count": 1
+  }
+}

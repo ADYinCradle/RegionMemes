@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " R ",
+    "CFC",
+    "S S"
+  ],
+  "key": {
+    "R": "#c:dusts/redstone",
+    "C": "beatjapgun:copper_wire_coil",
+    "F": "minecraft:blast_furnace",
+    "S": "#c:ingots/steel"
+  },
+  "result": {
+    "id": "beatjapgun:arc_furnace",
+    "count": 1
+  }
+}

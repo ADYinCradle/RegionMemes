@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " K ",
+    "SFS",
+    " C "
+  ],
+  "key": {
+    "K": "#minecraft:coals",
+    "S": "#c:ingots/steel",
+    "F": "minecraft:furnace",
+    "C": "beatjapgun:copper_wire_coil"
+  },
+  "result": {
+    "id": "beatjapgun:charcoal_gas_generator",
+    "count": 1
+  }
+}
