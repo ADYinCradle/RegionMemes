@@ -30,6 +30,7 @@ public final class SkillLink {
     public static double reloadTimeMultiplier(Player player) { return multiplier(player, "reload_time"); }
     public static double recoilMultiplier(Player player) { return multiplier(player, "recoil"); }
     public static double spreadMultiplier(Player player) { return multiplier(player, "spread"); }
+    public static double suppressionDurationMultiplier(Player player) { return multiplier(player, "suppression_duration"); }
 
     public static float flatMeleeBonus(Player player) {
         var value = player.getCapability(MODIFIER, "flat_melee");

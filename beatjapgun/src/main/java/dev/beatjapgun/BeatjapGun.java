@@ -56,5 +56,6 @@ public final class BeatjapGun {
         ProcessorBlock.register(bus);
         bus.addListener(FittingItems::setDefaults);
         dev.beatjapgun.emplaced.EmplacementConfig.register(container);
+        dev.beatjapgun.emplaced.suppression.Suppression.register(bus, container);
     }
 }
