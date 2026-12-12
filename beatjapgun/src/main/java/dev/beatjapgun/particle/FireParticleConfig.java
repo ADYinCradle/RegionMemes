@@ -17,7 +17,9 @@ public final class FireParticleConfig {
     private FireParticleConfig() {}
 
     private static Counts counts(String group, int flash, int smoke, int dust) {
-        BUILDER.comment("Particles per shot. Set a count to 0 to disable that effect. Dust requires a block hit.").push(group);
+        BUILDER.comment("Per-shot counts for flash, muzzle smoke and block-hit dust. Set a count to 0 to disable that effect.",
+                "Smoke along an arc is extra and only appears when smoke is above 0.",
+                "Client particle settings apply. Hit sparks and vanilla explosion clouds are separate.").push(group);
         var counts = new Counts(BUILDER.defineInRange("flash", flash, 0, 24),
                 BUILDER.defineInRange("smoke", smoke, 0, 12), BUILDER.defineInRange("dust", dust, 0, 48));
         BUILDER.pop();
