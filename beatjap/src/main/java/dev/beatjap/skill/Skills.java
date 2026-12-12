@@ -4,12 +4,16 @@ import dev.beatjap.Beatjap;
 import java.util.ArrayList;
 import java.util.Map;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntityTypes;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.attachment.AttachmentType;
+import net.neoforged.neoforge.capabilities.EntityCapability;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -36,6 +40,7 @@ public final class Skills {
     public static void register(IEventBus bus, ModContainer container) {
         container.registerConfig(ModConfig.Type.SYNCED, CONFIG.build(), "beatjap-skills-server.toml");
         ATTACHMENTS.register(bus);
+        bus.addListener(Skills::modifiers);
         SkillMenu.MENUS.register(bus);
         NeoForge.EVENT_BUS.addListener(SkillMenu::interact);
         NeoForge.EVENT_BUS.addListener(Skills::login);
@@ -44,6 +49,19 @@ public final class Skills {
         });
         NeoForge.EVENT_BUS.addListener(SkillAttributes::tick);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, SkillAttributes::reduceDamage);
+    }
+
+    private static void modifiers(RegisterCapabilitiesEvent event) {
+        var capability = EntityCapability.create(Identifier.fromNamespaceAndPath(Beatjap.MOD_ID, "skill_modifier"),
+                Double.class, String.class);
+        event.registerEntity(capability, EntityTypes.PLAYER, (player, key) -> switch (key) {
+            case "gun_damage" -> SkillProgress.get(player).gunDamageMultiplier();
+            case "reload_time" -> SkillProgress.get(player).reloadTimeMultiplier();
+            case "recoil" -> SkillProgress.get(player).recoilMultiplier();
+            case "spread" -> SkillProgress.get(player).spreadMultiplier();
+            case "flat_melee" -> (double) SkillProgress.flatMeleeBonus(player);
+            default -> null;
+        });
     }
 
     private static void login(PlayerEvent.PlayerLoggedInEvent event) {

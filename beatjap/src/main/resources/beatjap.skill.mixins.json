@@ -5,5 +5,5 @@
   "injectors": {
     "defaultRequire": 1
   },
-  "mixins": ["LivingEntityMixin"]
+  "mixins": ["LivingEntityMixin", "PlayerMixin"]
 }
