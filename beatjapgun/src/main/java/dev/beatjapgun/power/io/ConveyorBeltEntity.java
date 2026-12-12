@@ -273,7 +273,10 @@ public class ConveyorBeltEntity extends BlockEntity {
             updateSnapshots(transaction);
             // A loader may forward a belt delivery into another active line during this pass.
             long moved = level instanceof ServerLevel server ? PowerGrid.belts(server).advancing : Long.MIN_VALUE;
-            cargo.add(new Parcel(IDS.incrementAndGet(), item.toStack(count), 0, false, moved));
+            // Keep the fraction of a step left when the previous parcel cleared the inlet.
+            int offset = empty() ? 0 : cargo.getLast().progress - GAP;
+            int start = offset > 0 && offset < getBlockState().getValue(SPEED).step ? offset : 0;
+            cargo.add(new Parcel(IDS.incrementAndGet(), item.toStack(count), start, false, moved));
             return count;
         }
 
