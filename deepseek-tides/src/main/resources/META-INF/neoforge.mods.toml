@@ -1,0 +1,20 @@
+license="MIT"
+[[mods]]
+modId="deepseek_tides"
+version="${mod_version}"
+displayName="DeepSeek Tides · 深渊鲸母"
+description="Duel the three forms of the Whale Empress with timed sword combos, guards, dodges and lock-on."
+[[mixins]]
+config="deepseek_tides.client.mixins.json"
+[[dependencies.deepseek_tides]]
+modId="minecraft"
+type="required"
+versionRange="[${minecraft_version}]"
+ordering="NONE"
+side="BOTH"
+[[dependencies.deepseek_tides]]
+modId="neoforge"
+type="required"
+versionRange="[${neo_version},)"
+ordering="NONE"
+side="BOTH"

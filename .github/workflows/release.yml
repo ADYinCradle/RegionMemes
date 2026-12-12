@@ -29,6 +29,8 @@ jobs:
         run: ./gradlew -p beatjap-music build --no-daemon
       - name: Build beatjapgun
         run: ./gradlew -p beatjapgun build --no-daemon
+      - name: Build deepseek-tides
+        run: ./gradlew -p deepseek-tides build --no-daemon
       - name: Collect main jars
         run: |
           mkdir -p dist

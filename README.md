@@ -1,6 +1,6 @@
 # RegionMemes 整合包
 
-适用于 Minecraft Java 26.3、NeoForge 26.3.0.118 和 Java 25。四个模组可独立构建和安装。
+适用于 Minecraft Java 26.3、NeoForge 26.3.0.118 和 Java 25。各模组可独立构建和安装。
 
 | 模组 | 内容 | 工程目录 |
 | --- | --- | --- |
@@ -8,6 +8,7 @@
 | [Beatjap](beatjap/README.md) | 日军士兵和刷怪蛋 | `beatjap/` |
 | [BeatjapMusic](beatjap-music/README.md) | 播音唱片和可选的抗战背景音乐 | `beatjap-music/` |
 | [BeatjapGun](beatjapgun/README.md) | 中日两方的枪身毛坯、五种配件和加工工坊 | `beatjapgun/` |
+| [DeepSeek Tides](deepseek-tides/README.md) | 深渊鲸母三形态挑战，所有维度可用的剑盾、翻滚和锁定 | `deepseek-tides/` |
 
 ## 知了猴
 
@@ -40,9 +41,10 @@
 ./gradlew.bat -p beatjap build
 ./gradlew.bat -p beatjap-music build
 ./gradlew.bat -p beatjapgun build
+./gradlew.bat -p deepseek-tides build
 ```
 
-把四个工程各自在 `build/libs/` 生成的 JAR 放入同一个 NeoForge 实例的 `mods` 目录。联机时，客户端和服务端安装相同版本。升级此前的组合版本时，用新 JAR 替换旧的 `regional_memes` 和 `governance_records` JAR。
+把所需工程各自在 `build/libs/` 生成的 JAR 放入同一个 NeoForge 实例的 `mods` 目录。联机时，客户端和服务端安装相同版本。升级此前的组合版本时，用新 JAR 替换旧的 `regional_memes` 和 `governance_records` JAR。
 
 将对应命令里的 `build` 换成 `runClient` 可以启动该模组的开发客户端。
 

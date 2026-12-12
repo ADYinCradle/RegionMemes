@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " P ",
+    "LNL",
+    " P "
+  ],
+  "key": {
+    "P": "minecraft:prismarine_shard",
+    "L": "minecraft:lapis_lazuli",
+    "N": "minecraft:nautilus_shell"
+  },
+  "result": {
+    "id": "deepseek_tides:tide_seal",
+    "count": 1
+  }
+}
