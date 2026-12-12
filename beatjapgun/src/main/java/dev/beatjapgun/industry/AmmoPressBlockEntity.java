@@ -123,7 +123,7 @@ public final class AmmoPressBlockEntity extends PoweredContainerBlockEntity {
 
     Caliber caliber() { return caliber; }
     int progress() { return progress; }
-    private boolean hasMotorPower() { return energyStorage().getAmountAsInt() >= FE_PER_TICK; }
+    boolean hasMotorPower() { return energyStorage().getAmountAsInt() >= FE_PER_TICK; }
 
     boolean select(Caliber selected) {
         if (isDamaged()) return false;
@@ -162,7 +162,7 @@ public final class AmmoPressBlockEntity extends PoweredContainerBlockEntity {
         return false;
     }
 
-    /** Attempts one batch on the server for automation, including arsenal workers. */
+    /** Attempts one batch on the server for manual and pulse triggers. */
     public boolean tryPress() {
         if (!(level instanceof ServerLevel server) || isRemoved() || !server.isLoaded(worldPosition)
                 || !canTrigger(server)) return false;

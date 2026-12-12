@@ -56,8 +56,8 @@ public final class LatheBlockEntity extends PoweredContainerBlockEntity {
 
     public @Nullable Identifier selectedRecipeId() { return selectedRecipe; }
     int progress() { return progress; }
-    // The worker checks available work before fetching more fuel.
-    int remainingFuelTicks() { return remainingFuel + energyStorage().getAmountAsInt() / FE_PER_TICK * ELECTRIC_WORK; }
+    int remainingFuelTicks() { return remainingFuel; }
+    boolean hasMotorPower() { return energyStorage().getAmountAsInt() >= FE_PER_TICK; }
     boolean isPowered() { return getLevel() instanceof ServerLevel server && server.hasNeighborSignal(worldPosition); }
 
     public boolean selectRecipe(Identifier id) {

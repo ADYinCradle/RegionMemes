@@ -3,6 +3,7 @@ package dev.beatjapgun.industry;
 import com.google.common.collect.ImmutableSet;
 import dev.beatjapgun.BeatjapGun;
 import dev.beatjapgun.armory.Armory;
+import dev.beatjapgun.power.processor.ProcessorBlock;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMaps;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -34,7 +35,11 @@ public final class ArsenalWorker {
         POIS.register(ID, () -> new PoiType(ImmutableSet.<BlockState>builder()
                 .addAll(SteelFurnaceBlock.BLOCK.get().getStateDefinition().getPossibleStates())
                 .addAll(MachineLathe.BLOCK.get().getStateDefinition().getPossibleStates())
-                .addAll(AmmoPressBlock.BLOCK.get().getStateDefinition().getPossibleStates()).build(), 1, 1));
+                .addAll(AmmoPressBlock.BLOCK.get().getStateDefinition().getPossibleStates())
+                .addAll(ProcessorBlock.ARC_FURNACE.get().getStateDefinition().getPossibleStates())
+                .addAll(ProcessorBlock.PLATE_PRESS.get().getStateDefinition().getPossibleStates())
+                .addAll(ProcessorBlock.VEHICLE_PART_PRESS.get().getStateDefinition().getPossibleStates())
+                .addAll(ProcessorBlock.OIL_REFINERY.get().getStateDefinition().getPossibleStates()).build(), 1, 1));
         PROFESSIONS.register(ID, () -> new VillagerProfession(
                 Component.translatable("entity.beatjapgun.villager.arsenal_worker"),
                 poi -> poi.is(JOB_SITE), poi -> poi.is(JOB_SITE), ImmutableSet.of(), ImmutableSet.of(),
