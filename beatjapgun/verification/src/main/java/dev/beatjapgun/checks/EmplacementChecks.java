@@ -119,7 +119,7 @@ final class EmplacementChecks {
         });
     }
 
-    private static EmplacementBlockEntity setup(GameTestHelper test, BlockPos at, String name, int count) {
+    static EmplacementBlockEntity setup(GameTestHelper test, BlockPos at, String name, int count) {
         test.setBlock(at.below(), Blocks.STONE);
         test.setBlock(at, BuiltInRegistries.BLOCK.getValue(Armory.id(name)), Direction.EAST);
         var station = test.getBlockEntity(at, EmplacementBlockEntity.class);
@@ -127,7 +127,7 @@ final class EmplacementChecks {
         return station;
     }
 
-    private static Player mount(GameTestHelper test, BlockPos at) {
+    static Player mount(GameTestHelper test, BlockPos at) {
         var player = test.makeMockPlayer(GameType.SURVIVAL);
         player.snapTo(Vec3.atBottomCenterOf(test.absolutePos(at.west(2))));
         test.useBlock(at, player);

@@ -11,7 +11,7 @@ public enum Skill implements StringRepresentable {
     MELEE_DAMAGE(3, true),
     RELOAD(15, gunsLoaded()),
     STEADINESS(20, gunsLoaded()),
-    SUPPRESSION(25, false),
+    SUPPRESSION(25, gunsLoaded()),
     SPEED(15, true);
 
     public static final int LIMIT = 4;
