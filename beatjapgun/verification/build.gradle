@@ -109,6 +109,8 @@ tasks.named('runClientCheck') {
         def report = clientReport.get().asFile.getText('UTF-8')
         if (withBeatjap && !report.contains('PASS: Chinese guard order and occupied station'))
             throw new GradleException('Missing Chinese guard interaction check')
+        if (withBeatjap && !report.contains('PASS: crew poses, empty assistant, bow and offer demos, recall'))
+            throw new GradleException('Missing crew pose check')
         ['blank-driven workshop', 'officer sword display contexts, drawn and sheathed.', 'steel furnace screen', 'ammo press screen', 'machine lathe screen',
          'power grid models and aerial wire geometry', 'generator models, menus and rotating geometry',
          'processor models, menus, gauges and batch results',

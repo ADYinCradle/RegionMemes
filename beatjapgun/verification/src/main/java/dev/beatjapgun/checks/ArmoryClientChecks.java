@@ -88,7 +88,7 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
 @EventBusSubscriber(modid = "beatjapgun_checks", value = Dist.CLIENT)
 public final class ArmoryClientChecks {
     private enum Stage { TITLE, WORLD, POWER, EMPLACEMENT_PREVIEW, EMPLACEMENT, NARROW, CLOSEUP, ENTER, SEATED, ZOOM, BURST,
-        AIM_VIEWS, MORTAR, IMPACT, DISMOUNT, SELECT_GUARD, GUARD,
+        AIM_VIEWS, MORTAR, IMPACT, DISMOUNT, SELECT_GUARD, GUARD, CREW_POSES,
         GENERATOR_FUEL, GENERATOR_AMBIENT, PROCESSOR, BATTERY, BATTERY_DAMAGED, FURNACE,
         PRESS_OPEN, PRESS_SELECTED, PRESS_OUTPUT, PRESS_MOTOR, LATHE, LATHE_SELECTED,
         OPEN, KITS, BLANKS, PREVIEW, BARE, SINGLE, FIT, BENCH_PICTURE, SCALED, TAKE, RETURN, LOAD, AIM, HOLD,
@@ -410,10 +410,7 @@ public final class ArmoryClientChecks {
                 if (!EmplacementClientChecks.guardReady(client, true) || ++frames < 8) return;
                 pass("Chinese guard order and occupied station after the recruit arrives.");
                 stage = Stage.SAVING;
-                picture(client, "code-crew-guard.png", () -> {
-                    EmplacementClientChecks.clearGuard(client);
-                    openFuel(client);
-                });
+                picture(client, "code-crew-guard.png", () -> stage = Stage.CREW_POSES);
             }
             case GENERATOR_FUEL -> {
                 if (!GeneratorClientChecks.fuelReady(client)) return;
@@ -834,6 +831,13 @@ public final class ArmoryClientChecks {
         }
     }
 
+    static boolean checkingCrewPoses() { return stage == Stage.CREW_POSES; }
+
+    static void crewPosesPassed(Minecraft client) {
+        pass("crew poses, empty assistant, bow and offer demos, recall.");
+        openFuel(client);
+    }
+
     private static void openFuel(Minecraft client) {
         stage = Stage.GENERATOR_FUEL;
         GeneratorClientChecks.openFuel(client);
@@ -943,7 +947,7 @@ public final class ArmoryClientChecks {
         picture(client, "fire-" + scene + ".png", () -> {});
     }
 
-    private static void picture(Minecraft client,String name,Runnable next) {
+    static void picture(Minecraft client,String name,Runnable next) {
         var screen = client.gui.screen() instanceof WorkshopScreen w && w.getMenu().body()!=null ? w : null;
         var inventory = client.gui.screen() instanceof InventoryScreen i ? i : null;
         int scale = client.getWindow().getGuiScale();
