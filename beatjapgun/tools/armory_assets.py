@@ -731,7 +731,33 @@ def recipe(name, pattern, keys, trigger, count=1, *, result=None):
     write_recipe(name,"minecraft:crafting_shaped",{"pattern":pattern,"key":keys},trigger,result or name,count)
 
 
+def industry_recipes():
+    iron, copper, steel = ("#c:ingots/"+m for m in ("iron","copper","steel"))
+    coil, motor = "beatjapgun:copper_wire_coil", "beatjapgun:electric_motor"
+    redstone, planks = "#c:dusts/redstone", "#minecraft:planks"
+    bucket, piston, furnace = "minecraft:bucket", "minecraft:piston", "minecraft:furnace"
+    recipe("copper_wire_coil",[" C ","CWC"," C "],{"C":copper,"W":"minecraft:stick"},copper)
+    recipe("electric_motor",["SCS","RIR","SCS"],{"S":steel,"C":coil,"R":redstone,"I":iron},coil)
+    recipe("wrench",["S S"," I "," I "],{"S":steel,"I":iron},steel)
+    recipe("iron_plate_insert",["ILI","I I"],{"I":iron,"L":"#c:leathers"},iron)
+
+    recipe("steam_generator",[" B ","SFS"," C "],{"B":bucket,"S":steel,"F":furnace,"C":coil},coil)
+    recipe("charcoal_gas_generator",[" K ","SFS"," C "],{"K":"#minecraft:coals","S":steel,"F":furnace,"C":coil},coil)
+    recipe("water_wheel_generator",[" P ","PCP","SPS"],{"P":planks,"C":coil,"S":steel},coil)
+    recipe("wind_turbine",["P P"," C ","PSP"],{"P":planks,"C":coil,"S":steel},coil)
+    recipe("diesel_generator",[" BP","SMS"],{"B":bucket,"P":piston,"S":steel,"M":motor},motor)
+    recipe("wire_post",["C","P","I"],{"C":coil,"P":planks,"I":iron},coil,2)
+    recipe("power_cable",["PCP"],{"P":"minecraft:paper","C":coil},coil,8)
+    recipe("battery_box",[" C ","RIR","SIS"],{"C":coil,"R":redstone,"I":iron,"S":steel},coil)
+
+    recipe("arc_furnace",[" R ","CFC","S S"],{"R":redstone,"C":coil,"F":"minecraft:blast_furnace","S":steel},coil)
+    recipe("plate_press",[" P ","SMS","III"],{"P":piston,"S":steel,"M":motor,"I":iron},motor)
+    recipe("vehicle_part_press",["SPS"," M ","SPS"],{"S":steel,"P":piston,"M":motor},motor)
+    recipe("oil_refinery",[" B ","SMS"," F "],{"B":bucket,"S":steel,"M":motor,"F":furnace},motor)
+
+
 def recipes():
+    industry_recipes()
     iron, copper = ("#c:ingots/"+m for m in ("iron","copper"))
     paper, planks = "minecraft:paper", "#minecraft:planks"
     recipe("workshop",["ICI","WTW","W W"],{"C":copper,"I":iron,"W":planks,"T":"minecraft:crafting_table"},iron)

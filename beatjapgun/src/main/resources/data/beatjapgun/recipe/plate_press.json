@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " P ",
+    "SMS",
+    "III"
+  ],
+  "key": {
+    "P": "minecraft:piston",
+    "S": "#c:ingots/steel",
+    "M": "beatjapgun:electric_motor",
+    "I": "#c:ingots/iron"
+  },
+  "result": {
+    "id": "beatjapgun:plate_press",
+    "count": 1
+  }
+}

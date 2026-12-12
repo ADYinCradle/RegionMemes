@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " P ",
+    "PCP",
+    "SPS"
+  ],
+  "key": {
+    "P": "#minecraft:planks",
+    "C": "beatjapgun:copper_wire_coil",
+    "S": "#c:ingots/steel"
+  },
+  "result": {
+    "id": "beatjapgun:water_wheel_generator",
+    "count": 1
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " B ",
+    "SFS",
+    " C "
+  ],
+  "key": {
+    "B": "minecraft:bucket",
+    "S": "#c:ingots/steel",
+    "F": "minecraft:furnace",
+    "C": "beatjapgun:copper_wire_coil"
+  },
+  "result": {
+    "id": "beatjapgun:steam_generator",
+    "count": 1
+  }
+}

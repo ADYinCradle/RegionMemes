@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " C ",
+    "RIR",
+    "SIS"
+  ],
+  "key": {
+    "C": "beatjapgun:copper_wire_coil",
+    "R": "#c:dusts/redstone",
+    "I": "#c:ingots/iron",
+    "S": "#c:ingots/steel"
+  },
+  "result": {
+    "id": "beatjapgun:battery_box",
+    "count": 1
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "C",
+    "P",
+    "I"
+  ],
+  "key": {
+    "C": "beatjapgun:copper_wire_coil",
+    "P": "#minecraft:planks",
+    "I": "#c:ingots/iron"
+  },
+  "result": {
+    "id": "beatjapgun:wire_post",
+    "count": 2
+  }
+}

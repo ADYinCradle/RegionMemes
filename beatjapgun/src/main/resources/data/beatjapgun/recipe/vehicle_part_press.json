@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "SPS",
+    " M ",
+    "SPS"
+  ],
+  "key": {
+    "S": "#c:ingots/steel",
+    "P": "minecraft:piston",
+    "M": "beatjapgun:electric_motor"
+  },
+  "result": {
+    "id": "beatjapgun:vehicle_part_press",
+    "count": 1
+  }
+}
