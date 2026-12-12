@@ -241,5 +241,8 @@
   "gui.beatjapgun.machine.damaged": "已损毁",
   "gui.beatjapgun.lathe.electric": "电动 %s FE",
   "gui.beatjapgun.ammo_press.auto": "自动 %s FE",
-  "gui.beatjapgun.ammo_press.manual": "手压／脉冲"
+  "gui.beatjapgun.ammo_press.manual": "手压／脉冲",
+  "item.beatjapgun.shell_37mm": "三七炮弹",
+  "item.beatjapgun.shell_standard": "通用炮弹",
+  "item.beatjapgun.shell_heavy": "重炮弹"
 }

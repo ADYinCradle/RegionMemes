@@ -241,5 +241,8 @@
   "gui.beatjapgun.machine.damaged": "Damaged",
   "gui.beatjapgun.lathe.electric": "Motor %s FE",
   "gui.beatjapgun.ammo_press.auto": "Auto %s FE",
-  "gui.beatjapgun.ammo_press.manual": "Hand / Pulse"
+  "gui.beatjapgun.ammo_press.manual": "Hand / Pulse",
+  "item.beatjapgun.shell_37mm": "37mm Shell",
+  "item.beatjapgun.shell_standard": "Standard Shell",
+  "item.beatjapgun.shell_heavy": "Heavy Shell"
 }
