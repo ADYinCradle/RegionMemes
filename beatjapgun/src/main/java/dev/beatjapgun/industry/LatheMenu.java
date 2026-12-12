@@ -1,5 +1,6 @@
 package dev.beatjapgun.industry;
 
+import dev.beatjapgun.power.io.menu.MachineIOMenu;
 import java.util.Comparator;
 import java.util.List;
 import net.minecraft.core.component.DataComponents;
@@ -11,7 +12,6 @@ import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
@@ -21,7 +21,7 @@ import org.jspecify.annotations.Nullable;
 
 import static dev.beatjapgun.industry.LatheBlockEntity.*;
 
-public final class LatheMenu extends AbstractContainerMenu {
+public final class LatheMenu extends MachineIOMenu {
     private static final int SELECTED = 0, PROGRESS = 1, PAUSED = 2, ENERGY = 3, DAMAGED = 4, FUELED = 5, DATA_COUNT = 6;
 
     public record Entry(Identifier id, LatheRecipe recipe) {
@@ -51,7 +51,7 @@ public final class LatheMenu extends AbstractContainerMenu {
 
     private LatheMenu(int id, Inventory inventory, Container container, @Nullable LatheBlockEntity lathe,
                       @Nullable RecipeManager source, List<Entry> recipes) {
-        super(MachineLathe.MENU.get(), id);
+        super(MachineLathe.MENU.get(), id, lathe);
         this.lathe = lathe;
         this.source = source;
         this.recipes = List.copyOf(recipes);
@@ -78,6 +78,7 @@ public final class LatheMenu extends AbstractContainerMenu {
         addMachineSlot(container, COPY_BASE, 151, 81);
         addStandardInventorySlots(inventory, 8, 120);
         addDataSlots(data);
+        addFaceData();
     }
 
     private void addMachineSlot(Container container, int slot, int x, int y) {
@@ -127,7 +128,8 @@ public final class LatheMenu extends AbstractContainerMenu {
     }
 
     @Override public boolean clickMenuButton(Player player, int index) {
-        if (lathe == null || !stillValid(player) || index < 0 || index >= recipes.size()) return false;
+        if (index < 0) return super.clickMenuButton(player, index);
+        if (lathe == null || index >= recipes.size() || !stillValid(player) || !lathe.canOpen(player)) return false;
         return lathe.selectRecipe(recipes.get(index).id());
     }
 

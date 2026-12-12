@@ -1,17 +1,17 @@
 package dev.beatjapgun.industry;
 
+import dev.beatjapgun.power.io.menu.MachineIOMenu;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
-public final class AmmoPressMenu extends AbstractContainerMenu {
+public final class AmmoPressMenu extends MachineIOMenu {
     enum ManualState { BLOCKED, READY, AUTOMATIC, OUTPUT_FULL, REDSTONE, COOLDOWN, DAMAGED, NO_POWER }
     private static final ManualState[] STATES = ManualState.values();
     public static final int PRESS = AmmoPressBatch.VALUES.length;
@@ -30,7 +30,7 @@ public final class AmmoPressMenu extends AbstractContainerMenu {
     }
 
     private AmmoPressMenu(int id, Inventory inventory, Container container, @Nullable AmmoPressBlockEntity press) {
-        super(AmmoPressBlock.MENU.get(), id);
+        super(AmmoPressBlock.MENU.get(), id, press);
         this.press = press;
         addSlot(new PressSlot(container, AmmoPressBlockEntity.CASES, 21, 43));
         addSlot(new PressSlot(container, AmmoPressBlockEntity.POWDER, 21, 62));
@@ -52,6 +52,7 @@ public final class AmmoPressMenu extends AbstractContainerMenu {
             @Override public int getCount() { return DATA_COUNT; }
         };
         addDataSlots(data);
+        addFaceData();
     }
 
     private final class PressSlot extends Slot {
@@ -70,9 +71,9 @@ public final class AmmoPressMenu extends AbstractContainerMenu {
     @Override public boolean stillValid(Player player) { return press == null || press.stillValid(player); }
 
     @Override public boolean clickMenuButton(Player player, int button) {
-        if (press == null || !stillValid(player)) return false;
+        if (button < 0) return super.clickMenuButton(player, button);
+        if (press == null || button > PRESS || !stillValid(player) || !press.canOpen(player)) return false;
         if (button == PRESS) return press.tryPressManually();
-        if (button < 0 || button >= AmmoPressBatch.VALUES.length) return false;
         return press.select(AmmoPressBatch.VALUES[button]);
     }
 
