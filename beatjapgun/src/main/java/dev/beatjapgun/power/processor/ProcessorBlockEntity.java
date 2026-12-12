@@ -1,6 +1,9 @@
 package dev.beatjapgun.power.processor;
 
 import dev.beatjapgun.industry.PoweredContainerBlockEntity;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -31,8 +34,27 @@ public final class ProcessorBlockEntity extends PoweredContainerBlockEntity {
     }
 
     private @Nullable ProcessorRecipe plan() {
-        for (var recipe : kind.recipes()) if (recipe.plan(this, costs)) return recipe;
+        for (var recipe : kind.recipes()) if (recipe.plan(this, costs, null)) return recipe;
         return null;
+    }
+
+    public record Need(int firstSlot, int endSlot, int count, Predicate<ItemStack> accepts) {}
+    public record LoadPlan(ItemStack result, List<Need> missing) {}
+
+    private boolean hasPower() { return energyStorage().getAmountAsInt() >= kind.fePerTick; }
+
+    /** Candidate batches after unloading. Leave a complete batch to the machine, even between ticks. */
+    public List<LoadPlan> loadingPlans() {
+        if (!hasPower() || level.hasNeighborSignal(worldPosition)) return List.of();
+        var plans = new ArrayList<LoadPlan>();
+        for (var recipe : kind.recipes()) {
+            var missing = new ArrayList<Need>();
+            if (!recipe.plan(this, costs, missing)) continue;
+            if (missing.isEmpty()) return List.of();
+            var result = recipe.result().get();
+            if (!result.isEmpty()) plans.add(new LoadPlan(result, missing));
+        }
+        return plans;
     }
 
     private ItemStack workResult(ServerLevel level, @Nullable ProcessorRecipe recipe) {
@@ -46,7 +68,7 @@ public final class ProcessorBlockEntity extends PoweredContainerBlockEntity {
     /** Whether the server can perform a paid work tick with the current inventory. */
     public boolean canWork() {
         return level instanceof ServerLevel server && !isRemoved() && !isDamaged()
-                && energyStorage().getAmountAsInt() >= kind.fePerTick && !workResult(server, plan()).isEmpty();
+                && hasPower() && !workResult(server, plan()).isEmpty();
     }
 
     @Override protected void tickMachine(ServerLevel level, BlockState state) {
