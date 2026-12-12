@@ -377,5 +377,14 @@
   "armory.beatjapgun.kit_iron": "Iron",
   "armory.beatjapgun.kit_redstone": "Redstone",
   "armory.beatjapgun.kit_ready": "Ready",
-  "armory.beatjapgun.kit_missing": "Need %s"
+  "armory.beatjapgun.kit_missing": "Need %s",
+  "ammo_press.beatjapgun.lead": "Lead Ingot",
+  "ammo_press.beatjapgun.wool": "Wool",
+  "ammo_press.beatjapgun.quantity": "%1$s × %2$s",
+  "ammo_press.beatjapgun.or": " or ",
+  "ammo_press.beatjapgun.power": "%1$s FE/t · %2$s ticks",
+  "ammo_press.beatjapgun.motor": "Motor",
+  "ammo_press.beatjapgun.requires_power": "Power required. Manual and redstone triggers are disabled.",
+  "ammo_press.beatjapgun.switch": "Switching batches resets progress.",
+  "ammo_press.beatjapgun.unused": "Unused for this batch"
 }

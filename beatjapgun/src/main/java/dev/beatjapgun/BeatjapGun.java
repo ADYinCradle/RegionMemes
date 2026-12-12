@@ -47,7 +47,7 @@ public final class BeatjapGun {
         GunTierEffects.register(bus);
         GunTierUpgradeRecipe.register(bus);
         CompressedGold.register();
-        AmmoPressBlock.register(bus);
+        AmmoPressBlock.register(bus, container);
         MachineLathe.register(bus);
         items.register(bus);
         SteelFurnaceBlock.register(bus);

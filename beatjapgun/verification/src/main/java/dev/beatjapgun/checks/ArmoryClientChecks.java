@@ -90,7 +90,7 @@ public final class ArmoryClientChecks {
     private enum Stage { TITLE, WORLD, POWER, EMPLACEMENT_PREVIEW, EMPLACEMENT, NARROW, CLOSEUP, ENTER, SEATED, ZOOM, BURST,
         MORTAR, IMPACT, DISMOUNT,
         GENERATOR_FUEL, GENERATOR_AMBIENT, PROCESSOR, BATTERY, BATTERY_DAMAGED, FURNACE,
-        PRESS_OPEN, PRESS_SELECTED, PRESS_OUTPUT, LATHE, LATHE_SELECTED,
+        PRESS_OPEN, PRESS_SELECTED, PRESS_OUTPUT, PRESS_MOTOR, LATHE, LATHE_SELECTED,
         OPEN, KITS, BLANKS, PREVIEW, BARE, SINGLE, FIT, BENCH_PICTURE, SCALED, TAKE, RETURN, LOAD, AIM, HOLD,
         HAND_PICTURE, INVENTORY_PICTURE, IRON_SIGHTS, PISTOL, SHIELD, SHIELD_FIRE, SWORDS, SAVING }
     private static Stage stage = Stage.TITLE;
@@ -453,7 +453,7 @@ public final class ArmoryClientChecks {
                 var choice = find(screen, Armory.PISTOL_AMMO.toStack().getHoverName());
                 if (choice == null || find(screen, Armory.RIFLE_AMMO.toStack().getHoverName()) == null)
                     throw new AssertionError("Missing rifle or pistol ammo press choice");
-                click(screen, 84, 43);
+                click(screen, 74, 26);
                 stage = Stage.PRESS_SELECTED;
             }
             case PRESS_SELECTED -> {
@@ -475,7 +475,29 @@ public final class ArmoryClientChecks {
                 if (!output.is(Armory.PISTOL_AMMO.get()) || output.getCount() != 32)
                     throw new AssertionError("Ammo press must sync 32 pistol rounds");
                 pass("ammo press screen, selected pistol rounds and synced 32 rounds.");
-                openLathe(client);
+                var server = client.getSingleplayerServer();
+                var pos = player.blockPosition().west(2);
+                server.execute(() -> {
+                    var press = (AmmoPressBlockEntity) server.overworld().getBlockEntity(pos);
+                    ProcessorChecks.charge(press, 4800);
+                    press.setItem(0, Armory.STEEL_INGOT.toStack(3));
+                    press.setItem(1, new ItemStack(Items.REDSTONE, 8));
+                });
+                click(screen, 94, 45);
+                IndustryClientChecks.hover(client, screen, -12, 45);
+                stage = Stage.PRESS_MOTOR;
+            }
+            case PRESS_MOTOR -> {
+                if (!(client.gui.screen() instanceof AmmoPressScreen screen)) return;
+                var menu = screen.getMenu();
+                if (menu.selection() != AmmoPressChecks.HEAVY || menu.progress() < 72) return;
+                var motor = find(screen, Component.translatable("ammo_press.beatjapgun.motor"));
+                if (motor == null || motor.active || !motor.getMessage().getString().equals("仅电动")
+                        || menu.energy() + menu.progress() * 30 != 4800)
+                    throw new AssertionError("Heavy batch must sync the Chinese motor lock, energy and long cycle");
+                pass("ammo press motor selection, power and progress.");
+                stage = Stage.SAVING;
+                picture(client, "code-emplaced-press.png", () -> openLathe(client));
             }
             case LATHE -> {
                 if (!(client.gui.screen() instanceof LatheScreen screen)) return;
