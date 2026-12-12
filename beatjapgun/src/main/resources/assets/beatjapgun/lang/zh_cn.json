@@ -249,5 +249,10 @@
   "block.beatjapgun.plate_press": "插板压机",
   "block.beatjapgun.vehicle_part_press": "重型零件机",
   "block.beatjapgun.oil_refinery": "榨油精炼机",
-  "container.beatjapgun.processor.oil": "柴油 %s / %s mB"
+  "container.beatjapgun.processor.oil": "柴油 %s / %s mB",
+  "armory.beatjapgun.reload_ticks": "换弹 %s 刻",
+  "armory.beatjapgun.aim_stats": "开镜伤害 %1$s · 散布和后坐 −%2$s%%",
+  "armory.beatjapgun.distance_stats": "超过 %1$s 格时，衰减前伤害 %2$s",
+  "armory.beatjapgun.save_chance": "开火时有 %s%% 概率不耗弹",
+  "armory.beatjapgun.shot_volume": "枪声音量 %s"
 }
