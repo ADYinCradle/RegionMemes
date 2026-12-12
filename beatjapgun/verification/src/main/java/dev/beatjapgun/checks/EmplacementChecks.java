@@ -1,17 +1,21 @@
 package dev.beatjapgun.checks;
 
+import com.google.gson.JsonParser;
+import com.mojang.serialization.JsonOps;
 import dev.beatjapgun.armor.ArmorPlates;
 import dev.beatjapgun.armor.PlateTier;
 import dev.beatjapgun.armory.Armory;
 import dev.beatjapgun.emplaced.EmplacementAim;
 import dev.beatjapgun.emplaced.EmplacementBlockEntity;
 import dev.beatjapgun.emplaced.EmplacementConfig;
+import dev.beatjapgun.emplaced.EmplacementImpactEvent;
 import dev.beatjapgun.emplaced.EmplacementItem;
 import dev.beatjapgun.emplaced.EmplacementSeat;
 import dev.beatjapgun.emplaced.Emplacements;
 import dev.beatjapgun.industry.MaterialTier;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 import net.minecraft.commands.arguments.EntityAnchorArgument.Anchor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -37,14 +41,16 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.NeoForge;
 
 final class EmplacementChecks {
     private static final BlockPos POS = new BlockPos(3, 1, 2);
 
-    private static ItemStack kit(String id, int rounds) {
+    static ItemStack kit(String id, int rounds) {
         var stack = new ItemStack(BuiltInRegistries.ITEM.getValue(Armory.id(id)));
         stack.set(DataComponents.CUSTOM_NAME, Component.literal("Field kit"));
         stack.set(Armory.MATERIAL_TIER.get(), MaterialTier.DIAMOND);
@@ -52,12 +58,20 @@ final class EmplacementChecks {
         return stack;
     }
 
-    private static boolean place(GameTestHelper test, Player player, ItemStack stack) {
-        var support = test.absolutePos(POS.below());
+    private static BlockPlaceContext placement(GameTestHelper test, BlockPos at, Player player, ItemStack stack) {
+        var support = test.absolutePos(at.below());
         var hit = new BlockHitResult(Vec3.atBottomCenterOf(support.above()), Direction.UP, support, false);
         player.setItemInHand(InteractionHand.MAIN_HAND, stack);
-        var context = new BlockPlaceContext(player, InteractionHand.MAIN_HAND, stack, hit);
-        return ((EmplacementItem) stack.getItem()).place(context).consumesAction();
+        return new BlockPlaceContext(player, InteractionHand.MAIN_HAND, stack, hit);
+    }
+
+    static boolean place(GameTestHelper test, BlockPos at, Player player, ItemStack stack) {
+        var context = placement(test, at, player, stack);
+        var item = (EmplacementItem) stack.getItem();
+        var preview = item.canDeploy(context, item.getBlock().getStateForPlacement(context));
+        var placed = item.place(context).consumesAction();
+        test.assertTrue(preview == placed, "Preview and placement disagree at " + at);
+        return placed;
     }
 
     @SuppressWarnings("removal")
@@ -68,7 +82,7 @@ final class EmplacementChecks {
         player.snapTo(Vec3.atBottomCenterOf(pos.east(2)));
         var original = kit("maxim_type24", 93);
         test.setBlock(POS.below(), Blocks.STONE);
-        test.assertTrue(place(test, player, original.copy()) && player.getMainHandItem().isEmpty(), "Deploy consumes one kit");
+        test.assertTrue(place(test, POS, player, original.copy()) && player.getMainHandItem().isEmpty(), "Deploy consumes one kit");
         var station = test.getBlockEntity(POS, EmplacementBlockEntity.class);
         test.useBlock(POS, player);
         test.assertFalse(station.occupied(), "No entry during setup");
@@ -270,9 +284,9 @@ final class EmplacementChecks {
         var original = kit("mortar_82", 1);
         var held = original.copy();
         test.setBlock(POS.below(), Blocks.OAK_SLAB);
-        test.assertTrue(!place(test, player, held) && ItemStack.matches(held, original), "No sturdy top, no placement");
+        test.assertTrue(!place(test, POS, player, held) && ItemStack.matches(held, original), "No sturdy top, no placement");
         test.setBlock(POS.below(), Blocks.STONE);
-        test.assertTrue(place(test, player, held), "Solid ground accepts the same item");
+        test.assertTrue(place(test, POS, player, held), "Solid ground accepts the same item");
         player.setShiftKeyDown(true);
         for (int tick = 30; tick < 50; tick += 4) test.runAfterDelay(tick, () -> test.useBlock(POS, player));
         test.runAfterDelay(50, () -> {
@@ -282,6 +296,141 @@ final class EmplacementChecks {
                     && player.getInventory().countItem(original.getItem()) == 1
                     && ItemStack.matches(original, player.getMainHandItem()) && test.getEntities(EntityTypes.ITEM, POS, 1).isEmpty(),
                     "Packing returns one intact kit without a second drop");
+            test.succeed();
+        });
+    }
+
+    private static void platform(GameTestHelper test, BlockPos at) {
+        for (var pos : BlockPos.betweenClosed(at.offset(-1, -1, -1), at.offset(1, -1, 1)))
+            test.setBlock(pos, Blocks.STONE);
+    }
+
+    static void footprint(GameTestHelper test) {
+        var level = test.getLevel();
+        var player = test.makeMockPlayer(GameType.SURVIVAL);
+        var corner = POS.east().south();
+        player.snapTo(Vec3.atBottomCenterOf(test.absolutePos(POS.east(2))));
+        var drum = kit("barrel_projector", 1);
+        for (var pos : List.of(POS, POS.east(), POS.south())) test.setBlock(pos.below(), Blocks.STONE);
+        test.assertFalse(place(test, POS, player, drum.copy()), "The southeast support is missing");
+        test.setBlock(corner.below(), Blocks.STONE);
+        test.assertTrue(place(test, POS, player, drum.copy()), "The northwest tile anchors a 2x2 footprint");
+        var large = POS.east(8);
+        platform(test, large);
+        var edge = large.north().west();
+        test.setBlock(edge, Blocks.OAK_SLAB);
+        var owner = test.makeMockPlayer(GameType.SURVIVAL);
+        owner.snapTo(Vec3.atBottomCenterOf(test.absolutePos(large.west(2))));
+        var original = kit("type92_infantry_gun", 1);
+        original.set(DataComponents.ITEM_MODEL, Armory.id("type92_infantry_gun_balu"));
+        var held = original.copy();
+        test.assertFalse(place(test, large, owner, held), "A partial obstruction in the northwest corner blocks placement");
+        test.assertBlockPresent(Blocks.OAK_SLAB, edge);
+        test.setBlock(edge, Blocks.AIR);
+        test.assertTrue(place(test, large, owner, held) && held.isEmpty(), "A clear centered 3x3 costs one kit");
+        var pos = test.absolutePos(large);
+        var saved = level.getBlockEntity(pos).saveWithFullMetadata(level.registryAccess());
+        level.removeBlockEntity(pos);
+        level.setBlockEntity(BlockEntity.loadStatic(pos, level.getBlockState(pos), saved, level.registryAccess()));
+        test.runAfterDelay(30, () -> {
+            test.useBlock(corner, player);
+            test.useBlock(edge, owner);
+            test.assertTrue(player.isPassenger() && !owner.isPassenger(), "Only the smaller station is ready");
+            test.setBlock(corner.below(), Blocks.AIR);
+            var drops = test.getEntities(EntityTypes.ITEM, POS, 2);
+            test.assertTrue(!player.isPassenger() && drops.size() == 1 && ItemStack.matches(drum, drops.getFirst().getItem()),
+                    "A missing corner releases the rider and returns one loaded kit");
+            for (var cell : BlockPos.betweenClosed(POS, corner)) test.assertBlockPresent(Blocks.AIR, cell);
+            owner.setShiftKeyDown(true);
+        });
+        for (int tick = 60; tick < 80; tick += 4) test.runAfterDelay(tick, () -> test.useBlock(edge, owner));
+        test.runAfterDelay(80, () -> {
+            test.useBlock(edge, owner);
+            test.assertTrue(ItemStack.matches(owner.getMainHandItem(), original) && test.getEntities(EntityTypes.ITEM, large, 2).isEmpty(),
+                    "Packing after a save retains the captured model, tier and balance");
+            test.assertTrue(place(test, large, owner, owner.getMainHandItem()), "Packing cleared every cell");
+            test.setBlock(edge, Blocks.BRICKS);
+            var drops = test.getEntities(EntityTypes.ITEM, large, 2);
+            test.assertTrue(drops.size() == 1 && ItemStack.matches(original, drops.getFirst().getItem()),
+                    "Replacing a corner returns only the anchor's equipment");
+            for (var cell : BlockPos.betweenClosed(edge, large.south().east()))
+                test.assertBlockPresent(cell.equals(edge) ? Blocks.BRICKS : Blocks.AIR, cell);
+            test.succeed();
+        });
+    }
+
+    static EmplacementBlockEntity deployLarge(GameTestHelper test, BlockPos at, String name) {
+        platform(test, at);
+        var player = test.makeMockPlayer(GameType.SURVIVAL);
+        player.snapTo(Vec3.atBottomCenterOf(test.absolutePos(at.west(2))));
+        test.assertTrue(place(test, at, player, kit(name, 1)), "Cannot place " + name);
+        return test.getBlockEntity(at, EmplacementBlockEntity.class);
+    }
+
+    static void shells(GameTestHelper test) {
+        var level = test.getLevel();
+        var old = ItemStack.CODEC.parse(level.registryAccess().createSerializationContext(JsonOps.INSTANCE),
+                JsonParser.parseString("""
+                        {"id":"beatjapgun:type89_discharger","count":2,"components":{"minecraft:custom_name":"Old kit"}}
+                        """)).getOrThrow();
+        var carrier = test.makeMockPlayer(GameType.SURVIVAL);
+        carrier.snapTo(Vec3.atBottomCenterOf(test.absolutePos(POS.west(2))));
+        test.setBlock(POS.below(), Blocks.STONE);
+        test.assertTrue(place(test, POS, carrier, old) && old.getCount() == 1, "Deploy one from a legacy stack");
+        var light = test.getBlockEntity(POS, EmplacementBlockEntity.class);
+        var direct = deployLarge(test, POS.above(26), "pak36");
+        var heavy = deployLarge(test, POS.above(11), "sfh18");
+        var ground = POS.east(15).below();
+        var upper = ground.above(11);
+        // Verification tags use a pot for CRACKED and andesite for reinforced blocks.
+        test.setBlock(ground, Blocks.DECORATED_POT);
+        test.setBlock(ground.north(), Blocks.POLISHED_ANDESITE);
+        test.setBlock(upper, Blocks.POLISHED_ANDESITE);
+        test.setBlock(upper.south(2), Blocks.POLISHED_ANDESITE);
+        test.setBlock(upper.west(4), Blocks.GLASS);
+        test.runAfterDelay(31, () -> {
+            var player = mount(test, POS);
+            player.getInventory().setItem(2, new ItemStack(BuiltInRegistries.ITEM.getValue(Armory.id("type_89_discharger_round")), 2));
+            EmplacementSeat.control(player, new Emplacements.Control(player.getVehicle().getId(), true));
+        });
+        test.runAfterDelay(61, () -> {
+            var player = mount(test, POS.above(26));
+            var cow = target(test, Vec3.atBottomCenterOf(direct.getBlockPos().east(9)));
+            player.lookAt(Anchor.EYES, cow.getBoundingBox().getCenter());
+            var aim = EmplacementAim.trace(player, direct);
+            test.assertTrue(aim.valid() && aim.arc().isEmpty() && aim.hit() instanceof EntityHitResult,
+                    "Direct fire needs no ground target");
+            var events = new ArrayList<EmplacementImpactEvent>();
+            Consumer<EmplacementImpactEvent> capture = events::add;
+            NeoForge.EVENT_BUS.addListener(EmplacementImpactEvent.class, capture);
+            try {
+                EmplacementSeat.control(player, new Emplacements.Control(player.getVehicle().getId(), false));
+            } finally {
+                NeoForge.EVENT_BUS.unregister(capture);
+            }
+            test.assertTrue(events.size() == 1 && events.getFirst().radius == 4 && cow.getHealth() == 44
+                    && cow.getLastDamageSource().is(DamageTypeTags.IS_EXPLOSION) && direct.rounds() == 0,
+                    "One direct explosion, no gun bonus or second hit");
+            player.stopRiding();
+            test.runAfterDelay(1, () -> SuppressionChecks.effects(test, cow, 140, 26));
+        });
+        test.runAfterDelay(73, () -> {
+            var player = light.operator();
+            SuppressionChecks.fire(player, Vec3.atBottomCenterOf(test.absolutePos(ground.above())));
+            test.assertTrue(light.equipment().getHoverName().getString().equals("Old kit") && light.rounds() == 0
+                    && player.getInventory().countItem(light.kind.ammo()) == 1
+                    && test.getBlockState(ground).getValue(BlockStateProperties.CRACKED),
+                    "Legacy item keeps its name, consumes one round and cracks the struck fortification once");
+            test.assertBlockPresent(Blocks.POLISHED_ANDESITE, ground.north());
+            player.stopRiding();
+            var gunner = mount(test, POS.above(11));
+            var outer = target(test, Vec3.atBottomCenterOf(heavy.getBlockPos().south(2)));
+            SuppressionChecks.fire(gunner, Vec3.atBottomCenterOf(test.absolutePos(upper.above())));
+            test.assertTrue(outer.getHealth() < 200, "The outer damage band exceeds twice the block power");
+            test.assertBlockPresent(Blocks.AIR, upper);
+            test.assertBlockPresent(Blocks.AIR, upper.west(4));
+            test.assertBlockPresent(Blocks.POLISHED_ANDESITE, upper.south(2));
+            gunner.stopRiding();
             test.succeed();
         });
     }

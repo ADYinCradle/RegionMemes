@@ -1,0 +1,7 @@
+{
+  "multipart": [
+    { "apply": { "model": "beatjapgun:block/emplaced/bofors_75mm_mountain_gun/base" } },
+    { "apply": { "model": "beatjapgun:block/emplaced/bofors_75mm_mountain_gun/yaw" } },
+    { "apply": { "model": "beatjapgun:block/emplaced/bofors_75mm_mountain_gun/pitch" } }
+  ]
+}

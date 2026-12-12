@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "entries": [
+        { "type": "minecraft:item", "name": "beatjapgun:type94_37mm_at_gun" }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "beatjapgun:blocks/type94_37mm_at_gun"
+}

@@ -1,0 +1,7 @@
+{
+  "multipart": [
+    { "apply": { "model": "beatjapgun:block/emplaced/barrel_projector/base" } },
+    { "apply": { "model": "beatjapgun:block/emplaced/barrel_projector/yaw" } },
+    { "apply": { "model": "beatjapgun:block/emplaced/barrel_projector/pitch" } }
+  ]
+}

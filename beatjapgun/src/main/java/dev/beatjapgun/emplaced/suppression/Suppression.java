@@ -58,11 +58,8 @@ public final class Suppression {
 
     private static void impact(EmplacementImpactEvent shot) {
         var level = (ServerLevel) shot.operator.level();
-        switch (shot.kind) {
-            case MAXIM_TYPE24, TYPE92_HMG ->
-                    sample(level, shot, true, SuppressionConfig.HEAVY.get(), SuppressionConfig.LIGHT.get());
-            case MORTAR_82 -> sample(level, shot, false, shot.radius, shot.radius + SuppressionConfig.EXTRA.get());
-        }
+        if (shot.kind.machineGun()) sample(level, shot, true, SuppressionConfig.HEAVY.get(), SuppressionConfig.LIGHT.get());
+        else sample(level, shot, false, shot.radius, shot.radius + SuppressionConfig.EXTRA.get());
     }
 
     private static void sample(ServerLevel level, EmplacementImpactEvent shot, boolean burst, double inner, double outer) {

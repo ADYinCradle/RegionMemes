@@ -1,0 +1,7 @@
+{
+  "multipart": [
+    { "apply": { "model": "beatjapgun:block/emplaced/type96_150mm_howitzer/base" } },
+    { "apply": { "model": "beatjapgun:block/emplaced/type96_150mm_howitzer/yaw" } },
+    { "apply": { "model": "beatjapgun:block/emplaced/type96_150mm_howitzer/pitch" } }
+  ]
+}

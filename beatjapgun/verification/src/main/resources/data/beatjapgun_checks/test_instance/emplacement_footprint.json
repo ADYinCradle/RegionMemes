@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "structure": "beatjapgun_checks:power_grid_empty",
+  "function": "beatjapgun_checks:emplacement_footprint",
+  "max_ticks": 90
+}
