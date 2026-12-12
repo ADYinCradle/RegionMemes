@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "beatjapgun:item/bofors_75mm_mountain_gun"
+  }
+}
