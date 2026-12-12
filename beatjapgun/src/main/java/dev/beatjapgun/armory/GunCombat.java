@@ -1,5 +1,7 @@
 package dev.beatjapgun.armory;
 
+import dev.beatjapgun.armor.PlateDamage;
+import dev.beatjapgun.industry.GunTierConfig;
 import dev.beatjapgun.industry.MaterialTier;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -13,11 +15,13 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.damagesource.CombatRules;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.Item;
@@ -42,12 +46,15 @@ public final class GunCombat {
 
     private static final class Gunshot extends DamageSource {
         final HelmetImpact helmet;
-        final boolean fastBossHit;
+        final boolean fastBossHit, headshot;
+        final int piercing;
 
-        Gunshot(Holder<DamageType> type, Player shooter, HelmetImpact helmet, boolean fastBossHit) {
+        Gunshot(Holder<DamageType> type, Player shooter, HelmetImpact helmet, boolean fastBossHit, boolean headshot, int piercing) {
             super(type, shooter, shooter);
             this.helmet = helmet;
             this.fastBossHit = fastBossHit;
+            this.headshot = headshot;
+            this.piercing = piercing;
         }
     }
 
@@ -95,6 +102,11 @@ public final class GunCombat {
 
     static void hit(ServerLevel level, Player shooter, ItemStack gun, WeaponBody body, GunLoadout load,
                     Vec3 eye, EntityHitResult hit, double range) {
+        hit(level, shooter, body, eye, hit, range, load.damage(body, shooter, gun, hit.getEntity()), 0);
+    }
+
+    public static void hit(ServerLevel level, Player shooter, WeaponBody body, Vec3 eye, EntityHitResult hit,
+                           double range, float torsoDamage, int piercing) {
         var target = hit.getEntity();
         if (target instanceof Player other && !shooter.canHarmPlayer(other)) return;
         var living = target instanceof LivingEntity entity ? entity : null;
@@ -110,10 +122,9 @@ public final class GunCombat {
             else if (shooter.getRandom().nextFloat() < .3F) helmet = HelmetImpact.RICOCHET;
         }
         var source = new Gunshot(level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(SHOT),
-                shooter, helmet, fastBossHit);
+                shooter, helmet, fastBossHit, headshot, piercing);
         // The trace caps range. Clamp floating-point error at the endpoint.
         double distance = Math.min(eye.distanceTo(hit.getLocation()), range);
-        float torsoDamage = load.damage(body, shooter, gun, target);
         if (target.hurtServer(level, source, damage(torsoDamage, distance, range, headshot, boss, helmet))) {
             if (fastBossHit) BOSS_HITS.put(living, now + 4);
             if (helmet == HelmetImpact.RICOCHET)
@@ -122,9 +133,32 @@ public final class GunCombat {
     }
 
     static void armorEffect(LivingIncomingDamageEvent event) {
-        if (!event.getSource().is(SHOT)) return;
-        event.addReductionModifier(DamageContainer.Reduction.ARMOR, (damage, reduction) -> reduction * .4F);
-        event.setInvulnerabilityTicks(event.getSource() instanceof Gunshot shot && shot.fastBossHit ? 14 : 0);
+        if (!event.getSource().is(SHOT)) {
+            PlateDamage.other(event);
+            return;
+        }
+        final int piercing;
+        boolean headshot = false;
+        int cooldown = 0;
+        if (event.getSource() instanceof Gunshot shot) {
+            piercing = shot.piercing;
+            headshot = shot.headshot;
+            if (shot.fastBossHit) cooldown = 14;
+        } else {
+            piercing = 0; // Plain damage sources, e.g. /damage, carry no shot metadata.
+        }
+        if (!headshot) PlateDamage.shot(event, piercing);
+        event.setInvulnerabilityTicks(cooldown);
+        event.addReductionModifier(DamageContainer.Reduction.ARMOR, (damage, reduction) -> {
+            float amount = damage.getNewDamage();
+            if (piercing > 0) {
+                var target = event.getEntity();
+                float armor = GunTierConfig.effectiveArmor(target.getArmorValue(), piercing);
+                reduction = amount - CombatRules.getDamageAfterAbsorb(target, amount, damage.getSource(),
+                        armor, (float) target.getAttributeValue(Attributes.ARMOR_TOUGHNESS));
+            }
+            return GunTierConfig.shotReduction(amount, reduction);
+        });
     }
 
     static void helmetWear(ArmorHurtEvent event) {

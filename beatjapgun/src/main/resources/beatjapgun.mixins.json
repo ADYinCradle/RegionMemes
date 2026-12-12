@@ -5,5 +5,5 @@
   "injectors": {
     "defaultRequire": 1
   },
-  "mixins": ["EnchantmentMenuMixin"]
+  "mixins": ["EnchantmentMenuMixin", "AnvilMenuMixin", "LivingEntityMixin"]
 }

@@ -1,5 +1,6 @@
 package dev.beatjapgun;
 
+import dev.beatjapgun.armor.ArmorPlates;
 import dev.beatjapgun.armory.Armory;
 import dev.beatjapgun.armory.RedesignItems;
 import dev.beatjapgun.industry.ArsenalWorker;
@@ -27,6 +28,7 @@ public final class BeatjapGun {
         var items = DeferredRegister.createItems(MOD_ID);
         Armory.register(items, bus);
         RedesignItems.register(items, bus);
+        ArmorPlates.register(bus);
         GunTierConfig.register(container);
         GunTierEffects.register(bus);
         GunTierUpgradeRecipe.register(bus);

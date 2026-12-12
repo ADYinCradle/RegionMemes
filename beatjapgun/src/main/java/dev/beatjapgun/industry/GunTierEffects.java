@@ -46,7 +46,8 @@ public final class GunTierEffects {
     }
 
     public static double bodyDamage(WeaponBody body, MaterialTier tier, double conditionBonus) {
-        return Math.min(GunTierConfig.bodyDamageCap(), (body.damage + GunTierConfig.damageBonus(tier, body.type)) * (1 + conditionBonus));
+        double damage = GunTierConfig.baseDamage(body) + GunTierConfig.damageBonus(tier, body.type);
+        return Math.min(GunTierConfig.bodyDamageCap(), damage * (1 + conditionBonus));
     }
 
     public static int maxDamage(WeaponBody body, MaterialTier tier) {

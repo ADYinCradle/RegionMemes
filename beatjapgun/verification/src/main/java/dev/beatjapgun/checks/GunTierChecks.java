@@ -58,7 +58,7 @@ final class GunTierChecks {
         target.getAttribute(Attributes.MAX_HEALTH).setBaseValue(40);
         int[] durability = {144, 86, 288, 432, 576, 173};
         int[] enchantability = {14, 22, 10, 15, 15, 30};
-        float[] pistolBonuses = {0, .25F, .5F, 1, 1.5F, .75F};
+        float[] pistolBonuses = {0, .75F, 1.5F, 3, 4, 2.5F};
         for (var tier : MaterialTier.values()) {
             GunTierEffects.apply(gun, tier, level.registryAccess());
             int i = tier.ordinal();
@@ -67,14 +67,14 @@ final class GunTierChecks {
             test.assertTrue(gun.get(DataComponents.ENCHANTABLE).value() == enchantability[i], "Enchantability: " + tier);
             var shotGun = gun.copy();
             test.runAfterDelay(2 + i * (BODY.interval + 1), () -> {
-                assertShotDamage(test, player, shotGun, target, BODY.damage + pistolBonuses[i]);
+                assertShotDamage(test, player, shotGun, target, 11 + pistolBonuses[i]);
                 if (tier == MaterialTier.STAR) testRepair(test, player, shotGun);
             });
             if (tier == MaterialTier.STAR) testHazards(test, gun);
         }
         var rifle = WeaponBody.ZHONGZHENG_RIFLE;
         var rifleTiers = List.of(MaterialTier.FACTORY, MaterialTier.DIAMOND, MaterialTier.STAR);
-        int[] rifleBonuses = {0, 1, 3};
+        int[] rifleBonuses = {0, 4, 12};
         int rifleTick = 2 + MaterialTier.values().length * (BODY.interval + 1);
         var scoped = new ItemStack(Armory.gun(rifle));
         GunLoadout.EMPTY.changeModule(scoped, rifle, 0, WorkshopModule.SCOPE).setRounds(scoped, 1);
@@ -83,7 +83,7 @@ final class GunTierChecks {
             var rifleGun = scoped.copy();
             GunTierEffects.apply(rifleGun, tier, level.registryAccess());
             int bonus = rifleBonuses[i];
-            test.runAfterDelay(rifleTick, () -> assertShotDamage(test, player, rifleGun, target, rifle.damage + bonus));
+            test.runAfterDelay(rifleTick, () -> assertShotDamage(test, player, rifleGun, target, 18 + bonus));
             rifleTick += rifle.interval + 1;
         }
         GunTierEffects.apply(scoped, MaterialTier.STAR, level.registryAccess());

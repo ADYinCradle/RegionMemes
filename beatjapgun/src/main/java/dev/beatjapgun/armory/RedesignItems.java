@@ -1,5 +1,6 @@
 package dev.beatjapgun.armory;
 
+import dev.beatjapgun.armor.PlateTier;
 import java.util.List;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.CreativeModeTabs;
@@ -27,15 +28,7 @@ public final class RedesignItems {
                 items.registerSimpleItem("engine"),
                 items.registerSimpleItem("track_link"),
                 items.registerSimpleItem("tire"));
-        var plates = List.of(
-                items.registerSimpleItem("iron_plate_insert"),
-                items.registerSimpleItem("iron_plate_insert_broken"),
-                items.registerSimpleItem("carburized_steel_plate"),
-                items.registerSimpleItem("carburized_steel_plate_broken"),
-                items.registerSimpleItem("diamond_laminate_plate"),
-                items.registerSimpleItem("diamond_laminate_plate_broken"),
-                items.registerSimpleItem("netherite_lined_plate"),
-                items.registerSimpleItem("netherite_lined_plate_broken"));
+        var plates = PlateTier.register(items);
         var wrench = items.registerSimpleItem("wrench", p -> p.stacksTo(1));
         bus.addListener((BuildCreativeModeTabContentsEvent event) -> {
             if (event.getTabKey().equals(CreativeModeTabs.INGREDIENTS)) ingredients.forEach(event::accept);

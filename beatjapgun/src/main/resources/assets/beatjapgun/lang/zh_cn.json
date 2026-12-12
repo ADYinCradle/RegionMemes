@@ -190,5 +190,6 @@
   "armory.beatjapgun.gold_block_tip": "在附魔台选择任意一档，即可将金块变为压缩附魔金。",
   "block.beatjapgun.wire_post": "接线柱",
   "block.beatjapgun.power_cable": "电缆",
-  "block.beatjapgun.battery_box": "铅酸蓄电池组"
+  "block.beatjapgun.battery_box": "铅酸蓄电池组",
+  "armory.beatjapgun.plates": "插板 %1$s/%2$s"
 }

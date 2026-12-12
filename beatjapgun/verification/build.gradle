@@ -77,6 +77,7 @@ tasks.named('runGameTestServer') {
         required.addAll('ammo_classes', 'capture_only', 'japanese_capture_loot')
         required.add('redesign_registry')
         required.add('compressed_gold')
+        required.add('armor_plates')
         required.addAll('power_cable_transfer', 'power_aerial_wire', 'power_battery_storage')
         if (withWorld) required.add('arsenal_settlements')
         required.each {
