@@ -1,5 +1,6 @@
 package dev.beatjapgun.armory;
 
+import dev.beatjapgun.industry.FittingStats;
 import dev.beatjapgun.industry.GunTierEffects;
 import dev.beatjapgun.industry.MaterialTier;
 import java.util.EnumMap;
@@ -36,6 +37,8 @@ import org.jspecify.annotations.Nullable;
 
 public final class HistoricGun extends Item {
     public static final int STEADY_TICKS = 6;
+    private static final int RAISE_TICKS = 4, BRACE_TICKS = 10;
+    private static final FittingStats.Bayonet BUTTSTOCK = new FittingStats.Bayonet(3, 1, 0);
     public final WeaponBody body;
     // Reload progress belongs to the current player and hand, never to a saved or dropped item.
     private record Reload(InteractionHand hand, ItemStack stack, long finish) {}
@@ -44,10 +47,34 @@ public final class HistoricGun extends Item {
 
     private static final class Handling {
         final Map<WeaponBody, Long> nextShot = new EnumMap<>(WeaponBody.class);
+        final RaiseDelay raise = new RaiseDelay();
         long lastShot = Long.MIN_VALUE;
         long nextMelee;
         ItemStack lastGun = ItemStack.EMPTY;
-        int burst, steadyTicks;
+        ItemStack resting = ItemStack.EMPTY;
+        int burst, steadyTicks, braceTicks;
+    }
+
+    public static final class RaiseDelay {
+        private int slot = -1;
+        private ItemStack previous = ItemStack.EMPTY;
+        private long readyAt;
+
+        public boolean ready(Player player) {
+            int selected = player.getInventory().getSelectedSlot();
+            var current = player.getMainHandItem();
+            long now = player.level().getGameTime();
+            if (slot != selected && previous != current && previous.getItem() instanceof HistoricGun
+                    && current.getItem() instanceof HistoricGun) {
+                var sling = GunLoadout.of(current).highestTier(WorkshopModule.SLING);
+                readyAt = now + Math.round(RAISE_TICKS * (sling == null ? 1 : FittingStats.of(sling).slingSwapTime()));
+            } else if (!(current.getItem() instanceof HistoricGun)) {
+                readyAt = now;
+            }
+            slot = selected;
+            previous = current;
+            return now >= readyAt;
+        }
     }
 
     HistoricGun(Properties properties, WeaponBody body) {
@@ -107,7 +134,7 @@ public final class HistoricGun extends Item {
                     Armory.ammoFor(stack).getDefaultInstance().getHoverName()));
             return false;
         }
-        int ticks = state.reloadTicks(gun.body, MaterialTier.of(stack));
+        int ticks = state.reloadTicks(gun.body, MaterialTier.of(stack), Armory.carriedReloadMultiplier(player, stack));
         RELOADS.put(player, new Reload(hand, stack, level.getGameTime() + ticks));
         player.sendOverlayMessage(Component.translatable("armory.beatjapgun.reloading", gun.body.title()));
         level.playSound(null, player.blockPosition(), SoundEvents.IRON_TRAPDOOR_OPEN, SoundSource.PLAYERS, 0.45F, 1.6F);
@@ -117,16 +144,13 @@ public final class HistoricGun extends Item {
     static void onPlayerTick(PlayerTickEvent.Post event) {
         var player = event.getEntity();
         if (!(player.level() instanceof ServerLevel level)) return;
-        var handling = HANDLING.get(player);
-        if (canSteady(player)) {
-            if (handling == null) {
-                handling = new Handling();
-                HANDLING.put(player, handling);
-            }
-            handling.steadyTicks = Math.min(handling.steadyTicks + 1, player.getTicksUsingItem());
-        } else if (handling != null) {
-            handling.steadyTicks = 0;
-        }
+        var handling = HANDLING.computeIfAbsent(player, ignored -> new Handling());
+        handling.raise.ready(player);
+        handling.steadyTicks = canSteady(player) ? Math.min(handling.steadyTicks + 1, player.getTicksUsingItem()) : 0;
+        var hand = heldGunHand(player);
+        var resting = hand != null && canBrace(player) ? player.getItemInHand(hand) : ItemStack.EMPTY;
+        handling.braceTicks = resting.isEmpty() ? 0 : resting == handling.resting ? handling.braceTicks + 1 : 1;
+        handling.resting = resting;
         Reload job = RELOADS.get(player);
         if (job == null) return;
         if (!player.isAlive() || player.isSpectator() || player.containerMenu != player.inventoryMenu
@@ -179,6 +203,21 @@ public final class HistoricGun extends Item {
         return player.hasMovedHorizontallyRecently() || player.getKnownMovement().horizontalDistanceSqr() > 1e-6;
     }
 
+    private static boolean canBrace(Player player) {
+        return player.isShiftKeyDown() && !moving(player) && Math.abs(player.getKnownMovement().y) < .001;
+    }
+
+    public static float recoilMultiplier(Player player, ItemStack stack) {
+        var load = GunLoadout.of(stack);
+        float scale = isAiming(player) ? load.scopeSwayMultiplier() : 1;
+        var tier = load.highestTier(WorkshopModule.BIPOD);
+        if (tier == null || !canBrace(player)) return scale;
+        var bipod = FittingStats.of(tier).bipod();
+        var handling = HANDLING.get(player);
+        int ticks = handling != null && handling.resting == stack ? handling.braceTicks : 0;
+        return ticks >= Math.round(BRACE_TICKS * bipod.setupTime()) ? scale * (float)bipod.recoil() : scale;
+    }
+
     public static boolean canFire(Player player, WeaponBody body) {
         return !player.isUsingItem() || isAiming(player)
                 || (body.type.oneHanded && player.getUsedItemHand() == InteractionHand.OFF_HAND && hasOffhandShield(player));
@@ -193,6 +232,7 @@ public final class HistoricGun extends Item {
         var stack = player.getItemInHand(hand);
         if (!(stack.getItem() instanceof HistoricGun gun) || !canFire(player, gun.body)) return false;
         var handling = HANDLING.computeIfAbsent(player, ignored -> new Handling());
+        if (hand == InteractionHand.MAIN_HAND && !handling.raise.ready(player)) return false;
         long now = level.getGameTime();
         if (now < handling.nextShot.getOrDefault(gun.body, Long.MIN_VALUE)) return false;
         var load = gun.refundOverflow(player, stack);
@@ -235,14 +275,18 @@ public final class HistoricGun extends Item {
         if (hand == null) return;
         var handling = HANDLING.computeIfAbsent(player, ignored -> new Handling());
         if (level.getGameTime() < handling.nextMelee) return;
-        handling.nextMelee = level.getGameTime() + 10;
+        var tier = GunLoadout.of(player.getItemInHand(hand)).highestTier(WorkshopModule.BAYONET);
+        var melee = tier == null ? BUTTSTOCK : FittingStats.of(tier).bayonet();
+        handling.nextMelee = level.getGameTime() + Math.round(10 / melee.attackSpeed());
         player.swing(hand, SwingAnimation.DEFAULT, true);
-        // A fitted bayonet can change damage and reach here.
         var hit = GunCombat.trace(player, player.getEyePosition(), player.getLookAngle(), player.entityInteractionRange());
         if (hit instanceof EntityHitResult entityHit) {
             var target = entityHit.getEntity();
-            if (target.isAttackable() && (!(target instanceof Player other) || player.canHarmPlayer(other)))
-                target.hurtServer(level, level.damageSources().playerAttack(player), 3F);
+            if (!target.isAttackable() || (target instanceof Player other && !player.canHarmPlayer(other))) return;
+            var source = level.damageSources().playerAttack(player);
+            var motion = target.getDeltaMovement();
+            if (target.hurtServer(level, source, melee.damage()) && melee.bonusKnockback() > 0)
+                player.causeExtraKnockback(target, melee.bonusKnockback() * .5F, motion, source, melee.damage(), true);
         }
     }
 

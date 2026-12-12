@@ -33,7 +33,7 @@ final class WorkshopPlatingChecks {
 
     private static void checkPlating(GameTestHelper test, WorkshopMenu menu, Player player) {
         var material = menu.getSlot(WorkshopMenu.PLATING_MATERIAL);
-        place(menu, player, WorkshopMenu.PLATING_FITTING, new ItemStack(Armory.module(WorkshopModule.SCOPE)));
+        place(menu, player, WorkshopMenu.PLATING_FITTING, new ItemStack(Armory.module(WorkshopModule.BAYONET)));
         place(menu, player, material.index, new ItemStack(Items.NETHERITE_INGOT, 2));
         test.assertTrue(!menu.clickMenuButton(player, WorkshopMenu.PLATE) && material.getItem().getCount() == 2,
                 "A factory fitting cannot skip diamond or consume netherite");
@@ -75,24 +75,32 @@ final class WorkshopPlatingChecks {
         menu.clicked(WorkshopMenu.PLATING_FITTING, 0, ContainerInput.PICKUP, player);
         menu.clicked(first, 0, ContainerInput.PICKUP, player);
 
-        var star = new ItemStack(Armory.module(WorkshopModule.QUICK_RELEASE));
+        var star = new ItemStack(Armory.module(WorkshopModule.BIPOD));
         FittingItems.setTier(star, MaterialTier.STAR);
         place(menu, player, second, star.copy());
         test.assertTrue(MaterialTier.of(menu.getSlot(second).getItem()) == MaterialTier.STAR && menu.getCarried().isEmpty(),
                 "A blank can accept a second star fitting");
         var preview = menu.previewGun();
         test.assertTrue(preview.is(Armory.gun(body)) && preview.get(DataComponents.CUSTOM_MODEL_DATA)
-                        .strings().get(1 + WorkshopModule.SCOPE.ordinal()).equals("star"),
+                        .strings().get(1 + WorkshopModule.BAYONET.ordinal()).equals("star"),
                 "The blank's model preview includes its staged fitting tier");
 
         menu.setCarried(ItemStack.EMPTY);
         test.assertTrue(menu.clickMenuButton(player, WorkshopMenu.ASSEMBLE), "A blank with two star fittings can be assembled");
         menu.clicked(0, 0, ContainerInput.PICKUP, player);
-        player.getInventory().setItem(0, star.copy());
+        var sling = new ItemStack(Armory.module(WorkshopModule.SLING));
+        FittingItems.setTier(sling, MaterialTier.STAR);
+        player.getInventory().setItem(0, sling);
         menu.clicked(WorkshopMenu.HOTBAR_START, 0, ContainerInput.QUICK_MOVE, player);
         test.assertTrue(GunLoadout.of(menu.workpiece()).fittings().stream().filter(f -> f.tier() == MaterialTier.STAR).count() == 3
                         && player.getInventory().getItem(0).isEmpty(),
                 "Shift-click can add a third star fitting to a finished gun");
+        menu.clicked(second, 0, ContainerInput.PICKUP, player);
+        var strings = menu.workpiece().get(DataComponents.CUSTOM_MODEL_DATA).strings();
+        test.assertTrue(menu.getCarried().is(Armory.module(WorkshopModule.BIPOD)) && MaterialTier.of(menu.getCarried()) == MaterialTier.STAR
+                        && strings.get(6).equals("star") && strings.get(7).equals("none") && strings.get(8).equals("star"),
+                "Removing a plated bipod leaves the bayonet and sling in their model positions");
+        menu.clicked(second, 0, ContainerInput.PICKUP, player);
 
         var captured = WeaponBody.TYPE_11_LMG;
         var starBody = new ItemStack(Armory.gun(captured));

@@ -79,7 +79,9 @@ public final class Armory {
     private static final EnumMap<WeaponBody,DeferredItem<Item>> BLANKS = new EnumMap<>(WeaponBody.class);
     private static final EnumMap<WorkshopModule,DeferredItem<Item>> MODULES = new EnumMap<>(WorkshopModule.class);
     private static final List<DeferredItem<? extends Item>> COMBAT_ITEMS = new ArrayList<>();
-    private static final List<DeferredItem<Item>> ACCESSORIES = new ArrayList<>();
+    private static final List<DeferredItem<Item>> RELOAD_ITEMS = new ArrayList<>();
+    private static final TagKey<Item> RIFLE_GROUP = TagKey.create(Registries.ITEM, id("ammo/rifle"));
+    private static final TagKey<Item> PISTOL_GROUP = TagKey.create(Registries.ITEM, id("ammo/pistol"));
     public static final TagKey<EntityType<?>> JAPANESE_FACTION = TagKey.create(Registries.ENTITY_TYPE, id("japanese_faction"));
     public static final TagKey<Item> USES_RIFLE_AMMO = TagKey.create(Registries.ITEM, id("uses_rifle_ammo"));
     public static final TagKey<Item> USES_PISTOL_AMMO = TagKey.create(Registries.ITEM, id("uses_pistol_ammo"));
@@ -109,6 +111,17 @@ public final class Armory {
     public static boolean hasReserve(Player player, ItemStack gun) {
         return player.hasInfiniteMaterials() || player.getInventory().countItem(LEGACY_ROUND.get()) > 0
                 || player.getInventory().countItem(ammoFor(gun)) > 0;
+    }
+
+    static double carriedReloadMultiplier(Player player, ItemStack gun) {
+        var group = ammoFor(gun) == RIFLE_AMMO.get() ? RIFLE_GROUP : PISTOL_GROUP;
+        boolean carried = matchesReloadItem(player.getOffhandItem(), group)
+                || player.getInventory().getNonEquipmentItems().stream().anyMatch(stack -> matchesReloadItem(stack, group));
+        return carried ? .65 : 1;
+    }
+
+    private static boolean matchesReloadItem(ItemStack stack, TagKey<Item> group) {
+        return stack.is(group) && RELOAD_ITEMS.stream().anyMatch(item -> stack.is(item.get()));
     }
 
     private static DeferredBlock<HeavyWeaponBlock> heavyWeapon(String id, float hardness, VoxelShape shape) {
@@ -166,10 +179,11 @@ public final class Armory {
     }
 
     private static void registerEquipment(DeferredRegister.Items items) {
-        for (String name : List.of("bayonet", "bipod", "sling")) ACCESSORIES.add(items.registerSimpleItem(name));
-        for (String name : List.of("mukden_sealed_rifle", "skyward_rifle",
-                "arisaka_5_round_clip", "mauser_5_round_clip", "thompson_50_round_drum", "zb26_magazine",
-                "mortar_shell_82mm", "type_89_discharger_round",
+        for (String name : List.of("mukden_sealed_rifle", "skyward_rifle")) COMBAT_ITEMS.add(items.registerSimpleItem(name));
+        for (String name : List.of("arisaka_5_round_clip", "mauser_5_round_clip", "thompson_50_round_drum", "zb26_magazine"))
+            RELOAD_ITEMS.add(items.registerSimpleItem(name));
+        COMBAT_ITEMS.addAll(RELOAD_ITEMS);
+        for (String name : List.of("mortar_shell_82mm", "type_89_discharger_round",
                 "gyokusai_rebate_tanto", "stick_grenade", "type97_grenade", "satchel_charge", "watermelon_mine", "stone_mine",
                 "shanxi_vinegar_molotov", "douzhi_gas_bomb", "type89_discharger")) {
             COMBAT_ITEMS.add(items.registerSimpleItem(name));
@@ -258,7 +272,6 @@ public final class Armory {
         } else if (e.getTabKey().equals(CreativeModeTabs.INGREDIENTS)) {
             BLANKS.values().forEach(e::accept);
             MODULES.values().forEach(e::accept);
-            ACCESSORIES.forEach(e::accept);
             List.of(STEEL_INGOT, BRASS_INGOT, GUN_BARREL, GUN_RECEIVER, GUN_STOCK, CARTRIDGE_CASE,
                     GUN_BLUEPRINT, ORDNANCE_UPGRADE_TEMPLATE).forEach(e::accept);
         } else if (e.getTabKey().equals(CreativeModeTabs.FUNCTIONAL_BLOCKS)) e.accept(WORKSHOP_ITEM);
@@ -287,7 +300,8 @@ public final class Armory {
         } else if (stack.is(Items.GOLD_BLOCK)) {
             e.getToolTip().add(Component.translatable("armory.beatjapgun.gold_block_tip").withStyle(ChatFormatting.GRAY));
         } else {
-            for (var part : WorkshopModule.values()) if (stack.is(module(part))) e.getToolTip().add(part.description());
+            var part = moduleOf(stack);
+            if (part != null) part.describe(MaterialTier.of(stack), e.getToolTip());
         }
         var item = stack.getItem();
         if (item.builtInRegistryHolder().key().identifier().getNamespace().equals(BeatjapGun.MOD_ID)) {
@@ -296,7 +310,7 @@ public final class Armory {
         }
     }
 
-    private static String displayNumber(double value) {
+    static String displayNumber(double value) {
         return java.math.BigDecimal.valueOf(value).stripTrailingZeros().toPlainString();
     }
 
@@ -337,8 +351,11 @@ public final class Armory {
             var stack = player.getItemInHand(hand);
             if (!(stack.getItem() instanceof HistoricGun gun)) return;
             var tier = MaterialTier.of(stack);
-            if (HistoricGun.shoot(player, packet.pitch(), packet.yaw(), packet.stoppedSprint()))
-                PacketDistributor.sendToPlayer(player, GunCombat.recoil(gun.body, tier));
+            float scale = HistoricGun.recoilMultiplier(player, stack);
+            if (HistoricGun.shoot(player, packet.pitch(), packet.yaw(), packet.stoppedSprint())) {
+                var kick = GunCombat.recoil(gun.body, tier);
+                PacketDistributor.sendToPlayer(player, new ShotRecoil(kick.pitch() * scale, kick.yawLimit() * scale));
+            }
         });
         registrar.playToClient(ShotRecoil.TYPE, ShotRecoil.CODEC);
         registrar.playToServer(MeleeRequest.TYPE, StreamCodec.unit(MeleeRequest.INSTANCE),
