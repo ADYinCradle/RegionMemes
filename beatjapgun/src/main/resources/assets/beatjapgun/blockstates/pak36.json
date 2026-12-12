@@ -1,0 +1,7 @@
+{
+  "multipart": [
+    { "apply": { "model": "beatjapgun:block/emplaced/pak36/base" } },
+    { "apply": { "model": "beatjapgun:block/emplaced/pak36/yaw" } },
+    { "apply": { "model": "beatjapgun:block/emplaced/pak36/pitch" } }
+  ]
+}

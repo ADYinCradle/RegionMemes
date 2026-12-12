@@ -1,0 +1,7 @@
+{
+  "multipart": [
+    { "apply": { "model": "beatjapgun:block/emplaced/type92_infantry_gun/base" } },
+    { "apply": { "model": "beatjapgun:block/emplaced/type92_infantry_gun/yaw" } },
+    { "apply": { "model": "beatjapgun:block/emplaced/type92_infantry_gun/pitch" } }
+  ]
+}

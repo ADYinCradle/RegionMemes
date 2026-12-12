@@ -1,6 +1,8 @@
 package dev.beatjapgun.armory;
 
 import dev.beatjapgun.emplaced.EmplacementBlockEntity;
+import dev.beatjapgun.emplaced.EmplacementConfig.Kind;
+import dev.beatjapgun.emplaced.EmplacementPart;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
@@ -34,10 +36,12 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
 final class HeavyWeaponBlock extends HorizontalDirectionalBlock implements EntityBlock {
+    private final Kind kind;
     private final Map<Direction, VoxelShape> shapes;
 
-    HeavyWeaponBlock(Properties properties, VoxelShape northShape) {
+    HeavyWeaponBlock(Properties properties, Kind kind, VoxelShape northShape) {
         super(properties);
+        this.kind = kind;
         shapes = Shapes.rotateHorizontal(northShape);
         registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH));
     }
@@ -64,8 +68,7 @@ final class HeavyWeaponBlock extends HorizontalDirectionalBlock implements Entit
     @Override protected RenderShape getRenderShape(BlockState state) { return RenderShape.INVISIBLE; }
 
     @Override protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
-        var below = pos.below();
-        return level.getBlockState(below).isFaceSturdy(level, below, Direction.UP);
+        return EmplacementPart.supported(level, pos);
     }
 
     @Override protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks,
@@ -75,6 +78,10 @@ final class HeavyWeaponBlock extends HorizontalDirectionalBlock implements Entit
 
     @Override public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
         if (level instanceof ServerLevel) ((EmplacementBlockEntity) level.getBlockEntity(pos)).deploy(stack);
+    }
+
+    @Override protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        EmplacementPart.checkLoaded(level, pos, kind);
     }
 
     @Override protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
@@ -93,7 +100,7 @@ final class HeavyWeaponBlock extends HorizontalDirectionalBlock implements Entit
 
     @Override public boolean onDestroyedByPlayer(BlockState state, Level level, BlockPos pos, Player player,
             ItemStack tool, boolean willHarvest, FluidState fluid) {
-        return !((EmplacementBlockEntity) level.getBlockEntity(pos)).occupied()
+        return ((EmplacementBlockEntity) level.getBlockEntity(pos)).canRemove(player)
                 && super.onDestroyedByPlayer(state, level, pos, player, tool, willHarvest, fluid);
     }
 

@@ -1,5 +1,6 @@
 package dev.beatjapgun.emplaced;
 
+import dev.beatjapgun.emplaced.EmplacementConfig.Kind;
 import java.util.HashSet;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
@@ -55,7 +56,7 @@ final class EmplacementBlast extends DamageSource {
 
     static void explode(ServerLevel level, EmplacementImpactEvent shot, ItemStack kit, float damage) {
         var source = new EmplacementBlast(level, shot, kit, damage);
-        level.explode(shot.operator, source, null, source.getSourcePosition(), EmplacementConfig.POWER.get().floatValue(),
+        level.explode(shot.operator, source, null, source.getSourcePosition(), (float) shot.kind.power(),
                 false, source.terrain ? Level.ExplosionInteraction.TNT : Level.ExplosionInteraction.NONE);
     }
 
@@ -69,7 +70,8 @@ final class EmplacementBlast extends DamageSource {
         var entities = event.getAffectedEntities();
         if (radius > 2 * explosion.radius()) {
             var bounds = new AABB(center, center).inflate(radius);
-            entities.addAll(level.getEntities(blast.shot.operator, bounds, e -> !entities.contains(e)));
+            var present = new HashSet<>(entities);
+            entities.addAll(level.getEntities(blast.shot.operator, bounds, e -> !present.contains(e)));
         }
         if (blast.shot.operator.getBoundingBox().distanceToSqr(center) < radius * radius)
             entities.add(blast.shot.operator);
@@ -81,21 +83,30 @@ final class EmplacementBlast extends DamageSource {
         }
         blocks.removeIf(pos -> fortification(level.getBlockState(pos)));
         var struck = blast.shot.impact instanceof BlockHitResult block ? block.getBlockPos() : BlockPos.containing(center);
-        double reach = EmplacementConfig.FORT_RADIUS.get();
+        double reach = blast.shot.kind.fortRadius();
         int size = (int) Math.ceil(reach);
         for (var pos : BlockPos.betweenClosed(struck.offset(-size, -size, -size), struck.offset(size, size, size))) {
             var state = level.getBlockState(pos);
             if (!fortification(state)) continue;
-            double limit = state.is(REINFORCED) ? Math.min(reach, EmplacementConfig.CRACK_RADIUS.get()) : reach;
+            if (state.is(REINFORCED) && blast.shot.kind == Kind.TYPE89_DISCHARGER) continue;
+            double limit = state.is(REINFORCED) || blast.cracks(state) ? Math.min(reach, EmplacementConfig.CRACK_RADIUS.get()) : reach;
             if (pos.equals(struck) || pos.distToCenterSqr(center) <= limit * limit) blocks.add(pos.immutable());
         }
     }
 
     private static boolean fortification(BlockState state) {
-        if (state.is(Tags.BlockItems.GLASS_BLOCKS.block()) || state.is(Tags.BlockItems.GLASS_PANES.block())
-                || state.is(FORTIFICATIONS) || state.is(REINFORCED)) return true;
+        return state.is(FORTIFICATIONS) || state.is(REINFORCED) || fieldBlock(state);
+    }
+
+    private static boolean fieldBlock(BlockState state) {
+        if (state.is(Tags.BlockItems.GLASS_BLOCKS.block()) || state.is(Tags.BlockItems.GLASS_PANES.block())) return true;
         var id = state.getBlock().builtInRegistryHolder().key().identifier();
         return id.getNamespace().equals("beatjap") && FIELD_BLOCKS.contains(id.getPath());
+    }
+
+    private boolean cracks(BlockState state) {
+        if (state.is(REINFORCED)) return shot.kind != Kind.TYPE96_150MM_HOWITZER && shot.kind != Kind.SFH18;
+        return shot.kind == Kind.TYPE89_DISCHARGER && state.is(FORTIFICATIONS) && !fieldBlock(state);
     }
 
     static void resolve(ExplosionEvent.Detonate event) {
@@ -141,7 +152,7 @@ final class EmplacementBlast extends DamageSource {
                 || state.is(Tags.BlockItems.CHESTS.block()) || state.is(Tags.BlockItems.BARRELS.block()) || state.is(BlockTags.SHULKER_BOXES)
                 || state.getBlock().builtInRegistryHolder().key().identifier().equals(AMMO_CRATE)
                 || !EventHooks.onEntityDestroyBlock(shot.operator, pos, state)) return false;
-        if (!state.is(REINFORCED)) return true;
+        if (!cracks(state)) return true;
         var cracked = BlockStateProperties.CRACKED;
         if (!state.hasProperty(cracked)) return false;
         if (state.getValue(cracked)) return true;
