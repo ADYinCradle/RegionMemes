@@ -18,6 +18,9 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.GameTestInfo;
+import net.minecraft.gametest.framework.GameTestListener;
+import net.minecraft.gametest.framework.GameTestRunner;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.Connection;
@@ -175,6 +178,12 @@ final class JapaneseBattleCheck {
         } finally {
             rules.set(GameRules.MOB_GRIEFING, griefing, null);
         }
+        test.testInfo.addListener(new GameTestListener() {
+            @Override public void testStructureLoaded(GameTestInfo info) {}
+            @Override public void testPassed(GameTestInfo info, GameTestRunner runner) {}
+            @Override public void testFailed(GameTestInfo info, GameTestRunner runner) { JapaneseBattles.stop(level, large); }
+            @Override public void testAddedForRerun(GameTestInfo info, GameTestInfo rerun, GameTestRunner runner) {}
+        });
         checkQuotas(test, large, 4, 3, 4, 4);
         var first = large.posts().getFirst();
         var member = first.member().orElseThrow();
@@ -185,7 +194,7 @@ final class JapaneseBattleCheck {
             return;
         }
         checkKit(test, first, "rifle_ammo", 90);
-        // Reuse the loaded sector for the second wave and the first wave's retry.
+        // Allow both waves to use the same sector.
         var directions = Battle.class.getDeclaredField("directions");
         directions.setAccessible(true);
         directions.setInt(large, 0);
@@ -194,9 +203,16 @@ final class JapaneseBattleCheck {
         test.assertTrue((boolean) wave.invoke(null, level, large), "Could not stage the next wave on loaded ground");
         var place = Class.forName("dev.beatjap.battle.BattleDeployment").getDeclaredMethod("place", ServerLevel.class, Battle.class);
         place.setAccessible(true);
-        // Keep the first post clear of both random formations and let its member walk the last step.
+        // Random waves can spawn in chunks loaded only by a previous test. Stage both on the arena floor.
         var guard = (FactionSoldier) level.getEntity(member);
         guard.snapTo(test.absolutePos(new BlockPos(52, 1, 2)), Direction.NORTH.toYRot(), 0);
+        var others = level.getEntitiesOfClass(FactionSoldier.class, new AABB(target).inflate(80),
+                mob -> mob != guard && large.id().equals(mob.getBattleId()));
+        for (int i = 0; i < others.size(); i++) {
+            var mob = others.get(i);
+            mob.snapTo(test.absoluteVec(new Vec3(52.5 + 8 * (i % 4), 1, 12.5 + 8 * (i / 4))));
+            mob.setNoAi(true);
+        }
         place.invoke(null, level, large);
         var anchor = large.anchorFor(member);
         var ally = large.posts().get(1).member().orElseThrow();
@@ -223,9 +239,6 @@ final class JapaneseBattleCheck {
         var state = level.getBlockState(anchor);
         test.assertFalse(state.onDestroyedByPlayer(level, anchor, player, ItemStack.EMPTY, true, state.getFluidState()),
                 "A player dismantled a living member's station");
-        // Isolate the one actor whose consumption and credit are being counted.
-        level.getEntitiesOfClass(FactionSoldier.class, new AABB(target).inflate(80),
-                mob -> mob != guard && large.id().equals(mob.getBattleId())).forEach(mob -> mob.setNoAi(true));
         var post = anchor.relative(state.getValue(HorizontalDirectionalBlock.FACING).getOpposite());
         var blocker = test.spawnWithNoFreeWill(EntityTypes.COW, test.relativePos(post));
         test.runAfterDelay(4, () -> {
