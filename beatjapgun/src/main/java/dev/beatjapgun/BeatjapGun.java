@@ -15,6 +15,7 @@ import dev.beatjapgun.industry.FittingItems;
 import dev.beatjapgun.power.BatteryBoxBlock;
 import dev.beatjapgun.power.PowerCableBlock;
 import dev.beatjapgun.power.WirePostBlock;
+import dev.beatjapgun.power.generator.GeneratorBlock;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -42,6 +43,7 @@ public final class BeatjapGun {
         WirePostBlock.register(bus);
         PowerCableBlock.register(bus);
         BatteryBoxBlock.register(bus);
+        GeneratorBlock.register(bus);
         bus.addListener(FittingItems::setDefaults);
     }
 }

@@ -229,5 +229,13 @@
   "item.beatjapgun.arisaka_5_round_clip.tooltip": "Carry for 35% shorter rifle and LMG reloads. Reusable, does not stack. Requires ammo.",
   "item.beatjapgun.zb26_magazine.tooltip": "Carry for 35% shorter rifle and LMG reloads. Reusable, does not stack. Requires ammo.",
   "item.beatjapgun.thompson_50_round_drum.tooltip": "Carry for 35% shorter pistol and SMG reloads. Reusable, does not stack. Requires ammo.",
-  "armory.beatjapgun.plates": "Plates %1$s/%2$s"
+  "armory.beatjapgun.plates": "Plates %1$s/%2$s",
+  "block.beatjapgun.steam_generator": "Steam Boiler Generator",
+  "block.beatjapgun.charcoal_gas_generator": "Charcoal Gas Generator",
+  "block.beatjapgun.diesel_generator": "Diesel Generator",
+  "block.beatjapgun.water_wheel_generator": "Water Wheel Generator",
+  "block.beatjapgun.wind_turbine": "Wooden-Bladed Wind Turbine",
+  "container.beatjapgun.generator.efficiency": "Efficiency %s%%",
+  "container.beatjapgun.generator.fuel": "%s s of fuel left",
+  "container.beatjapgun.generator.water": "Water %s / %s mB (use a water bucket to refill)"
 }
