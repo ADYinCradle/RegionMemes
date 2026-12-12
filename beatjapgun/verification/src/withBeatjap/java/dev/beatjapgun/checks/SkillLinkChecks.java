@@ -7,17 +7,24 @@ import dev.beatjapgun.armor.ArmorPlates;
 import dev.beatjapgun.armor.PlateTier;
 import dev.beatjapgun.armory.*;
 import dev.beatjapgun.compat.SkillLink;
+import dev.beatjapgun.emplaced.*;
 import dev.beatjapgun.enchant.GunEnchantment;
 import dev.beatjapgun.industry.GunTierEffects;
 import dev.beatjapgun.industry.MaterialTier;
 import dev.beatjapgun.melee.MeleeItems;
+import io.netty.channel.embedded.EmbeddedChannel;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.function.Consumer;
+import net.minecraft.commands.arguments.EntityAnchorArgument.Anchor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -38,7 +45,9 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.attachment.AttachmentType;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.network.registration.NetworkRegistry;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.neoforged.neoforge.registries.RegisterEvent;
@@ -109,10 +118,143 @@ public final class SkillLinkChecks {
         chest.set(ArmorPlates.PLATES.get(), List.of(new ArmorPlates.Plate(PlateTier.NETHERITE, 40)));
         test.assertTrue(close(shoot(player, friend), base * .6) && load.reloadTicks(BODY, gun, player) == ticks
                 && HistoricGun.recoilMultiplier(player, gun) == 1, "Reset did not restore the shooter's original modifiers");
-        var players = test.getLevel().getServer().getPlayerList();
-        players.remove(player);
-        players.remove(friend);
-        test.succeed();
+        mounted(test, player, friend, gun, chest);
+    }
+
+    private static EmplacementBlockEntity station(GameTestHelper test, BlockPos pos, String id) {
+        test.setBlock(pos.below(), Blocks.STONE);
+        test.setBlock(pos, BuiltInRegistries.BLOCK.getValue(Armory.id(id)), Direction.EAST);
+        return test.getBlockEntity(pos, EmplacementBlockEntity.class);
+    }
+
+    private static void enter(ServerPlayer player, EmplacementBlockEntity station) {
+        player.snapTo(Vec3.atBottomCenterOf(station.getBlockPos().west(2)));
+        station.interact(player);
+        player.rideTick();
+    }
+
+    private static void control(ServerPlayer player, boolean reload) {
+        EmplacementSeat.control(player, new Emplacements.Control(player.getVehicle().getId(), reload));
+    }
+
+    private static long remaining(GameTestHelper test, EmplacementBlockEntity station) {
+        var level = test.getLevel();
+        return station.getUpdateTag(level.registryAccess()).getLongOr("reload_end", 0) - level.getGameTime();
+    }
+
+    private static void mounted(GameTestHelper test, ServerPlayer player, ServerPlayer friend, ItemStack gun, ItemStack chest) {
+        var maxim = station(test, new BlockPos(3, 5, 1), "maxim_type24");
+        var hmg = station(test, new BlockPos(3, 5, 4), "type92_hmg");
+        var mortar = station(test, new BlockPos(3, 22, 2), "mortar_82");
+        var kit = mortar.equipment();
+        kit.set(Emplacements.ROUNDS.get(), 1);
+        mortar.deploy(kit);
+        player.setShiftKeyDown(false);
+        player.setItemInHand(HAND, ItemStack.EMPTY);
+        player.setItemInHand(InteractionHand.OFF_HAND, gun);
+        GunLoadout.of(gun).setRounds(gun, 1);
+        var inventory = player.getInventory();
+        var clip = inventory.removeItem(1, 1);
+        inventory.setItem(4, Armory.RIFLE_AMMO.toStack(3));
+        enter(player, maxim);
+        control(player, true);
+        test.assertTrue(remaining(test, maxim) == 60, "Unskilled operator reload");
+        player.stopRiding();
+
+        enter(player, hmg);
+        invest(friend);
+        friend.setDeltaMovement(Vec3.ZERO);
+        friend.snapTo(Vec3.atBottomCenterOf(hmg.getBlockPos().north(2)));
+        friend.setItemInHand(InteractionHand.OFF_HAND, clip);
+        friend.setItemInHand(HAND, Armory.RIFLE_AMMO.toStack(32));
+        hmg.assist(friend, HAND);
+        test.assertTrue(remaining(test, hmg) == 16 && friend.getMainHandItem().getCount() == 32,
+                "Only the loader's clip and skill apply, no advance payment");
+        NetworkRegistry.onMinecraftRegister(player.connection.getConnection(), Set.of(Armory.ShotRecoil.TYPE.id()));
+        test.runAfterDelay(18, () -> {
+            test.assertTrue(hmg.rounds() == 30 && friend.getMainHandItem().getCount() == 2 && !clip.isEmpty(),
+                    "Assisted reload: " + hmg.rounds() + " loaded, " + friend.getMainHandItem() + " left, " + clip
+                            + ", occupied=" + hmg.occupied() + ", reloading=" + hmg.reloading() + ", helper offset="
+                            + friend.position().subtract(Vec3.atCenterOf(hmg.getBlockPos())));
+            chest.set(ArmorPlates.PLATES.get(), List.of(new ArmorPlates.Plate(PlateTier.NETHERITE, 40)));
+            var first = mountedHit(test, player, friend, hmg);
+            invest(player);
+            friend.setData(PROGRESS, new SkillProgress(SkillProgress.required(4), Map.of(Skill.RESISTANCE, 4)));
+            test.runAfterDelay(hmg.kind.interval(), () -> {
+                var second = mountedHit(test, player, friend, hmg);
+                test.assertTrue(first.damage > 0 && close(second.damage, first.damage * 1.8 * .6)
+                        && close(ArmorPlates.of(chest).getLast().remaining(), 16.48),
+                        "Mounted damage scales once after plates, armor and protection");
+                test.assertTrue(first.spread > 0 && close(second.spread, first.spread * .4)
+                        && close(second.kick.pitch(), first.kick.pitch() * .2)
+                        && close(second.kick.yawLimit(), first.kick.yawLimit() * .2), "Mounted steadiness");
+                test.assertTrue(hmg.rounds() == 28 && HistoricGun.heldGunHand(player) == null && GunLoadout.of(gun).rounds() == 1,
+                        "Only the occupied station responded");
+                player.stopRiding();
+                enter(player, maxim);
+                control(player, true);
+                test.assertTrue(remaining(test, maxim) == 24, "Full personal reload without a clip");
+                player.stopRiding();
+            });
+        });
+        test.runAfterDelay(31, () -> {
+            mortar(test, player, mortar);
+            test.assertTrue(inventory.countItem(Armory.RIFLE_AMMO.get()) == 3, "Cancelled reloads charged reserves");
+            var players = test.getLevel().getServer().getPlayerList();
+            players.remove(player);
+            players.remove(friend);
+            test.succeed();
+        });
+    }
+
+    private record Shot(float damage, double spread, Armory.ShotRecoil kick) {}
+
+    private static Shot mountedHit(GameTestHelper test, ServerPlayer player, ServerPlayer friend, EmplacementBlockEntity station) {
+        friend.setHealth(20);
+        friend.snapTo(Vec3.atBottomCenterOf(station.getBlockPos().east(5)));
+        player.lookAt(Anchor.EYES, friend.getBoundingBox().getCenter());
+        var impacts = new ArrayList<EmplacementImpactEvent>();
+        Consumer<EmplacementImpactEvent> capture = impacts::add;
+        NeoForge.EVENT_BUS.addListener(EmplacementImpactEvent.class, capture);
+        try {
+            player.getRandom().setSeed(1);
+            control(player, false);
+        } finally {
+            NeoForge.EVENT_BUS.unregister(capture);
+        }
+        test.assertTrue(impacts.size() == 1, "Expected one impact, got " + impacts.size());
+        var hit = impacts.getFirst();
+        var direction = hit.impact.getLocation().subtract(hit.origin).normalize();
+        double angle = Math.acos(direction.dot(player.getLookAngle().normalize()));
+        var channel = (EmbeddedChannel) player.connection.getConnection().channel();
+        channel.flushOutbound();
+        var kicks = new ArrayList<Armory.ShotRecoil>();
+        for (Object p; (p = channel.readOutbound()) != null; )
+            if (p instanceof ClientboundCustomPayloadPacket packet && packet.payload() instanceof Armory.ShotRecoil kick)
+                kicks.add(kick);
+        test.assertTrue(kicks.size() == 1, "Expected one recoil packet, got " + kicks.size());
+        return new Shot(20 - friend.getHealth(), angle, kicks.getFirst());
+    }
+
+    private static void mortar(GameTestHelper test, ServerPlayer player, EmplacementBlockEntity mortar) {
+        enter(player, mortar);
+        var ground = mortar.getBlockPos().east(14).below();
+        test.getLevel().setBlockAndUpdate(ground, Blocks.BEDROCK.defaultBlockState());
+        player.lookAt(Anchor.EYES, Vec3.atBottomCenterOf(ground.above()));
+        var aim = EmplacementAim.trace(player, mortar);
+        test.assertTrue(aim.valid(), "Expected a loaded arc, got " + aim.error());
+        var arc = aim.arc();
+        var point = arc.get(arc.size() * 2 / 3);
+        var target = test.spawnWithNoFreeWill(EntityTypes.COW, test.relativeVec(point.add(0, -.6, 0)));
+        target.getAttribute(Attributes.MAX_HEALTH).setBaseValue(200);
+        target.setHealth(200);
+        control(player, false);
+        player.getInventory().setItem(5, new ItemStack(mortar.kind.ammo()));
+        control(player, true);
+        test.assertTrue(target.getHealth() == 88 && remaining(test, mortar) == 80, "Mortar inherited personal bonuses");
+        target.discard();
+        test.getLevel().removeBlock(ground, false);
+        player.stopRiding();
     }
 
     private static ItemStack plated() {

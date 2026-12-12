@@ -1,5 +1,8 @@
 package dev.beatjapgun.emplaced;
 
+import dev.beatjapgun.armory.Armory;
+import dev.beatjapgun.armory.GunLoadout;
+import dev.beatjapgun.compat.SkillLink;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -8,6 +11,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Prediction;
@@ -19,6 +23,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.neoforged.neoforge.network.PacketDistributor;
 import org.jspecify.annotations.Nullable;
 
 public final class EmplacementBlockEntity extends BlockEntity {
@@ -81,7 +86,8 @@ public final class EmplacementBlockEntity extends BlockEntity {
         }
         loader = player;
         supplyHand = hand;
-        reloadEnd = level.getGameTime() + kind.reload();
+        int ticks = kind.machineGun() ? GunLoadout.EMPTY.reloadTicks(kind.reload(), equipment, kind.ammo(), player) : kind.reload();
+        reloadEnd = level.getGameTime() + ticks;
         if (hand != null) player.sendOverlayMessage(Component.translatable("emplaced.beatjapgun.supplying"));
         level.playSound(null, worldPosition, SoundEvents.IRON_TRAPDOOR_OPEN, SoundSource.BLOCKS, .45F, 1.6F);
         sync();
@@ -126,7 +132,8 @@ public final class EmplacementBlockEntity extends BlockEntity {
 
     void fire(ServerLevel server, Player player) {
         if (rounds() == 0 || cycling() || loader == player) return;
-        var aim = EmplacementAim.trace(player, this);
+        double spread = kind.machineGun() ? EmplacementConfig.SPREAD.get() * SkillLink.spreadMultiplier(player) : 0;
+        var aim = EmplacementAim.trace(player, this, spread);
         if (!aim.valid()) {
             player.sendOverlayMessage(aim.message());
             return;
@@ -137,6 +144,12 @@ public final class EmplacementBlockEntity extends BlockEntity {
         setChanged();
         sync();
         aim.resolve(server, player, this, equipment);
+        if (kind.machineGun() && player instanceof ServerPlayer shooter) {
+            double scale = SkillLink.recoilMultiplier(shooter);
+            PacketDistributor.sendToPlayer(shooter, new Armory.ShotRecoil(
+                    (float) (EmplacementConfig.RECOIL_PITCH.get() * scale),
+                    (float) (EmplacementConfig.RECOIL_YAW.get() * scale)));
+        }
     }
 
     public void interact(Player player) {

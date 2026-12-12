@@ -30,6 +30,22 @@ public record EmplacementAim(Vec3 origin, HitResult hit, List<Vec3> arc, @Nullab
     public double distance() { return origin.distanceTo(hit.getLocation()); }
     public Component message() { return Component.translatable("emplaced.beatjapgun." + error); }
 
+    static EmplacementAim trace(Player player, EmplacementBlockEntity station, double spread) {
+        // Validate the same sight line as the preview before sampling the actual shot.
+        var sight = trace(player, station);
+        if (!sight.valid() || spread == 0) return sight;
+        var look = player.getLookAngle();
+        var side = look.cross(Math.abs(look.y) > .99 ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0)).normalize();
+        var up = side.cross(look);
+        var random = player.getRandom();
+        double cos = 1 - random.nextDouble() * (1 - Math.cos(Math.toRadians(spread)));
+        double sin = Math.sqrt(1 - cos * cos);
+        double azimuth = random.nextDouble() * 2 * Math.PI;
+        var direction = look.scale(cos).add(side.scale(sin * Math.cos(azimuth))).add(up.scale(sin * Math.sin(azimuth)));
+        var end = sight.origin.add(direction.scale(station.kind.range()));
+        return segment(player, station.getBlockPos(), sight.origin, end, true);
+    }
+
     public static EmplacementAim trace(Player player, EmplacementBlockEntity station) {
         var pos = station.getBlockPos();
         var eye = player.getEyePosition();
