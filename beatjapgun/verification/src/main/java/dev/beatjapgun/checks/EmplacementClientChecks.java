@@ -14,6 +14,7 @@ import dev.beatjapgun.emplaced.client.EmplacementModel;
 import java.util.List;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.commands.arguments.EntityAnchorArgument.Anchor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -26,6 +27,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -237,11 +239,25 @@ final class EmplacementClientChecks {
         return true;
     }
 
-    static void sideView(Minecraft client) {
-        client.gui.hud.toggle();
-        client.options.fov().set(42);
+    static void seatCamera(Minecraft client, boolean profile) {
+        client.options.fov().set(profile ? 57 : 33);
         var base = Vec3.atBottomCenterOf(center.east(2));
-        camera(client, base.add(3.2, .5, -1.4), base.add(0, .98, -.15));
+        var eye = profile ? base.add(-1.9, 2.32, 0) : base.add(3.6, 1.45, -1.9);
+        camera(client, eye.add(0, -EntityTypes.ARMOR_STAND.getDimensions().eyeHeight(), 0), base.add(0, .93, .34));
+    }
+
+    static void checkStanding(Minecraft client) {
+        var player = client.player;
+        var renderer = client.getEntityRenderDispatcher().getRenderer(player);
+        var state = (AvatarRenderState) renderer.createRenderState(player, 1);
+        if (state.isPassenger) throw new AssertionError("Mounted player still renders with raised legs");
+    }
+
+    static void exitView(Minecraft client) {
+        seatCamera(client, false);
+        var server = client.getSingleplayerServer();
+        var id = client.player.getUUID();
+        server.execute(() -> server.getPlayerList().getPlayer(id).stopRiding());
     }
 
     static boolean mortarFired(Minecraft client) {
