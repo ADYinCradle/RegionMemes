@@ -55,6 +55,8 @@
 
 使用支持 CurseForge 整合包导入的启动器时，选择整合包 ZIP。启动器根据[清单](modpack/manifest.json)下载这两个模组。若已通过清单安装，无需再手动添加。
 
+构建上面四个工程后，在仓库根目录运行 `python -I tools/export_modpack.py --version 26.3-r16`，即可导出 `build/modpack/RegionMemes-26.3-r16.zip`。将示例版本号换成目标版本即可。同一版本再次导出会替换原 ZIP，仓库里的清单保持不变。
+
 自行打包时，把 `manifest.json` 放在 ZIP 根目录，四个自研 JAR 放在 `overrides/mods/`。请勿把第三方 JAR 放进 ZIP。仅导入清单时，需要自行补齐四个自研 JAR。
 
 ### 单模组调试
