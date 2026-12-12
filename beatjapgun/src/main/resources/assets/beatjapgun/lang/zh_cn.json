@@ -244,5 +244,10 @@
   "gui.beatjapgun.ammo_press.manual": "手压／脉冲",
   "item.beatjapgun.shell_37mm": "三七炮弹",
   "item.beatjapgun.shell_standard": "通用炮弹",
-  "item.beatjapgun.shell_heavy": "重炮弹"
+  "item.beatjapgun.shell_heavy": "重炮弹",
+  "block.beatjapgun.arc_furnace": "电弧炉",
+  "block.beatjapgun.plate_press": "插板压机",
+  "block.beatjapgun.vehicle_part_press": "重型零件机",
+  "block.beatjapgun.oil_refinery": "榨油精炼机",
+  "container.beatjapgun.processor.oil": "柴油 %s / %s mB"
 }
