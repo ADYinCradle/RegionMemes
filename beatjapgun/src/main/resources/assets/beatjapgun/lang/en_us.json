@@ -187,5 +187,7 @@
   "item.beatjapgun.tire": "Tire",
   "material_tier.beatjapgun.compressed_gold": "Compressed Enchanted Gold",
   "item.beatjapgun.rifle_ammo": "Rifle Round",
-  "item.beatjapgun.pistol_ammo": "Pistol Round"
+  "item.beatjapgun.pistol_ammo": "Pistol Round",
+  "item.beatjapgun.type98_officer_sword": "Type 98 Officer's Sword",
+  "item.beatjapgun.type98_officer_sword_sheathed": "Type 98 Officer's Sword (Sheathed)"
 }

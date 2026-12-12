@@ -187,5 +187,7 @@
   "item.beatjapgun.tire": "轮胎",
   "material_tier.beatjapgun.compressed_gold": "压缩附魔金",
   "item.beatjapgun.rifle_ammo": "步枪弹",
-  "item.beatjapgun.pistol_ammo": "手枪弹"
+  "item.beatjapgun.pistol_ammo": "手枪弹",
+  "item.beatjapgun.type98_officer_sword": "九八式军官刀",
+  "item.beatjapgun.type98_officer_sword_sheathed": "九八式军官刀（入鞘）"
 }
