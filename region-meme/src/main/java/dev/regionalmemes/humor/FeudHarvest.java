@@ -115,7 +115,8 @@ final class FeudHarvest {
         var center = village.center();
         var target = BlockPos.betweenClosedStream(center.offset(-8, 0, -8), center.offset(8, 0, 8))
                 .filter(pos -> village.contains(pos, 0)).map(pos -> FeudSites.surface(level, pos.getX(), pos.getZ()))
-                .filter(pos -> pos != null && level.getBlockState(pos).is(BlockTags.DIRT))
+                .filter(pos -> pos != null && level.isStateAtPosition(pos,
+                        state -> state.is(BlockTags.DIRT) || state.is(Blocks.GRASS_BLOCK)))
                 .map(BlockPos::above).filter(pos -> FeudSites.standing(level, pos))
                 .min(Comparator.comparingDouble(pos -> pos.atY(center.getY()).distSqr(center))).orElse(null);
         if (target == null || !level.setBlock(target, Blocks.CHEST.defaultBlockState(), Block.UPDATE_ALL)) return null;
