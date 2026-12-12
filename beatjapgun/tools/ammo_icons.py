@@ -36,35 +36,40 @@ class Icon:
 
 ROUNDS = (
     Icon("rifle_ammo", "步枪弹", "Rifle Round", "Rifle Round", """
-        ............o
-        ...........oco
-        ..........oaco
-        .........oaccro
-        ........oaccrro
-        .......oaccrro
-        ......ohmorro
-        .....ohgmboo
-        ....ohggmbo
-        ...ohggmbo
-        ..ohggmbo
-        .ogbgmbo
-        obmbmbo
-        .obmbo
-        ..obo
-        ...o
+        ......o.........
+        .....or.o.......
+        .....acor.o.....
+        ....oarocor.o...
+        ....hgbarocor.o.
+        ...ohmogbarocor.
+        ...hgbomogbaroco
+        ..ohgbobomogbaro
+        ..hgmbobobomogb.
+        ddhgmbobobobomo.
+        dltdbombobobobo.
+        dstltdbombobobo.
+        .ddtlstdbombobo.
+        ...ddtlstdbombo.
+        .....ddtlstdbo..
+        .......ddtltdd..
     """),
     Icon("pistol_ammo", "手枪弹", "Pistol Round", "Pistol Round", """
-        .......ooo
-        .....ooacco
-        ....oahaccrro
-        ...ohoaccrrro
-        ..ohgmoorrro
-        .ohggmmbooo
-        ohggmmmbbo
-        obbgmmbbbo
-        .ohobbboo
-        ..ogmboo
-        ...ooo
+        ................
+        ................
+        ...........oo...
+        ...oo.....oaco..
+        ..oaco...oaccro.
+        .oaccrooooccrro.
+        .occrroaaorcrro.
+        .orcroaaccoccbo.
+        .oaccoaccroccbo.
+        .occcorccrorrbo.
+        .orrroahcrocrbo.
+        .oacroaccroooo..
+        ..oooorrroo.....
+        .....oaacro.....
+        ......oooo......
+        ................
     """),
 )
 
