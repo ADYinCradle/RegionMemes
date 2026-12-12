@@ -24,6 +24,8 @@ import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.attachment.IAttachmentHolder;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
 final class FeudRules {
     private static final String CONFISCATED = "confiscated";
@@ -34,7 +36,7 @@ final class FeudRules {
     private record Offer(Identifier rule, UUID player, long expires, Item item, String accepted,
                          String declined, String result, int speechTicks) {}
     private record Theft(Identifier rule, Village village, UUID owner, BlockPos fruit, long expires,
-                         String thiefLine, String ownerLine, boolean picked) {}
+                         String thiefLine, String ownerLine, boolean picked, BlockPos pendingStand) {}
     private record Excavation(Identifier template, double chance, double tombChance, String line) {}
     private record Confiscation(Identifier rule, Village village, UUID villager, InteractionHand hand,
                                 ItemStack pick, long expires, String line) {}
@@ -67,6 +69,7 @@ final class FeudRules {
                     json.number("tomb_chance", .005, 0, 1), json.string("line"));
             return context -> excavate(context, params);
         });
+        NeoForge.EVENT_BUS.addListener(FeudRules::walkOnLanding);
         Meme.registerSpecial(Humor.id("ripen_mangoes"), FeudRules::ripen);
         Meme.registerConfigured(Humor.id("take_mango"), json -> {
             String thief = json.string("thief_line");
@@ -291,9 +294,28 @@ final class FeudRules {
                 .filter(pos -> FeudSites.standing(level, pos)).map(BlockPos::immutable)
                 .min(Comparator.comparingDouble(pos -> thief.distanceToSqr(Vec3.atCenterOf(pos)))).orElse(null);
         if (stand == null) return;
-        MemeEvents.walk(thief, stand, .78F, 180);
+        // A newly spawned villager can clear WALK_TARGET before its first ground contact.
+        boolean waitForGround = thief.tickCount <= 1 && !thief.onGround() && !thief.isInLiquid() && !thief.isPassenger();
+        if (!waitForGround) MemeEvents.walk(thief, stand, .78F, 180);
         thefts.put(thief.getUUID(), new Theft(context.rule(), context.village(), owner.getUUID(),
-                fruit, level.getGameTime() + 180, thiefLine, ownerLine, false));
+                fruit, level.getGameTime() + 180, thiefLine, ownerLine, false, waitForGround ? stand : null));
+    }
+
+    private static void walkOnLanding(LevelTickEvent.Post event) {
+        if (!(event.getLevel() instanceof ServerLevel level)) return;
+        var runtime = LEVELS.get(level);
+        if (runtime == null || runtime.thefts.isEmpty()) return;
+        for (var entry : runtime.thefts.entrySet()) {
+            var theft = entry.getValue();
+            if (theft.pendingStand == null || !(level.getEntity(entry.getKey()) instanceof Villager thief)
+                    || !thief.onGround()) continue;
+            int remaining = (int) (theft.expires - level.getGameTime());
+            if (remaining > 0 && !thief.isTrading() && Humor.enabled(theft.rule)) {
+                MemeEvents.walk(thief, theft.pendingStand, .78F, remaining);
+            }
+            entry.setValue(new Theft(theft.rule, theft.village, theft.owner, theft.fruit, theft.expires,
+                    theft.thiefLine, theft.ownerLine, false, null));
+        }
     }
 
     private static Theft steal(ServerLevel level, UUID uuid, Theft theft) {
@@ -323,7 +345,7 @@ final class FeudRules {
         MemeEvents.walkAway(thief, owner.position(), 100);
         MemeEvents.walk(owner, thief.blockPosition(), .78F, 30);
         return new Theft(theft.rule, theft.village, theft.owner, theft.fruit, level.getGameTime() + 100,
-                theft.thiefLine, theft.ownerLine, true);
+                theft.thiefLine, theft.ownerLine, true, null);
     }
 
     private static void offer(Meme.Context context, int duration, Offer offer, String line, String prompt) {
