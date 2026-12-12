@@ -265,6 +265,7 @@ public final class ArmoryClientChecks {
         if (++ticks>2400) throw new AssertionError("Armory client timed out at " + stage);
         if (stage == Stage.SAVING) return;
         if (stage == Stage.TITLE && client.gui.overlay() == null) {
+            if (!EmplacementModelChecks.reloaded(client)) return;
             stage = Stage.WORLD;
             report = Path.of(System.getProperty("beatjapgun.checkReport"));
             client.options.pauseOnLostFocus = false;
@@ -286,6 +287,7 @@ public final class ArmoryClientChecks {
                 stage = Stage.EMPLACEMENT_PREVIEW;
                 frames = 0;
                 EmplacementClientChecks.arrange(client);
+                pass("emplacement layers and textures after resource reload, facing, captured skin and payload motion.");
             }
             case EMPLACEMENT_PREVIEW -> {
                 if (!EmplacementClientChecks.previewReady(client) || ++frames < 6) return;
@@ -316,12 +318,12 @@ public final class ArmoryClientChecks {
                 });
             }
             case CLOSEUP -> {
-                var name = EmplacementClientChecks.focus(client, closeup);
+                var name = EmplacementClientChecks.focus(client, closeup, frames == 0);
                 if (client.getWindow().getWidth() != 1280 || ++frames < 8) return;
                 stage = Stage.SAVING;
                 picture(client, name, () -> {
                     frames = 0;
-                    if (++closeup < 3) stage = Stage.CLOSEUP;
+                    if (++closeup < EmplacementClientChecks.VIEWS.size()) stage = Stage.CLOSEUP;
                     else {
                         EmplacementClientChecks.enter(client);
                         stage = Stage.ENTER;
