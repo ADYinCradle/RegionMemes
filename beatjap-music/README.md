@@ -4,7 +4,7 @@
 
 ## 安装和播放
 
-1. 把 `build/libs/BeatjapMusic-0.2.0.jar` 放进 NeoForge 实例的 `mods` 目录。联机时，服务端和客户端都安装同一版本。
+1. 把本模组 `build/libs/` 中本次构建的 `BeatjapMusic-<版本>.jar` 放进 NeoForge 实例的 `mods` 目录。联机时，服务端和客户端都安装同一版本。
 2. 在创造物品栏「工具与实用物品」分类中取得唱片，右键放入原版唱片机。也可以用 `/give @s governance_records:music_disc_volume_01_track_034` 取得第一卷第 034 张唱片。
 3. 音频随模组打包，播放时可离线使用。音量由游戏的「唱片机／音符盒」音量滑块控制。
 
