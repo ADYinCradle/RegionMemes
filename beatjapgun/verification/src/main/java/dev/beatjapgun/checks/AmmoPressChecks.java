@@ -22,7 +22,7 @@ import java.util.List;
 final class AmmoPressChecks {
     private static final BlockPos PRESS = new BlockPos(1, 1, 1);
 
-    private static AmmoPressBlockEntity loadPress(GameTestHelper test, int batches) {
+    static AmmoPressBlockEntity loadPress(GameTestHelper test, int batches) {
         test.setBlock(PRESS, AmmoPressBlock.BLOCK.get());
         var press = test.getBlockEntity(PRESS, AmmoPressBlockEntity.class);
         press.setItem(AmmoPressBlockEntity.CASES, new ItemStack(Armory.CARTRIDGE_CASE.get(), 16 * batches));

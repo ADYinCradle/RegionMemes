@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "beatjapgun:item/type96_150mm_howitzer"
+  }
+}
