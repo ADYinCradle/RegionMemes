@@ -20,7 +20,7 @@ public final class BatteryBoxMenu extends AbstractContainerMenu {
     BatteryBoxMenu(int id, Inventory inventory, @Nullable BatteryBoxBlockEntity battery) {
         super(BatteryBoxBlock.MENU.get(), id);
         this.battery = battery;
-        addStandardInventorySlots(inventory, 8, 84);
+        addStandardInventorySlots(inventory, 8, 120);
         data = battery == null ? new SimpleContainerData(DATA_COUNT) : new ContainerData() {
             @Override public int get(int index) {
                 // Keep both parts nonnegative on the signed short menu channel.

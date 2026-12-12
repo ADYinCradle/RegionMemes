@@ -15,7 +15,11 @@ public abstract class MachineScreen<M extends AbstractContainerMenu> extends Abs
     protected static final int INK = 0xff404040, WARNING = 0xff842e26;
 
     protected MachineScreen(M menu, Inventory inventory, Component title) {
-        super(menu, inventory, title, 176, 166);
+        this(menu, inventory, title, 166);
+    }
+
+    protected MachineScreen(M menu, Inventory inventory, Component title, int height) {
+        super(menu, inventory, title, 176, height);
         titleLabelY = 5;
         inventoryLabelY = 73;
     }
@@ -34,10 +38,6 @@ public abstract class MachineScreen<M extends AbstractContainerMenu> extends Abs
         } else g.text(font, title, titleLabelX, titleLabelY, INK, false);
         g.text(font, status, x, titleLabelY, damaged ? WARNING : INK, false);
         g.text(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, INK, false);
-    }
-
-    protected void readout(GuiGraphicsExtractor g, Component text, int y) {
-        g.text(font, text, 108 - font.width(text) / 2, y, INK, false);
     }
 
     protected void gauge(GuiGraphicsExtractor g, Identifier sprite, int x, int y, int w, int h, int value, int total) {

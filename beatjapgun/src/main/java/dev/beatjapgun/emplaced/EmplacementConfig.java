@@ -19,6 +19,10 @@ public final class EmplacementConfig {
     public static final ModConfigSpec.IntValue DEPLOY, LARGE_DEPLOY, PACK;
     public static final ModConfigSpec.DoubleValue CRACK_RADIUS, ZOOM;
     public static final ModConfigSpec.DoubleValue SPREAD, RECOIL_PITCH, RECOIL_YAW;
+    static final ModConfigSpec.BooleanValue SHAKE_ENABLED;
+    static final ModConfigSpec.DoubleValue SHAKE_STRENGTH, SHAKE_RANGE;
+    private static final ModConfigSpec CLIENT_SPEC;
+    public static final ModConfigSpec.DoubleValue LOCAL_SHAKE;
     private static final EnumMap<MaterialTier, ModConfigSpec.DoubleValue> BONUSES = new EnumMap<>(MaterialTier.class);
 
     public enum Kind {
@@ -110,6 +114,11 @@ public final class EmplacementConfig {
         builder.push("blast");
         CRACK_RADIUS = builder.defineInRange("crack_radius", 1.5, 0.0, 12.0);
         builder.pop();
+        builder.comment("Camera shake at both ends of a cannon shot. Strength and range multiply each caliber's defaults.").push("shake");
+        SHAKE_ENABLED = builder.define("enabled", true);
+        SHAKE_STRENGTH = builder.defineInRange("strength", 1.0, 0.0, 2.0);
+        SHAKE_RANGE = builder.defineInRange("range", 1.0, 0.0, 4.0);
+        builder.pop();
         builder.push("mounted_damage_bonus");
         for (var tier : MaterialTier.values()) {
             double bonus = switch (tier) {
@@ -124,9 +133,15 @@ public final class EmplacementConfig {
         }
         builder.pop();
         SPEC = builder.build();
+
+        var client = new ModConfigSpec.Builder();
+        LOCAL_SHAKE = client.comment("Local cannon shake multiplier. Set to 0 to disable.")
+                .defineInRange("shake_scale", 1.0, 0.0, 1.0);
+        CLIENT_SPEC = client.build();
     }
 
     public static void register(ModContainer container) {
         container.registerConfig(ModConfig.Type.SYNCED, SPEC, "beatjapgun-emplaced-server.toml");
+        container.registerConfig(ModConfig.Type.CLIENT, CLIENT_SPEC, "beatjapgun-emplaced-client.toml");
     }
 }
