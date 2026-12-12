@@ -1,0 +1,6 @@
+{
+  "parent": "beatjapgun:block/conveyor_belt_right",
+  "textures": {
+    "top": "beatjapgun:block/conveyor_belt_right_fast"
+  }
+}

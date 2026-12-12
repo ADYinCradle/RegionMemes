@@ -1,0 +1,184 @@
+{
+  "variants": {
+    "facing=north,shape=straight,speed=stopped": {
+      "model": "beatjapgun:block/conveyor_belt_straight"
+    },
+    "facing=east,shape=straight,speed=stopped": {
+      "model": "beatjapgun:block/conveyor_belt_straight",
+      "y": 90
+    },
+    "facing=south,shape=straight,speed=stopped": {
+      "model": "beatjapgun:block/conveyor_belt_straight",
+      "y": 180
+    },
+    "facing=west,shape=straight,speed=stopped": {
+      "model": "beatjapgun:block/conveyor_belt_straight",
+      "y": 270
+    },
+    "facing=north,shape=straight,speed=normal": {
+      "model": "beatjapgun:block/conveyor_belt_straight_normal"
+    },
+    "facing=east,shape=straight,speed=normal": {
+      "model": "beatjapgun:block/conveyor_belt_straight_normal",
+      "y": 90
+    },
+    "facing=south,shape=straight,speed=normal": {
+      "model": "beatjapgun:block/conveyor_belt_straight_normal",
+      "y": 180
+    },
+    "facing=west,shape=straight,speed=normal": {
+      "model": "beatjapgun:block/conveyor_belt_straight_normal",
+      "y": 270
+    },
+    "facing=north,shape=straight,speed=fast": {
+      "model": "beatjapgun:block/conveyor_belt_straight_fast"
+    },
+    "facing=east,shape=straight,speed=fast": {
+      "model": "beatjapgun:block/conveyor_belt_straight_fast",
+      "y": 90
+    },
+    "facing=south,shape=straight,speed=fast": {
+      "model": "beatjapgun:block/conveyor_belt_straight_fast",
+      "y": 180
+    },
+    "facing=west,shape=straight,speed=fast": {
+      "model": "beatjapgun:block/conveyor_belt_straight_fast",
+      "y": 270
+    },
+    "facing=north,shape=left,speed=stopped": {
+      "model": "beatjapgun:block/conveyor_belt_left"
+    },
+    "facing=east,shape=left,speed=stopped": {
+      "model": "beatjapgun:block/conveyor_belt_left",
+      "y": 90
+    },
+    "facing=south,shape=left,speed=stopped": {
+      "model": "beatjapgun:block/conveyor_belt_left",
+      "y": 180
+    },
+    "facing=west,shape=left,speed=stopped": {
+      "model": "beatjapgun:block/conveyor_belt_left",
+      "y": 270
+    },
+    "facing=north,shape=left,speed=normal": {
+      "model": "beatjapgun:block/conveyor_belt_left_normal"
+    },
+    "facing=east,shape=left,speed=normal": {
+      "model": "beatjapgun:block/conveyor_belt_left_normal",
+      "y": 90
+    },
+    "facing=south,shape=left,speed=normal": {
+      "model": "beatjapgun:block/conveyor_belt_left_normal",
+      "y": 180
+    },
+    "facing=west,shape=left,speed=normal": {
+      "model": "beatjapgun:block/conveyor_belt_left_normal",
+      "y": 270
+    },
+    "facing=north,shape=left,speed=fast": {
+      "model": "beatjapgun:block/conveyor_belt_left_fast"
+    },
+    "facing=east,shape=left,speed=fast": {
+      "model": "beatjapgun:block/conveyor_belt_left_fast",
+      "y": 90
+    },
+    "facing=south,shape=left,speed=fast": {
+      "model": "beatjapgun:block/conveyor_belt_left_fast",
+      "y": 180
+    },
+    "facing=west,shape=left,speed=fast": {
+      "model": "beatjapgun:block/conveyor_belt_left_fast",
+      "y": 270
+    },
+    "facing=north,shape=right,speed=stopped": {
+      "model": "beatjapgun:block/conveyor_belt_right"
+    },
+    "facing=east,shape=right,speed=stopped": {
+      "model": "beatjapgun:block/conveyor_belt_right",
+      "y": 90
+    },
+    "facing=south,shape=right,speed=stopped": {
+      "model": "beatjapgun:block/conveyor_belt_right",
+      "y": 180
+    },
+    "facing=west,shape=right,speed=stopped": {
+      "model": "beatjapgun:block/conveyor_belt_right",
+      "y": 270
+    },
+    "facing=north,shape=right,speed=normal": {
+      "model": "beatjapgun:block/conveyor_belt_right_normal"
+    },
+    "facing=east,shape=right,speed=normal": {
+      "model": "beatjapgun:block/conveyor_belt_right_normal",
+      "y": 90
+    },
+    "facing=south,shape=right,speed=normal": {
+      "model": "beatjapgun:block/conveyor_belt_right_normal",
+      "y": 180
+    },
+    "facing=west,shape=right,speed=normal": {
+      "model": "beatjapgun:block/conveyor_belt_right_normal",
+      "y": 270
+    },
+    "facing=north,shape=right,speed=fast": {
+      "model": "beatjapgun:block/conveyor_belt_right_fast"
+    },
+    "facing=east,shape=right,speed=fast": {
+      "model": "beatjapgun:block/conveyor_belt_right_fast",
+      "y": 90
+    },
+    "facing=south,shape=right,speed=fast": {
+      "model": "beatjapgun:block/conveyor_belt_right_fast",
+      "y": 180
+    },
+    "facing=west,shape=right,speed=fast": {
+      "model": "beatjapgun:block/conveyor_belt_right_fast",
+      "y": 270
+    },
+    "facing=north,shape=up,speed=stopped": {
+      "model": "beatjapgun:block/conveyor_belt_up"
+    },
+    "facing=east,shape=up,speed=stopped": {
+      "model": "beatjapgun:block/conveyor_belt_up",
+      "y": 90
+    },
+    "facing=south,shape=up,speed=stopped": {
+      "model": "beatjapgun:block/conveyor_belt_up",
+      "y": 180
+    },
+    "facing=west,shape=up,speed=stopped": {
+      "model": "beatjapgun:block/conveyor_belt_up",
+      "y": 270
+    },
+    "facing=north,shape=up,speed=normal": {
+      "model": "beatjapgun:block/conveyor_belt_up_normal"
+    },
+    "facing=east,shape=up,speed=normal": {
+      "model": "beatjapgun:block/conveyor_belt_up_normal",
+      "y": 90
+    },
+    "facing=south,shape=up,speed=normal": {
+      "model": "beatjapgun:block/conveyor_belt_up_normal",
+      "y": 180
+    },
+    "facing=west,shape=up,speed=normal": {
+      "model": "beatjapgun:block/conveyor_belt_up_normal",
+      "y": 270
+    },
+    "facing=north,shape=up,speed=fast": {
+      "model": "beatjapgun:block/conveyor_belt_up_fast"
+    },
+    "facing=east,shape=up,speed=fast": {
+      "model": "beatjapgun:block/conveyor_belt_up_fast",
+      "y": 90
+    },
+    "facing=south,shape=up,speed=fast": {
+      "model": "beatjapgun:block/conveyor_belt_up_fast",
+      "y": 180
+    },
+    "facing=west,shape=up,speed=fast": {
+      "model": "beatjapgun:block/conveyor_belt_up_fast",
+      "y": 270
+    }
+  }
+}

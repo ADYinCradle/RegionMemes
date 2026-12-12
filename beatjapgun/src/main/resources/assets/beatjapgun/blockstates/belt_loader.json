@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "beatjapgun:block/belt_loader"
+    },
+    "facing=east": {
+      "model": "beatjapgun:block/belt_loader",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "beatjapgun:block/belt_loader",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "beatjapgun:block/belt_loader",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "beatjapgun:block/belt_loader",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "beatjapgun:block/belt_loader",
+      "x": 90
+    }
+  }
+}
