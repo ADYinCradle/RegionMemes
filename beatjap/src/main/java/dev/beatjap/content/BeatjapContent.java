@@ -123,6 +123,7 @@ public final class BeatjapContent {
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
         BLOCK_ENTITIES.register(modBus);
+        modBus.addListener(AmmoCrateBlockEntity::registerSupply);
         modBus.addListener(BeatjapContent::addToCreativeTab);
         NeoForge.EVENT_BUS.addListener(BeatjapContent::showItemTooltip);
     }

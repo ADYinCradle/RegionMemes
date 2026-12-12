@@ -19,7 +19,9 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Prediction;
 import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
@@ -44,6 +46,8 @@ public final class EmplacementBlockEntity extends BlockEntity {
     private long nextShot, lastShot = -100, reloadEnd;
     private @Nullable Player loader;
     private @Nullable InteractionHand supplyHand;
+    private @Nullable CrewSupply supply;
+    private long nextSupplyCheck;
     private @Nullable UUID packingPlayer;
     private long packStart, lastUse;
 
@@ -81,6 +85,7 @@ public final class EmplacementBlockEntity extends BlockEntity {
     }
 
     void releaseCrew(EmplacementCrew.Role role) {
+        if (supply != null && supply.crew().role() == role) cancelReload();
         if (role == EmplacementCrew.Role.OPERATOR) {
             guard = null;
             if (assistant != null) {
@@ -103,6 +108,8 @@ public final class EmplacementBlockEntity extends BlockEntity {
     }
 
     public boolean reloading() { return reloadEnd > 0; }
+    /** Server only. The recruit currently fetching supplies, if any. */
+    public @Nullable Mob supplyingSoldier() { return supply == null ? null : supply.crew().soldier(); }
     public boolean cycling() { return level.getGameTime() < nextShot; }
     public long lastShot() { return lastShot; }
 
@@ -125,11 +132,35 @@ public final class EmplacementBlockEntity extends BlockEntity {
         }
         loader = player;
         supplyHand = hand;
-        int ticks = kind.machineGun() ? GunLoadout.EMPTY.reloadTicks(kind.reload(), equipment, kind.ammo(), player) : kind.reload();
-        reloadEnd = level.getGameTime() + ticks;
         if (hand != null) player.sendOverlayMessage(Component.translatable("emplaced.beatjapgun.supplying"));
+        startReload();
+    }
+
+    private void startReload() {
+        int ticks = kind.machineGun() ? GunLoadout.EMPTY.reloadTicks(kind.reload(), equipment, kind.ammo(), loader) : kind.reload();
+        reloadEnd = level.getGameTime() + ticks;
         level.playSound(null, worldPosition, SoundEvents.IRON_TRAPDOOR_OPEN, SoundSource.BLOCKS, .45F, 1.6F);
         sync();
+    }
+
+    void tickSupply(EmplacementCrew supplier) {
+        long now = level.getGameTime();
+        if (supply == null) {
+            if (reloading() || now < nextSupplyCheck || rounds() != 0) return;
+            supply = CrewSupply.find(level, supplier, kind);
+            if (supply == null) nextSupplyCheck = now + CrewSupply.RETRY_TICKS;
+            else startReload();
+            return;
+        }
+        int room = kind.capacity() - rounds();
+        int added = 0;
+        if (room > 0 && supply.present(level)) {
+            if (now < reloadEnd) return;
+            var stock = supply.stock(level);
+            if (stock == supply.crate()) added = take(stock, room);
+        }
+        if (added == 0) nextSupplyCheck = now + CrewSupply.RETRY_TICKS;
+        finishReload(added);
     }
 
     void tickReload(Player rider) {
@@ -142,19 +173,28 @@ public final class EmplacementBlockEntity extends BlockEntity {
         }
         if (level.getGameTime() < reloadEnd) return;
         int room = Math.max(0, kind.capacity() - rounds());
-        int added = 0;
+        int added;
         var inventory = loader.getInventory();
         if (supplyHand != null) {
             var stack = loader.getItemInHand(supplyHand);
             added = Math.min(room, stack.getCount());
             stack.shrink(added);
             loader.sendOverlayMessage(Component.translatable("emplaced.beatjapgun.supplied", added));
-        } else {
-            for (int slot = 0; slot < inventory.getContainerSize() && added < room; slot++)
-                if (inventory.getItem(slot).is(kind.ammo())) added += inventory.removeItem(slot, room - added).getCount();
-        }
+        } else added = take(inventory, room);
+        if (added > 0) inventory.setChanged();
+        finishReload(added);
+    }
+
+    private int take(Container source, int room) {
+        int added = 0;
+        var ammo = kind.ammo();
+        for (int slot = 0; slot < source.getContainerSize() && added < room; slot++)
+            if (source.getItem(slot).is(ammo)) added += source.removeItem(slot, room - added).getCount();
+        return added;
+    }
+
+    private void finishReload(int added) {
         if (added > 0) {
-            inventory.setChanged();
             equipment.set(Emplacements.ROUNDS.get(), rounds() + added);
             setChanged();
             level.playSound(null, worldPosition, SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.BLOCKS, .45F, 1.6F);
@@ -166,6 +206,7 @@ public final class EmplacementBlockEntity extends BlockEntity {
     private void cancelReload() {
         loader = null;
         supplyHand = null;
+        supply = null;
         reloadEnd = 0;
     }
 
