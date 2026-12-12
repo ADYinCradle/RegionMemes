@@ -1,0 +1,6 @@
+{
+  "parent": "beatjapgun:item/officer_sword_variants/metal_sheathed",
+  "textures": {
+    "metal": "beatjapgun:item/officer_sword_variants/metal_netherite"
+  }
+}

@@ -17,6 +17,7 @@ public final class EmplacementConfig {
     private static final ModConfigSpec SPEC;
     public static final ModConfigSpec.BooleanValue TERRAIN;
     public static final ModConfigSpec.DoubleValue RADIUS, POWER, FORT_RADIUS, CRACK_RADIUS, ZOOM;
+    public static final ModConfigSpec.DoubleValue SPREAD, RECOIL_PITCH, RECOIL_YAW;
     private static final EnumMap<MaterialTier, ModConfigSpec.DoubleValue> BONUSES = new EnumMap<>(MaterialTier.class);
 
     public enum Kind {
@@ -26,6 +27,7 @@ public final class EmplacementConfig {
         private ModConfigSpec.DoubleValue damage;
 
         public String id() { return name().toLowerCase(Locale.ROOT); }
+        public boolean machineGun() { return this == MAXIM_TYPE24 || this == TYPE92_HMG; }
         public boolean indirect() { return this == MORTAR_82; }
         public int capacity() { return indirect() ? 1 : capacity.get(); }
         public int interval() { return interval.get(); }
@@ -62,6 +64,11 @@ public final class EmplacementConfig {
         Kind.MAXIM_TYPE24.define(builder, 250, 2, 65, 13);
         Kind.TYPE92_HMG.define(builder, 30, 3, 65, 14);
         Kind.MORTAR_82.define(builder, 1, 80, 110, 112);
+        builder.push("machine_gun");
+        SPREAD = builder.defineInRange("spread_degrees", 1.25, 0.0, 45.0);
+        RECOIL_PITCH = builder.defineInRange("recoil_pitch_degrees", .75, 0.0, 45.0);
+        RECOIL_YAW = builder.defineInRange("recoil_yaw_degrees", .24, 0.0, 45.0);
+        builder.pop();
         builder.push("blast");
         RADIUS = builder.defineInRange("damage_radius", 8.0, .5, 32.0);
         POWER = builder.defineInRange("block_power", 4.0, .5, 12.0);

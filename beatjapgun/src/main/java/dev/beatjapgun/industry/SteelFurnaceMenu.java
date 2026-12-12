@@ -14,7 +14,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 public final class SteelFurnaceMenu extends AbstractContainerMenu {
-    static final int HEAT = 0, PROGRESS = 1, DATA_COUNT = 2, SCALE = 1000;
+    static final int HEAT = 0, PROGRESS = 1, DAMAGED = 2, RECIPE = 3, WORKING = 4, DATA_COUNT = 5, SCALE = 1000;
     private static final int HOTBAR_START = SLOT_COUNT + 27;
     private final Container furnace;
     private final ContainerData data;
@@ -41,6 +41,9 @@ public final class SteelFurnaceMenu extends AbstractContainerMenu {
 
     public float heat() { return data.get(HEAT) / (float) SCALE; }
     public float progress() { return data.get(PROGRESS) / (float) SCALE; }
+    public boolean damaged() { return data.get(DAMAGED) != 0; }
+    public boolean hasRecipe() { return data.get(RECIPE) != 0; }
+    public boolean working() { return data.get(WORKING) != 0; }
 
     @Override public boolean stillValid(Player player) { return furnace.stillValid(player); }
 

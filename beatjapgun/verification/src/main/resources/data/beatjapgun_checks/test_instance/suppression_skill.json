@@ -1,0 +1,10 @@
+{
+  "neoforge:conditions": [
+    { "type": "neoforge:mod_loaded", "modid": "beatjap" }
+  ],
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "structure": "beatjapgun_checks:power_grid_empty",
+  "function": "beatjapgun_checks:suppression_skill",
+  "max_ticks": 50
+}

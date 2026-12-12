@@ -2,13 +2,14 @@ package dev.beatjapgun.power.generator.client;
 
 import dev.beatjapgun.BeatjapGun;
 import dev.beatjapgun.armory.Armory;
+import dev.beatjapgun.industry.client.MachineScreen;
 import dev.beatjapgun.power.generator.FuelGeneratorBlockEntity;
 import dev.beatjapgun.power.generator.GeneratorBlock;
 import dev.beatjapgun.power.generator.GeneratorBlockEntity;
 import dev.beatjapgun.power.generator.GeneratorKind;
 import dev.beatjapgun.power.generator.GeneratorMenu;
+import java.util.List;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -17,9 +18,10 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import org.jspecify.annotations.Nullable;
 
 @EventBusSubscriber(modid = BeatjapGun.MOD_ID, value = Dist.CLIENT)
-public final class GeneratorScreen extends AbstractContainerScreen<GeneratorMenu> {
+public final class GeneratorScreen extends MachineScreen<GeneratorMenu> {
     private static final Identifier FUEL = Armory.id("textures/gui/container/fuel_generator.png");
     private static final Identifier AMBIENT = Armory.id("textures/gui/container/ambient_generator.png");
     private static final Identifier AMBIENT_POWER = Armory.id("container/ambient_generator/energy_fill");
@@ -29,9 +31,7 @@ public final class GeneratorScreen extends AbstractContainerScreen<GeneratorMenu
     private static Identifier sprite(String name) { return Armory.id("container/fuel_generator/" + name); }
 
     private GeneratorScreen(GeneratorMenu menu, Inventory inventory, Component title) {
-        super(menu, inventory, title, 176, 166);
-        titleLabelY = 4;
-        inventoryLabelY = 71;
+        super(menu, inventory, title);
     }
 
     @SubscribeEvent public static void register(RegisterMenuScreensEvent event) {
@@ -55,30 +55,50 @@ public final class GeneratorScreen extends AbstractContainerScreen<GeneratorMenu
         }
     }
 
-    private void gauge(GuiGraphicsExtractor g, Identifier sprite, int x, int y, int w, int h, int value, int total) {
-        if (value == 0) return;
-        int filled = Math.ceilDiv(h * value, total);
-        g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, w, h, 0, h - filled,
-                leftPos + x, topPos + y + h - filled, w, filled);
+    private Component status() {
+        if (menu.damaged()) return machine("damaged");
+        if (menu.paused()) return machine("paused");
+        if (menu.generated() > 0) return machine("generating");
+        if (menu.energy() == GeneratorBlockEntity.CAPACITY) return machine("full");
+        if (menu.kind.ambient()) return machine(menu.kind == GeneratorKind.WIND ? "no_wind" : "no_flow");
+        if (menu.fuelTicks() > 0) return machine("ready");
+        if (!menu.getSlot(FuelGeneratorBlockEntity.FUEL).hasItem()) return machine("no_fuel");
+        if (menu.kind == GeneratorKind.STEAM && menu.water() == 0) return machine("no_water");
+        if (menu.kind == GeneratorKind.DIESEL) {
+            var buckets = menu.getSlot(FuelGeneratorBlockEntity.EMPTY_BUCKET).getItem();
+            if (!buckets.isEmpty() && buckets.getCount() == buckets.getMaxStackSize()) return machine("clear_output");
+        }
+        return machine("ready");
     }
 
     @Override protected void extractLabels(GuiGraphicsExtractor g, int mx, int my) {
-        super.extractLabels(g, mx, my);
+        labels(g, mx, my, status(), menu.damaged());
+        var output = machine("generation", menu.generated());
         if (menu.kind.ambient()) {
-            var efficiency = Component.translatable("container.beatjapgun.generator.efficiency", menu.efficiency());
-            var output = "+" + menu.generated() + " FE/t";
-            g.text(font, efficiency, 108 - font.width(efficiency) / 2, 33, 0xff404040, false);
-            g.text(font, output, 108 - font.width(output) / 2, 44, 0xff404040, false);
-        }
+            readout(g, Component.translatable("container.beatjapgun.generator.efficiency", menu.efficiency()), 33);
+            readout(g, output, 45);
+        } else g.text(font, output, 168 - font.width(output), inventoryLabelY, INK, false);
+    }
+
+    @Override protected @Nullable Component slotHint(int index) {
+        if (menu.kind == GeneratorKind.DIESEL && index == FuelGeneratorBlockEntity.EMPTY_BUCKET)
+            return machine("empty_bucket");
+        if (index != FuelGeneratorBlockEntity.FUEL) return null;
+        return switch (menu.kind) {
+            case STEAM -> machine("coal");
+            case CHARCOAL -> machine("charcoal");
+            case DIESEL -> machine("diesel");
+            case WIND, WATER_WHEEL -> null;
+        };
     }
 
     @Override protected void extractTooltip(GuiGraphicsExtractor g, int mx, int my) {
         super.extractTooltip(g, mx, my);
         if (isHovering(menu.kind.ambient() ? 43 : 153, 23, 8, 40, mx, my)) {
-            g.setTooltipForNextFrame(font, Component.literal(menu.energy() + " / " + GeneratorBlockEntity.CAPACITY + " FE"), mx, my);
+            g.setTooltipForNextFrame(font, machine("energy", menu.energy(), GeneratorBlockEntity.CAPACITY), mx, my);
         } else if (menu.kind == GeneratorKind.STEAM && isHovering(135, 22, 13, 42, mx, my)) {
-            g.setTooltipForNextFrame(font, Component.translatable("container.beatjapgun.generator.water",
-                    menu.water(), FuelGeneratorBlockEntity.TANK), mx, my);
+            g.setComponentTooltipForNextFrame(font, List.of(Component.translatable("container.beatjapgun.generator.water",
+                    menu.water(), FuelGeneratorBlockEntity.TANK), machine("refill")), mx, my);
         } else if (!menu.kind.ambient() && isHovering(56, 33, 14, 14, mx, my)) {
             g.setTooltipForNextFrame(font, Component.translatable("container.beatjapgun.generator.fuel",
                     Math.ceilDiv(menu.fuelTicks(), 20)), mx, my);

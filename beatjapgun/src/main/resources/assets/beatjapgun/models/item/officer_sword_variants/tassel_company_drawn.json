@@ -1,0 +1,6 @@
+{
+  "parent": "beatjapgun:item/officer_sword_variants/tassel_drawn",
+  "textures": {
+    "tassel": "beatjapgun:item/officer_sword_variants/tassel_company"
+  }
+}

@@ -1,8 +1,10 @@
 package dev.beatjap.skill;
 
 import dev.beatjap.Beatjap;
+import dev.beatjap.soldier.SoldierFaction;
 import java.util.ArrayList;
 import java.util.Map;
+import java.util.UUID;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
@@ -59,9 +61,13 @@ public final class Skills {
             case "reload_time" -> SkillProgress.get(player).reloadTimeMultiplier();
             case "recoil" -> SkillProgress.get(player).recoilMultiplier();
             case "spread" -> SkillProgress.get(player).spreadMultiplier();
+            case "suppression_duration" -> SkillProgress.get(player).suppressionDurationMultiplier();
             case "flat_melee" -> (double) SkillProgress.flatMeleeBonus(player);
             default -> null;
         });
+        var owner = EntityCapability.createVoid(Identifier.fromNamespaceAndPath(Beatjap.MOD_ID, "soldier_owner"), UUID.class);
+        for (var faction : SoldierFaction.values())
+            event.registerEntity(owner, faction.soldierType(), (soldier, context) -> soldier.getOwnerId());
     }
 
     private static void login(PlayerEvent.PlayerLoggedInEvent event) {

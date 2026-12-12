@@ -16,6 +16,7 @@ import dev.beatjapgun.industry.AmmoPressBlock;
 import dev.beatjapgun.industry.MachineLathe;
 import dev.beatjapgun.industry.FittingItems;
 import dev.beatjapgun.melee.MeleeConfig;
+import dev.beatjapgun.particle.FireParticleConfig;
 import dev.beatjapgun.power.BatteryBoxBlock;
 import dev.beatjapgun.power.PowerCableBlock;
 import dev.beatjapgun.power.WirePostBlock;
@@ -41,6 +42,7 @@ public final class BeatjapGun {
         FlakLining.register();
         GunLoot.register();
         MeleeConfig.register(container);
+        FireParticleConfig.register(container);
         GunTierEffects.register(bus);
         GunTierUpgradeRecipe.register(bus);
         CompressedGold.register();
@@ -56,5 +58,6 @@ public final class BeatjapGun {
         ProcessorBlock.register(bus);
         bus.addListener(FittingItems::setDefaults);
         dev.beatjapgun.emplaced.EmplacementConfig.register(container);
+        dev.beatjapgun.emplaced.suppression.Suppression.register(bus, container);
     }
 }

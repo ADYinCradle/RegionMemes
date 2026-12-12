@@ -1,5 +1,6 @@
 package dev.beatjapgun.power.processor;
 
+import dev.beatjapgun.power.PoweredMachineBlock;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
@@ -13,7 +14,7 @@ import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 public final class ProcessorMenu extends AbstractContainerMenu {
-    private static final int ENERGY = 0, PROGRESS = 1, OIL = 2, DAMAGED = 3, DATA_COUNT = 4;
+    private static final int ENERGY = 0, PROGRESS = 1, OIL = 2, DAMAGED = 3, PAUSED = 4, ACTIVE = 5, DATA_COUNT = 6;
     public final ProcessorKind kind;
     private final Container container;
     private final ContainerData data;
@@ -47,6 +48,8 @@ public final class ProcessorMenu extends AbstractContainerMenu {
                     case PROGRESS -> machine.progress();
                     case OIL -> machine.oil();
                     case DAMAGED -> machine.isDamaged() ? 1 : 0;
+                    case PAUSED -> machine.getLevel().hasNeighborSignal(machine.getBlockPos()) ? 1 : 0;
+                    case ACTIVE -> machine.getBlockState().getValue(PoweredMachineBlock.ACTIVE) ? 1 : 0;
                     default -> throw new IndexOutOfBoundsException(index);
                 };
             }
@@ -61,6 +64,8 @@ public final class ProcessorMenu extends AbstractContainerMenu {
     public int progress() { return data.get(PROGRESS); }
     public int oil() { return data.get(OIL); }
     public boolean damaged() { return data.get(DAMAGED) != 0; }
+    public boolean paused() { return data.get(PAUSED) != 0; }
+    public boolean active() { return data.get(ACTIVE) != 0; }
 
     @Override public boolean stillValid(Player player) { return container.stillValid(player); }
 

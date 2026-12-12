@@ -88,7 +88,10 @@ final class LatheChecks {
         });
         test.runAfterDelay(51, () -> test.assertTrue(lathe.getItem(OUTPUT).getCount() == 1
                 && lathe.getItem(INPUT).getCount() == 1 && lathe.getItem(FUEL).is(Items.COAL) && menu.energy() == 0,
-                "Exactly 50 ticks and 2000 FE produce one result without burning fuel"));
+                "Expected one result after 50 electric ticks at " + pos + ", progress=" + menu.progress()
+                        + ", lathe FE=" + menu.energy() + ", battery FE=" + battery.energyStorage().getAmountAsInt()
+                        + ", input=" + lathe.getItem(INPUT) + ", output=" + lathe.getItem(OUTPUT)
+                        + ", fuel=" + lathe.getItem(FUEL) + ", ticking=" + level.shouldTickBlocksAt(pos)));
         test.runAfterDelay(52, () -> {
             var saved = lathe.saveWithoutMetadata(level.registryAccess());
             saved.remove("energy");

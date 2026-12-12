@@ -2,6 +2,7 @@ package dev.beatjapgun.checks;
 
 import dev.beatjapgun.power.BatteryBoxBlock;
 import dev.beatjapgun.power.BatteryBoxBlockEntity;
+import dev.beatjapgun.power.BatteryBoxMenu;
 import dev.beatjapgun.power.IndustryMetrics;
 import dev.beatjapgun.power.PowerCableBlock;
 import dev.beatjapgun.power.PowerGrid;
@@ -17,6 +18,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -154,6 +156,13 @@ final class PowerGridChecks {
         var pos = test.absolutePos(FIRST);
         var battery = placeBattery(test, FIRST, CAPACITY);
         test.assertTrue(comparator(test, FIRST) == 15, "A full battery gives comparator strength 15");
+        var player = test.makeMockPlayer(GameType.SURVIVAL);
+        var menu = (BatteryBoxMenu) level.getBlockState(pos).getMenuProvider(level, pos)
+                .createMenu(1, player.getInventory(), player);
+        player.getInventory().setItem(9, new ItemStack(Items.COAL));
+        menu.clicked(0, 0, ContainerInput.PICKUP, player);
+        test.assertTrue(menu.getCarried().isEmpty() && menu.getSlot(0).getItem().is(Items.COAL),
+                "Battery inventory is read-only");
         try (var transaction = Transaction.openRoot()) {
             test.assertTrue(battery.energyStorage().extract(1, transaction) == 1, "A working battery releases charge");
             transaction.commit();
@@ -172,7 +181,6 @@ final class PowerGridChecks {
         var next = FIRST.east();
         test.setBlock(next.below(), Blocks.STONE);
         var support = test.absolutePos(next.below());
-        var player = test.makeMockPlayer(GameType.SURVIVAL);
         var hit = new BlockHitResult(Vec3.atCenterOf(support).add(0, .5, 0), Direction.UP, support, false);
         var context = new BlockPlaceContext(level, player, InteractionHand.MAIN_HAND, item, hit);
         test.assertTrue(BatteryBoxBlock.ITEM.get().place(context).consumesAction(), "The dropped battery can be placed");

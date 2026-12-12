@@ -8,14 +8,150 @@
           "gui"
         ],
         "model": {
-          "type": "minecraft:model",
-          "model": "beatjapgun:item/type98_officer_sword_sheathed_icon"
+          "type": "minecraft:composite",
+          "models": [
+            {
+              "type": "minecraft:model",
+              "model": "beatjapgun:item/type98_officer_sword_sheathed_icon"
+            },
+            {
+              "type": "minecraft:select",
+              "property": "minecraft:component",
+              "component": "beatjapgun:sword_tassel",
+              "cases": [
+                {
+                  "when": "company",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "beatjapgun:item/officer_sword_variants/icon_tassel_company_sheathed"
+                  }
+                },
+                {
+                  "when": "general",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "beatjapgun:item/officer_sword_variants/icon_tassel_general_sheathed"
+                  }
+                }
+              ],
+              "fallback": {
+                "type": "minecraft:empty"
+              }
+            },
+            {
+              "type": "minecraft:select",
+              "property": "minecraft:component",
+              "component": "beatjapgun:material_tier",
+              "cases": [
+                {
+                  "when": "gold",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "beatjapgun:item/officer_sword_variants/icon_metal_gold_sheathed"
+                  }
+                },
+                {
+                  "when": "diamond",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "beatjapgun:item/officer_sword_variants/icon_metal_diamond_sheathed"
+                  }
+                },
+                {
+                  "when": "netherite",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "beatjapgun:item/officer_sword_variants/icon_metal_netherite_sheathed"
+                  }
+                },
+                {
+                  "when": "star",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "beatjapgun:item/officer_sword_variants/icon_metal_star_sheathed"
+                  }
+                }
+              ],
+              "fallback": {
+                "type": "minecraft:empty"
+              }
+            }
+          ]
         }
       }
     ],
     "fallback": {
-      "type": "minecraft:model",
-      "model": "beatjapgun:item/type98_officer_sword_sheathed"
+      "type": "minecraft:composite",
+      "models": [
+        {
+          "type": "minecraft:model",
+          "model": "beatjapgun:item/type98_officer_sword_sheathed"
+        },
+        {
+          "type": "minecraft:select",
+          "property": "minecraft:component",
+          "component": "beatjapgun:sword_tassel",
+          "cases": [
+            {
+              "when": "company",
+              "model": {
+                "type": "minecraft:model",
+                "model": "beatjapgun:item/officer_sword_variants/tassel_company_sheathed"
+              }
+            },
+            {
+              "when": "general",
+              "model": {
+                "type": "minecraft:model",
+                "model": "beatjapgun:item/officer_sword_variants/tassel_general_sheathed"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "beatjapgun:item/officer_sword_variants/tassel_sheathed"
+          }
+        },
+        {
+          "type": "minecraft:select",
+          "property": "minecraft:component",
+          "component": "beatjapgun:material_tier",
+          "cases": [
+            {
+              "when": "gold",
+              "model": {
+                "type": "minecraft:model",
+                "model": "beatjapgun:item/officer_sword_variants/metal_gold_sheathed"
+              }
+            },
+            {
+              "when": "diamond",
+              "model": {
+                "type": "minecraft:model",
+                "model": "beatjapgun:item/officer_sword_variants/metal_diamond_sheathed"
+              }
+            },
+            {
+              "when": "netherite",
+              "model": {
+                "type": "minecraft:model",
+                "model": "beatjapgun:item/officer_sword_variants/metal_netherite_sheathed"
+              }
+            },
+            {
+              "when": "star",
+              "model": {
+                "type": "minecraft:model",
+                "model": "beatjapgun:item/officer_sword_variants/metal_star_sheathed"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "beatjapgun:item/officer_sword_variants/metal_sheathed"
+          }
+        }
+      ]
     }
   }
 }
