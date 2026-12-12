@@ -11,6 +11,7 @@ import net.minecraft.world.level.block.AbstractFurnaceBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.HopperBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.ChestType;
 import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -96,8 +97,11 @@ final class DirectTransfer {
 
     private static @Nullable ResourceHandler<ItemResource> handler(
             BlockCapabilityCache<ResourceHandler<ItemResource>, Direction> neighbor, boolean pulling) {
-        var level = neighbor.level();
-        var pos = neighbor.pos();
+        var state = loadedState(neighbor.level(), neighbor.pos());
+        return state != null && allows(state, neighbor.context(), pulling) ? neighbor.getCapability() : null;
+    }
+
+    static @Nullable BlockState loadedState(ServerLevel level, BlockPos pos) {
         var chunk = level.getChunkSource().getChunkNow(SectionPos.blockToSectionCoord(pos.getX()),
                 SectionPos.blockToSectionCoord(pos.getZ()));
         if (chunk == null) return null;
@@ -105,13 +109,16 @@ final class DirectTransfer {
         // The vanilla chest provider looks up the other half while constructing its wrapper.
         if (state.getBlock() instanceof ChestBlock && state.getValue(ChestBlock.TYPE) != ChestType.SINGLE
                 && !level.isLoaded(ChestBlock.getConnectedBlockPos(pos, state))) return null;
-        if (state.getBlock() instanceof HopperBlock && (pulling || state.getValue(HopperBlock.FACING) == neighbor.context())) return null;
-        if (pulling && (state.getBlock() instanceof AbstractFurnaceBlock || state.is(Blocks.BREWING_STAND)
-                || state.is(Blocks.CRAFTER) || state.is(Blocks.COMPOSTER))) return null;
-        return neighbor.getCapability();
+        return state;
     }
 
-    private static int room(MachineIO machine, Direction side, ItemStack stack) {
+    static boolean allows(BlockState state, Direction face, boolean pulling) {
+        if (state.getBlock() instanceof HopperBlock) return !pulling && state.getValue(HopperBlock.FACING) != face;
+        return !pulling || !(state.getBlock() instanceof AbstractFurnaceBlock || state.is(Blocks.BREWING_STAND)
+                || state.is(Blocks.CRAFTER) || state.is(Blocks.COMPOSTER));
+    }
+
+    static int room(MachineIO machine, Direction side, ItemStack stack) {
         int capacity = machine.getMaxStackSize(stack);
         int empty = 0;
         for (int slot : machine.getSlotsForFace(side)) {
