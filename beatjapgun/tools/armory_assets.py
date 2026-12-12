@@ -754,6 +754,7 @@ def industry_recipes():
     recipe("plate_press",[" P ","SMS","III"],{"P":piston,"S":steel,"M":motor,"I":iron},motor)
     recipe("vehicle_part_press",["SPS"," M ","SPS"],{"S":steel,"P":piston,"M":motor},motor)
     recipe("oil_refinery",[" B ","SMS"," F "],{"B":bucket,"S":steel,"M":motor,"F":furnace},motor)
+    recipe("belt_loader",["IHI"," R "],{"I":iron,"H":"minecraft:hopper","R":redstone},"minecraft:hopper",2)
 
 
 def recipes():

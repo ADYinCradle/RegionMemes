@@ -22,6 +22,7 @@ import dev.beatjapgun.power.BatteryBoxBlock;
 import dev.beatjapgun.power.PowerCableBlock;
 import dev.beatjapgun.power.WirePostBlock;
 import dev.beatjapgun.power.generator.GeneratorBlock;
+import dev.beatjapgun.power.io.BeltLoaderBlock;
 import dev.beatjapgun.power.io.DirectTransferConfig;
 import dev.beatjapgun.power.processor.ProcessorBlock;
 import net.neoforged.bus.api.IEventBus;
@@ -60,6 +61,7 @@ public final class BeatjapGun {
         BatteryBoxBlock.register(bus);
         GeneratorBlock.register(bus);
         ProcessorBlock.register(bus);
+        BeltLoaderBlock.register(bus);
         bus.addListener(FittingItems::setDefaults);
         dev.beatjapgun.emplaced.EmplacementConfig.register(container);
         dev.beatjapgun.emplaced.suppression.Suppression.register(bus, container);
