@@ -105,8 +105,8 @@ public record GunLoadout(int rounds, List<Fitting> fittings) {
                 default -> {}
             }
         }
-        // Only round the combined time. The minimum must still hold for fractional ticks.
-        return Math.max(Math.ceilDiv(body.reloadTicks, 4), (int)Math.round(body.reloadTicks * multiplier));
+        // Apply the equipment floor before rounding to whole ticks.
+        return (int)Math.ceil(body.reloadTicks * Math.max(.40, multiplier));
     }
     public double aimTimeMultiplier(MaterialTier bodyTier) {
         var scope = highestTier(WorkshopModule.SCOPE);

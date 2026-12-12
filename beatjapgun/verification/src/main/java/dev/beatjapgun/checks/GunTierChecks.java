@@ -101,7 +101,7 @@ final class GunTierChecks {
                 target.discard();
             }
         });
-        test.assertTrue(GunLoadout.EMPTY.reloadTicks(BODY, MaterialTier.COMPRESSED_GOLD) == Math.round(BODY.reloadTicks * .85)
+        test.assertTrue(GunLoadout.EMPTY.reloadTicks(BODY, MaterialTier.COMPRESSED_GOLD) == Math.ceil(BODY.reloadTicks * .85)
                         && GunLoadout.EMPTY.aimTimeMultiplier(MaterialTier.COMPRESSED_GOLD) == .85
                         && GunLoadout.EMPTY.aimTimeMultiplier(MaterialTier.GOLD) == .9,
                 "Compressed gold speeds up reload and aim by 15%, and gold speeds up aim by 10%");

@@ -5,6 +5,7 @@ import math
 import random
 from argparse import ArgumentParser
 from pathlib import Path
+from runpy import run_path
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -500,6 +501,11 @@ def main(pilot=False):
     if pilot:
         tiles = {name: tiles[name] for name in ("sandbag_burlap_side", "sandbag_burlap_top", "barbed_wire")}
         models = {name: models[name] for name in ("sandbag", "barbed_wire")}
+    else:
+        redraw = run_path(str(Path(__file__).with_name("fortification_redraw.py")))
+        new_tiles, new_models = redraw["assets"]()
+        tiles.update(new_tiles)
+        models.update(new_models)
     for name, texture in tiles.items():
         path = ASSETS / f"textures/block/{name}.png"
         path.parent.mkdir(parents=True, exist_ok=True)

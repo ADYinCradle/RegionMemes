@@ -7,7 +7,7 @@
 | [RegionMeme](region-meme/) | 知了猴、桌饺、熏干架、东北臭鱼和腊肉 | `region-meme/` |
 | [Beatjap](beatjap/README.md) | 日军士兵和刷怪蛋 | `beatjap/` |
 | [BeatjapMusic](beatjap-music/README.md) | 播音唱片和可选的抗战背景音乐 | `beatjap-music/` |
-| [BeatjapGun](beatjapgun/README.md) | 中日两方的枪身毛坯、五种配件和加工工坊 | `beatjapgun/` |
+| [BeatjapGun](beatjapgun/README.md) | 枪械与八种配件、护甲插板、加工工坊和电网 | `beatjapgun/` |
 
 ## 知了猴
 
@@ -43,6 +43,21 @@
 ```
 
 把四个工程各自在 `build/libs/` 生成的 JAR 放入同一个 NeoForge 实例的 `mods` 目录。联机时，客户端和服务端安装相同版本。升级此前的组合版本时，用新 JAR 替换旧的 `regional_memes` 和 `governance_records` JAR。
+
+### 精妙背包和启动器导入
+
+整合包使用精妙背包管理玩家物品。联机时，客户端和服务端还要各装以下两个 NeoForge 版模组，保留下载的原始 JAR。
+
+| 模组 | Minecraft 26.3 对应版本 |
+| --- | --- |
+| 精妙背包 Sophisticated Backpacks | [26.3-3.26.29.2294](https://www.curseforge.com/minecraft/mc-mods/sophisticated-backpacks/files/10220481) |
+| 前置模组 Sophisticated Core | [26.3-1.5.48.2535](https://www.curseforge.com/minecraft/mc-mods/sophisticated-core/files/10196765) |
+
+使用支持 CurseForge 整合包导入的启动器时，选择整合包 ZIP。启动器根据[清单](modpack/manifest.json)下载这两个模组。若已通过清单安装，无需再手动添加。
+
+自行打包时，把 `manifest.json` 放在 ZIP 根目录，四个自研 JAR 放在 `overrides/mods/`。请勿把第三方 JAR 放进 ZIP。仅导入清单时，需要自行补齐四个自研 JAR。
+
+### 单模组调试
 
 将对应命令里的 `build` 换成 `runClient` 可以启动该模组的开发客户端。
 
