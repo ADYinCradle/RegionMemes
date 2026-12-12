@@ -1,4 +1,10 @@
 {
+  "item.beatjap.deepseek_spawn_egg": "DeepSeek Spawn Egg",
+  "item.beatjap.claude_spawn_egg": "Claude Spawn Egg",
+  "item.beatjap.chatgpt_spawn_egg": "ChatGPT Spawn Egg",
+  "entity.beatjap.deepseek": "DeepSeek",
+  "entity.beatjap.claude": "Claude",
+  "entity.beatjap.chatgpt": "ChatGPT",
   "item.beatjap.japanese_soldier_spawn_egg": "Japanese Infantry Spawn Egg",
   "entity.beatjap.japanese_soldier": "Japanese Infantry"
 }

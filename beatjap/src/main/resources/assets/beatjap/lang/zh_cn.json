@@ -1,4 +1,10 @@
 {
+  "item.beatjap.deepseek_spawn_egg": "DeepSeek刷怪蛋",
+  "item.beatjap.claude_spawn_egg": "Claude刷怪蛋",
+  "item.beatjap.chatgpt_spawn_egg": "ChatGPT刷怪蛋",
+  "entity.beatjap.deepseek": "DeepSeek",
+  "entity.beatjap.claude": "Claude",
+  "entity.beatjap.chatgpt": "ChatGPT",
   "item.beatjap.japanese_soldier_spawn_egg": "日军步兵刷怪蛋",
   "entity.beatjap.japanese_soldier": "日军步兵"
 }

@@ -9,6 +9,8 @@
 | [BeatjapMusic](beatjap-music/README.md) | 播音唱片和可选的抗战背景音乐 | `beatjap-music/` |
 | [BeatjapGun](beatjapgun/README.md) | 中日两方的枪身毛坯、五种配件和加工工坊 | `beatjapgun/` |
 
+Beatjap 还提供三位 AI 角色和各自的刷怪蛋，详见[角色召唤与展示](beatjap/NPCS.md)。
+
 ## 知了猴
 
 - 生存或冒险模式的玩家每成功破坏一片橡树树叶，有 5% 的概率额外掉落 1 个知了猴。手打、剪刀、精准采集都适用，时运等级对这个概率没有影响。

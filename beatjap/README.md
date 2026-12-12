@@ -2,6 +2,8 @@
 
 为 Minecraft Java 26.3 添加日军步兵和对应的刷怪蛋。需要 NeoForge 26.3.0.118 和 JDK 25。
 
+自 0.2.0 起，模组包含 [DeepSeek、Claude 和 ChatGPT](NPCS.md)。当前版本请安装 `build/libs/` 内的 `Beatjap-0.2.0.jar`，旧版文件名仅供对照。
+
 从整合包仓库根目录构建或启动开发客户端。
 
 | 操作 | Windows | macOS / Linux |

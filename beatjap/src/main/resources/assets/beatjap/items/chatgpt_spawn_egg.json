@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "beatjap:item/chatgpt_spawn_egg"
+  }
+}

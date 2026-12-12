@@ -40,6 +40,7 @@ public final class Beatjap {
         ITEMS.register(modBus);
         modBus.addListener(Beatjap::registerEntityAttributes);
         modBus.addListener(Beatjap::addToCreativeTab);
+        dev.beatjap.ai.AiNpcs.register(modBus);
     }
 
     private static void registerEntityAttributes(EntityAttributeCreationEvent event) {
