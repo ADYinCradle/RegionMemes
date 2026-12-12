@@ -7,44 +7,11 @@ import sys
 # Isolated Python does not put the script directory on sys.path.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from structure_nbt import Template
+from rural import rural_plaza, rural_road, courtyard
 
 
 OUTPUT = Path(__file__).resolve().parents[1] / "src/main/resources/data/beatjap_world/structure"
 SEED = 5023
-
-
-def rural_plaza(rng, *, large=False):
-    size = 13 if large else 9
-    center = size // 2
-    plaza = Template((size, 2, size))
-    for x in range(size):
-        for z in range(size):
-            paving = "minecraft:gravel" if rng.randrange(4) == 0 else "minecraft:cobblestone"
-            plaza.block((x, 0, z), paving)
-    plaza.block((center, 0, center), "minecraft:polished_andesite")
-    plaza.jigsaw((size - 1, 1, center), "east_up", name="beatjap_world:rural/plaza",
-                 target="beatjap_world:rural/road", pool="beatjap_world:rural/roads",
-                 final_state="minecraft:structure_void")
-    if large:
-        plaza.jigsaw((0, 1, center), "west_up", name="beatjap_world:rural/plaza",
-                     target="beatjap_world:rural/road", pool="beatjap_world:rural/roads",
-                     final_state="minecraft:structure_void")
-        plaza.jigsaw((center, 1, 0), "north_up", name="beatjap_world:rural/plaza",
-                     target="beatjap_world:arsenal/village", pool="beatjap_world:arsenal/village")
-    return plaza
-
-
-def rural_road():
-    road = Template((8, 2, 3))
-    for x in range(8):
-        for z in range(3):
-            road.block((x, 0, z), "minecraft:dirt_path")
-    road.jigsaw((0, 1, 1), "west_up", name="beatjap_world:rural/road",
-                final_state="minecraft:structure_void")
-    road.jigsaw((7, 1, 1), "east_up", name="beatjap_world:rural/road_end",
-                target="beatjap_world:rural/house", pool="beatjap_world:rural/houses",
-                final_state="minecraft:structure_void")
-    return road
 
 
 def house(entrance, walls, roof):
@@ -103,7 +70,9 @@ def main():
     templates = {
         "rural/plaza": rural_plaza(Random(SEED)),
         "rural/road": rural_road(),
-        "rural/house": house("beatjap_world:rural/house", "minecraft:oak_planks", "minecraft:bricks"),
+        "rural/loom_road": rural_road(weaver=True),
+        "rural/house": courtyard(),
+        "rural/weaver": courtyard(weaver=True),
         "county/walls": county_walls(),
         "county/house": house("beatjap_world:county/house", "minecraft:spruce_planks", "minecraft:dark_oak_planks"),
         "city/block": city_block(),

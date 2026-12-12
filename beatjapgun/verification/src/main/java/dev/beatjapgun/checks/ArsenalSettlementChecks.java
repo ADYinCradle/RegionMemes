@@ -13,6 +13,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
@@ -25,7 +26,7 @@ import net.minecraft.world.phys.AABB;
 final class ArsenalSettlementChecks {
     static void generate(GameTestHelper helper) {
         var level = helper.getLevel();
-        // The GameTest grid grows east and south from the server spawn. Keep both settlements north of it.
+        // The GameTest grid grows east and south from the server spawn. Keep the settlements north of it.
         var origin = level.getRespawnData().pos().north(256);
         long seed = level.getSeed();
         var town = generate(level, "county_town", origin.offset(256, 0, 0), seed);
@@ -39,27 +40,44 @@ final class ArsenalSettlementChecks {
         assertBlock(helper, countyArsenal, 8, 5, Armory.WORKSHOP.get());
         assertWorkers(helper, countyArsenal, 2);
 
-        StructureStart large = null;
-        boolean foundSmall = false;
-        for (int i = 0; i < 32 && (large == null || !foundSmall); i++) {
-            var village = generate(level, "rural_village", origin.offset(64, 0, 0), seed + i);
-            if (piece(village, "rural/plaza_large") != null) {
+        StructureStart large = null, small = null;
+        for (int i = 0; i < 32 && (large == null || small == null); i++) {
+            var site = origin.offset(large == null && small == null ? 64 : -64, 0, 0);
+            var village = generate(level, "rural_village", site, seed + i);
+            if (large == null && piece(village, "rural/plaza_large") != null) {
                 large = village;
-            } else {
-                helper.assertValueEqual(village.getPieces().size(), 3, "small village pieces");
-                helper.assertTrue(piece(village, "arsenal/arsenal_village") == null, "Small village has a repair shop");
-                foundSmall = true;
+            } else if (small == null && piece(village, "rural/plaza") != null) {
+                small = village;
             }
         }
-        helper.assertTrue(foundSmall && large != null, "Missing a rural village variant");
+        helper.assertTrue(small != null && large != null, "Missing a rural village variant");
+        helper.assertTrue(piece(small, "arsenal/arsenal_village") == null, "Small village has a repair shop");
+        assertVillage(helper, small, 7);
         var villageArsenal = piece(large, "arsenal/arsenal_village");
         helper.assertTrue(villageArsenal != null, "Large village is missing its repair shop");
-        helper.assertValueEqual(large.getPieces().size(), 6, "large village pieces");
-        place(level, large);
+        assertVillage(helper, large, 8);
+        assertBlock(helper, villageArsenal, new BlockPos(3, 0, 7), Blocks.DIRT_PATH);
+        assertBlock(helper, villageArsenal, 3, 7, Blocks.AIR);
         assertBlock(helper, villageArsenal, 2, 2, MachineLathe.BLOCK.get());
         assertBlock(helper, villageArsenal, 4, 2, Armory.WORKSHOP.get());
         assertWorkers(helper, villageArsenal, 1);
         helper.succeed();
+    }
+
+    private static void assertVillage(GameTestHelper helper, StructureStart start, int expectedPieces) {
+        helper.assertValueEqual(start.getPieces().size(), expectedPieces, "village pieces");
+        place(helper.getLevel(), start);
+        int homes = 0;
+        for (var part : start.getPieces()) {
+            var lot = (PoolElementStructurePiece) part;
+            var name = ((SinglePoolElement) lot.getElement()).getTemplateLocation();
+            if (!id("rural/house").equals(name) && !id("rural/weaver").equals(name)) continue;
+            homes++;
+            assertBlock(helper, lot, new BlockPos(6, 2, 14), Blocks.DIRT_PATH);
+            var residents = helper.getLevel().getEntitiesOfClass(Villager.class, AABB.of(lot.getBoundingBox()));
+            helper.assertValueEqual(residents.size(), 2, "ordinary residents per courtyard");
+        }
+        helper.assertValueEqual(homes, 3, "residential courtyards");
     }
 
     private static StructureStart generate(ServerLevel level, String name, BlockPos pos, long seed) {
@@ -91,8 +109,12 @@ final class ArsenalSettlementChecks {
     }
 
     private static void assertBlock(GameTestHelper helper, PoolElementStructurePiece piece, int x, int z, Block block) {
+        assertBlock(helper, piece, new BlockPos(x, 1, z), block);
+    }
+
+    private static void assertBlock(GameTestHelper helper, PoolElementStructurePiece piece, BlockPos local, Block block) {
         var settings = new StructurePlaceSettings().setRotation(piece.getRotation());
-        var pos = StructureTemplate.calculateRelativePosition(settings, new BlockPos(x, 1, z)).offset(piece.getPosition());
+        var pos = StructureTemplate.calculateRelativePosition(settings, local).offset(piece.getPosition());
         helper.assertTrue(helper.getLevel().getBlockState(pos).is(block), "Missing " + block + " at " + pos);
     }
 

@@ -9,6 +9,15 @@
         "processors": "minecraft:empty",
         "projection": "terrain_matching"
       }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "beatjap_world:rural/loom_road",
+        "processors": "minecraft:empty",
+        "projection": "terrain_matching"
+      }
     }
   ]
 }
