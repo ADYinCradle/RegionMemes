@@ -43,6 +43,7 @@ import org.jspecify.annotations.Nullable;
 @EventBusSubscriber(modid = BeatjapGun.MOD_ID, value = Dist.CLIENT)
 public final class ConveyorRenderer implements BlockEntityRenderer<ConveyorBeltEntity, ConveyorRenderer.State> {
     private static final Map<Long, BeltMotion> tracked = new LinkedHashMap<>();
+    private static final Map<Long, BeltMotion> starts = new HashMap<>();
     private static Map<BlockPos, List<BeltMotion>> visible = new HashMap<>();
     private final ItemModelResolver models;
 
@@ -60,10 +61,22 @@ public final class ConveyorRenderer implements BlockEntityRenderer<ConveyorBeltE
     }
 
     @SubscribeEvent public static void packets(RegisterClientPayloadHandlersEvent event) {
-        event.register(BeltMotion.TYPE, (packet, context) -> {
-            if (packet.stack().isEmpty()) tracked.remove(packet.id());
-            else tracked.put(packet.id(), packet);
-        });
+        event.register(BeltMotion.TYPE, (packet, context) -> receive(packet));
+    }
+
+    // Keep the first predicted position across a batch, including a remove/add handoff.
+    private static void receive(BeltMotion packet) {
+        long id = packet.id();
+        if (packet.stack().isEmpty()) {
+            var departing = tracked.remove(id);
+            if (departing != null) starts.putIfAbsent(id, departing);
+            return;
+        }
+        var previous = tracked.put(id, packet);
+        if (previous == null || previous.route() != Route.PENDING) return;
+        var start = starts.computeIfAbsent(id, key -> previous);
+        if (packet.route() != Route.PENDING && start.pos().equals(packet.pos()))
+            starts.put(id, new BeltMotion(id, start.pos(), packet.stack(), start.progress(), start.step(), packet.route()));
     }
 
     // A fresh chunk precedes its cargo snapshot, even when we leave and return in one tick.
@@ -71,12 +84,14 @@ public final class ConveyorRenderer implements BlockEntityRenderer<ConveyorBeltE
         if (event.getLevel().isClientSide()) {
             long chunk = event.getChunk().getPos().pack();
             tracked.values().removeIf(m -> ChunkPos.pack(m.pos()) == chunk);
+            starts.values().removeIf(m -> ChunkPos.pack(m.pos()) == chunk);
         }
     }
 
     @SubscribeEvent public static void clear(LevelEvent.Unload event) {
         if (event.getLevel().isClientSide()) {
             tracked.clear();
+            starts.clear();
             visible.clear();
         }
     }
@@ -116,13 +131,30 @@ public final class ConveyorRenderer implements BlockEntityRenderer<ConveyorBeltE
         return new BeltMotion(motion.id(), pos, motion.stack(), progress, motion.step(), route);
     }
 
-    // Speed updates carry the pre-move position, handoffs the post-move position.
+    // Route decisions and handoffs already include the move. Draw up to that packet once.
+    private static @Nullable BeltMotion transition(Level level, BeltMotion motion) {
+        var start = starts.get(motion.id());
+        if (start == null || start.route() == Route.PENDING) return null;
+        int end = motion.progress();
+        if (!start.pos().equals(motion.pos())) {
+            var state = level.getBlockState(start.pos());
+            if (!(state.getBlock() instanceof ConveyorBeltBlock)
+                    || !exit(start.pos(), state, start.route()).equals(motion.pos())
+                    || !accepts(level.getBlockState(motion.pos()), state, start.route())) return null;
+            end += 10;
+        }
+        if (end <= start.progress()) return null;
+        return new BeltMotion(motion.id(), start.pos(), motion.stack(), start.progress(), end - start.progress(), start.route());
+    }
+
+    // Speed updates carry the pre-move position.
     // Let the simulation catch up without redrawing part of the same belt backwards.
     private static BeltMotion interpolate(BeltMotion motion) {
         if (motion.step() == 0) return motion;
         for (var previous : visible.getOrDefault(motion.pos(), List.of())) {
             if (previous.id() != motion.id()) continue;
             int start = previous.progress() + previous.step();
+            if (previous.route() == Route.PENDING) start = Math.min(start, 5);
             if (start <= motion.progress()) break;
             int step = Math.max(0, motion.progress() + motion.step() - start);
             return new BeltMotion(motion.id(), motion.pos(), motion.stack(), start, step, motion.route());
@@ -144,9 +176,14 @@ public final class ConveyorRenderer implements BlockEntityRenderer<ConveyorBeltE
                 it.remove();
                 continue;
             }
-            frame.computeIfAbsent(pos, key -> new ArrayList<>(2)).add(interpolate(motion));
-            entry.setValue(advance(level, motion));
+            var draw = transition(level, motion);
+            if (draw == null) {
+                draw = motion;
+                entry.setValue(advance(level, motion));
+            }
+            frame.computeIfAbsent(draw.pos(), key -> new ArrayList<>(2)).add(interpolate(draw));
         }
+        starts.clear();
         visible = frame;
     }
 
