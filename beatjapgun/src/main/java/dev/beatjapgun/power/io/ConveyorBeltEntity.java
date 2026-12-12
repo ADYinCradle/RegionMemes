@@ -288,8 +288,10 @@ public class ConveyorBeltEntity extends BlockEntity {
             }
             // Keep the fraction of a step left when the previous parcel cleared the inlet.
             int offset = empty() ? 0 : cargo.getLast().progress - GAP;
-            int start = offset > 0 && offset < step(config) ? offset : 0;
-            cargo.add(new Parcel(IDS.incrementAndGet(), item.toStack(count), start, false, moved));
+            int step = step(config);
+            int start = offset > 0 && offset < step ? offset : 0;
+            // A stopped inlet already reports zero speed on commit.
+            cargo.add(new Parcel(IDS.incrementAndGet(), item.toStack(count), start, step == 0, moved));
             return count;
         }
 
