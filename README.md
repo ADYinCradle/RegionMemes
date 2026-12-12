@@ -2,6 +2,8 @@
 
 适用于 Minecraft Java 26.3、NeoForge 26.3.0.118 和 Java 25。四个模组可独立构建和安装。
 
+另有独立扩展 [BeatjapBoss](beatjapboss/README.md)，提供静海竞技场、Deepseek 三形态挑战、方向翻滚和原创配乐。只玩首领战时，安装 BeatjapBoss 一个 JAR 即可。
+
 | 模组 | 内容 | 工程目录 |
 | --- | --- | --- |
 | [RegionMeme](region-meme/) | 知了猴、桌饺、熏干架、东北臭鱼和腊肉 | `region-meme/` |
@@ -38,6 +40,7 @@ Beatjap 还提供三位 AI 角色和各自的刷怪蛋，详见[角色召唤与�
 在 Windows 上，`.\dev.ps1 build` 会构建 RegionMeme 和 Beatjap，并用两个发布包运行 NeoForge 服务端玩法测试。`.\dev.ps1 clientTest` 会在独立的测试世界生成士兵、检查实际使用的渲染器，并验证熏干架各阶段的模型和食物图标。`node tools/content.mjs --write` 用游戏资源更新中文清单。
 
 ```powershell
+./gradlew.bat -p beatjapboss build
 ./gradlew.bat -p region-meme build
 ./gradlew.bat -p beatjap build
 ./gradlew.bat -p beatjap-music build

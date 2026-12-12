@@ -1,0 +1,103 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.148'
+}
+
+group = 'dev.tides'
+version = mod_version
+base.archivesName = 'BeatjapBoss'
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+def qa = providers.gradleProperty('qa').isPresent()
+def trial = providers.gradleProperty('trial').isPresent()
+if (trial) {
+    sourceSets.main.java.srcDir('src/trial/java')
+}
+if (qa) {
+    sourceSets.main.java.srcDir('src/qa/java')
+    sourceSets.main.resources.srcDir('src/qa/resources')
+}
+tasks.named('jar') {
+    from('../LICENSE') { into 'META-INF' }
+    if (qa || trial) {
+        archiveClassifier = trial ? 'trial' : 'qa'
+        destinationDirectory = layout.buildDirectory.dir('qa')
+    }
+}
+
+neoForge {
+    version = neo_version
+    mods { beatjapboss { sourceSet sourceSets.main } }
+    runs {
+        client { client() }
+        if (trial) {
+            trialClient {
+                client()
+                gameDirectory = layout.buildDirectory.dir('trial-client')
+                systemProperty 'tides.trial', 'true'
+            }
+        }
+        server {
+            server()
+            gameDirectory = file('run-server')
+            programArgument '--nogui'
+        }
+        if (qa) {
+            gameTestServer {
+                type = 'gameTestServer'
+                gameDirectory = layout.buildDirectory.dir('test-server')
+                programArguments.addAll '--tests', 'deepseek_tides:*', '--report',
+                    layout.buildDirectory.file('tests.xml').get().asFile.absolutePath
+            }
+            clientCheck {
+                client()
+                gameDirectory = layout.buildDirectory.dir('test-client')
+                systemProperty 'tides.check', layout.buildDirectory.dir('preview').get().asFile.absolutePath
+            }
+        }
+    }
+}
+
+tasks.named('downloadAssets') {
+    javaExecutable = javaToolchains.launcherFor(java.toolchain).map { it.executablePath.asFile.absolutePath }
+}
+if (trial) {
+    tasks.named('runTrialClient') {
+        doFirst {
+            def options = layout.buildDirectory.file('trial-client/options.txt').get().asFile
+            if (!options.exists()) {
+                options.parentFile.mkdirs()
+                options.setText('version:5023\nlang:zh_cn\nrenderDistance:10\nsimulationDistance:8\n', 'UTF-8')
+            }
+        }
+    }
+}
+tasks.named('processResources') {
+    def values = [mod_version: mod_version, minecraft_version: minecraft_version, neo_version: neo_version]
+    inputs.properties(values)
+    filesMatching('META-INF/neoforge.mods.toml') { expand(values) }
+    filteringCharset = 'UTF-8'
+}
+
+if (qa) {
+    tasks.named('runGameTestServer') {
+        def report = layout.buildDirectory.file('tests.xml')
+        doFirst { java.nio.file.Files.deleteIfExists(report.get().asFile.toPath()) }
+        doLast {
+            def suite = new groovy.xml.XmlSlurper().parse(report.get().asFile)
+            def cases = suite.depthFirst().findAll { it.name() == 'testcase' && it.@name.text().startsWith('deepseek_tides:') }
+            def names = cases.collect { it.@name.text() }
+            if (!names.containsAll(['deepseek_tides:duel', 'deepseek_tides:empress']) ||
+                    cases.any { c -> c.children().any { it.name() in ['failure', 'error', 'skipped'] } })
+                throw new GradleException("Check ${report.get().asFile}")
+        }
+    }
+    tasks.named('runClientCheck') {
+        def pass = layout.buildDirectory.file('preview/check.txt')
+        doFirst { java.nio.file.Files.deleteIfExists(pass.get().asFile.toPath()) }
+        doLast {
+            if (!pass.get().asFile.isFile()) throw new GradleException('Client test did not finish')
+        }
+    }
+}

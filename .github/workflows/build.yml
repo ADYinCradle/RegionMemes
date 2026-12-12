@@ -55,6 +55,11 @@ jobs:
       - name: Build region-meme
         if: steps.changes.outputs.code == 'true'
         run: ./gradlew -p region-meme build --no-daemon
+      - name: Build beatjapboss and test combat
+        if: steps.changes.outputs.code == 'true'
+        run: |
+          ./gradlew -p beatjapboss build --no-daemon
+          ./gradlew -p beatjapboss -Pqa runGameTestServer --no-daemon
       - name: Build beatjap
         if: steps.changes.outputs.code == 'true'
         run: ./gradlew -p beatjap build --no-daemon

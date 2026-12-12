@@ -1,0 +1,22 @@
+{
+  "entity.deepseek_tides.whale_empress": "Deepseek",
+  "entity.deepseek_tides.deepseek": "Deepseek",
+  "phase.deepseek_tides.1": "伏潮",
+  "phase.deepseek_tides.2": "天汐",
+  "phase.deepseek_tides.3": "归墟",
+  "item.deepseek_tides.tide_seal": "潮汐信物",
+  "tides.seal": "%s 进入静海或返回，可重复使用",
+  "tides.controls": "%s 配合方向键翻滚，原地按则后撤",
+  "tides.risk": "生存挑战沿用本世界的死亡掉落规则",
+  "item.deepseek_tides.abyssal_tear": "归墟之泪",
+  "item.deepseek_tides.whale_empress_spawn_egg": "Deepseek 刷怪蛋",
+  "key.deepseek_tides.dodge": "翻滚 / 后撤",
+  "tides.unavailable": "静海不可用。请检查世界数据与难度，和平模式无法挑战。",
+  "tides.entry": "请下坐骑并离开静海后再进入。",
+  "tides.blocked": "找不到安全落脚点，请清理入口或检查返回地点。",
+  "tides.missing": "附近没有 Deepseek。",
+  "tides.practice": "已重置 Deepseek。练习形态 %s（0 为正式挑战）",
+  "tides.enter": "静海  ·  再次使用信物或输入 /tides return 离开。全员离场或阵亡时战斗重置。",
+  "tides.exit": "只能在静海内下坐骑后返回。",
+  "tides.leave": "已离开静海。"
+}
