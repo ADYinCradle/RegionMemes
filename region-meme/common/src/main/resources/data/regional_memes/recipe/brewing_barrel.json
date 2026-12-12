@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:barrel",
+    "#minecraft:wooden_slabs"
+  ],
+  "result": { "id": "regional_memes:brewing_barrel" }
+}

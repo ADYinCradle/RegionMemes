@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PPP",
+    "FHF",
+    "PPP"
+  ],
+  "key": {
+    "P": "#minecraft:planks",
+    "F": "minecraft:stick",
+    "H": "minecraft:hay_block"
+  },
+  "result": {
+    "id": "regional_memes:rat_hutch"
+  }
+}

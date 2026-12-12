@@ -4,10 +4,11 @@ import com.mojang.serialization.MapCodec;
 import dev.regionalmemes.RegionalMemes;
 import java.util.List;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CustomRecipe;
@@ -37,7 +38,7 @@ public final class TableDumplingRecipe extends CustomRecipe {
         }
 
         ItemStack filling = input.getItem(fillingSlot).copyWithCount(1);
-        ItemStack result = RegionalMemes.TABLE_DUMPLING_ITEM.toStack();
+        ItemStack result = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath(RegionalMemes.MOD_ID, "raw_dumpling")));
         result.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(List.of(filling)));
         return result;
     }
@@ -59,31 +60,15 @@ public final class TableDumplingRecipe extends CustomRecipe {
     }
 
     private static int findFillingSlot(CraftingInput input) {
-        if (input.ingredientCount() != 4) {
-            return NO_FILLING;
+        if (input.ingredientCount() != 2) return NO_FILLING;
+        var wrapper = BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath(RegionalMemes.MOD_ID, "dumpling_wrapper"));
+        boolean hasWrapper = false;
+        int filling = NO_FILLING;
+        for (int i = 0; i < input.size(); i++) {
+            var item = input.getItem(i);
+            if (item.is(wrapper)) hasWrapper = true;
+            else if (item.has(DataComponents.FOOD)) filling = i;
         }
-
-        int wheatSlots = 0;
-        int fillingSlot = NO_FILLING;
-        int edibleWheatSlot = NO_FILLING;
-        for (int slot = 0; slot < input.size(); slot++) {
-            ItemStack stack = input.getItem(slot);
-            if (stack.is(Items.WHEAT)) {
-                wheatSlots++;
-                if (edibleWheatSlot == NO_FILLING && stack.has(DataComponents.FOOD)) {
-                    edibleWheatSlot = slot;
-                }
-            } else if (!stack.isEmpty() && stack.has(DataComponents.FOOD)) {
-                fillingSlot = slot;
-            }
-        }
-
-        if (wheatSlots == 3) {
-            return fillingSlot;
-        }
-        if (wheatSlots == 4) {
-            return edibleWheatSlot;
-        }
-        return NO_FILLING;
+        return hasWrapper ? filling : NO_FILLING;
     }
 }

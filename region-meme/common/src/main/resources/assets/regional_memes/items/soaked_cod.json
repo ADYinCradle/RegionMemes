@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "regional_memes:item/soaked_cod",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 16768429
+      }
+    ]
+  }
+}

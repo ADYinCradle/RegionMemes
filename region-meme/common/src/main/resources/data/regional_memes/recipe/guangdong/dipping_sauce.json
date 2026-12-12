@@ -1,0 +1,9 @@
+{
+  "type": "regional_memes:cooking",
+  "technique": "mix",
+  "ingredient": "#regional_memes:guangdong/dipping_sauces",
+  "duration": 60,
+  "result": {
+    "id": "regional_memes:dipping_sauce"
+  }
+}

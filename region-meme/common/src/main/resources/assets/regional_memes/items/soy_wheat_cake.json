@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "regional_memes:item/soy_wheat_cake",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 15188605
+      }
+    ]
+  }
+}

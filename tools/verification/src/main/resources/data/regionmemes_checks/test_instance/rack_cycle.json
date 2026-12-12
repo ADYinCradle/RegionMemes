@@ -1,7 +1,7 @@
 {
   "type": "minecraft:function",
   "environment": "minecraft:default",
-  "structure": "minecraft:empty",
+  "structure": "regionmemes_checks:kitchen",
   "function": "regionmemes_checks:rack_cycle",
-  "max_ticks": 260
+  "max_ticks": 280
 }

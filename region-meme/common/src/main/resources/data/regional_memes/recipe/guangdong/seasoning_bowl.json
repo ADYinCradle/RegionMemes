@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["B B"," B "],
+  "key": {"B":"minecraft:brick"},
+  "result": { "id": "regional_memes:seasoning_bowl" }
+}

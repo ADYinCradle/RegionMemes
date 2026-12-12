@@ -56,6 +56,28 @@ tasks.named('processResources', ProcessResources) {
         expand(metadata)
     }
     filteringCharset = 'UTF-8'
+
+    // Combine independent kitchen additions with the regional and vanilla tag files.
+    // Always read the source tags so an incremental build cannot append entries twice.
+    def dataRoot = file('common/src/main/resources/data')
+    doLast {
+        def extensions = [
+            'minecraft/tags/block/mineable/axe'              : 'block/kitchen_axes',
+            'minecraft/tags/block/mineable/pickaxe'          : 'block/kitchen_pickaxes',
+            'regional_memes/tags/item/regions/guangdong'     : 'item/kitchen/guangdong',
+            'regional_memes/tags/item/regions/shandong'      : 'item/kitchen/shandong'
+        ]
+        def reader = new groovy.json.JsonSlurper()
+        extensions.each { path, supplement ->
+            def source = new File(dataRoot, path + '.json')
+            def tag = source.isFile() ? reader.parse(source, 'UTF-8') : [values: []]
+            def more = new File(dataRoot, 'regional_memes/tags/' + supplement + '.json')
+            tag.values = (tag.values + reader.parse(more, 'UTF-8').values).unique()
+            def output = new File(destinationDir, 'data/' + path + '.json')
+            output.parentFile.mkdirs()
+            output.setText(groovy.json.JsonOutput.toJson(tag) + '\n', 'UTF-8')
+        }
+    }
 }
 
 tasks.withType(JavaCompile).configureEach {

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PSP",
+    "PLP",
+    "SSS"
+  ],
+  "key": {
+    "P": "#minecraft:planks",
+    "S": "minecraft:stone_slab",
+    "L": "minecraft:lever"
+  },
+  "result": {
+    "id": "regional_memes:hand_press"
+  }
+}

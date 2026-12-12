@@ -1,0 +1,10 @@
+{
+  "type": "regional_memes:cooking",
+  "technique": "cure",
+  "ingredient": "minecraft:porkchop",
+  "seasoning": "regional_memes:salt",
+  "duration": 200,
+  "result": {
+    "id": "regional_memes:salted_pork"
+  }
+}

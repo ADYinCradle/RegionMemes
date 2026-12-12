@@ -1,7 +1,5 @@
 {
-  "replace": false,
   "values": [
-    "regional_memes:cured_meat",
-    "regional_memes:drying_rack"
+    "regional_memes:cured_meat"
   ]
 }

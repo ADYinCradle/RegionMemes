@@ -1,0 +1,10 @@
+{
+  "type": "regional_memes:cooking",
+  "technique": "roll",
+  "ingredient": "regional_memes:dough",
+  "duration": 40,
+  "result": {
+    "id": "regional_memes:dumpling_wrapper",
+    "count": 3
+  }
+}

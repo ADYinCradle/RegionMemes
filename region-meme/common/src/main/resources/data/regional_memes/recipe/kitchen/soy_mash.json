@@ -1,0 +1,10 @@
+{
+  "type": "regional_memes:cooking",
+  "technique": "ferment",
+  "ingredient": "regional_memes:soy_koji",
+  "seasoning": "regional_memes:brine_bucket",
+  "duration": 600,
+  "result": {
+    "id": "regional_memes:soy_mash"
+  }
+}

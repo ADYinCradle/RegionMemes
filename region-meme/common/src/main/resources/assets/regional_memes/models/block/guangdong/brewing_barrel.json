@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/barrel_open",
+  "textures": {
+    "side": "regional_memes:block/guangdong/brewing_barrel_side"
+  }
+}

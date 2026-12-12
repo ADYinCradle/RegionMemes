@@ -1,0 +1,10 @@
+{
+  "type": "regional_memes:cooking",
+  "technique": "boil",
+  "ingredient": "regional_memes:smoked_pork",
+  "seasoning": "minecraft:water_bucket",
+  "duration": 100,
+  "result": {
+    "id": "regional_memes:cured_meat"
+  }
+}

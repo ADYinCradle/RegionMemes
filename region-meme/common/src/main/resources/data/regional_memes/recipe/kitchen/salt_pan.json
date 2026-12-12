@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "S S",
+    "BBB"
+  ],
+  "key": {
+    "S": "minecraft:stick",
+    "B": "minecraft:brick"
+  },
+  "result": {
+    "id": "regional_memes:salt_pan"
+  }
+}

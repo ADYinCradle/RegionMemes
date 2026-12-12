@@ -1,0 +1,20 @@
+{
+  "type": "regional_memes:cooking",
+  "technique": "mix",
+  "ingredient": "#regional_memes:guangdong/dipping_sauces",
+  "seasoning": "minecraft:glow_berries",
+  "duration": 60,
+  "result": {
+    "id": "regional_memes:dipping_sauce",
+    "components": {
+      "minecraft:potion_contents": {
+        "custom_effects": [
+          {
+            "id": "minecraft:night_vision",
+            "duration": 600
+          }
+        ]
+      }
+    }
+  }
+}

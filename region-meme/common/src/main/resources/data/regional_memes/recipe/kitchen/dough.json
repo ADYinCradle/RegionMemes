@@ -1,0 +1,11 @@
+{
+  "type": "regional_memes:cooking",
+  "technique": "knead",
+  "ingredient": "regional_memes:wheat_flour",
+  "ingredient_count": 3,
+  "seasoning": "minecraft:water_bucket",
+  "duration": 60,
+  "result": {
+    "id": "regional_memes:dough"
+  }
+}

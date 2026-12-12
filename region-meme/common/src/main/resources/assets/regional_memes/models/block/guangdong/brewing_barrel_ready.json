@@ -1,0 +1,4 @@
+{
+  "parent": "regional_memes:block/guangdong/brewing_barrel",
+  "textures": { "top": "regional_memes:block/guangdong/brewing_barrel_ready" }
+}

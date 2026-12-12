@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "regional_memes:item/dried_cod",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 12364919
+      }
+    ]
+  }
+}

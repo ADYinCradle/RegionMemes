@@ -36,6 +36,14 @@
       "apply": {
         "model": "regional_memes:block/hanging_cured_meat"
       }
+    },
+    {
+      "when": {
+        "load": "cake"
+      },
+      "apply": {
+        "model": "regional_memes:block/kitchen/hanging_bean_cake"
+      }
     }
   ]
 }

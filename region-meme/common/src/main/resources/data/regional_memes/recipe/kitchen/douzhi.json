@@ -1,0 +1,11 @@
+{
+  "type": "regional_memes:cooking",
+  "technique": "ferment",
+  "ingredient": "regional_memes:soaked_soybeans",
+  "ingredient_count": 2,
+  "seasoning": "regional_memes:grain_mash",
+  "duration": 300,
+  "result": {
+    "id": "regional_memes:douzhi"
+  }
+}

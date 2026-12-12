@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "regional_memes:item/vinegar_mash",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 12751992
+      }
+    ]
+  }
+}

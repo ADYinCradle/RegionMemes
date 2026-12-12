@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "structure": "regionmemes_checks:kitchen",
+  "function": "regionmemes_checks:barrel_brewing",
+  "max_ticks": 330
+}

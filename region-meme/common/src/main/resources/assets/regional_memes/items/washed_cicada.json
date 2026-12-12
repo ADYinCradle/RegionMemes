@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "regional_memes:item/washed_cicada",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 16771269
+      }
+    ]
+  }
+}

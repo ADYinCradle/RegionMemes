@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "age=0": {
+      "model": "regional_memes:block/kitchen/soy_crop_0"
+    },
+    "age=1": {
+      "model": "regional_memes:block/kitchen/soy_crop_0"
+    },
+    "age=2": {
+      "model": "regional_memes:block/kitchen/soy_crop_1"
+    },
+    "age=3": {
+      "model": "regional_memes:block/kitchen/soy_crop_1"
+    },
+    "age=4": {
+      "model": "regional_memes:block/kitchen/soy_crop_2"
+    },
+    "age=5": {
+      "model": "regional_memes:block/kitchen/soy_crop_2"
+    },
+    "age=6": {
+      "model": "regional_memes:block/kitchen/soy_crop_3"
+    },
+    "age=7": {
+      "model": "regional_memes:block/kitchen/soy_crop_3"
+    }
+  }
+}

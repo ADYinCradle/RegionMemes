@@ -1,0 +1,9 @@
+{
+  "type": "regional_memes:cooking",
+  "technique": "wrap",
+  "ingredient": "regional_memes:dumpling_wrapper",
+  "duration": 60,
+  "result": {
+    "id": "regional_memes:raw_dumpling"
+  }
+}

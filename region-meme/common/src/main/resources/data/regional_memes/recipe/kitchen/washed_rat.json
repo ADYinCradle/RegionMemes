@@ -1,0 +1,9 @@
+{
+  "type": "regional_memes:cooking",
+  "technique": "wash",
+  "ingredient": "regional_memes:rat",
+  "duration": 40,
+  "result": {
+    "id": "regional_memes:washed_rat"
+  }
+}

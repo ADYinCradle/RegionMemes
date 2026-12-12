@@ -2,6 +2,8 @@ package dev.regionalmemes;
 
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
+import dev.regionalmemes.cooking.BrewingBarrelBlock;
+import dev.regionalmemes.cooking.BrewingBarrelBlockEntity;
 import dev.regionalmemes.dumpling.TableDumplingBlock;
 import dev.regionalmemes.dumpling.TableDumplingBlockEntity;
 import dev.regionalmemes.dumpling.TableDumplingRecipe;
@@ -53,7 +55,7 @@ public final class RegionalMemes {
     private static final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZERS =
             DeferredRegister.create(Registries.RECIPE_SERIALIZER, MOD_ID);
 
-    private static final DeferredItem<Item> CICADA_NYMPH = ITEMS.registerSimpleItem("cicada_nymph",
+    static final DeferredItem<Item> CICADA_NYMPH = ITEMS.registerSimpleItem("cicada_nymph",
             properties -> properties.component(DataComponents.FOOD,
                     new FoodProperties.Builder().nutrition(2).saturationModifier(0.4F).build()));
     public static final DeferredBlock<TableDumplingBlock> TABLE_DUMPLING_BLOCK = BLOCKS.registerBlock(
@@ -73,7 +75,19 @@ public final class RegionalMemes {
             properties -> properties.food(new FoodProperties.Builder().nutrition(5).saturationModifier(0.6F).build()));
     public static final DeferredItem<Item> CURED_MEAT = ITEMS.registerSimpleItem("cured_meat",
             properties -> properties.food(new FoodProperties.Builder().nutrition(7).saturationModifier(0.8F).build()));
-    private static final DeferredItem<Item> RAT = ITEMS.registerSimpleItem("rat");
+    public static final DeferredItem<Item> DIPPING_SAUCE = KitchenContent.DIPPING_SAUCE;
+    public static final DeferredItem<Item> SAN_ZHI = KitchenContent.SAN_ZHI;
+    public static final DeferredItem<Item> FRIED_CICADA = KitchenContent.FRIED_CICADA;
+    public static final DeferredItem<Item> SOYBEAN_PASTE = KitchenContent.SOYBEAN_PASTE;
+    public static final DeferredItem<Item> SEED_OIL = KitchenContent.SEED_OIL;
+    private static final DeferredItem<Item> RAT = KitchenContent.RAT;
+    public static final DeferredItem<Item> SOYBEAN = KitchenContent.SOYBEAN;
+    public static final DeferredItem<Item> SOY_SAUCE = KitchenContent.SOY_SAUCE;
+    public static final DeferredItem<Item> VINEGAR = KitchenContent.VINEGAR;
+    public static final DeferredBlock<BrewingBarrelBlock> BREWING_BARREL = KitchenContent.BREWING_BARREL;
+    public static final DeferredItem<BlockItem> BREWING_BARREL_ITEM = KitchenContent.BREWING_BARREL_ITEM;
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BrewingBarrelBlockEntity>>
+            BREWING_BARREL_ENTITY = KitchenContent.BREWING_BARREL_ENTITY;
     public static final DeferredBlock<DryingRackBlock> DRYING_RACK = BLOCKS.registerBlock("drying_rack",
             DryingRackBlock::new, properties -> properties.strength(2.0F).sound(SoundType.WOOD).noOcclusion());
     public static final DeferredItem<BlockItem> DRYING_RACK_ITEM = ITEMS.registerSimpleBlockItem(DRYING_RACK);
@@ -87,6 +101,7 @@ public final class RegionalMemes {
         registerRegion("hunan", CURED_MEAT);
         registerRegion("guangdong", RAT);
         REGION_TABS.register(modBus);
+        KitchenContent.register(modBus);
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
         BLOCK_ENTITIES.register(modBus);
@@ -123,10 +138,14 @@ public final class RegionalMemes {
     private static void showDumplingFilling(ItemTooltipEvent event) {
         ItemStack stack = event.getItemStack();
         if (stack.is(TABLE_DUMPLING_ITEM.get())) {
-            ItemStack filling = stack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).copyOne();
-            if (!filling.isEmpty()) {
-                event.getToolTip().add(Component.translatable("tooltip.regional_memes.table_dumpling.filling", filling.getHoverName()));
-            }
+            appendFilling(event, stack);
+        }
+    }
+
+    static void appendFilling(ItemTooltipEvent event, ItemStack stack) {
+        ItemStack filling = stack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).copyOne();
+        if (!filling.isEmpty()) {
+            event.getToolTip().add(Component.translatable("tooltip.regional_memes.table_dumpling.filling", filling.getHoverName()));
         }
     }
 
@@ -138,12 +157,13 @@ public final class RegionalMemes {
         }
 
         ServerLevel level = event.getLevel();
-        if (!level.getGameRules().get(GameRules.BLOCK_DROPS) || level.restoringBlockSnapshots
-                || level.getRandom().nextInt(CICADA_DROP_ROLL) != 0) {
+        if (!level.getGameRules().get(GameRules.BLOCK_DROPS) || level.restoringBlockSnapshots) {
             return;
         }
 
         BlockPos pos = event.getPos();
+        KitchenContent.addEggDrop(event, player, level, pos);
+        if (level.getRandom().nextInt(CICADA_DROP_ROLL) != 0) return;
         ItemEntity drop = new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, CICADA_NYMPH.toStack());
         drop.setDefaultPickUpDelay();
         event.getDrops().add(drop);

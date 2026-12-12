@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "regional_memes:item/salted_pork",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 13742498
+      }
+    ]
+  }
+}
