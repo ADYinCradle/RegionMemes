@@ -187,5 +187,8 @@
   "material_tier.beatjapgun.compressed_gold": "Compressed Enchanted Gold",
   "item.beatjapgun.rifle_ammo": "Rifle Round",
   "item.beatjapgun.pistol_ammo": "Pistol Round",
-  "armory.beatjapgun.gold_block_tip": "Any enchanting table offer converts this block into Compressed Enchanted Gold."
+  "armory.beatjapgun.gold_block_tip": "Any enchanting table offer converts this block into Compressed Enchanted Gold.",
+  "block.beatjapgun.wire_post": "Wire Post",
+  "block.beatjapgun.power_cable": "Power Cable",
+  "block.beatjapgun.battery_box": "Lead-Acid Battery Bank"
 }

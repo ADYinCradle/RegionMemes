@@ -475,6 +475,14 @@ def write_textures(name, tiles):
     return materials
 
 
+def write_wire_post_state():
+    # Facing names the supporting wall. The unrotated mount rests against the south face.
+    variants = {"facing=up": apply_model("wire_post")}
+    for direction, angle in FACING.items():
+        variants[f"facing={direction}"] = apply_model("wire_post_wall", (angle + 180) % 360)
+    save_json(ASSETS / "blockstates/wire_post.json", {"variants": variants})
+
+
 def write_assets():
     iron = material("cast_iron", 16, 16, IRON)
     rects(ImageDraw.Draw(iron), "#72746e", (0, 0, 15, 0))
@@ -510,10 +518,7 @@ def write_assets():
     materials = write_textures("wire_post", tiles)
     write_model("wire_post", stand, "post", materials)
     write_model("wire_post_wall", wall, "mount", materials)
-    variants = {"facing=up": apply_model("wire_post")}
-    for direction, angle in FACING.items():
-        variants[f"facing={direction}"] = apply_model("wire_post_wall", angle)
-    save_json(ASSETS / "blockstates/wire_post.json", {"variants": variants})
+    write_wire_post_state()
 
     tiles, center, arm = power_cable()
     materials = write_textures("power_cable", tiles)

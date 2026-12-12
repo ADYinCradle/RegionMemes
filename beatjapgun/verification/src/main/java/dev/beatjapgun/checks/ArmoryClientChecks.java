@@ -2,6 +2,9 @@ package dev.beatjapgun.checks;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.ByteBufferBuilder;
+import com.mojang.blaze3d.vertex.PoseStack;
 import dev.beatjapgun.armory.*;
 import dev.beatjapgun.armory.client.WorkshopScreen;
 import dev.beatjapgun.industry.AmmoPressBlock;
@@ -12,6 +15,11 @@ import dev.beatjapgun.industry.SteelFurnaceBlock;
 import dev.beatjapgun.industry.SteelFurnaceBlockEntity;
 import dev.beatjapgun.industry.client.LatheScreen;
 import dev.beatjapgun.industry.client.SteelFurnaceScreen;
+import dev.beatjapgun.power.BatteryBoxBlock;
+import dev.beatjapgun.power.PowerCableBlock;
+import dev.beatjapgun.power.PowerGrid;
+import dev.beatjapgun.power.WirePostBlock;
+import dev.beatjapgun.power.WirePostBlockEntity;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -29,8 +37,13 @@ import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.item.MissingItemModel;
 import net.minecraft.client.renderer.item.TrackingItemStackRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
@@ -46,8 +59,10 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -57,13 +72,14 @@ import net.neoforged.neoforge.common.NeoForge;
 
 @EventBusSubscriber(modid = "beatjapgun_checks", value = Dist.CLIENT)
 public final class ArmoryClientChecks {
-    private enum Stage { TITLE, WORLD, FURNACE, PRESS_OPEN, PRESS_SELECTED, PRESS_OUTPUT, LATHE, LATHE_SELECTED,
+    private enum Stage { TITLE, WORLD, POWER, FURNACE, PRESS_OPEN, PRESS_SELECTED, PRESS_OUTPUT, LATHE, LATHE_SELECTED,
         OPEN, PREVIEW, BARE, SINGLE, FIT, BENCH_PICTURE, SCALED, TAKE, RETURN, LOAD, AIM, HOLD,
         HAND_PICTURE, INVENTORY_PICTURE, IRON_SIGHTS, PISTOL, SHIELD, SHIELD_FIRE, SAVING }
     private static Stage stage = Stage.TITLE;
     private static Path report;
     private static final List<WeaponBody> PREVIEWS = List.of(WeaponBody.C96, WeaponBody.BAYI_CARBINE, WeaponBody.HANYANG_88);
     private static int ticks, frames, preview, previousScale, testScale;
+    private static BlockPos wireStart, wireEnd;
     private static byte[] fittedPixels, barePixels;
     private static int partPreview;
     private static final List<WorkshopModule> PARTS = List.of(WorkshopModule.BUDDY_PORTRAIT, WorkshopModule.EXTENDED_MAGAZINE,
@@ -73,6 +89,65 @@ public final class ArmoryClientChecks {
     private static final int LATHE_RECIPE = 5;
     private static final int[] SOURCE = {3, 4, 1, 6, 5};
     private static final EnumMap<WorkshopModule, byte[]> singlePixels = new EnumMap<>(WorkshopModule.class);
+
+    private static void placeWire(Minecraft client) {
+        var models = client.getModelManager();
+        var blockModels = models.getBlockStateModelSet();
+        for (var item : List.of(WirePostBlock.ITEM, PowerCableBlock.ITEM, BatteryBoxBlock.ITEM)) {
+            if (models.getItemModel(item.getId()) instanceof MissingItemModel) throw new AssertionError("Missing " + item.getId());
+        }
+        for (var block : List.of(WirePostBlock.BLOCK.get(), PowerCableBlock.BLOCK.get(), BatteryBoxBlock.BLOCK.get())) {
+            for (var state : block.getStateDefinition().getPossibleStates()) {
+                if (blockModels.get(state) == blockModels.missingModel()) throw new AssertionError("Missing model for " + state);
+            }
+        }
+        var first = client.player.blockPosition().offset(-5, 1, 4);
+        var second = first.east(10);
+        wireStart = first;
+        wireEnd = second;
+        stage = Stage.POWER;
+        var id = client.player.getUUID();
+        var server = client.getSingleplayerServer();
+        server.execute(() -> {
+            var level = server.getPlayerList().getPlayer(id).level();
+            for (var pos : List.of(first, second)) {
+                level.setBlockAndUpdate(pos.below(), Blocks.STONE.defaultBlockState());
+                level.setBlockAndUpdate(pos, WirePostBlock.BLOCK.get().defaultBlockState());
+            }
+            if (!PowerGrid.connectWire(level, first, second)) throw new AssertionError("Could not create the test wire");
+        });
+    }
+
+    private static boolean checkWire(Minecraft client) {
+        if (!(client.level.getBlockEntity(wireStart) instanceof WirePostBlockEntity post)
+                || !(client.level.getBlockEntity(wireEnd) instanceof WirePostBlockEntity end)
+                || !post.links().contains(wireEnd) || !end.links().contains(wireStart)) return false;
+        var dispatcher = client.getBlockEntityRenderDispatcher();
+        var renderer = dispatcher.getRenderer(post);
+        if (renderer == null || !renderer.shouldRenderOffScreen()) throw new AssertionError("Missing off-screen wire renderer");
+        var bounds = renderer.getRenderBoundingBox(post);
+        if (!bounds.contains(Vec3.atCenterOf(wireStart)) || !bounds.contains(Vec3.atCenterOf(wireEnd)))
+            throw new AssertionError("Wire culling bounds must span both posts");
+        var state = renderer.createRenderState();
+        renderer.extractRenderState(post, state, 0, client.player.getEyePosition(), null);
+        var submits = new SubmitNodeStorage() {
+            private boolean drewWire;
+
+            @Override public void submitCustomGeometry(PoseStack poses, RenderType type,
+                    SubmitNodeCollector.CustomGeometryRenderer geometry) {
+                try (var buffer = new ByteBufferBuilder(2048)) {
+                    var vertices = new BufferBuilder(buffer, type.primitiveTopology(), type.format());
+                    geometry.render(poses.last(), vertices);
+                    try (var mesh = vertices.buildOrThrow()) {
+                        drewWire = mesh.drawState().vertexCount() > 0;
+                    }
+                }
+            }
+        };
+        renderer.submit(state, new PoseStack(), submits, new CameraRenderState());
+        if (!submits.drewWire) throw new AssertionError("The synced wire did not emit line geometry");
+        return true;
+    }
 
     private static void openSteelFurnace(Minecraft client) {
         var id = client.player.getUUID();
@@ -170,7 +245,12 @@ public final class ArmoryClientChecks {
         if (player==null || client.gameMode==null) return;
         switch (stage) {
             case WORLD -> {
-                if (client.gui.screen() == null && client.getSingleplayerServer() != null) openSteelFurnace(client);
+                if (client.gui.screen() == null && client.getSingleplayerServer() != null) placeWire(client);
+            }
+            case POWER -> {
+                if (!checkWire(client)) return;
+                pass("power grid models and aerial wire geometry.");
+                openSteelFurnace(client);
             }
             case FURNACE -> {
                 if (!(client.gui.screen() instanceof SteelFurnaceScreen screen)) return;
