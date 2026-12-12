@@ -358,5 +358,11 @@
   "block.beatjapgun.pak36": "3.7 cm PaK 36",
   "block.beatjapgun.type96_150mm_howitzer": "Type 96 15 cm Howitzer",
   "block.beatjapgun.sfh18": "15 cm sFH 18",
-  "block.beatjapgun.emplacement_part": "Emplacement Footprint"
+  "block.beatjapgun.emplacement_part": "Emplacement Footprint",
+  "entity.beatjapgun.villager.quartermaster": "Nationalist Quartermaster",
+  "block.beatjapgun.maxim_type24.tooltip": "Quartermaster price 60 silver dollars (60 emeralds)",
+  "block.beatjapgun.mortar_82.tooltip": "Quartermaster price 80 silver dollars (8 emerald blocks + 8 emeralds)",
+  "block.beatjapgun.bofors_75mm_mountain_gun.tooltip": "Quartermaster price 120 silver dollars (13 emerald blocks + 3 emeralds)",
+  "block.beatjapgun.pak36.tooltip": "Quartermaster price 100 silver dollars (11 emerald blocks + 1 emerald)",
+  "block.beatjapgun.sfh18.tooltip": "Quartermaster price 200 silver dollars (22 emerald blocks + 2 emeralds)"
 }

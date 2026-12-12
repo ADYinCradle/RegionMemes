@@ -358,5 +358,11 @@
   "block.beatjapgun.pak36": "三七战防炮",
   "block.beatjapgun.type96_150mm_howitzer": "九六式十五糎榴弹炮",
   "block.beatjapgun.sfh18": "sFH 18 十五榴",
-  "block.beatjapgun.emplacement_part": "阵位占用格"
+  "block.beatjapgun.emplacement_part": "阵位占用格",
+  "entity.beatjapgun.villager.quartermaster": "国军军需商",
+  "block.beatjapgun.maxim_type24.tooltip": "国军军需商售价 60 银元（绿宝石 ×60）",
+  "block.beatjapgun.mortar_82.tooltip": "国军军需商售价 80 银元（绿宝石块 ×8 ＋ 绿宝石 ×8）",
+  "block.beatjapgun.bofors_75mm_mountain_gun.tooltip": "国军军需商售价 120 银元（绿宝石块 ×13 ＋ 绿宝石 ×3）",
+  "block.beatjapgun.pak36.tooltip": "国军军需商售价 100 银元（绿宝石块 ×11 ＋ 绿宝石 ×1）",
+  "block.beatjapgun.sfh18.tooltip": "国军军需商售价 200 银元（绿宝石块 ×22 ＋ 绿宝石 ×2）"
 }
