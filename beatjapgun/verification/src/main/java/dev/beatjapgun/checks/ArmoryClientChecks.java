@@ -93,6 +93,7 @@ public final class ArmoryClientChecks {
     private static final int PREVIEW_BLANKS = WorkshopMenu.INVENTORY_START + 24;
     private static final int PISTOL_CALIBER = 1;
     private static final int LATHE_RECIPE = 5;
+    private static final int PLATE_SAMPLE = 32;
     private static final int FIRST_PART = WorkshopMenu.HOTBAR_START + 1;
     private static final EnumMap<WorkshopModule, byte[]> singlePixels = new EnumMap<>(WorkshopModule.class);
 
@@ -225,7 +226,7 @@ public final class ArmoryClientChecks {
             var chest = new ItemStack(Items.NETHERITE_CHESTPLATE);
             chest.setDamageValue(80);
             chest.set(ArmorPlates.PLATES.get(), List.of(new ArmorPlates.Plate(PlateTier.STEEL, 12)));
-            player.getInventory().setItem(14, chest);
+            player.getInventory().setItem(PLATE_SAMPLE, chest);
             for (var body : WeaponBody.values())
                 player.getInventory().setItem(18+body.ordinal(),new ItemStack(Armory.gun(body)));
             for (int i=0; i<PREVIEWS.size(); i++)
@@ -491,7 +492,7 @@ public final class ArmoryClientChecks {
             }
             case INVENTORY_PICTURE -> {
                 if (!(client.gui.screen() instanceof InventoryScreen) || ++frames<6) return;
-                var chest = player.getInventory().getItem(14);
+                var chest = player.getInventory().getItem(PLATE_SAMPLE);
                 var tooltip = chest.getTooltipLines(Item.TooltipContext.of(client.level), player, TooltipFlag.NORMAL);
                 String count = Component.translatable("armory.beatjapgun.plates", 1, 3).getString();
                 if (tooltip.stream().noneMatch(line -> line.getString().equals(count))) throw new AssertionError("Missing plate count");
@@ -608,16 +609,27 @@ public final class ArmoryClientChecks {
         }
         for (var part : PARTS)
             verifyMaterialModel(client, new ItemStack(Armory.module(part)), Armory.id(part.getSerializedName()));
+        for (String name : List.of("type98_officer_sword", "type98_officer_sword_sheathed")) {
+            var sample = new ItemStack(Items.IRON_SWORD);
+            sample.set(DataComponents.ITEM_MODEL, Armory.id(name));
+            verifyModel(client, sample, Armory.id(name), Armory.id("item/" + name), Armory.id("item/officer_sword_materials"));
+        }
+        pass("officer sword display contexts, drawn and sheathed.");
     }
 
     private static void verifyMaterialModel(Minecraft client, ItemStack stack, Identifier id) {
+        var material = Armory.id("item/armory_materials");
+        verifyModel(client, stack, id, material, material);
+    }
+
+    private static void verifyModel(Minecraft client, ItemStack stack, Identifier id, Identifier icon, Identifier held) {
         if (client.getModelManager().getItemModel(id) instanceof MissingItemModel) throw new AssertionError("Missing "+id);
         for (var context:List.of(ItemDisplayContext.GUI,ItemDisplayContext.FIRST_PERSON_RIGHT_HAND,ItemDisplayContext.THIRD_PERSON_RIGHT_HAND)) {
             var state=new TrackingItemStackRenderState();
             client.getItemModelResolver().updateForLiving(state,stack,context,client.player);
             var material=state.pickParticleMaterial(RandomSource.create(0));
             if (state.getModelBoundingBox().getSize()<=0 || material==null ||
-                    !material.sprite().contents().name().equals(Armory.id("item/armory_materials")))
+                    !material.sprite().contents().name().equals(context == ItemDisplayContext.GUI ? icon : held))
                 throw new AssertionError("Missing weapon geometry or shared material for "+id+" in "+context);
         }
     }
@@ -638,13 +650,13 @@ public final class ArmoryClientChecks {
                         verifySlot(image, screen, menu.getSlot(WorkshopMenu.INVENTORY_START+partPreview), scale, false);
                     }
                 }
-                if (inventory != null) for (int i=0; i<PARTS.size(); i++) {
-                    var slot = inventory.getMenu().getSlot(9+i);
-                    if (!slot.getItem().is(Armory.module(PARTS.get(i)))) throw new AssertionError("Missing inventory sample "+PARTS.get(i));
-                    verifySlot(image, inventory, slot, scale, false);
-                }
                 if (inventory != null) {
-                    var slot = inventory.getMenu().getSlot(14);
+                    for (int i=0; i<PARTS.size(); i++) {
+                        var sample = inventory.getMenu().getSlot(9+i);
+                        if (!sample.getItem().is(Armory.module(PARTS.get(i)))) throw new AssertionError("Missing inventory sample "+PARTS.get(i));
+                        verifySlot(image, inventory, sample, scale, false);
+                    }
+                    var slot = inventory.getMenu().getSlot(PLATE_SAMPLE);
                     int x = inventory.getLeftPos() + slot.x + 2, y = inventory.getTopPos() + slot.y + 15;
                     for (int i = 0; i < 13; i++)
                         if (((image.getPixel((x + i) * scale, y * scale) & 0xffffff) == 0x985e3a) != (i < 7))
