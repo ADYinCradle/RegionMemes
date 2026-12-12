@@ -11,7 +11,11 @@ import dev.beatjap.soldier.SoldierFaction;
 import dev.beatjap.soldier.SoldierSquads;
 import dev.beatjap.soldier.SoldierUnit;
 import dev.beatjap.telephone.TelephoneNetwork;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.repository.Pack;
+import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.MobCategory;
@@ -20,6 +24,7 @@ import net.minecraft.world.item.SpawnEggItem;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.event.AddPackFindersEvent;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -60,6 +65,9 @@ public final class Beatjap {
         SoldierSquads.register(container);
         JapaneseBattles.register(container);
         JapaneseCapture.register(container);
+        modBus.addListener((AddPackFindersEvent event) -> event.addPackFinders(
+                Identifier.fromNamespaceAndPath(MOD_ID, "resourcepacks/field_backpacks"), PackType.CLIENT_RESOURCES,
+                Component.literal("行军背包 · Field Backpacks"), PackSource.BUILT_IN, true, Pack.Position.TOP));
         modBus.addListener(SoldierUnit::register);
         modBus.addListener(Beatjap::registerEntityAttributes);
         modBus.addListener(Beatjap::addToCreativeTab);

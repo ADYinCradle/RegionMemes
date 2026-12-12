@@ -112,6 +112,7 @@ public final class ClientChecks {
     static void finish(Path report) throws java.io.IOException {
         Files.writeString(report, "PASS: test_parts used wide arms and ri_miku used slim arms in-world. " +
                 "Chinese names, item models, both food sprites and all five rack states loaded.\n" +
+                "Field backpack model loaded from the built-in pack with its Chinese name.\n" +
                 "Skill book opened at GUI scales 1 and 2, with allocation and reset confirmation synced.\n");
     }
 
@@ -130,6 +131,12 @@ public final class ClientChecks {
 
     private static void verifyAssets(Minecraft client) throws Exception {
         var zh = ClientLanguage.loadFrom(client.getResourceManager(), List.of("en_us", "zh_cn"), false);
+        var packModel = Identifier.parse("sophisticatedbackpacks:models/block/backpack_base.json");
+        var pack = client.getResourceManager().getResourceOrThrow(packModel).sourcePackId();
+        if (!"mod/beatjap:resourcepacks/field_backpacks".equals(pack)
+                || !"铁行军背包".equals(zh.getOrDefault("item.sophisticatedbackpacks.iron_backpack", ""))) {
+            throw new AssertionError("Field backpack model or translation missing from " + pack);
+        }
         var models = client.getModelManager();
         for (String[] entry : new String[][]{
                 {"drying_rack", "block", "熏干架"}, {"stinky_fish", "item", "东北臭鱼"}, {"cured_meat", "item", "腊肉"}}) {
