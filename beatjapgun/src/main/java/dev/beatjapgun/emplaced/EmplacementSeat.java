@@ -7,6 +7,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -46,6 +47,10 @@ public final class EmplacementSeat extends Entity {
         return position().relative(getDirection(), -REAR_OFFSET).add(passenger.getVehicleAttachmentPoint(this));
     }
 
+    @Override public Vec3 getDismountLocationForPassenger(LivingEntity passenger) {
+        return passenger.position();
+    }
+
     static boolean active(Player player) {
         return player.isAlive() && !player.isSpectator()
                 && !(player instanceof ServerPlayer serverPlayer && serverPlayer.hasDisconnected());
@@ -72,10 +77,8 @@ public final class EmplacementSeat extends Entity {
 
     @Override protected void removePassenger(Entity passenger) {
         super.removePassenger(passenger);
-        if (!level().isClientSide()) {
-            emplacement.release();
-            if (!isRemoved()) discard();
-        }
+        // Let tick discard the empty seat after ServerPlayer sends its final passenger list.
+        if (!level().isClientSide()) emplacement.release();
     }
 
     // EntityType.noSave() prevents server-side riding. Suppress chunk and RootVehicle saves here.

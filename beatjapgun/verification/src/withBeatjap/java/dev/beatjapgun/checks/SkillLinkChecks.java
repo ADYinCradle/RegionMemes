@@ -64,7 +64,7 @@ public final class SkillLinkChecks {
         event.register(Registries.TEST_FUNCTION, Identifier.parse("beatjapgun_checks:skill_link"), () -> SkillLinkChecks::run);
     }
 
-    private static void invest(ServerPlayer player) {
+    static void invest(ServerPlayer player) {
         player.setData(PROGRESS, new SkillProgress(SkillProgress.required(16), Map.of(
                 Skill.GUN_DAMAGE, 4, Skill.MELEE_DAMAGE, 4, Skill.RELOAD, 4, Skill.STEADINESS, 4)));
     }
@@ -87,7 +87,7 @@ public final class SkillLinkChecks {
             p.setNoGravity(true);
         }
         player.setPos(test.absoluteVec(new Vec3(.5, 5, .5)));
-        friend.setPos(player.position().add(0, 0, -3));
+        friend.setPos(player.position().add(3, 0, 0));
         var chest = plated();
         var enchants = test.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
         chest.enchant(enchants.getOrThrow(Enchantments.PROTECTION), 4);
