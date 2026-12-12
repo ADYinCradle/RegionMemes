@@ -8,11 +8,9 @@ import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.ComposterBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.ChestType;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
@@ -48,8 +46,9 @@ public enum TransferStatus {
             var mode = local.itemFaces().mode(side);
             if (mode == FaceMode.OFF) return CLOSED;
             var next = pos.relative(side);
-            var state = DirectTransfer.loadedState(level, next);
-            if (state == null) return UNLOADED;
+            var target = DirectTransfer.loadedNeighbor(level, next);
+            if (target == null) return UNLOADED;
+            var state = target.state();
             if (state.isAir()) return DISCONNECTED;
             var face = side.getOpposite();
             var entity = level.getBlockEntity(next);
@@ -62,8 +61,7 @@ public enum TransferStatus {
                 if (!mode.canInsert() && !opposite.canInsert()) return OUTPUTS;
             }
             // Even reading an unopened loot container can generate its contents.
-            if (unopened(entity) || state.getBlock() instanceof ChestBlock && state.getValue(ChestBlock.TYPE) != ChestType.SINGLE
-                    && unopened(level.getBlockEntity(ChestBlock.getConnectedBlockPos(next, state)))) return RESTRICTED;
+            if (unopened(entity) || target.otherHalf() != null && unopened(level.getBlockEntity(target.otherHalf()))) return RESTRICTED;
             var port = level.getCapability(Capabilities.Item.BLOCK, next, state, entity, face);
             if (port == null) return DISCONNECTED;
             boolean send = mode.canExtract() && (other != null ? other.itemFaces().mode(face).canInsert()
@@ -143,7 +141,7 @@ public enum TransferStatus {
                     if (status == IN) return IN;
                 } else {
                     var next = pos.relative(side);
-                    if (DirectTransfer.loadedState(level, next) != null && level.getBlockEntity(next) instanceof MachineIO other
+                    if (DirectTransfer.loadedNeighbor(level, next) != null && level.getBlockEntity(next) instanceof MachineIO other
                             && DirectTransfer.room(other, side.getOpposite(), stack) > 0) return WAITING;
                 }
             }
