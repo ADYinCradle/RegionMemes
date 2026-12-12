@@ -21,6 +21,7 @@ public final class BeltLines {
     private final Map<BlockPos, List<Line>> contacts = new HashMap<>();
     private final Map<BlockPos, List<Feed>> feeds = new HashMap<>();
     private boolean dirty;
+    long advancing = Long.MIN_VALUE;
 
     public static final class Line {
         private final List<ConveyorBeltEntity> segments = new ArrayList<>();
@@ -82,29 +83,36 @@ public final class BeltLines {
         clearRoutes();
         lines.clear();
         for (var belt : loaded.values()) belt.refresh(level);
-        var starts = new HashSet<>(loaded.values());
+        var connected = new HashMap<ConveyorBeltEntity, List<ConveyorBeltEntity>>();
+        for (var belt : loaded.values()) connected.put(belt, new ArrayList<>(2));
         for (var belt : loaded.values()) {
-            belt.link(loaded.get(belt.exit()));
-            starts.remove(belt.next);
+            belt.link(loaded);
+            for (var exit : belt.exits) {
+                if (exit.next == null) continue;
+                connected.get(belt).add(exit.next);
+                connected.get(exit.next).add(belt);
+            }
         }
-        var remaining = new HashSet<>(loaded.values());
-        for (var start : starts) collect(start, remaining, gridContact);
-        // The remaining components are closed loops.
-        for (var belt : loaded.values()) if (remaining.contains(belt)) collect(belt, remaining, gridContact);
-    }
-
-    private void collect(ConveyorBeltEntity start, Set<ConveyorBeltEntity> remaining,
-            BiPredicate<BlockPos, Direction> gridContact) {
-        var line = new Line();
-        lines.add(line);
-        var taps = new HashSet<BlockPos>();
-        for (var belt = start; belt != null && remaining.remove(belt); belt = belt.next) {
-            line.segments.add(belt);
-            line.running |= !belt.stopped;
-            for (var side : Direction.values()) {
-                var neighbor = belt.getBlockPos().relative(side);
-                if (gridContact.test(neighbor, side) && taps.add(neighbor))
-                    contacts.computeIfAbsent(neighbor, key -> new ArrayList<>()).add(line);
+        // Power follows every physical connection, independent of a parcel's chosen exit.
+        var pending = new ArrayDeque<ConveyorBeltEntity>();
+        for (var start : loaded.values()) {
+            if (!connected.containsKey(start)) continue;
+            var line = new Line();
+            lines.add(line);
+            var taps = new HashSet<BlockPos>();
+            pending.add(start);
+            while (!pending.isEmpty()) {
+                var belt = pending.removeFirst();
+                var neighbors = connected.remove(belt);
+                if (neighbors == null) continue;
+                pending.addAll(neighbors);
+                line.segments.add(belt);
+                line.running |= !belt.stopped;
+                for (var side : Direction.values()) {
+                    var neighbor = belt.getBlockPos().relative(side);
+                    if (gridContact.test(neighbor, side) && taps.add(neighbor))
+                        contacts.computeIfAbsent(neighbor, key -> new ArrayList<>()).add(line);
+                }
             }
         }
     }
@@ -114,9 +122,10 @@ public final class BeltLines {
         if (active.isEmpty()) return;
         // Release downstream space first, including when the active run spans chunks.
         long now = level.getGameTime();
+        advancing = now;
         var pending = new ArrayDeque<ConveyorBeltEntity>();
         for (var start : List.copyOf(active)) {
-            for (var belt = start; belt != null && !belt.empty() && belt.visited != now; belt = belt.next) {
+            for (var belt = start; belt != null && !belt.empty() && belt.visited != now; belt = belt.next()) {
                 belt.visited = now;
                 pending.push(belt);
             }
@@ -125,5 +134,6 @@ public final class BeltLines {
                 belt.advance(level, now, level.shouldTickBlocksAt(ChunkPos.pack(belt.getBlockPos())));
             }
         }
+        advancing = Long.MIN_VALUE;
     }
 }

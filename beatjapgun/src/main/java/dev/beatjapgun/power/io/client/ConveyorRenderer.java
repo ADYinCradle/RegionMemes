@@ -6,6 +6,9 @@ import dev.beatjapgun.BeatjapGun;
 import dev.beatjapgun.power.io.BeltMotion;
 import dev.beatjapgun.power.io.ConveyorBeltBlock;
 import dev.beatjapgun.power.io.ConveyorBeltEntity;
+import dev.beatjapgun.power.io.SortingBeltBlock;
+import dev.beatjapgun.power.io.SortingBeltBlock.Route;
+import dev.beatjapgun.power.io.SortingBeltEntity;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -20,9 +23,11 @@ import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
@@ -46,6 +51,8 @@ public final class ConveyorRenderer implements BlockEntityRenderer<ConveyorBeltE
     private record Load(ItemStackRenderState model, Vec3 position) {}
     public static final class State extends BlockEntityRenderState {
         private final List<Load> loads = new ArrayList<>(2);
+        private final ItemStackRenderState sample = new ItemStackRenderState();
+        private Direction plate;
     }
 
     @SubscribeEvent public static void register(EntityRenderersEvent.RegisterRenderers event) {
@@ -74,21 +81,37 @@ public final class ConveyorRenderer implements BlockEntityRenderer<ConveyorBeltE
     }
 
     // The server hands off at chunk boundaries, even if a viewer tracks just one side.
+    private static BlockPos exit(BlockPos pos, BlockState state, Route route) {
+        return state.getBlock() instanceof SortingBeltBlock
+                ? pos.relative(route.direction(state.getValue(ConveyorBeltBlock.FACING))) : ConveyorBeltBlock.exit(pos, state);
+    }
+
+    private static boolean accepts(BlockState target, BlockState state, Route route) {
+        return target.getBlock() instanceof ConveyorBeltBlock
+                && ConveyorBeltBlock.input(target) == route.direction(state.getValue(ConveyorBeltBlock.FACING)).getOpposite();
+    }
+
     private static BeltMotion advance(Level level, BeltMotion motion) {
         if (motion.step() == 0) return motion;
         var pos = motion.pos();
         var state = level.getBlockState(pos);
-        if (!state.is(ConveyorBeltBlock.BLOCK.get())) return motion;
+        if (!(state.getBlock() instanceof ConveyorBeltBlock)) return motion;
+        var route = motion.route();
         int progress = motion.progress() + motion.step();
+        if (route == Route.PENDING && progress >= 5)
+            return new BeltMotion(motion.id(), pos, motion.stack(), 5, 0, route);
         if (progress >= 10) {
-            var next = ConveyorBeltBlock.exit(pos, state);
-            if (ChunkPos.pack(next) != ChunkPos.pack(pos)
-                    || !level.getBlockState(next).is(ConveyorBeltBlock.BLOCK.get()))
-                return new BeltMotion(motion.id(), pos, motion.stack(), 10, 0);
-            pos = next;
-            progress -= 10;
+            var next = exit(pos, state, route);
+            if (ChunkPos.pack(next) == ChunkPos.pack(pos)) {
+                var target = level.getBlockState(next);
+                if (accepts(target, state, route)) {
+                    route = target.getBlock() instanceof SortingBeltBlock ? Route.PENDING : Route.STRAIGHT;
+                    return new BeltMotion(motion.id(), next, motion.stack(), progress - 10, motion.step(), route);
+                }
+            }
+            return new BeltMotion(motion.id(), pos, motion.stack(), 10, 0, route);
         }
-        return new BeltMotion(motion.id(), pos, motion.stack(), progress, motion.step());
+        return new BeltMotion(motion.id(), pos, motion.stack(), progress, motion.step(), route);
     }
 
     @SubscribeEvent public static void tick(LevelTickEvent.Post event) {
@@ -96,9 +119,8 @@ public final class ConveyorRenderer implements BlockEntityRenderer<ConveyorBeltE
         if (!level.isClientSide() || !level.tickRateManager().runsNormally()) return;
         visible.clear();
         tracked.replaceAll((id, motion) -> {
-            var moved = advance(level, motion);
-            visible.computeIfAbsent(moved.pos(), key -> new ArrayList<>(2)).add(moved);
-            return moved;
+            visible.computeIfAbsent(motion.pos(), key -> new ArrayList<>(2)).add(motion);
+            return advance(level, motion);
         });
     }
 
@@ -109,18 +131,24 @@ public final class ConveyorRenderer implements BlockEntityRenderer<ConveyorBeltE
     }
 
     @Override public boolean shouldRender(ConveyorBeltEntity belt, Vec3 camera) {
-        return visible.containsKey(belt.getBlockPos()) && camera.closerThan(Vec3.atCenterOf(belt.getBlockPos()), 32);
+        return (visible.containsKey(belt.getBlockPos()) || belt instanceof SortingBeltEntity sorter && !sorter.sample().isEmpty())
+                && camera.closerThan(Vec3.atCenterOf(belt.getBlockPos()), 32);
     }
 
-    private static Vec3 position(ConveyorBeltEntity belt, double t) {
+    private static Vec3 point(BlockState state, Route route, double t) {
+        if (t <= .5 || route == Route.STRAIGHT) return ConveyorBeltBlock.point(state, t);
+        var center = new Vec3(.5, .5, .5);
+        if (route == Route.PENDING) return center;
+        return center.add(route.direction(state.getValue(ConveyorBeltBlock.FACING)).getUnitVec3().scale(t - .5));
+    }
+
+    private static Vec3 position(ConveyorBeltEntity belt, Route route, double t) {
         var state = belt.getBlockState();
-        if (t <= 1) return ConveyorBeltBlock.point(state, t);
+        if (t <= 1) return point(state, route, t);
         var pos = belt.getBlockPos();
-        var next = ConveyorBeltBlock.exit(pos, state);
+        var next = exit(pos, state, route);
         var target = belt.getLevel().getBlockState(next);
-        if (!target.is(ConveyorBeltBlock.BLOCK.get())
-                || ConveyorBeltBlock.input(target) != state.getValue(ConveyorBeltBlock.FACING).getOpposite())
-            return ConveyorBeltBlock.point(state, 1);
+        if (!accepts(target, state, route)) return point(state, route, 1);
         return Vec3.atLowerCornerOf(next.subtract(pos)).add(ConveyorBeltBlock.point(target, t - 1));
     }
 
@@ -128,6 +156,12 @@ public final class ConveyorRenderer implements BlockEntityRenderer<ConveyorBeltE
             Vec3 camera, ModelFeatureRenderer.@Nullable CrumblingOverlay breaking) {
         BlockEntityRenderer.super.extractRenderState(belt, state, partialTick, camera, breaking);
         state.loads.clear();
+        state.sample.clear();
+        if (belt instanceof SortingBeltEntity sorter && !sorter.sample().isEmpty()) {
+            var block = belt.getBlockState();
+            state.plate = block.getValue(SortingBeltBlock.TURN).direction(block.getValue(ConveyorBeltBlock.FACING)).getOpposite();
+            models.updateForTopItem(state.sample, sorter.sample(), ItemDisplayContext.GUI, belt.getLevel(), null, 0);
+        }
         var loads = visible.getOrDefault(belt.getBlockPos(), List.of());
         boolean queued = loads.size() == 2 && loads.getFirst().step() == 0 && loads.getLast().step() == 0;
         for (var motion : loads) {
@@ -139,11 +173,24 @@ public final class ConveyorRenderer implements BlockEntityRenderer<ConveyorBeltE
                 var front = loads.getFirst().progress() >= loads.getLast().progress() ? loads.getFirst() : loads.getLast();
                 t = motion == front ? .75 : .25;
             } else if (motion.step() == 0) t = Math.clamp(t, .2, .8);
-            state.loads.add(new Load(model, position(belt, t)));
+            state.loads.add(new Load(model, position(belt, motion.route(), t)));
         }
     }
 
     @Override public void submit(State state, PoseStack poses, SubmitNodeCollector submits, CameraRenderState camera) {
+        if (!state.sample.isEmpty()) {
+            poses.pushPose();
+            poses.translate(.5, .5, .5);
+            poses.rotateDegrees(Axis.YP, -state.plate.toYRot());
+            poses.pushPose();
+            poses.translate(0, -5 / 16.0, .507);
+            BeltLoaderRenderer.submitIcon(state.sample, .24, poses, submits, state.lightCoords);
+            poses.popPose();
+            poses.translate(0, .007, 5.5 / 16);
+            poses.rotateDegrees(Axis.XP, -90);
+            BeltLoaderRenderer.submitIcon(state.sample, .19, poses, submits, state.lightCoords);
+            poses.popPose();
+        }
         for (var load : state.loads) {
             var bounds = load.model.getModelBoundingBox();
             var bottom = bounds.getBottomCenter();

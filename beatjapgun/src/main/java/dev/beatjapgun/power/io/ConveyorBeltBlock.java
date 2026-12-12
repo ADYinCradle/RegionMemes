@@ -46,7 +46,7 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import org.jspecify.annotations.Nullable;
 
-public final class ConveyorBeltBlock extends BaseEntityBlock {
+public class ConveyorBeltBlock extends BaseEntityBlock {
     public enum Shape implements StringRepresentable {
         STRAIGHT, LEFT, RIGHT, UP;
         @Override public String getSerializedName() { return name().toLowerCase(java.util.Locale.ROOT); }
@@ -67,8 +67,11 @@ public final class ConveyorBeltBlock extends BaseEntityBlock {
     public static final DeferredBlock<ConveyorBeltBlock> BLOCK = BLOCKS.registerBlock(ID, ConveyorBeltBlock::new,
             p -> p.strength(1.5F).sound(SoundType.METAL).noOcclusion().pushReaction(PushReaction.IMMOVEABLE));
     public static final DeferredItem<BlockItem> ITEM = ITEMS.registerSimpleBlockItem(BLOCK);
+    public static final DeferredBlock<SortingBeltBlock> SORTING = BLOCKS.registerBlock("sorting_belt", SortingBeltBlock::new,
+            p -> p.strength(1.5F).sound(SoundType.METAL).noOcclusion().pushReaction(PushReaction.IMMOVEABLE));
+    private static final DeferredItem<BlockItem> SORTING_ITEM = ITEMS.registerSimpleBlockItem(SORTING);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ConveyorBeltEntity>> ENTITY =
-            ENTITIES.register(ID, () -> new BlockEntityType<>(ConveyorBeltEntity::new, Set.of(BLOCK.get())));
+            ENTITIES.register(ID, () -> new BlockEntityType<>(ConveyorBeltBlock::createBelt, Set.of(BLOCK.get(), SORTING.get())));
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final EnumProperty<Shape> SHAPE = EnumProperty.create("shape", Shape.class);
     public static final EnumProperty<Speed> SPEED = EnumProperty.create("speed", Speed.class);
@@ -79,10 +82,10 @@ public final class ConveyorBeltBlock extends BaseEntityBlock {
     static final ModConfigSpec.IntValue COST = CONFIG.comment("FE per tick for one connected conveyor line at fast speed.")
             .defineInRange("line_fe_per_tick", 1, 1, PowerGrid.TRANSFER_LIMIT);
 
-    private ConveyorBeltBlock(Properties properties) {
+    ConveyorBeltBlock(Properties properties) {
         super(properties);
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH)
-                .setValue(SHAPE, Shape.STRAIGHT).setValue(SPEED, Speed.NORMAL));
+                .trySetValue(SHAPE, Shape.STRAIGHT).setValue(SPEED, Speed.NORMAL));
     }
 
     public static void register(IEventBus bus, ModContainer container) {
@@ -91,16 +94,23 @@ public final class ConveyorBeltBlock extends BaseEntityBlock {
         ENTITIES.register(bus);
         container.registerConfig(ModConfig.Type.SYNCED, CONFIG.build(), "beatjapgun-conveyor-server.toml");
         bus.addListener((BuildCreativeModeTabContentsEvent e) -> {
-            if (e.getTabKey().equals(CreativeModeTabs.FUNCTIONAL_BLOCKS)) e.accept(ITEM);
+            if (e.getTabKey().equals(CreativeModeTabs.FUNCTIONAL_BLOCKS)) {
+                e.accept(ITEM);
+                e.accept(SORTING_ITEM);
+            }
         });
         bus.addListener((RegisterCapabilitiesEvent e) -> e.registerBlockEntity(Capabilities.Item.BLOCK, ENTITY.get(),
                 (belt, side) -> side == Direction.UP || side == input(belt.getBlockState()) ? belt.inlet : null));
         bus.addListener((RegisterPayloadHandlersEvent e) ->
-                e.registrar("1").playToClient(BeltMotion.TYPE, BeltMotion.CODEC));
+                e.registrar("2").playToClient(BeltMotion.TYPE, BeltMotion.CODEC));
+    }
+
+    private static ConveyorBeltEntity createBelt(BlockPos pos, BlockState state) {
+        return state.getBlock() instanceof SortingBeltBlock ? new SortingBeltEntity(pos, state) : new ConveyorBeltEntity(pos, state);
     }
 
     @Override public ConveyorBeltEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return new ConveyorBeltEntity(pos, state);
+        return createBelt(pos, state);
     }
 
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
@@ -109,7 +119,7 @@ public final class ConveyorBeltBlock extends BaseEntityBlock {
 
     @Override public BlockState getStateForPlacement(BlockPlaceContext context) {
         var state = defaultBlockState().setValue(FACING, context.getHorizontalDirection());
-        return state.setValue(SHAPE, shape(context.getLevel(), context.getClickedPos(), state));
+        return state.hasProperty(SHAPE) ? state.setValue(SHAPE, shape(context.getLevel(), context.getClickedPos(), state)) : state;
     }
 
     @Override protected BlockState rotate(BlockState state, Rotation rotation) {
@@ -130,16 +140,20 @@ public final class ConveyorBeltBlock extends BaseEntityBlock {
     }
 
     @Override protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return state.getValue(SHAPE) == Shape.UP ? RAMPS.get(state.getValue(FACING)) : FLAT;
+        return isRamp(state) ? RAMPS.get(state.getValue(FACING)) : FLAT;
     }
 
     @Override public boolean collisionExtendsVertically(BlockState state, BlockGetter level, BlockPos pos, Entity entity) {
-        return state.getValue(SHAPE) == Shape.UP;
+        return isRamp(state);
+    }
+
+    private static boolean isRamp(BlockState state) {
+        return state.getValueOrElse(SHAPE, Shape.STRAIGHT) == Shape.UP;
     }
 
     public static Direction input(BlockState state) {
         var facing = state.getValue(FACING);
-        return switch (state.getValue(SHAPE)) {
+        return switch (state.getValueOrElse(SHAPE, Shape.STRAIGHT)) {
             case LEFT -> facing.getCounterClockWise();
             case RIGHT -> facing.getClockWise();
             default -> facing.getOpposite();
@@ -148,7 +162,7 @@ public final class ConveyorBeltBlock extends BaseEntityBlock {
 
     public static BlockPos exit(BlockPos pos, BlockState state) {
         var front = pos.relative(state.getValue(FACING));
-        return state.getValue(SHAPE) == Shape.UP ? front.above() : front;
+        return isRamp(state) ? front.above() : front;
     }
 
     private static boolean loaded(Level level, BlockPos pos) {
@@ -165,6 +179,7 @@ public final class ConveyorBeltBlock extends BaseEntityBlock {
         if (!low.isAir() && level.getCapability(Capabilities.Item.BLOCK, front, low, null, facing.getOpposite()) != null)
             return false;
         var high = level.getBlockState(front.above());
+        if (high.getBlock() instanceof SortingBeltBlock) return high.getValue(FACING) == facing;
         if (high.is(BLOCK.get())) return high.getValue(FACING) != facing.getOpposite();
         return low.isCollisionShapeFullBlock(level, front) && (high.isAir() || high.hasBlockEntity());
     }
@@ -173,6 +188,7 @@ public final class ConveyorBeltBlock extends BaseEntityBlock {
         var from = pos.relative(side);
         if (!loaded(level, from)) return false;
         var state = level.getBlockState(from);
+        if (state.getBlock() instanceof SortingBeltBlock) return state.getValue(FACING) != side;
         if (state.is(BLOCK.get())) return state.getValue(FACING) == side.getOpposite() && !rises(level, from, state);
         var lower = level.getBlockState(from.below());
         return lower.is(BLOCK.get()) && lower.getValue(FACING) == side.getOpposite() && rises(level, from.below(), lower);
@@ -214,12 +230,12 @@ public final class ConveyorBeltBlock extends BaseEntityBlock {
     @Override protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighbor,
             @Nullable Orientation orientation, boolean moved) {
         if (level instanceof ServerLevel server && (stopped(server, pos) != (state.getValue(SPEED) == Speed.STOPPED)
-                || shape(level, pos, state) != state.getValue(SHAPE))) PowerGrid.belts(server).invalidate();
+                || state.hasProperty(SHAPE) && shape(level, pos, state) != state.getValue(SHAPE))) PowerGrid.belts(server).invalidate();
     }
 
     public static Vec3 point(BlockState state, double t) {
         var facing = state.getValue(FACING);
-        var shape = state.getValue(SHAPE);
+        var shape = state.getValueOrElse(SHAPE, Shape.STRAIGHT);
         var forward = facing.getUnitVec3();
         if (shape == Shape.LEFT || shape == Shape.RIGHT) {
             var side = input(state).getUnitVec3();
@@ -236,7 +252,7 @@ public final class ConveyorBeltBlock extends BaseEntityBlock {
         var facing = state.getValue(FACING);
         var forward = facing.getUnitVec3();
         var delta = entity.position().subtract(Vec3.atCenterOf(pos));
-        var shape = state.getValue(SHAPE);
+        var shape = state.getValueOrElse(SHAPE, Shape.STRAIGHT);
         Vec3 motion;
         if (shape == Shape.LEFT || shape == Shape.RIGHT) {
             var side = input(state).getUnitVec3();

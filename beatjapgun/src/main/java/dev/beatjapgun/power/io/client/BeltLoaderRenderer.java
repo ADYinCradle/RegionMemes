@@ -58,11 +58,15 @@ public final class BeltLoaderRenderer implements BlockEntityRenderer<BeltLoaderB
         }
         // Center the GUI silhouette inside the 4x4 inset, just above its surface.
         poses.translate(0, 5 / 16.0, .507);
-        var bounds = state.icon.getModelBoundingBox();
-        float size = (float) (.24 / Math.max(1, Math.max(bounds.getXsize(), bounds.getYsize())));
+        submitIcon(state.icon, .24, poses, submits, state.lightCoords);
+        poses.popPose();
+    }
+
+    static void submitIcon(ItemStackRenderState icon, double width, PoseStack poses, SubmitNodeCollector submits, int light) {
+        var bounds = icon.getModelBoundingBox();
+        float size = (float) (width / Math.max(1, Math.max(bounds.getXsize(), bounds.getYsize())));
         poses.scale(size, size, (float) (.01 / Math.max(1, bounds.getZsize())));
         poses.translate(bounds.getCenter().scale(-1));
-        state.icon.submit(poses, submits, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
-        poses.popPose();
+        icon.submit(poses, submits, light, OverlayTexture.NO_OVERLAY, 0);
     }
 }

@@ -513,5 +513,10 @@
   "block.beatjapgun.conveyor_belt": "Conveyor Belt",
   "block.beatjapgun.belt_loader": "Belt Loader",
   "block.beatjapgun.belt_loader.empty": "No filter. Right-click any face with an item to leave one sample.",
-  "block.beatjapgun.belt_loader.filter": "Moving only %1$s. Right-click any face with an empty hand to retrieve the sample."
+  "block.beatjapgun.belt_loader.filter": "Moving only %1$s. Right-click any face with an empty hand to retrieve the sample.",
+  "block.beatjapgun.sorting_belt": "Sorting Belt",
+  "block.beatjapgun.sorting_belt.left": "left",
+  "block.beatjapgun.sorting_belt.right": "right",
+  "block.beatjapgun.sorting_belt.empty": "Alternating, %1$s first. Right-click with a sample or use a wrench to switch sides.",
+  "block.beatjapgun.sorting_belt.filter": "%1$s goes %2$s, others go straight. Right-click empty-handed to retrieve the sample or use a wrench to switch sides."
 }

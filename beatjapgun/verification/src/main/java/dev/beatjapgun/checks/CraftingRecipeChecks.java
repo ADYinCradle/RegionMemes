@@ -102,7 +102,7 @@ final class CraftingRecipeChecks {
                 "steam_generator", "power_cable", "arc_furnace", "electric_motor",
                 "charcoal_gas_generator", "water_wheel_generator", "wind_turbine", "diesel_generator",
                 "wire_post", "battery_box", "wrench", "plate_press", "vehicle_part_press", "oil_refinery",
-                "machine_lathe", "ammo_press", "conveyor_belt", "belt_loader");
+                "machine_lathe", "ammo_press", "conveyor_belt", "belt_loader", "sorting_belt");
         var available = new HashSet<Identifier>();
         for (var name : industry) {
             var id = Armory.id(name);
