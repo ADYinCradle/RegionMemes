@@ -226,7 +226,10 @@ public final class ConveyorRenderer implements BlockEntityRenderer<ConveyorBeltE
             models.updateForTopItem(state.sample, sorter.sample(), ItemDisplayContext.GUI, belt.getLevel(), null, 0);
         }
         var loads = visible.getOrDefault(belt.getBlockPos(), List.of());
-        boolean queued = loads.size() == 2 && loads.getFirst().step() == 0 && loads.getLast().step() == 0;
+        // Preserve the sorter's half-block gap when the tail stops.
+        boolean queued = loads.size() == 2 && loads.getFirst().step() == 0 && loads.getLast().step() == 0
+                && (!(belt instanceof SortingBeltEntity)
+                    || Math.abs(loads.getFirst().progress() - loads.getLast().progress()) < 5);
         for (var motion : loads) {
             var model = new ItemStackRenderState();
             models.updateForTopItem(model, motion.stack(), ItemDisplayContext.GROUND, belt.getLevel(), null, (int) motion.id());
