@@ -8,6 +8,7 @@ import dev.beatjapgun.industry.FittingStats;
 import dev.beatjapgun.industry.GunTierEffects;
 import dev.beatjapgun.industry.MaterialTier;
 import dev.beatjapgun.melee.BayonetStrike;
+import dev.beatjapgun.particle.FireParticles;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -328,8 +329,7 @@ public final class HistoricGun extends Item {
             Vec3 end = hit.getLocation();
             level.sendParticles(ParticleTypes.CRIT, end.x, end.y, end.z, 4, .06, .06, .06, .035);
         }
-        Vec3 flash = eye.add(look.scale(.65)).add(0, -.12, 0);
-        level.sendParticles(ParticleTypes.ELECTRIC_SPARK, flash.x, flash.y, flash.z, 2, .025, .025, .025, .025);
+        FireParticles.handheld(level, player, hand, eye, look, hit);
         float volume = GunEnchantment.SUPPRESSED.level(stack) > 0 ? (float) GunEnchantConfig.suppressedVolume()
                 : body == WeaponBody.TYPE_38 ? 1.5F : 2F;
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.FIREWORK_ROCKET_BLAST,
