@@ -27,12 +27,12 @@ const functional = json(generalTabs + "functional_blocks.json").values.flatMap(i
     id.startsWith("#regional_memes:") ? json(data + "/tags/item/" + id.slice("#regional_memes:".length) + ".json").values : [id]);
 categories.set("功能方块", functional);
 categories.set("食物与饮品", json(generalTabs + "regional_dishes.json").values);
-const lines = ["# RegionMeme 内容清单", "", "| 物品 | 关联地区 | 获取命令 |", "| --- | --- | --- |"];
-const kitchenRows = [];
+const regionRows = ["| 物品 | 关联地区 | 获取命令 |", "| --- | --- | --- |"];
 const kitchenItems = new Set([...additions.values()].flat().concat("regional_memes:soybean_paste"));
 const row = (id, tabs) =>
     `| [${label(id)}](${assets}/items/${id}.json) | ${tabs.join("、")} | \`/give @s regional_memes:${id}\` |`;
 
+const lines = ["# RegionMeme 内容清单", "", "| 物品 | 创造物品栏分类 | 获取命令 |", "| --- | --- | --- |"];
 for (const id of itemIds) {
     if (!label(id)) throw new Error("物品缺少中文名称 " + id);
     const tabs = [...categories].filter(([, ids]) => ids.includes("regional_memes:" + id)).map(([name]) => name);
@@ -41,12 +41,11 @@ for (const id of itemIds) {
     // The shared rack is used by both the Hunan and Northeast recipes.
     if (id === "drying_rack") local.push("湖南", "东北");
     if (kitchenItems.has("regional_memes:" + id) || tabs.some(tab => !regions.has(tab))) {
-        kitchenRows.push(row(id, tabs));
+        lines.push(row(id, tabs));
     }
-    if (local.length && !kitchenItems.has("regional_memes:" + id)) lines.push(row(id, local));
+    if (local.length && !kitchenItems.has("regional_memes:" + id)) regionRows.push(row(id, local));
 }
-lines.push("", "## 厨房与地方风味", "", "| 物品 | 创造物品栏分类 | 获取命令 |",
-    "| --- | --- | --- |", ...kitchenRows);
+lines.splice(2, 0, ...regionRows, "", "## 厨房与地方风味", "");
 const rackRecipe = data + "/recipe/drying_rack.json";
 const { pattern, key } = json(rackRecipe);
 const materials = { "minecraft:stick": "木棍", "minecraft:string": "线", "#minecraft:planks": "任意木板" };
