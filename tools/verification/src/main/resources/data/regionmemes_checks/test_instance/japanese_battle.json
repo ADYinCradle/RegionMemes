@@ -1,6 +1,6 @@
 {
   "type": "minecraft:function",
-  "environment": "minecraft:default",
+  "environment": "regionmemes_checks:japanese_battle",
   "structure": "regionmemes_checks:japanese_battle_arena",
   "function": "regionmemes_checks:japanese_battle",
   "sky_access": true,
