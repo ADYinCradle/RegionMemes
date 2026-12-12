@@ -1,5 +1,6 @@
 package dev.beatjap.telephone;
 
+import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
@@ -10,6 +11,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
@@ -18,12 +20,17 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 public final class TelephoneBlock extends HorizontalDirectionalBlock implements EntityBlock {
     public static final BooleanProperty CONNECTED = BooleanProperty.create("connected");
+    private final Map<Direction, VoxelShape> shapes;
 
-    public TelephoneBlock(Properties properties) {
+    public TelephoneBlock(Properties properties, VoxelShape northShape) {
         super(properties);
+        shapes = Shapes.rotateHorizontal(northShape);
         registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH).setValue(CONNECTED, false));
     }
 
@@ -35,6 +42,11 @@ public final class TelephoneBlock extends HorizontalDirectionalBlock implements 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return shapes.get(state.getValue(FACING));
     }
 
     @Override
