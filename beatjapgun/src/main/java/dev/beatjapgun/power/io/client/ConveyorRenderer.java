@@ -43,7 +43,7 @@ import org.jspecify.annotations.Nullable;
 @EventBusSubscriber(modid = BeatjapGun.MOD_ID, value = Dist.CLIENT)
 public final class ConveyorRenderer implements BlockEntityRenderer<ConveyorBeltEntity, ConveyorRenderer.State> {
     private static final Map<Long, BeltMotion> tracked = new LinkedHashMap<>();
-    private static final Map<BlockPos, List<BeltMotion>> visible = new HashMap<>();
+    private static Map<BlockPos, List<BeltMotion>> visible = new HashMap<>();
     private final ItemModelResolver models;
 
     private ConveyorRenderer(ItemModelResolver models) { this.models = models; }
@@ -116,10 +116,24 @@ public final class ConveyorRenderer implements BlockEntityRenderer<ConveyorBeltE
         return new BeltMotion(motion.id(), pos, motion.stack(), progress, motion.step(), route);
     }
 
+    // Speed updates carry the pre-move position, handoffs the post-move position.
+    // Let the simulation catch up without redrawing part of the same belt backwards.
+    private static BeltMotion interpolate(BeltMotion motion) {
+        if (motion.step() == 0) return motion;
+        for (var previous : visible.getOrDefault(motion.pos(), List.of())) {
+            if (previous.id() != motion.id()) continue;
+            int start = previous.progress() + previous.step();
+            if (start <= motion.progress()) break;
+            int step = Math.max(0, motion.progress() + motion.step() - start);
+            return new BeltMotion(motion.id(), motion.pos(), motion.stack(), start, step, motion.route());
+        }
+        return motion;
+    }
+
     @SubscribeEvent public static void tick(LevelTickEvent.Post event) {
         var level = event.getLevel();
         if (!level.isClientSide() || !level.tickRateManager().runsNormally()) return;
-        visible.clear();
+        Map<BlockPos, List<BeltMotion>> frame = HashMap.newHashMap(visible.size());
         var chunks = level.getChunkSource();
         for (var it = tracked.entrySet().iterator(); it.hasNext(); ) {
             var entry = it.next();
@@ -130,9 +144,10 @@ public final class ConveyorRenderer implements BlockEntityRenderer<ConveyorBeltE
                 it.remove();
                 continue;
             }
-            visible.computeIfAbsent(pos, key -> new ArrayList<>(2)).add(motion);
+            frame.computeIfAbsent(pos, key -> new ArrayList<>(2)).add(interpolate(motion));
             entry.setValue(advance(level, motion));
         }
+        visible = frame;
     }
 
     @Override public State createRenderState() { return new State(); }
@@ -183,7 +198,7 @@ public final class ConveyorRenderer implements BlockEntityRenderer<ConveyorBeltE
             if (queued) {
                 var front = loads.getFirst().progress() >= loads.getLast().progress() ? loads.getFirst() : loads.getLast();
                 t = motion == front ? .75 : .25;
-            } else if (motion.step() == 0 && t < 1) t = Math.clamp(t, .2, .8);
+            }
             state.loads.add(new Load(model, position(belt, motion.route(), t)));
         }
     }
