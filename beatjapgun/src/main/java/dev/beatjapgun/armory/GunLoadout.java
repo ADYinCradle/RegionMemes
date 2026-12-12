@@ -12,6 +12,7 @@ import java.util.Comparator;
 import java.util.List;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomModelData;
 import org.jspecify.annotations.Nullable;
@@ -101,25 +102,28 @@ public record GunLoadout(int rounds, List<Fitting> fittings) {
                 default -> {}
             }
         }
-        return Math.max(1, (int)Math.round(body.reloadTicks * multiplier * GunTierEffects.reloadMultiplier(bodyTier)));
+        return Math.max(1, (int)Math.round(body.reloadTicks * multiplier * GunTierEffects.handlingMultiplier(bodyTier)));
     }
-    public double aimTimeMultiplier() {
+    public double aimTimeMultiplier(MaterialTier bodyTier) {
         var scope = highestTier(WorkshopModule.SCOPE);
         double multiplier = scope == null ? 1 : FittingStats.of(scope).scope().aimTime();
         for (var fitting : fittings) {
             if (fitting.part == WorkshopModule.CALIBRATION_SCREW)
                 multiplier *= FittingStats.of(fitting.tier).calibration().aimTime();
         }
-        return multiplier;
+        return multiplier * GunTierEffects.handlingMultiplier(bodyTier);
     }
     public float scopeSwayMultiplier() {
         var scope = highestTier(WorkshopModule.SCOPE);
         return scope == null ? 1 : FittingStats.of(scope).scope().sway();
     }
-    public float damage(WeaponBody body, Entity target) {
-        return target.typeHolder().is(Armory.JAPANESE_FACTION)
-                ? body.damage * (1 + .25F * count(WorkshopModule.BUDDY_PORTRAIT)) : body.damage;
+    public float damage(WeaponBody body, Player shooter, ItemStack gun, Entity target) {
+        double damage = GunTierEffects.bodyDamage(body, MaterialTier.of(gun), conditionalDamageBonus(shooter, gun, target));
+        if (target.typeHolder().is(Armory.JAPANESE_FACTION)) damage *= 1 + .25 * count(WorkshopModule.BUDDY_PORTRAIT);
+        return (float) damage;
     }
+
+    public static double conditionalDamageBonus(Player shooter, ItemStack gun, Entity target) { return 0; }
     public void setRounds(ItemStack stack, int amount) {
         stack.set(Armory.LOADOUT.get(), new GunLoadout(amount, fittings));
     }

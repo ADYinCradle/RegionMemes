@@ -3,7 +3,6 @@ package dev.beatjapgun.industry;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.beatjapgun.BeatjapGun;
-import dev.beatjapgun.armory.GunLoadout;
 import dev.beatjapgun.armory.HistoricGun;
 import java.util.List;
 import java.util.Optional;
@@ -50,9 +49,7 @@ public record GunTierUpgradeRecipe(Ingredient template, Ingredient base, Ingredi
         var gun = input.base();
         return gun.getItem() instanceof HistoricGun
                 && SmithingRecipe.super.matches(input, level)
-                && from.contains(MaterialTier.of(gun))
-                && (to != MaterialTier.STAR || GunLoadout.of(gun).fittings().stream()
-                        .noneMatch(fitting -> fitting.tier() == MaterialTier.STAR));
+                && from.contains(MaterialTier.of(gun));
     }
 
     @Override

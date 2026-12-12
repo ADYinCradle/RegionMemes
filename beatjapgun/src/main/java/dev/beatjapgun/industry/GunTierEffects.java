@@ -23,7 +23,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 public final class GunTierEffects {
-    private static final int REPAIR_DELAY = 200, REPAIR_INTERVAL = 100;
+    private static final int REPAIR_DELAY = 300, REPAIR_INTERVAL = 160;
     private static final DeferredRegister.DataComponents COMPONENTS =
             DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, BeatjapGun.MOD_ID);
     private static final DeferredHolder<DataComponentType<?>, DataComponentType<Long>> NEXT_REPAIR =
@@ -37,7 +37,17 @@ public final class GunTierEffects {
 
     public static double rangeMultiplier(MaterialTier tier) { return 1; }
 
-    public static double reloadMultiplier(MaterialTier tier) { return tier == MaterialTier.GOLD ? .9 : 1; }
+    public static double handlingMultiplier(MaterialTier tier) {
+        return switch (tier) {
+            case GOLD -> .9;
+            case COMPRESSED_GOLD -> .85;
+            default -> 1;
+        };
+    }
+
+    public static double bodyDamage(WeaponBody body, MaterialTier tier, double conditionBonus) {
+        return Math.min(GunTierConfig.bodyDamageCap(), (body.damage + GunTierConfig.damageBonus(tier, body.type)) * (1 + conditionBonus));
+    }
 
     public static int maxDamage(WeaponBody body, MaterialTier tier) {
         return switch (tier) {

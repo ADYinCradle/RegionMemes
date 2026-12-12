@@ -4,6 +4,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
 import dev.beatjapgun.armory.*;
+import dev.beatjapgun.industry.GunTierEffects;
 import dev.beatjapgun.industry.MaterialTier;
 import java.util.ArrayList;
 import java.util.List;
@@ -501,12 +502,13 @@ final class ArmoryChecks {
                     "Calibration reaches the distant target with falloff");
             test.assertTrue(player.isUsingItem() && !shoot(player),"Empty aimed gun cannot fire");
             var portrait = GunLoadout.of(gun).changeModule(gun,body,0,WorkshopModule.BUDDY_PORTRAIT);
-            test.assertTrue(portrait.damage(body,target)==body.damage, "Neutral mob receives ordinary damage");
+            test.assertTrue(portrait.damage(body,player,gun,target)==body.damage, "Neutral mob receives ordinary damage");
             var soldierType = BuiltInRegistries.ENTITY_TYPE.getOptional(Identifier.fromNamespaceAndPath("beatjap","japanese_soldier"));
             test.assertTrue(soldierType.isPresent()==ModList.get().isLoaded("beatjap"), "Optional faction integration");
             soldierType.ifPresent(type -> {
                 var soldier = type.create(level, EntitySpawnReason.COMMAND);
-                test.assertTrue(soldier != null && portrait.damage(body,soldier)==body.damage*1.25F, "Portrait boosts damage on the Beatjap faction");
+                test.assertTrue(soldier != null && portrait.damage(body,player,gun,soldier)==body.damage*1.25F,
+                        "Portrait boosts damage on the Beatjap faction");
             });
             var quick = GunLoadout.of(gun).changeModule(gun, body, 0, WorkshopModule.QUICK_RELEASE);
             quick.setRounds(gun, 1);
@@ -545,8 +547,9 @@ final class ArmoryChecks {
         var box = new AABB(0, 0, 0, 1, 2, 1);
         boolean body = GunCombat.isHeadshot(box, 1.49), head = GunCombat.isHeadshot(box, 1.5);
         var none = GunCombat.HelmetImpact.NONE;
-        test.assertTrue(!body && head && GunCombat.damage(10, 30, 50, body, false, none)==10
-                && GunCombat.damage(10, 30, 50, head, false, none)==20, "Top quarter doubles rifle damage");
+        float capped = (float) GunTierEffects.bodyDamage(WeaponBody.TYPE_99_RIFLE, MaterialTier.STAR, .5);
+        test.assertTrue(!body && head && GunCombat.damage(capped, 30, 50, body, false, none)==19
+                && GunCombat.damage(capped, 30, 50, head, false, none)==38, "Top quarter doubles damage after the torso cap");
         test.assertTrue(GunCombat.damage(10, 40, 50, body, false, none)==8
                 && GunCombat.damage(10, 50, 50, body, false, none)==6
                 && GunCombat.damage(10, 51, 50, body, false, none)==0, "Linear falloff and range limit");

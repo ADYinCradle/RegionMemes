@@ -140,14 +140,6 @@ public final class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> 
                 }
             }
             WorkshopDrawing.draw(g, body, menu.fittings(), 81, 47, 192, 58);
-            if (menu.starLimitReached()) {
-                var carried = menu.getCarried();
-                boolean rejected = hoveredSlot != null && hoveredSlot.isActive()
-                        && hoveredSlot.index > 0 && hoveredSlot.index < WorkshopMenu.PLATING_FITTING
-                        && Armory.moduleOf(carried) != null && MaterialTier.of(carried) == MaterialTier.STAR
-                        && !hoveredSlot.mayPlace(carried);
-                centered(g, label("star_limit"), 183, 117, rejected ? 0xfff18d86 : GOLD);
-            }
         }
         var preview = label("gun_preview");
         g.text(font, preview, 37 - font.width(preview) / 2, 141, VANILLA_TEXT, false);

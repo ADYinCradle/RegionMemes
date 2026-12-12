@@ -5,6 +5,7 @@ import dev.beatjapgun.armory.GunLoadout;
 import dev.beatjapgun.armory.HistoricGun;
 import dev.beatjapgun.armory.WeaponBody;
 import dev.beatjapgun.armory.WorkshopModule;
+import dev.beatjapgun.industry.GunTierConfig;
 import dev.beatjapgun.industry.GunTierEffects;
 import dev.beatjapgun.industry.MaterialTier;
 import java.util.List;
@@ -16,6 +17,8 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -50,8 +53,12 @@ final class GunTierChecks {
         GameType.SURVIVAL.updatePlayerAbilities(player.getAbilities());
         player.setNoGravity(true);
         player.setPos(test.absoluteVec(new Vec3(.5, 2, .5)));
+        var target = test.spawnWithNoFreeWill(EntityTypes.COW, new Vec3(.5, 3, 2.5));
+        target.setNoGravity(true);
+        target.getAttribute(Attributes.MAX_HEALTH).setBaseValue(40);
         int[] durability = {144, 86, 288, 432, 576, 173};
         int[] enchantability = {14, 22, 10, 15, 15, 30};
+        float[] pistolBonuses = {0, .25F, .5F, 1, 1.5F, .75F};
         for (var tier : MaterialTier.values()) {
             GunTierEffects.apply(gun, tier, level.registryAccess());
             int i = tier.ordinal();
@@ -59,45 +66,78 @@ final class GunTierChecks {
                     "Tier changes preserve the worn fraction: " + tier);
             test.assertTrue(gun.get(DataComponents.ENCHANTABLE).value() == enchantability[i], "Enchantability: " + tier);
             var shotGun = gun.copy();
-            test.runAfterDelay(2 + i * (BODY.interval + 1), () -> shoot(test, player, shotGun, tier));
+            test.runAfterDelay(2 + i * (BODY.interval + 1), () -> {
+                assertShotDamage(test, player, shotGun, target, BODY.damage + pistolBonuses[i]);
+                if (tier == MaterialTier.STAR) testRepair(test, player, shotGun);
+            });
             if (tier == MaterialTier.STAR) testHazards(test, gun);
         }
+        var rifle = WeaponBody.ZHONGZHENG_RIFLE;
+        var rifleTiers = List.of(MaterialTier.FACTORY, MaterialTier.DIAMOND, MaterialTier.STAR);
+        int[] rifleBonuses = {0, 1, 3};
+        int rifleTick = 2 + MaterialTier.values().length * (BODY.interval + 1);
+        var scoped = new ItemStack(Armory.gun(rifle));
+        GunLoadout.EMPTY.changeModule(scoped, rifle, 0, WorkshopModule.SCOPE).setRounds(scoped, 1);
+        for (int i = 0; i < rifleTiers.size(); i++) {
+            var tier = rifleTiers.get(i);
+            var rifleGun = scoped.copy();
+            GunTierEffects.apply(rifleGun, tier, level.registryAccess());
+            int bonus = rifleBonuses[i];
+            test.runAfterDelay(rifleTick, () -> assertShotDamage(test, player, rifleGun, target, rifle.damage + bonus));
+            rifleTick += rifle.interval + 1;
+        }
+        GunTierEffects.apply(scoped, MaterialTier.STAR, level.registryAccess());
+        test.runAfterDelay(rifleTick, () -> {
+            double previous = GunTierConfig.BODY_DAMAGE_CAP.get();
+            try {
+                GunTierConfig.BODY_DAMAGE_CAP.set(7.0);
+                assertShotDamage(test, player, scoped, target, 7);
+            } finally {
+                GunTierConfig.BODY_DAMAGE_CAP.set(previous);
+                target.discard();
+            }
+        });
+        test.assertTrue(GunLoadout.EMPTY.reloadTicks(BODY, MaterialTier.COMPRESSED_GOLD) == Math.round(BODY.reloadTicks * .85)
+                        && GunLoadout.EMPTY.aimTimeMultiplier(MaterialTier.COMPRESSED_GOLD) == .85
+                        && GunLoadout.EMPTY.aimTimeMultiplier(MaterialTier.GOLD) == .9,
+                "Compressed gold speeds up reload and aim by 15%, and gold speeds up aim by 10%");
         var model = gun.get(DataComponents.CUSTOM_MODEL_DATA);
         test.assertTrue(model.strings().equals(List.of("compressed_gold", "none", "none", "diamond", "none", "none", "gold", "diamond", "extra"))
                 && model.flags().equals(List.of(true, false, true)) && model.floats().equals(floats) && model.colors().equals(colors),
                 "Gun and fitting tiers update their model entries and keep other model data");
     }
 
-    private static void shoot(GameTestHelper test, ServerPlayer player, ItemStack gun, MaterialTier tier) {
-        var level = test.getLevel();
-        var target = test.spawnWithNoFreeWill(EntityTypes.COW, new Vec3(.5, 3, 2.5));
-        target.setNoGravity(true);
+    private static void assertShotDamage(GameTestHelper test, ServerPlayer player, ItemStack gun, LivingEntity target, float damage) {
+        target.setPos(test.absoluteVec(new Vec3(.5, 3, 2.5)));
+        target.setDeltaMovement(Vec3.ZERO);
+        target.setHealth(target.getMaxHealth());
         float health = target.getHealth();
         player.lookAt(EntityAnchorArgument.Anchor.EYES, target.getBoundingBox().getCenter());
         player.setItemInHand(HAND, gun);
         player.startUsingItem(HAND);
         test.assertTrue(HistoricGun.shoot(player, player.getXRot(), player.getYRot(), false)
-                && target.getHealth() == health - BODY.damage, "A torso hit deals factory damage: " + tier);
+                && target.getHealth() == health - damage,
+                "Expected " + damage + " torso damage for " + gun.getItem() + " at " + MaterialTier.of(gun));
         player.stopUsingItem();
-        target.discard();
-        if (tier != MaterialTier.STAR) return;
-
-        var moved = gun.copy();
         player.setItemInHand(HAND, ItemStack.EMPTY);
+    }
+
+    private static void testRepair(GameTestHelper test, ServerPlayer player, ItemStack gun) {
+        var moved = gun.copy();
         int wear = moved.getDamageValue();
-        test.runAfterDelay(199, () -> tickWear(test, player, moved, wear));
-        test.runAfterDelay(200, () -> tickWear(test, player, moved, wear - 1));
-        test.runAfterDelay(299, () -> tickWear(test, player, moved, wear - 1));
-        test.runAfterDelay(300, () -> {
+        test.runAfterDelay(299, () -> tickWear(test, player, moved, wear));
+        test.runAfterDelay(300, () -> tickWear(test, player, moved, wear - 1));
+        test.runAfterDelay(459, () -> tickWear(test, player, moved, wear - 1));
+        test.runAfterDelay(460, () -> {
             tickWear(test, player, moved, wear - 2);
-            level.getServer().getPlayerList().remove(player);
+            test.getLevel().getServer().getPlayerList().remove(player);
             test.succeed();
         });
     }
 
     private static void tickWear(GameTestHelper test, Player owner, ItemStack gun, int wear) {
         gun.getItem().inventoryTick(gun, test.getLevel(), owner, null);
-        test.assertTrue(gun.getDamageValue() == wear, "Star repairs once after 200 ticks and then once per 100 ticks");
+        test.assertTrue(gun.getDamageValue() == wear, "Star repairs once after 300 ticks and then once per 160 ticks");
     }
 
     private static void testHazards(GameTestHelper test, ItemStack star) {

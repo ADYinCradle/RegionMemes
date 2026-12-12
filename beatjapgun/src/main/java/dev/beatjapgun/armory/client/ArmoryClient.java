@@ -159,10 +159,11 @@ public final class ArmoryClient {
     @SubscribeEvent public static void zoom(ComputeFovModifierEvent e) {
         var player = e.getPlayer();
         if (!HistoricGun.isAiming(player)) return;
-        var load = GunLoadout.of(player.getUseItem());
+        var gun = player.getUseItem();
+        var load = GunLoadout.of(gun);
         float base = e.getNewFovModifier();
         float target = base / (load.has(WorkshopModule.SCOPE) ? 4F : 1.2F);
-        double time = load.aimTimeMultiplier();
+        double time = load.aimTimeMultiplier(MaterialTier.of(gun));
         if (time < 1) {
             // The camera halves the remaining FOV gap each tick. Adjust its target for the faster curve.
             double step = Math.pow(.5, 1 / time);

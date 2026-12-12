@@ -21,6 +21,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
@@ -92,7 +93,8 @@ public final class GunCombat {
         return base * falloff * multiplier;
     }
 
-    static void hit(ServerLevel level, Player shooter, WeaponBody body, GunLoadout load, Vec3 eye, EntityHitResult hit, double range) {
+    static void hit(ServerLevel level, Player shooter, ItemStack gun, WeaponBody body, GunLoadout load,
+                    Vec3 eye, EntityHitResult hit, double range) {
         var target = hit.getEntity();
         if (target instanceof Player other && !shooter.canHarmPlayer(other)) return;
         var living = target instanceof LivingEntity entity ? entity : null;
@@ -111,7 +113,8 @@ public final class GunCombat {
                 shooter, helmet, fastBossHit);
         // The trace caps range. Clamp floating-point error at the endpoint.
         double distance = Math.min(eye.distanceTo(hit.getLocation()), range);
-        if (target.hurtServer(level, source, damage(load.damage(body, target), distance, range, headshot, boss, helmet))) {
+        float torsoDamage = load.damage(body, shooter, gun, target);
+        if (target.hurtServer(level, source, damage(torsoDamage, distance, range, headshot, boss, helmet))) {
             if (fastBossHit) BOSS_HITS.put(living, now + 4);
             if (helmet == HelmetImpact.RICOCHET)
                 level.playSound(null, target.blockPosition(), SoundEvents.ANVIL_HIT, SoundSource.PLAYERS, .55F, 1.8F);

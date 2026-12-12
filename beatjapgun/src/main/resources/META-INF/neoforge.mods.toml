@@ -6,6 +6,9 @@ version="${mod_version}"
 displayName="BeatjapGun"
 description="Adds a historical equipment workshop with four collectible firearms, workshop modules and reloadable ammunition."
 
+[[mixins]]
+config="beatjapgun.mixins.json"
+
 [[dependencies.${mod_id}]]
 modId="neoforge"
 type="required"
