@@ -1,0 +1,10 @@
+{
+  "type": "regional_memes:cooking",
+  "technique": "shape",
+  "ingredient": "regional_memes:soaked_cod",
+  "seasoning": "minecraft:ice",
+  "duration": 80,
+  "result": {
+    "id": "regional_memes:tusundong"
+  }
+}

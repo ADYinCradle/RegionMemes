@@ -1,0 +1,10 @@
+{
+  "type": "regional_memes:cooking",
+  "technique": "braise",
+  "ingredient": "regional_memes:dough",
+  "seasoning": "minecraft:bamboo",
+  "duration": 120,
+  "result": {
+    "id": "regional_memes:luosifen"
+  }
+}

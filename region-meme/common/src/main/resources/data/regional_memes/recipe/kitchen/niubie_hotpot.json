@@ -1,0 +1,10 @@
+{
+  "type": "regional_memes:cooking",
+  "technique": "braise",
+  "ingredient": "minecraft:beef",
+  "seasoning": "regional_memes:soybean_paste",
+  "duration": 160,
+  "result": {
+    "id": "regional_memes:niubie_hotpot"
+  }
+}

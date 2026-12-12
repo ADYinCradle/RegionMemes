@@ -1,0 +1,11 @@
+{
+  "type": "regional_memes:cooking",
+  "technique": "grind",
+  "ingredient": "regional_memes:cooked_soybeans",
+  "ingredient_count": 2,
+  "seasoning": "regional_memes:brine_bucket",
+  "duration": 60,
+  "result": {
+    "id": "regional_memes:salty_soy_milk"
+  }
+}

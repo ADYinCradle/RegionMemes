@@ -11,24 +11,42 @@ const label = (id) => lang["item.regional_memes." + id] ?? lang["block.regional_
 const itemIds = readdirSync(new URL(assets + "/items/", root)).filter(f => f.endsWith(".json"))
     .map(f => f.slice(0, -5)).sort();
 const regionDir = data + "/tags/item/regions/";
+const kitchenDir = data + "/tags/item/kitchen/";
+const additions = new Map(readdirSync(new URL(kitchenDir, root)).map(file =>
+    [file, json(kitchenDir + file).values]));
 const categories = new Map(readdirSync(new URL(regionDir, root)).sort().map(file => {
     const name = lang["itemGroup.regional_memes." + file.slice(0, -5)];
     if (!name) throw new Error("分类缺少中文名称 " + file);
-    return [name, json(regionDir + file).values];
+    return [name, [...json(regionDir + file).values, ...(additions.get(file) ?? [])]];
 }));
+const regions = new Map(categories);
 const generalTabs = data + "/tags/item/creative_tabs/";
 categories.set(lang["itemGroup.regional_memes.kitchenware"], json(generalTabs + "kitchenware.json").values);
 categories.set("原材料", json(generalTabs + "ingredients.json").values);
 const functional = json(generalTabs + "functional_blocks.json").values.flatMap(id =>
     id.startsWith("#regional_memes:") ? json(data + "/tags/item/" + id.slice("#regional_memes:".length) + ".json").values : [id]);
 categories.set("功能方块", functional);
-const lines = ["# RegionMeme 内容清单", "", "| 物品 | 创造物品栏分类 | 获取命令 |", "| --- | --- | --- |"];
+categories.set("食物与饮品", json(generalTabs + "regional_dishes.json").values);
+const lines = ["# RegionMeme 内容清单", "", "| 物品 | 关联地区 | 获取命令 |", "| --- | --- | --- |"];
+const kitchenRows = [];
+const kitchenItems = new Set([...additions.values()].flat().concat("regional_memes:soybean_paste"));
+const row = (id, tabs) =>
+    `| [${label(id)}](${assets}/items/${id}.json) | ${tabs.join("、")} | \`/give @s regional_memes:${id}\` |`;
+
 for (const id of itemIds) {
     if (!label(id)) throw new Error("物品缺少中文名称 " + id);
     const tabs = [...categories].filter(([, ids]) => ids.includes("regional_memes:" + id)).map(([name]) => name);
     if (!tabs.length) throw new Error("未归类的物品 " + id);
-    lines.push(`| [${label(id)}](${assets}/items/${id}.json) | ${tabs.join("、")} | \`/give @s regional_memes:${id}\` |`);
+    const local = tabs.filter(tab => regions.has(tab));
+    // The shared rack is used by both the Hunan and Northeast recipes.
+    if (id === "drying_rack") local.push("湖南", "东北");
+    if (kitchenItems.has("regional_memes:" + id) || tabs.some(tab => !regions.has(tab))) {
+        kitchenRows.push(row(id, tabs));
+    }
+    if (local.length && !kitchenItems.has("regional_memes:" + id)) lines.push(row(id, local));
 }
+lines.push("", "## 厨房与地方风味", "", "| 物品 | 创造物品栏分类 | 获取命令 |",
+    "| --- | --- | --- |", ...kitchenRows);
 const rackRecipe = data + "/recipe/drying_rack.json";
 const { pattern, key } = json(rackRecipe);
 const materials = { "minecraft:stick": "木棍", "minecraft:string": "线", "#minecraft:planks": "任意木板" };
@@ -47,6 +65,7 @@ const actions = {
 const vanilla = {
     wheat: "小麦", cod: "生鳕鱼", porkchop: "生猪排", water_bucket: "水桶", glass_bottle: "玻璃瓶",
     pumpkin_seeds: "南瓜种子", glow_berries: "发光浆果", honey_bottle: "蜂蜜瓶",
+    beetroot: "甜菜根", beef: "生牛肉", ice: "冰", bamboo: "竹子", egg: "鸡蛋", hanging_roots: "垂根",
 };
 function ingredient(id) {
     if (Array.isArray(id)) return id.map(ingredient).join("、") + "任选";

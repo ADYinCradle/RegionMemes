@@ -1,0 +1,10 @@
+{
+  "type": "regional_memes:cooking",
+  "technique": "cure",
+  "ingredient": "minecraft:egg",
+  "seasoning": "regional_memes:salt",
+  "duration": 300,
+  "result": {
+    "id": "regional_memes:preserved_egg"
+  }
+}

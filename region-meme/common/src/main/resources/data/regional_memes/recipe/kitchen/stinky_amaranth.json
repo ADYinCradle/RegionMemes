@@ -1,0 +1,10 @@
+{
+  "type": "regional_memes:cooking",
+  "technique": "ferment",
+  "ingredient": "minecraft:beetroot",
+  "seasoning": "regional_memes:brine_bucket",
+  "duration": 400,
+  "result": {
+    "id": "regional_memes:stinky_amaranth"
+  }
+}
