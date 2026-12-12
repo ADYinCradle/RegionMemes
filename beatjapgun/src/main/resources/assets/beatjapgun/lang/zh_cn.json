@@ -187,5 +187,8 @@
   "item.beatjapgun.engine": "发动机",
   "item.beatjapgun.track_link": "履带节",
   "item.beatjapgun.tire": "轮胎",
-  "material_tier.beatjapgun.compressed_gold": "压缩附魔金"
+  "material_tier.beatjapgun.compressed_gold": "压缩附魔金",
+  "block.beatjapgun.wire_post": "接线柱",
+  "block.beatjapgun.power_cable": "电缆",
+  "block.beatjapgun.battery_box": "铅酸蓄电池组"
 }

@@ -36,6 +36,9 @@ public final class GunReleaseChecks {
         tests.register("capture_only", () -> CraftingRecipeChecks::captureOnly);
         tests.register("japanese_capture_loot", () -> JapaneseCaptureChecks::lootTables);
         tests.register("japanese_soldier_drops", () -> JapaneseCaptureChecks::soldierDrops);
+        tests.register("power_cable_transfer", () -> PowerGridChecks::cableTransfer);
+        tests.register("power_aerial_wire", () -> PowerGridChecks::aerialWire);
+        tests.register("power_battery_storage", () -> PowerGridChecks::batteryStorage);
         tests.register(bus);
     }
 }

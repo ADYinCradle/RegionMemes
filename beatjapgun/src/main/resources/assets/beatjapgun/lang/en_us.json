@@ -187,5 +187,8 @@
   "item.beatjapgun.engine": "Engine",
   "item.beatjapgun.track_link": "Track Link",
   "item.beatjapgun.tire": "Tire",
-  "material_tier.beatjapgun.compressed_gold": "Compressed Enchanted Gold"
+  "material_tier.beatjapgun.compressed_gold": "Compressed Enchanted Gold",
+  "block.beatjapgun.wire_post": "Wire Post",
+  "block.beatjapgun.power_cable": "Power Cable",
+  "block.beatjapgun.battery_box": "Lead-Acid Battery Bank"
 }

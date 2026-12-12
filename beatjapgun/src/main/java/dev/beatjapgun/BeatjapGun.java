@@ -9,6 +9,9 @@ import dev.beatjapgun.industry.SteelFurnaceBlock;
 import dev.beatjapgun.industry.AmmoPressBlock;
 import dev.beatjapgun.industry.MachineLathe;
 import dev.beatjapgun.industry.FittingItems;
+import dev.beatjapgun.power.BatteryBoxBlock;
+import dev.beatjapgun.power.PowerCableBlock;
+import dev.beatjapgun.power.WirePostBlock;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -28,6 +31,9 @@ public final class BeatjapGun {
         items.register(bus);
         SteelFurnaceBlock.register(bus);
         ArsenalWorker.register(bus);
+        WirePostBlock.register(bus);
+        PowerCableBlock.register(bus);
+        BatteryBoxBlock.register(bus);
         bus.addListener(FittingItems::setDefaults);
     }
 }

@@ -76,6 +76,7 @@ tasks.named('runGameTestServer') {
         def required = ['armory_assembly', 'armory_fittings', 'armory_cycle', 'scoped_fittings', 'legacy_saves', 'shot_damage', 'industry_materials', 'gun_tiers', 'steel_furnace_smelts', 'steel_furnace_no_zinc', 'ammo_press_redstone', 'ammo_press_iron_fallback', 'lathe_barrel', 'lathe_blueprint', 'lathe_template', 'fitting_tiers', 'crafting_recipe_collisions', 'gun_smithing', 'workshop_plating', 'arsenal_worker_furnace', 'workshop_parts']
         required.addAll('ammo_classes', 'capture_only', 'japanese_capture_loot')
         required.add('redesign_registry')
+        required.addAll('power_cable_transfer', 'power_aerial_wire', 'power_battery_storage')
         if (withBeatjap) required.add('japanese_soldier_drops')
         if (withWorld) required.add('arsenal_settlements')
         required.each {
@@ -89,7 +90,8 @@ tasks.named('runClientCheck') {
     doFirst { java.nio.file.Files.deleteIfExists(clientReport.get().asFile.toPath()) }
     doLast {
         def report = clientReport.get().asFile.getText('UTF-8')
-        ['blank-driven workshop', 'steel furnace screen', 'ammo press screen', 'machine lathe screen'].each {
+        ['blank-driven workshop', 'steel furnace screen', 'ammo press screen', 'machine lathe screen',
+         'power grid models and aerial wire geometry'].each {
             if (!report.contains('PASS: ' + it)) throw new GradleException('Missing successful client check: ' + it)
         }
     }
