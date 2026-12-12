@@ -1,0 +1,11 @@
+{
+  "music.low_tide": {
+    "sounds": [{ "name": "deepseek_tides:music/low_tide", "stream": true }]
+  },
+  "music.sky_tide": {
+    "sounds": [{ "name": "deepseek_tides:music/sky_tide", "stream": true }]
+  },
+  "music.abyss": {
+    "sounds": [{ "name": "deepseek_tides:music/abyss", "stream": true }]
+  }
+}

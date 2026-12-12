@@ -62,7 +62,7 @@ public final class DuelPose {
             case COUNTER -> RIPOSTE;
             default -> CROSS;
         };
-        if (action == DODGE || action == BREAK) {
+        if (action == DODGE) {
             float amount = ease(age, 0, 2.5F) * (1 - ease(age, action.duration - 5, action.duration));
             return new Frame(action, age, yaw, amount, ease(age, .35F, action.duration - 2), 0, cut);
         }
@@ -83,7 +83,7 @@ public final class DuelPose {
                         render.isFallFlying || render.isPassenger || render.isVisuallySwimming || player.isSleeping()) return;
                 Combat.State state = Combat.state(player);
                 Action action = state.action();
-                if (action == IDLE || (action != DODGE && action != BREAK && !Combat.isSword(player))) return;
+                if (action == IDLE || (action != DODGE && !Combat.isSword(player))) return;
                 float age = state.age(player) + render.partialTick;
                 if (age >= action.duration) return;
                 Frame f = motion(action, age, state.yaw());
@@ -105,15 +105,6 @@ public final class DuelPose {
             return;
         }
         float w = f.amount;
-        if (f.action == BREAK) {
-            float recoil = 1 - ease(f.age, 2, 10);
-            rotate(model.body, w, 20 - 49 * recoil, 0, -5);
-            rotate(model.head, w, 30 - 56 * recoil, 0, 6);
-            rotate(model.leftArm, w, -16 - 82 * recoil, -38, -33);
-            rotate(model.rightArm, w, -12 - 37 * recoil, 34, 31);
-            model.root().y += 1.2F * w;
-            return;
-        }
         Cut c = f.cut;
         float u = f.travel;
         float side = avatar.mainArm == HumanoidArm.RIGHT ? 1 : -1;
@@ -199,7 +190,7 @@ public final class DuelPose {
         stack.pushPose();
         stack.translate(.56F * side, -.52F - .6F * event.getEquipProgress(), -.72F);
         float w = f.amount;
-        if (f.action == DODGE || f.action == BREAK) {
+        if (f.action == DODGE) {
             stack.translate(-side * .11F * w, -.28F * w, -.05F * w);
             stack.rotateDegrees(Axis.ZP, side * 33 * w);
             stack.rotateDegrees(Axis.XP, -37 * w);

@@ -34,35 +34,18 @@ public final class CombatHud {
         var state = Combat.state(player);
         float partial = delta.getGameTimeDeltaPartialTick(false);
         if (TidesClient.canSeeTarget()) marker(mc, g, partial);
-        if (!Combat.isSword(player) && TidesClient.target() == null && state.stamina() >= 100
-                && state.action() == Action.IDLE && !state.counter(player)) return;
-
-        int x = g.guiWidth() / 2 - 91;
-        int y = g.guiHeight() - hud.leftHeight;
-        int amount = Mth.clamp(state.stamina(), 0, 100);
-        boolean broken = state.action() == Action.BREAK;
-        int color = broken ? 0xfffd625d : amount < Action.DODGE.cost ? GOLD : 0xff44d9b2;
-        g.fill(x, y, x + 81, y + 7, INK);
-        g.fill(x + 1, y + 1, x + 80, y + 6, 0xff203341);
-        int end = x + 1 + Math.round(amount * .79F);
-        if (amount > 0) {
-            g.fill(x + 1, y + 1, end, y + 6, color);
-            g.fill(x + 1, y + 1, end, y + 2, 0x96ffffff);
-            g.fill(x + 1, y + 5, end, y + 6, 0x66082537);
-        }
-        for (int i = 1; i < 4; i++) g.fill(x + i * 20, y + 3, x + i * 20 + 1, y + 6, 0x9c081822);
-        hud.leftHeight += 10;
-        if (broken || state.counter(player)) {
-            var text = broken ? Component.translatable("hud.deepseek_tides.break")
-                    : Component.translatable("hud.deepseek_tides.counter", TidesClient.HEAVY.getTranslatedKeyMessage());
-            int rightY = g.guiHeight() - hud.rightHeight;
-            g.text(mc.font, text, x + 182 - mc.font.width(text), rightY, broken ? color : GOLD);
+        if (state.counter(player)) {
+            var text = Component.translatable("hud.deepseek_tides.counter", TidesClient.HEAVY.getTranslatedKeyMessage());
+            g.text(mc.font, text, g.guiWidth() / 2 + 91 - mc.font.width(text), g.guiHeight() - hud.rightHeight, GOLD);
             hud.rightHeight += 11;
         }
-        if (state.action() == Action.CHARGE) {
+        if (state.action() == Action.CHARGE && Combat.isSword(player) && state.age(player) < Action.CHARGE.duration) {
+            int x = g.guiWidth() / 2 - 91;
+            int y = g.guiHeight() - hud.leftHeight;
             float ratio = Mth.clamp((state.age(player) + partial) / Combat.CHARGE_TICKS, 0, 1);
-            int glow = amount < Action.CHARGED.cost ? 0xfffd625d : ratio < 1 ? GOLD : FOAM;
-            g.fill(x + 1, y + 7, x + 1 + Math.round(79 * ratio), y + 9, glow);
+            g.fill(x, y, x + 81, y + 5, INK);
+            g.fill(x + 1, y + 1, x + 1 + Math.round(79 * ratio), y + 4, ratio < 1 ? GOLD : FOAM);
+            hud.leftHeight += 7;
         }
     }
 

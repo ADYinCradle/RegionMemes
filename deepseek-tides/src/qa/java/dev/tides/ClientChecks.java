@@ -1,6 +1,7 @@
 package dev.tides;
 
 import dev.tides.client.TidesClient;
+import dev.tides.client.TideMusic;
 import dev.tides.client.WhaleRenderer;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -10,6 +11,7 @@ import java.util.concurrent.CompletableFuture;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -25,6 +27,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
+import net.neoforged.neoforge.client.event.sound.PlayStreamingSourceEvent;
 
 @EventBusSubscriber(modid = Tides.MOD_ID, value = Dist.CLIENT)
 public final class ClientChecks {
@@ -32,6 +35,22 @@ public final class ClientChecks {
     private static CompletableFuture<Void> pending = CompletableFuture.completedFuture(null);
     private static int step, ticks, stable, frames;
     private static double before;
+    private static volatile long firstNote;
+    private static volatile int starts;
+
+    @SubscribeEvent
+    public static void track(PlayStreamingSourceEvent event) {
+        var sound = event.getSound().getIdentifier();
+        if (DIR != null && sound.getNamespace().equals(Tides.MOD_ID) && sound.getPath().startsWith("music.")) {
+            if (starts++ == 0) firstNote = System.nanoTime();
+        }
+    }
+
+    private static void checkMusic(int phase) {
+        if (TideMusic.playingPhase() != phase || TideMusic.activeStreams() != (phase == 0 ? 0 : 1))
+            throw new AssertionError("Expected movement " + phase + ", heard " + TideMusic.playingPhase()
+                    + ", channels " + TideMusic.activeStreams());
+    }
 
     @SubscribeEvent
     public static void render(RenderFrameEvent.Post event) { frames++; }
@@ -44,7 +63,7 @@ public final class ClientChecks {
 
     @SubscribeEvent
     public static void tick(ClientTickEvent.Post event) throws Exception {
-        if (DIR == null || step == 19) return;
+        if (DIR == null || step == 21) return;
         if (++ticks > 2400) throw new AssertionError("Tides client stuck on " + step);
         var mc = Minecraft.getInstance();
         if (!mc.isGameLoadFinished() || !pending.isDone() || mc.gui.overlay() != null) return;
@@ -77,16 +96,32 @@ public final class ClientChecks {
             next();
             return;
         }
-        if (step == 18) {
-            if (mc.level.dimension() != Level.OVERWORLD) return;
+        if (step == 20) {
+            if (mc.level.dimension() != Level.OVERWORLD || ++stable < 28) return;
             if (TidesClient.target() != null) throw new AssertionError("Lock survived travel");
-            Files.writeString(Path.of(DIR, "check.txt"), "PASS seal, arena, three forms, shoulder lock, sword, roll, live sweep, return, re-entry and rematch");
+            checkMusic(0);
             next();
+            mc.disconnectFromWorld(Component.literal("Tides client checks complete"));
+            checkMusic(0);
+            Files.writeString(Path.of(DIR, "check.txt"), "PASS seal, arena, three forms, single-stream score, loop, phase changes, victory fade out, rematch music, shoulder lock, sword, roll, live sweep, return and re-entry");
             mc.stop();
             return;
         }
         if (mc.level.dimension() != Arena.DIMENSION) return;
         var bosses = mc.level.getEntitiesOfClass(WhaleEmpress.class, player.getBoundingBox().inflate(50), WhaleEmpress::isAlive);
+        if (step == 17) {
+            if (!bosses.isEmpty() || ++stable < 30) return;
+            checkMusic(0);
+            pending = server.submit(() -> {
+                var p = server.getPlayerList().getPlayer(id);
+                if (!Arena.leave(p) || !Arena.enter(p)) throw new AssertionError("Rematch failed");
+                // The unarmoured test player has already taken a live sweep. Hold the
+                // rematch still while the client waits for the new music source.
+                p.level().getEntities(Tides.BOSS.get(), WhaleEmpress::isAlive).getFirst().setNoAi(true);
+            });
+            next();
+            return;
+        }
         if (bosses.isEmpty()) return;
         var boss = bosses.getFirst();
         if (bosses.size() != 1 || !(mc.getEntityRenderDispatcher().getRenderer(boss) instanceof WhaleRenderer))
@@ -109,7 +144,11 @@ public final class ClientChecks {
                 if (boss.phase() != step / 2 || !mc.levelRenderer.isSectionCompiledAndVisible(boss.blockPosition(), 500L)) return;
                 player.setYRot(163.61f);
                 player.setXRot(boss.phase() == 1 ? -5 : -11);
-                if (++stable < 32 || frames < 12) return;
+                if (++stable < 38 || frames < 12) return;
+                checkMusic(boss.phase());
+                if (starts != 1) throw new AssertionError("Score restarted during duel");
+                // Pass the 48 s wrap point with the original OpenAL source still playing.
+                if (step == 7 && System.nanoTime() - firstNote < 50_000_000_000L) return;
                 pending = capture(mc, "phase" + boss.phase());
                 next();
             }
@@ -134,6 +173,7 @@ public final class ClientChecks {
                 if (!Combat.isSword(player) || boss.phase() != 1 || player.distanceTo(boss) > 5 || ++stable < 22) return;
                 if (stable == 22) TidesClient.toggleLock();
                 if (stable < 35) return;
+                checkMusic(1);
                 if (TidesClient.target() != boss) throw new AssertionError("Lock failed");
                 before = boss.getHealth();
                 CombatNet.send(Input.LIGHT);
@@ -186,14 +226,24 @@ public final class ClientChecks {
                     var live = p.level().getEntities(Tides.BOSS.get(), WhaleEmpress::isAlive);
                     if (live.size() != 1 || live.getFirst().getHealth() != live.getFirst().getMaxHealth())
                         throw new AssertionError("Missing, duplicated or injured boss");
-                    live.getFirst().hurtServer(p.level(), p.damageSources().playerAttack(p), 1500);
-                    if (live.getFirst().isAlive()) throw new AssertionError("Expected victory");
-                    if (!Arena.leave(p) || !Arena.enter(p)) throw new AssertionError("Rematch failed");
+                    live.getFirst().setNoAi(true);
                 });
                 next();
             }
             case 16 -> {
-                if (player.distanceTo(boss) < 15 || ++stable < 4) return;
+                if (player.distanceTo(boss) < 15 || ++stable < 42) return;
+                checkMusic(1);
+                pending = server.submit(() -> {
+                    var p = server.getPlayerList().getPlayer(id);
+                    var b = p.level().getEntities(Tides.BOSS.get(), WhaleEmpress::isAlive).getFirst();
+                    b.hurtServer(p.level(), p.damageSources().playerAttack(p), 1500);
+                    if (b.isAlive()) throw new AssertionError("Expected victory");
+                });
+                next();
+            }
+            case 18 -> {
+                if (++stable < 42) return;
+                checkMusic(1);
                 pending = server.submit(() -> {
                     var p = server.getPlayerList().getPlayer(id);
                     if (p.level().getEntities(Tides.BOSS.get(), WhaleEmpress::isAlive).size() != 1)
@@ -201,7 +251,7 @@ public final class ClientChecks {
                 });
                 next();
             }
-            case 17 -> {
+            case 19 -> {
                 player.connection.sendCommand("tides return");
                 next();
             }

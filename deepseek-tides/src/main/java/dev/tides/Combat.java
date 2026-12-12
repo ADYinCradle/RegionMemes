@@ -24,7 +24,6 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
-import net.neoforged.neoforge.event.entity.living.LivingShieldBlockEvent;
 import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.SweepAttackEvent;
@@ -35,12 +34,12 @@ import static dev.tides.Action.*;
 @EventBusSubscriber(modid = Tides.MOD_ID)
 public final class Combat {
     public static final int CHARGE_TICKS = 13;
-    public record State(Action action, long start, int stamina, long counterUntil, float yaw) {
+    public record State(Action action, long start, long counterUntil, float yaw) {
         public int age(Player p) { return (int) Math.max(0, p.level().getGameTime() - start); }
         public boolean counter(Player p) { return p.level().getGameTime() < counterUntil; }
     }
 
-    private static final State REST = new State(IDLE, 0, 100, 0, 0);
+    private static final State REST = new State(IDLE, 0, 0, 0);
     private static final Map<Player, State> CLIENT = new WeakHashMap<>();
     private static final Map<ServerPlayer, Fighter> SERVER = new WeakHashMap<>();
 
@@ -49,7 +48,7 @@ public final class Combat {
     public static State state(Player p) {
         if (p instanceof ServerPlayer server) {
             Fighter f = SERVER.get(server);
-            return f == null ? REST : new State(f.action, f.start, f.stamina, f.counterUntil, f.yaw);
+            return f == null ? REST : new State(f.action, f.start, f.counterUntil, f.yaw);
         }
         return CLIENT.getOrDefault(p, REST);
     }
@@ -58,8 +57,7 @@ public final class Combat {
 
     private static final class Fighter {
         Action action = IDLE;
-        int stamina = 100;
-        long start, regenAt, counterUntil, followUntil, lastParry = -100, lastInput = -1;
+        long start, counterUntil, followUntil, lastParry = -100, lastInput = -1;
         float yaw;
         int combo;
         Input buffer;
@@ -76,8 +74,6 @@ public final class Combat {
             buffer = null;
             release = hit = false;
             blade = next.hit > 0 || next == CHARGE ? p.getMainHandItem() : ItemStack.EMPTY;
-            stamina -= next.cost;
-            if (next != IDLE) regenAt = start + next.duration + 3;
             if (next == DODGE) {
                 Vec3 dir = p.getLastClientMoveIntent();
                 if (dir.horizontalDistanceSqr() < 0.01) dir = Vec3.directionFromRotation(0, yaw).scale(-1);
@@ -85,16 +81,12 @@ public final class Combat {
                 push(p, yaw, 1.19, 0.105);
                 sound(p, SoundEvents.PLAYER_ATTACK_SWEEP, 1.35f);
                 p.level().sendParticles(ParticleTypes.CLOUD, p.getX(), p.getY() + .15, p.getZ(), 5, .25, .08, .25, .02);
-            } else if (next == BREAK) {
-                counterUntil = 0;
-                if (shield(p)) p.getCooldowns().addCooldown(p.getUseItem(), BREAK.duration);
-                sound(p, SoundEvents.SHIELD_BREAK.value(), .8f);
             } else if (next.hit > 0) {
                 combo = next == LIGHT1 ? 1 : next == LIGHT2 ? 2 : 0;
                 followUntil = start + next.duration + 8;
                 if (next == COUNTER) counterUntil = 0;
             }
-            if (next == DODGE || next == BREAK || next == CHARGE) combo = 0;
+            if (next == DODGE || next == CHARGE) combo = 0;
             CombatNet.publish(p, true);
         }
     }
@@ -149,7 +141,6 @@ public final class Combat {
         else if (f.action == DODGE) next = ROLL_CUT;
         else if (now <= f.followUntil && f.combo > 0) next = f.combo == 1 ? LIGHT2 : LIGHT3;
         else next = p.isSprinting() ? DASH : LIGHT1;
-        if (f.stamina < (next == CHARGE ? HEAVY.cost : next.cost)) return;
         if (shield(p)) p.stopUsingItem();
         f.begin(p, next);
     }
@@ -167,8 +158,6 @@ public final class Combat {
         long now = p.level().getGameTime();
         Action a = f.action;
         int t = f.age(p);
-        // Let vanilla finish damaging the shield before clearing the active hand.
-        if (a == BREAK && shield(p)) p.stopUsingItem();
         if (a == CHARGE || a.hit > 0) {
             if (f.blade != p.getMainHandItem() || !isSword(p) || p.isPassenger() || p.isSleeping() || p.isFallFlying()) {
                 // Swapping weapons forfeits the strike but never shortens recovery.
@@ -177,12 +166,12 @@ public final class Combat {
             }
         }
         if (a == CHARGE && !f.hit) {
-            if (t == CHARGE_TICKS && f.stamina >= CHARGED.cost) {
+            if (t == CHARGE_TICKS) {
                 sound(p, SoundEvents.AMETHYST_BLOCK_CHIME, 1.65f);
                 p.level().sendParticles(ParticleTypes.ENCHANTED_HIT, p.getX(), p.getY() + 1.1, p.getZ(), 9, .45, .35, .45, .08);
             }
             if (f.release || t >= a.duration) {
-                f.begin(p, t >= CHARGE_TICKS && f.stamina >= CHARGED.cost ? CHARGED : HEAVY);
+                f.begin(p, t >= CHARGE_TICKS ? CHARGED : HEAVY);
                 return;
             }
         }
@@ -211,10 +200,6 @@ public final class Combat {
                 }
             }
             f.begin(p, IDLE);
-        }
-        if (f.stamina < 100 && now >= f.regenAt && (!shield(p) || now % 3 == 0)) {
-            f.stamina = Math.min(100, f.stamina + (shield(p) ? 1 : 2));
-            if (now % 3 == 0 || f.stamina == 100) CombatNet.publish(p, false);
         }
     }
 
@@ -342,29 +327,10 @@ public final class Combat {
         event.setCanceled(true);
         f.lastParry = now;
         f.counterUntil = now + 12;
-        f.stamina = Math.min(100, f.stamina + 17);
         if (source.getEntity() instanceof WhaleEmpress boss) boss.parried();
         Vec3 spark = p.getEyePosition().add(incoming.scale(.8));
         p.level().sendParticles(ParticleTypes.ELECTRIC_SPARK, spark.x, spark.y - .25, spark.z, 15, .2, .2, .2, .12);
         sound(p, SoundEvents.ANVIL_LAND, 1.9f);
         CombatNet.publish(p, false);
-    }
-
-    @SubscribeEvent
-    public static void guard(LivingShieldBlockEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer p) || !event.getBlocked() || event.getBlockedDamage() <= 0
-                || !shield(p) || !combatDamage(event.getDamageSource())) return;
-        Fighter f = SERVER.computeIfAbsent(p, ignored -> new Fighter());
-        if (f.action == BREAK) {
-            event.setBlocked(false);
-            return;
-        }
-        int cost = Math.clamp(Math.round(2.2f * event.getBlockedDamage()), 9, 48);
-        f.regenAt = p.level().getGameTime() + 15;
-        f.stamina = Math.max(0, f.stamina - cost);
-        if (f.stamina == 0) {
-            event.setBlockedDamage(event.getBlockedDamage() * .4f);
-            f.begin(p, BREAK);
-        } else CombatNet.publish(p, false);
     }
 }

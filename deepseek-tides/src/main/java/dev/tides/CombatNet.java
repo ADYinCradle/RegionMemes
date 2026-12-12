@@ -10,7 +10,7 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
-/** The input packet deliberately carries no target, position, timing, damage or stamina. */
+/** The input packet carries only a button. The server decides timing, targets and damage. */
 public final class CombatNet {
     private static final Input[] BUTTONS = Input.values();
     private static final Action[] ACTIONS = Action.values();
@@ -35,16 +35,15 @@ public final class CombatNet {
             buf.writeVarInt(msg.id);
             buf.writeVarInt(s.action().ordinal());
             buf.writeVarLong(s.start());
-            buf.writeByte(s.stamina());
             buf.writeVarLong(s.counterUntil());
             buf.writeFloat(s.yaw());
         }, buf -> new Sync(buf.readVarInt(), new Combat.State(readId(buf, ACTIONS),
-                buf.readVarLong(), buf.readUnsignedByte(), buf.readVarLong(), buf.readFloat())));
+                buf.readVarLong(), buf.readVarLong(), buf.readFloat())));
         public Type<Sync> type() { return TYPE; }
     }
 
     static void register(RegisterPayloadHandlersEvent event) {
-        var registry = event.registrar("1");
+        var registry = event.registrar("2");
         registry.playToServer(Command.TYPE, Command.CODEC, (packet, ctx) -> {
             if (ctx.player() instanceof ServerPlayer p) Combat.input(p, packet.button);
         });

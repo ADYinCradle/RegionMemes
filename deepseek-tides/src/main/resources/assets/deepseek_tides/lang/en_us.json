@@ -14,7 +14,6 @@
   "key.deepseek_tides.lock": "Toggle target lock",
   "key.deepseek_tides.cycle": "Cycle target",
   "hud.deepseek_tides.counter": "%s Counter",
-  "hud.deepseek_tides.break": "Guard broken",
   "hud.deepseek_tides.no_target": "No visible hostile target",
   "tides.unavailable": "The Still Sea is unavailable. Check world data and difficulty. Peaceful is unsupported.",
   "tides.entry": "Dismount and leave the Still Sea before entering again.",

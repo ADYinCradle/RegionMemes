@@ -27,6 +27,62 @@ public final class DuelChecks {
                 () -> DuelChecks::verify);
     }
 
+    private static FakePlayer fighter(GameTestHelper test, String name) {
+        var p = new FakePlayer(test.getLevel(), new GameProfile(UUID.randomUUID(), name));
+        p.setGameMode(GameType.SURVIVAL);
+        p.setPermanentlyInvulnerable(false);
+        p.setInvulnerableTime(0);
+        p.connection.markClientLoaded();
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIAMOND_SWORD));
+        p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.SHIELD));
+        return p;
+    }
+
+    private static void tick(FakePlayer p, Vec3 home, float yaw) {
+        // FakePlayer.tick() is empty. Drive the normal player tick exactly once per test tick.
+        p.snapTo(home, yaw, 0);
+        p.setYHeadRot(yaw);
+        p.setDeltaMovement(Vec3.ZERO);
+        p.setOnGround(true);
+        p.doTick();
+    }
+
+    private static final Action[] CHAIN = {
+            Action.DODGE, Action.DODGE, Action.DODGE, Action.DODGE, Action.DODGE, Action.DODGE,
+            Action.CHARGE, Action.CHARGED,
+            Action.LIGHT1, Action.LIGHT2, Action.LIGHT3,
+            Action.LIGHT1, Action.LIGHT2, Action.LIGHT3,
+            Action.LIGHT1, Action.LIGHT2, Action.LIGHT3
+    };
+
+    /** Every queued move must start on the first legal tick with no idle gaps. */
+    private static void continuous(GameTestHelper test, FakePlayer p, int elapsed) {
+        if (elapsed < 0) return;
+        if (elapsed == 0) Combat.input(p, Input.DODGE);
+        Combat.State state = Combat.state(p);
+        for (int i = 0; i < CHAIN.length; i++) {
+            Action expected = CHAIN[i];
+            int length = expected == Action.CHARGE ? Combat.CHARGE_TICKS : expected.duration;
+            if (elapsed >= length) {
+                elapsed -= length;
+                continue;
+            }
+            test.assertTrue(state.action() == expected && state.age(p) == elapsed,
+                    "Interrupted move " + (i + 1) + " (" + expected + ") at " + elapsed);
+            if (expected == Action.CHARGE) {
+                if (elapsed == length - 1) Combat.input(p, Input.RELEASE);
+            } else if (elapsed == length - 4 && i + 1 < CHAIN.length) {
+                Combat.input(p, switch (CHAIN[i + 1]) {
+                    case DODGE -> Input.DODGE;
+                    case CHARGE -> Input.HEAVY;
+                    default -> Input.LIGHT;
+                });
+            }
+            return;
+        }
+        test.assertTrue(state.action() == Action.IDLE, "No recovery after final cut");
+    }
+
     private static void verify(GameTestHelper test) {
         var level = test.getLevel();
         TestCourt.prepare(test);
@@ -35,28 +91,20 @@ public final class DuelChecks {
         dummy.getAttribute(Attributes.MAX_HEALTH).setBaseValue(250);
         dummy.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1);
         dummy.setHealth(250);
-        var p = new FakePlayer(level, new GameProfile(UUID.randomUUID(), "Duellist"));
-        p.setGameMode(GameType.SURVIVAL);
-        p.setPermanentlyInvulnerable(false);
-        p.setInvulnerableTime(0);
-        p.connection.markClientLoaded();
-        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIAMOND_SWORD));
-        p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.SHIELD));
+        var p = fighter(test, "Duellist");
+        var runner = fighter(test, "Runner");
         var home = Vec3.atBottomCenterOf(test.absolutePos(new BlockPos(2, 1, 4)));
         var strike = level.damageSources().mobAttack(dummy);
-        // FakePlayer.tick() is empty. Drive the normal player tick exactly once per test tick.
         var frame = new Object() { int n; float hp; };
         test.onEachTick(() -> {
-            p.snapTo(home, 180, 0);
-            p.setYHeadRot(180);
-            p.setDeltaMovement(Vec3.ZERO);
-            p.setOnGround(true);
-            p.doTick();
+            tick(p, home, 180);
+            tick(runner, home, 0); // Face away from the damage dummy.
+            continuous(test, runner, ++frame.n - 10);
             Combat.State s = Combat.state(p);
-            switch (++frame.n) {
+            switch (frame.n) {
                 case 20 -> Combat.input(p, Input.LIGHT);
                 case 21 -> {
-                    test.assertTrue(s.action() == Action.LIGHT1 && s.stamina() == 87, "First strike cost");
+                    test.assertTrue(s.action() == Action.LIGHT1, "First strike did not start");
                     Combat.input(p, Input.LIGHT);
                 }
                 case 24 -> test.assertTrue(dummy.getHealth() == 250, "Damage during windup");
@@ -108,27 +156,23 @@ public final class DuelChecks {
                     p.startUsingItem(InteractionHand.OFF_HAND);
                     p.damageCooldownTime = 0;
                     test.assertFalse(p.hurtServer(level, strike, 12), "Early guard");
+                    test.assertTrue(Combat.state(p).counter(p), "No riposte window");
                     Combat.input(p, Input.HEAVY);
                 }
                 case 187 -> test.assertTrue(s.action() == Action.COUNTER && dummy.getHealth() < frame.hp - 10, "Riposte");
-                case 239 -> {
-                    test.assertTrue(s.stamina() == 100, "Failed to recover full stamina");
-                    p.startUsingItem(InteractionHand.OFF_HAND);
-                }
-                case 247, 258, 269 -> {
+                case 239 -> p.startUsingItem(InteractionHand.OFF_HAND);
+                case 247, 258, 269, 280 -> {
                     p.damageCooldownTime = 0;
                     p.setHealth(20);
-                    int old = s.stamina();
+                    int damage = p.getOffhandItem().getDamageValue();
                     p.hurtServer(level, strike, 17);
-                    var after = Combat.state(p);
-                    test.assertTrue(after.stamina() < old, "Guard had no stamina cost");
-                    if (after.stamina() > 0) test.assertTrue(p.getHealth() == 20, "Held guard leaked damage");
-                    else test.assertTrue(after.action() == Action.BREAK && p.getHealth() < 20, "Guard break did not punish");
+                    test.assertTrue(p.getHealth() == 20 && p.isBlocking(), "Held guard interrupted");
+                    test.assertTrue(p.getOffhandItem().getDamageValue() > damage, "Shield durability was bypassed");
                 }
-                case 270 -> {
-                    test.assertTrue(s.action() == Action.BREAK && !p.isUsingItem(), "Still blocking with no stamina");
+                case 281 -> {
+                    test.assertTrue(p.isBlocking() && !p.getCooldowns().isOnCooldown(p.getOffhandItem()), "Shield lockout");
                     Combat.input(p, Input.DODGE);
-                    test.assertTrue(Combat.state(p).action() == Action.BREAK, "Escaped stagger");
+                    test.assertTrue(Combat.state(p).action() == Action.DODGE && !p.isUsingItem(), "Roll after guarding");
                     dummy.discard();
                     test.succeed();
                 }

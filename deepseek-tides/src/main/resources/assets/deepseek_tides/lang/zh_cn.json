@@ -14,7 +14,6 @@
   "key.deepseek_tides.lock": "锁定 / 解除锁定",
   "key.deepseek_tides.cycle": "切换锁定目标",
   "hud.deepseek_tides.counter": "%s 反击",
-  "hud.deepseek_tides.break": "破防",
   "hud.deepseek_tides.no_target": "未找到可锁定的敌人",
   "tides.unavailable": "静海不可用。请检查世界数据与难度，和平模式无法挑战。",
   "tides.entry": "请下坐骑并离开静海后再进入。",
