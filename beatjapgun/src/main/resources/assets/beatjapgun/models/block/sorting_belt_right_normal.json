@@ -1,0 +1,6 @@
+{
+  "parent": "beatjapgun:block/sorting_belt_right",
+  "textures": {
+    "top": "beatjapgun:block/sorting_belt_right_normal"
+  }
+}
