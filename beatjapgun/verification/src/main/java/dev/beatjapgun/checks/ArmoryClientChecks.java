@@ -88,11 +88,11 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
 @EventBusSubscriber(modid = "beatjapgun_checks", value = Dist.CLIENT)
 public final class ArmoryClientChecks {
     private enum Stage { TITLE, WORLD, POWER, EMPLACEMENT_PREVIEW, EMPLACEMENT, NARROW, CLOSEUP, ENTER, SEATED, ZOOM, BURST,
-        MORTAR, IMPACT, DISMOUNT,
+        AIM_VIEWS, MORTAR, IMPACT, DISMOUNT,
         GENERATOR_FUEL, GENERATOR_AMBIENT, PROCESSOR, BATTERY, BATTERY_DAMAGED, FURNACE,
         PRESS_OPEN, PRESS_SELECTED, PRESS_OUTPUT, PRESS_MOTOR, LATHE, LATHE_SELECTED,
         OPEN, KITS, BLANKS, PREVIEW, BARE, SINGLE, FIT, BENCH_PICTURE, SCALED, TAKE, RETURN, LOAD, AIM, HOLD,
-        HAND_PICTURE, INVENTORY_PICTURE, IRON_SIGHTS, PISTOL, SHIELD, SHIELD_FIRE, SWORDS, SAVING }
+        HAND_PICTURE, INVENTORY_PICTURE, IRON_SIGHTS, IRON_VIEW, PISTOL, SHIELD, SHIELD_FIRE, SWORDS, SAVING }
     private static Stage stage = Stage.TITLE;
     private static Path report;
     private static String previousLanguage;
@@ -345,6 +345,7 @@ public final class ArmoryClientChecks {
             }
             case ZOOM -> {
                 if (!EmplacementClientChecks.loaded(client) || ++frames < 10) return;
+                AimOverlayChecks.crosshair(true);
                 stage = Stage.SAVING;
                 picture(client, "emplacement-seated.png", () -> {
                     client.options.keyAttack.setDown(true);
@@ -357,9 +358,15 @@ public final class ArmoryClientChecks {
                 if (++frames == 1) firePicture(client, "mounted");
                 if (frames < 6) return;
                 pass("emplacement models, placement preview and controls. Long bindings at 656x500, reload, zoom and automatic fire.");
-                EmplacementClientChecks.enterMortar(client);
+                AimOverlayChecks.start(client);
                 frames = 0;
-                stage = Stage.MORTAR;
+                stage = Stage.AIM_VIEWS;
+            }
+            case AIM_VIEWS -> {
+                if (!AimOverlayChecks.ready(client)) return;
+                stage = Stage.SAVING;
+                picture(client, AimOverlayChecks.name(), () ->
+                        stage = AimOverlayChecks.advance(client) ? Stage.AIM_VIEWS : Stage.MORTAR);
             }
             case MORTAR -> {
                 if (!EmplacementClientChecks.mortarReady(client)) return;
@@ -380,6 +387,8 @@ public final class ArmoryClientChecks {
             }
             case DISMOUNT -> {
                 if (!EmplacementClientChecks.backAtStart(client)) return;
+                AimOverlayChecks.crosshair(false);
+                pass("aim layers, HUD visibility, long binding, both single-shot direct views and arc states.");
                 previousLanguage = client.getLanguageManager().getSelected();
                 IndustryClientChecks.language(client, "zh_cn");
                 stage = Stage.GENERATOR_FUEL;
@@ -664,6 +673,7 @@ public final class ArmoryClientChecks {
                 if (GunLoadout.of(player.getMainHandItem()).rounds()!=4) return;
                 if (Math.abs(NeoForge.EVENT_BUS.post(new ComputeFovModifierEvent(player,1,1)).getNewFovModifier()-1)>.001F)
                     throw new AssertionError("Unraised gun zoomed");
+                AimOverlayChecks.begin(client, 3);
                 player.setXRot(3);
                 client.options.keyUse.setDown(true);
                 KeyMapping.click(client.options.keyUse.getKey());
@@ -672,6 +682,7 @@ public final class ArmoryClientChecks {
             }
             case AIM -> {
                 if (!player.isUsingItem() || ++frames<12) return;
+                AimOverlayChecks.crosshair(true);
                 var fov = NeoForge.EVENT_BUS.post(new ComputeFovModifierEvent(player,1,1));
                 if (GunLoadout.of(player.getMainHandItem()).rounds()!=4 || Math.abs(fov.getNewFovModifier()-.25F)>.001F)
                     throw new AssertionError("Right click must aim at 4× and retain rounds");
@@ -697,6 +708,8 @@ public final class ArmoryClientChecks {
             }
             case HAND_PICTURE -> {
                 if (++frames<8) return;
+                AimOverlayChecks.crosshair(false);
+                AimOverlayChecks.restore(client);
                 stage=Stage.SAVING;
                 picture(client,"armory-first-person.png",() -> {
                     KeyMapping.click(client.options.keyInventory.getKey());
@@ -726,11 +739,22 @@ public final class ArmoryClientChecks {
             }
             case IRON_SIGHTS -> {
                 if (client.gui.screen()!=null || !player.getMainHandItem().is(Armory.gun(WeaponBody.C96))) return;
+                if (frames == 0) AimOverlayChecks.iron(client);
                 if (++frames<8) return;
                 client.options.keyUse.setDown(true);
                 KeyMapping.click(client.options.keyUse.getKey());
                 frames=0;
-                stage=Stage.PISTOL;
+                stage=Stage.IRON_VIEW;
+            }
+            case IRON_VIEW -> {
+                if (!player.isUsingItem() || client.getWindow().getWidth()!=656 || ++frames<12) return;
+                AimOverlayChecks.crosshair(true);
+                stage=Stage.SAVING;
+                picture(client, "armory-iron.png", () -> {
+                    AimOverlayChecks.restore(client);
+                    frames=0;
+                    stage=Stage.PISTOL;
+                });
             }
             case PISTOL -> {
                 if (!player.isUsingItem()) return;

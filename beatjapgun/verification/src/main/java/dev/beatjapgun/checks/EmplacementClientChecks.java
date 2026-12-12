@@ -40,6 +40,7 @@ final class EmplacementClientChecks {
 
     static void arrange(Minecraft client) {
         EmplacementModelChecks.verify(client);
+        AimOverlayChecks.resources(client);
         for (var key : List.of("place", "blocked", "deploying", "enter", "occupied", "leave", "no_room",
                 "status", "distance", "ready", "range", "unloaded", "reload", "loading", "assist", "supplied"))
             if (!Language.getInstance().has("emplaced.beatjapgun." + key)) throw new AssertionError("Missing prompt " + key);
@@ -69,6 +70,7 @@ final class EmplacementClientChecks {
             deploy(player, row.east(4), Kind.TYPE92_INFANTRY_GUN, true);
             player.setYRot(180);
             deploy(player, row, Kind.BARREL_PROJECTOR, false);
+            AimOverlayChecks.place(player, center);
             player.setYRot(yaw);
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(BuiltInRegistries.ITEM.getValue(Armory.id("maxim_type24"))));
         });
@@ -79,10 +81,10 @@ final class EmplacementClientChecks {
         return new BlockPlaceContext(player, InteractionHand.MAIN_HAND, stack, hit);
     }
 
-    private static void deploy(Player player, BlockPos at, Kind kind, boolean captured) {
+    static void deploy(Player player, BlockPos at, Kind kind, boolean captured) {
         var stack = new ItemStack(BuiltInRegistries.ITEM.getValue(Armory.id(kind.id())));
         if (captured) stack.set(DataComponents.ITEM_MODEL, EmplacementBlockEntity.BALU_MODEL);
-        if (kind == Kind.BARREL_PROJECTOR) stack.set(Emplacements.ROUNDS.get(), 1);
+        if (kind == Kind.BARREL_PROJECTOR || !kind.indirect()) stack.set(Emplacements.ROUNDS.get(), 1);
         if (!((EmplacementItem) stack.getItem()).place(placement(player, at, stack)).consumesAction())
             throw new AssertionError("Could not place " + kind);
     }
@@ -169,6 +171,7 @@ final class EmplacementClientChecks {
     }
 
     static void enter(Minecraft client) {
+        AimOverlayChecks.begin(client, 2);
         client.setCameraEntity(client.player);
         client.gui.hud.toggle();
         client.options.fov().set(fov);
@@ -210,6 +213,8 @@ final class EmplacementClientChecks {
             var pos = center.east(2);
             level.setBlockAndUpdate(pos.north(14).below(), Blocks.RED_SANDSTONE.defaultBlockState());
             player.stopRiding();
+            var start = Vec3.atBottomCenterOf(pos.south());
+            player.teleportTo(start.x, start.y, start.z);
             ((EmplacementBlockEntity) level.getBlockEntity(pos)).interact(player);
         });
     }
@@ -253,6 +258,7 @@ final class EmplacementClientChecks {
         server.execute(() -> {
             var row = center.north(14);
             for (var pos : List.of(row.west(3), row, row.east(4))) server.overworld().removeBlock(pos, false);
+            AimOverlayChecks.clear(server.overworld(), center);
             server.overworld().removeBlock(center.south(12).above(), false);
             for (var pos : List.of(center, center.east(2), center.west(2))) server.overworld().removeBlock(pos, false);
             var start = Vec3.atBottomCenterOf(center.south(3));
