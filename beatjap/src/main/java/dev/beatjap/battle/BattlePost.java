@@ -9,15 +9,23 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.IntStream;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.item.component.ItemContainerContents;
+import net.neoforged.neoforge.capabilities.ItemCapability;
 
 /** One-based deployment order across all waves. A filled post stays spent after its member leaves. */
-public record BattlePost(int ordinal, Kind kind, Optional<UUID> member) {
+public record BattlePost(int ordinal, Kind kind, Optional<UUID> member, ItemContainerContents kit) {
+    private static final ItemCapability<ItemContainerContents, Void> KIT =
+            ItemCapability.createVoid(Identifier.parse("beatjapgun:battle_kit"), ItemContainerContents.class);
     static final Codec<BattlePost> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.intRange(1, BattleConfig.MAX_FORCE).fieldOf("ordinal").forGetter(BattlePost::ordinal),
             StringRepresentable.fromEnum(Kind::values).fieldOf("kind").forGetter(BattlePost::kind),
-            UUIDUtil.CODEC.optionalFieldOf("member").forGetter(BattlePost::member)
+            UUIDUtil.CODEC.optionalFieldOf("member").forGetter(BattlePost::member),
+            // Removing the optional item provider must not invalidate the battle.
+            ItemContainerContents.CODEC.lenientOptionalFieldOf("kit", ItemContainerContents.EMPTY).forGetter(BattlePost::kit)
     ).apply(instance, BattlePost::new));
     private static final List<Kind> GUNS = List.of(Kind.TYPE92_INFANTRY_GUN, Kind.TYPE41_MOUNTAIN_GUN, Kind.TYPE94_37MM_AT_GUN);
 
@@ -28,6 +36,28 @@ public record BattlePost(int ordinal, Kind kind, Optional<UUID> member) {
         public String getSerializedName() {
             return name().toLowerCase(Locale.ROOT);
         }
+
+        private ItemContainerContents createKit() {
+            var id = Identifier.fromNamespaceAndPath("beatjapgun", getSerializedName());
+            return BuiltInRegistries.ITEM.getOptional(id)
+                    .map(item -> KIT.getCapability(item.getDefaultInstance(), null)).orElse(ItemContainerContents.EMPTY);
+        }
+    }
+
+    public BattlePost(int ordinal, Kind kind, Optional<UUID> member) {
+        this(ordinal, kind, member, ItemContainerContents.EMPTY);
+    }
+
+    public boolean hasKit() {
+        return kit.size() != 0;
+    }
+
+    BattlePost assign(UUID uuid, boolean issueKit) {
+        return new BattlePost(ordinal, kind, Optional.of(uuid), issueKit ? kind.createKit() : ItemContainerContents.EMPTY);
+    }
+
+    BattlePost withoutKit() {
+        return new BattlePost(ordinal, kind, member);
     }
 
     static List<BattlePost> plan(UUID id, String suffix, int size, int waveSize) {
