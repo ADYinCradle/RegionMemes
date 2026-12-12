@@ -38,7 +38,7 @@ public final class EmplacementCrew {
     public enum Role { OPERATOR, ASSISTANT }
 
     private static final int SELECT_TICKS = 200, WALK_TICKS = 200, ORDER_RANGE = 8;
-    private static final EntityCapability<UUID, Void> OWNER =
+    static final EntityCapability<UUID, Void> OWNER =
             EntityCapability.createVoid(Identifier.parse("beatjap:soldier_owner"), UUID.class);
     private static final EntityCapability<Runnable, BlockPos> POST =
             EntityCapability.create(Identifier.parse("beatjap:crew_post"), Runnable.class, BlockPos.class);
@@ -185,13 +185,18 @@ public final class EmplacementCrew {
         if (!(event.getLevel() instanceof ServerLevel level)) return;
         var orders = level.getExistingDataOrNull(ORDERS);
         if (orders == null || orders.isEmpty()) return;
-        // An operator leaving also releases its assistant.
-        for (var order : List.copyOf(orders.values()))
+        // Releases and hits may remove other orders during this tick.
+        var current = List.copyOf(orders.values());
+        for (var order : current)
             if (orders.containsKey(order.soldier)) order.update(level);
         // Validate both posts before advancing one transfer per station.
-        for (var order : orders.values())
+        for (var order : current)
             if (order.onDuty() && (order.role == Role.ASSISTANT || !order.station.assisted()))
                 order.tickSupply(level);
+        for (var order : current)
+            if (order.onDuty && order.role == Role.OPERATOR && order.soldier.isAlive()
+                    && level.isPositionEntityTicking(order.post) && order.station.canFire())
+                EmplacementActor.act(level, order, order.station);
     }
 
     private void tickSupply(ServerLevel level) {

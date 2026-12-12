@@ -53,7 +53,6 @@ public final class Emplacements {
         ENTITIES.register(bus);
         COMPONENTS.register(bus);
         EmplacementCrew.register(bus);
-        NeoForge.EVENT_BUS.addListener(EmplacementActor::tick);
         bus.addListener(Emplacements::packets);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, EmplacementBlast::prepare);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, EmplacementBlast::resolve);
