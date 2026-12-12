@@ -157,18 +157,31 @@ public final class GunCombat {
 
     private static void hit(ServerLevel level, Player shooter, ItemStack gun, WeaponBody body, EntityHitResult hit,
                             double distance, double range, float torsoDamage, int piercing) {
+        hit(level, shooter, gun, hit, distance, range, torsoDamage, piercing, body.interval, body.type.oneHanded);
+    }
+
+    public static void mountedHit(ServerLevel level, Player shooter, ItemStack kit, EntityHitResult hit,
+            double distance, double range, float torsoDamage, int interval) {
+        var piercing = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT)
+                .getOrThrow(GunEnchantment.ARMOR_PIERCING.key);
+        int rank = Math.min(kit.getEnchantmentLevel(piercing), piercing.value().getMaxLevel());
+        hit(level, shooter, kit, hit, distance, range, torsoDamage, rank, interval, false);
+    }
+
+    private static void hit(ServerLevel level, Player shooter, ItemStack gun, EntityHitResult hit,
+            double distance, double range, float torsoDamage, int piercing, int interval, boolean oneHanded) {
         var target = hit.getEntity();
         if (target instanceof Player other && !shooter.canHarmPlayer(other)) return;
         var living = target instanceof LivingEntity entity ? entity : null;
         boolean boss = living != null && target.typeHolder().is(BOSSES);
-        boolean fastBossHit = boss && body.interval <= 4;
+        boolean fastBossHit = boss && interval <= 4;
         long now = level.getGameTime();
         if (fastBossHit && now < BOSS_HITS.getOrDefault(living, Long.MIN_VALUE)) return;
 
         boolean headshot = living != null && isHeadshot(target.getBoundingBox(), hit.getLocation().y);
         var helmet = HelmetImpact.NONE;
         if (headshot && living.getItemBySlot(EquipmentSlot.HEAD).is(STEEL_HELMETS)) {
-            if (!body.type.oneHanded) helmet = HelmetImpact.STOPPED;
+            if (!oneHanded) helmet = HelmetImpact.STOPPED;
             else if (shooter.getRandom().nextFloat() < .3F) helmet = HelmetImpact.RICOCHET;
         }
         var source = new Gunshot(level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(SHOT),

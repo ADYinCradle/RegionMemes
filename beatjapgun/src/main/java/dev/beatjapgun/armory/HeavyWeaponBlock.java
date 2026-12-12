@@ -7,6 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -20,6 +21,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.material.FluidState;
@@ -59,6 +61,8 @@ final class HeavyWeaponBlock extends HorizontalDirectionalBlock implements Entit
         return new EmplacementBlockEntity(pos, state);
     }
 
+    @Override protected RenderShape getRenderShape(BlockState state) { return RenderShape.INVISIBLE; }
+
     @Override protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
         var below = pos.below();
         return level.getBlockState(below).isFaceSturdy(level, below, Direction.UP);
@@ -71,6 +75,14 @@ final class HeavyWeaponBlock extends HorizontalDirectionalBlock implements Entit
 
     @Override public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
         if (level instanceof ServerLevel) ((EmplacementBlockEntity) level.getBlockEntity(pos)).deploy(stack);
+    }
+
+    @Override protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+            Player player, InteractionHand hand, BlockHitResult hit) {
+        var station = (EmplacementBlockEntity) level.getBlockEntity(pos);
+        if (!stack.is(station.kind.ammo())) return super.useItemOn(stack, state, level, pos, player, hand, hit);
+        if (level instanceof ServerLevel) station.assist(player, hand);
+        return InteractionResult.SUCCESS;
     }
 
     @Override protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
