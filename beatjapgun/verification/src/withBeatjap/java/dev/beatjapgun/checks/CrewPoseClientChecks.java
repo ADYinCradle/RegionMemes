@@ -12,12 +12,15 @@ import dev.beatjap.soldier.client.FactionSoldierRenderer;
 import dev.beatjapgun.armory.Armory;
 import dev.beatjapgun.emplaced.EmplacementBlockEntity;
 import dev.beatjapgun.emplaced.EmplacementCrew;
+import dev.beatjapgun.emplaced.client.EmplacementModel;
+import dev.beatjapgun.emplaced.client.EmplacementRenderer;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
@@ -38,16 +41,16 @@ import net.neoforged.neoforge.capabilities.EntityCapability;
 
 @EventBusSubscriber(modid = "beatjapgun_checks", value = Dist.CLIENT)
 public final class CrewPoseClientChecks {
-    private enum Step { START, SELECT, DUTY, SIDE, BOW, REFRESH, CLEAR, OFFER, SOLO, RETURN, PRIORITY, RECOVER, RECALL, IDLE, SAVING }
+    private enum Step { START, SELECT, DUTY, SIDE, BOW, REFRESH, CLEAR, OFFER, SOLO, RETURN, PRIORITY, RECOVER, TURN, RECALL, IDLE, SAVING }
     private static Step step = Step.START;
-    private static int guardId, helperId, fov, ticks;
+    private static int guardId, helperId, targetId, fov, ticks;
     private static final RandomSource RANDOM = RandomSource.create(0);
     private static final EntityCapability<Consumer, BooleanSupplier> RESPONSE =
             EntityCapability.create(Identifier.parse("beatjap:soldier_suppression"), Consumer.class, BooleanSupplier.class);
     private static final Identifier AMMO = Armory.id("item/rifle_ammo");
     private static View wide, slim;
 
-    private record View(float width, float head, float right, float left, Identifier item, String notice) {
+    private record View(float width, float yaw, float head, float right, float left, Identifier item, String notice) {
         boolean offering() {
             return Math.abs(right + 66) < .1 && Math.abs(left + 66) < .1 && AMMO.equals(item);
         }
@@ -64,7 +67,7 @@ public final class CrewPoseClientChecks {
         var model = renderer.getModel();
         var arm = model.rightArm.getRandomCube(RANDOM);
         var item = state.rightHandItemState;
-        var view = new View(arm.maxX - arm.minX, (float) Math.toDegrees(model.head.xRot),
+        var view = new View(arm.maxX - arm.minX, state.bodyRot, (float) Math.toDegrees(model.head.xRot),
                 (float) Math.toDegrees(model.rightArm.xRot), (float) Math.toDegrees(model.leftArm.xRot),
                 item.isEmpty() ? null : item.pickParticleMaterial(RANDOM).sprite().contents().name(),
                 state.nameTag == null ? "" : state.nameTag.getString());
@@ -184,13 +187,32 @@ public final class CrewPoseClientChecks {
                 if (station.reloading() || guard.isAttackPaused() || helper.getOrderNotice() != null) return;
                 if (station.rounds() != 3 || !atRest() || !originalItems(guard, helper))
                     throw new AssertionError("Transfer did not return to duty " + wide + " / " + slim);
-                picture(client, "guard", () -> recall(client));
+                picture(client, "guard", () -> turn(client));
+            }
+            case TURN -> {
+                if (station.rounds() == 3) {
+                    if (ticks > 60) throw new AssertionError("Guard did not react to the off-camera target");
+                    return;
+                }
+                if (client.level.getGameTime() - station.lastShot() < 9) return;
+                var look = station.clientGuardLook();
+                var pose = renderedStation(client, station);
+                if (station.clientGuardId() != guardId || look == null || Math.abs(pose.yaw() - 45) > 2
+                        || Mth.degreesDifferenceAbs(look.y, wide.yaw) > .1
+                        || Mth.degreesDifferenceAbs(wide.yaw, pose.facing().toYRot() - pose.yaw()) > .1
+                        || look.x < 1 || Math.abs(look.x + pose.pitch()) > .1 || Math.abs(wide.head - 4 - look.x) > .1
+                        || !atRest() || !originalItems(guard, helper))
+                    throw new AssertionError("Expected synced turn from the guard, got " + pose + " / " + wide);
+                picture(client, "turn", () -> recall(client));
             }
             case RECALL -> {
                 if (station.occupied() || station.assisted() || ticks < 15) return;
                 if (!"跟随".equals(wide.notice) || !"跟随".equals(slim.notice) || Math.abs(wide.right) > 8
                         || !Identifier.parse("minecraft:item/bread").equals(wide.item) || !appleInHand() || !originalItems(guard, helper))
                     throw new AssertionError("Recall did not restore idle hands " + wide + " / " + slim);
+                var pose = renderedStation(client, station);
+                if (station.clientGuardLook() != null || pose.yaw() != 0 || pose.pitch() != 0)
+                    throw new AssertionError("Recall left the station turned " + pose);
                 picture(client, "recall", () -> advance(Step.IDLE));
             }
             case IDLE -> {
@@ -299,15 +321,42 @@ public final class CrewPoseClientChecks {
         });
     }
 
-    private static void recall(Minecraft client) {
+    private static EmplacementModel.Pose renderedStation(Minecraft client, EmplacementBlockEntity station) {
+        var renderer = client.getBlockEntityRenderDispatcher().getRenderer(station);
+        var state = renderer.createRenderState();
+        renderer.extractRenderState(station, state, 0, client.player.getEyePosition(), null);
+        return ((EmplacementRenderer.State) state).pose();
+    }
+
+    private static void turn(Minecraft client) {
+        var at = Vec3.atBottomCenterOf(center);
+        camera(client, at.add(3.3, 2.58, 2.85), at.add(-.35, .9, .1), 31);
         var server = client.getSingleplayerServer();
-        var owner = client.player.getUUID();
         server.execute(() -> {
             var level = server.overworld();
             var guard = (Mob) level.getEntity(guardId);
             var crate = (AmmoCrateBlockEntity) level.getBlockEntity(center.north());
             if (!crate.isEmpty() || !originalItems(guard, (Mob) level.getEntity(helperId)))
                 throw new AssertionError("Expected only the crate to pay for the transfer");
+            level.removeBlock(center.north(), false);
+            // Place a stationary target off camera, 45 degrees from the block's initial facing.
+            var target = Beatjap.PUPPET_SOLDIER.get().create(level, EntitySpawnReason.LOAD);
+            target.setNoAi(true);
+            target.snapTo(at.add(5, 0, -6));
+            level.addFreshEntity(target);
+            targetId = target.getId();
+        });
+        advance(Step.TURN);
+    }
+
+    private static void recall(Minecraft client) {
+        var server = client.getSingleplayerServer();
+        var owner = client.player.getUUID();
+        server.execute(() -> {
+            var level = server.overworld();
+            var target = level.getEntity(targetId);
+            if (target != null) target.discard();
+            var guard = (Mob) level.getEntity(guardId);
             var player = server.getPlayerList().getPlayer(owner);
             toggle(player, guard);
             if (EmplacementCrew.of(guard) != null) throw new AssertionError("Owner could not recall guard at " + guard.position());
@@ -340,7 +389,6 @@ public final class CrewPoseClientChecks {
             level.getEntity(guardId).discard();
             level.getEntity(helperId).discard();
             level.removeBlock(center, false);
-            level.removeBlock(center.north(), false);
             server.setDifficulty(Difficulty.PEACEFUL, false);
         });
         ArmoryClientChecks.crewPosesPassed(client);

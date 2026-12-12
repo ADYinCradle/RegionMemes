@@ -29,7 +29,10 @@ final class SoldierPoseModel extends HumanoidModel<State> {
         var pose = state.crew;
         if (pose == null) return;
         var clips = CrewPoseLibrary.clips();
-        if (pose.guardFrame() < LAST) apply(clips.guard(), pose.guardFrame(), state.isCrouching);
+        if (pose.guardFrame() < LAST) {
+            apply(clips.guard(), pose.guardFrame(), state.isCrouching);
+            head.xRot += pose.pitch() * Mth.DEG_TO_RAD;
+        }
         if (pose.offerFrame() < LAST) apply(clips.offer(), pose.offerFrame(), state.isCrouching);
         if (pose.bowFrame() < LAST) apply(clips.bow(), pose.bowFrame(), false);
     }

@@ -20,6 +20,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
@@ -36,6 +37,7 @@ import org.jspecify.annotations.Nullable;
 /** Server-only assignment. A walking recruit has a destination but no right to occupy the station yet. */
 public final class EmplacementCrew {
     public enum Role { OPERATOR, ASSISTANT }
+    public static final int LOOK_TICKS = 20;
 
     private static final int SELECT_TICKS = 200, WALK_TICKS = 200, ORDER_RANGE = 8;
     static final EntityCapability<UUID, Void> OWNER =
@@ -67,6 +69,7 @@ public final class EmplacementCrew {
     private final BlockPos post;
     private final long deadline;
     private boolean onDuty;
+    @Nullable Vec2 displayLook;
 
     private EmplacementCrew(EmplacementBlockEntity station, Mob soldier, Player owner, Role role, BlockPos post) {
         this.station = station;
