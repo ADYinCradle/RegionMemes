@@ -521,5 +521,17 @@
   "block.beatjapgun.sorting_belt.filter": "%1$s向%2$s，其余直行。空手右键取回样品，扳手换侧。",
   "block.beatjapgun.ropeway_station": "索道站",
   "block.beatjapgun.ropeway_tower": "中继塔",
-  "item.beatjapgun.steel_rope": "钢丝绳"
+  "item.beatjapgun.steel_rope": "钢丝绳",
+  "ropeway.beatjapgun.start": "本站为起站 → 请点 %s 格内的中继塔或终站，再点本站取消",
+  "ropeway.beatjapgun.resume": "从末塔续接 → 请点 %s 格内的中继塔或终站，再点本塔取消",
+  "ropeway.beatjapgun.tower": "已接到中继塔，共 %s 段。再点本塔可续接",
+  "ropeway.beatjapgun.complete": "索道建成  起站 → 本站（终站）  共 %s 段",
+  "ropeway.beatjapgun.cancel": "已取消选点，未消耗钢丝绳",
+  "ropeway.beatjapgun.need_station": "请先点起站，或从已连线的末塔续接",
+  "ropeway.beatjapgun.occupied": "此处已有线路，只能从未完工的末塔续接",
+  "ropeway.beatjapgun.dimension": "索道不能跨维度，请重新选点",
+  "ropeway.beatjapgun.changed": "起点已变动或未加载，请重新选点",
+  "ropeway.beatjapgun.too_far": "每段最长 %s 格，请加设中继塔后重新选点",
+  "ropeway.beatjapgun.unlinked": "此处未连接索道",
+  "ropeway.beatjapgun.cut": "已拆除整条索道，退回 %s 卷钢丝绳"
 }
