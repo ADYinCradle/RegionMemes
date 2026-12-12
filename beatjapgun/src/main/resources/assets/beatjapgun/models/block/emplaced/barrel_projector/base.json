@@ -1,0 +1,13 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "skin": "beatjapgun:block/barrel_projector",
+    "particle": "#skin",
+    "trim": "beatjapgun:block/barrel_projector_trim"
+  },
+  "ambientocclusion": false,
+  "elements": [
+    {"from":[4,0,8.5],"to":[28,1.6,13.5],"faces":{"north":{"uv":[0,0,12,8],"texture":"#trim"},"south":{"uv":[0,0,12,8],"texture":"#trim"},"east":{"uv":[8,8,16,12],"texture":"#trim"},"west":{"uv":[8,8,16,12],"texture":"#trim"},"up":{"uv":[0,0,12,8],"texture":"#trim"},"down":{"uv":[0,0,12,8],"texture":"#trim"}}},
+    {"from":[4,0,18.5],"to":[28,1.6,23.5],"faces":{"north":{"uv":[0,0,12,8],"texture":"#trim"},"south":{"uv":[0,0,12,8],"texture":"#trim"},"east":{"uv":[8,8,16,12],"texture":"#trim"},"west":{"uv":[8,8,16,12],"texture":"#trim"},"up":{"uv":[0,0,12,8],"texture":"#trim"},"down":{"uv":[0,0,12,8],"texture":"#trim"}}}
+  ]
+}
