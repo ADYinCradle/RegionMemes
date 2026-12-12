@@ -54,6 +54,8 @@ public final class Suppression {
         NeoForge.EVENT_BUS.addListener(Suppression::impact);
         NeoForge.EVENT_BUS.addListener(Suppression::finish);
         NeoForge.EVENT_BUS.addListener(Suppression::leave);
+        NeoForge.EVENT_BUS.addListener(MobResponse::react);
+        NeoForge.EVENT_BUS.addListener(MobResponse::death);
     }
 
     private static void impact(EmplacementImpactEvent shot) {
@@ -111,6 +113,7 @@ public final class Suppression {
 
     private static void leave(EntityLeaveLevelEvent event) {
         if (!(event.getLevel() instanceof ServerLevel level) || !(event.getEntity() instanceof LivingEntity target)) return;
+        MobResponse.clear(target);
         var data = level.getExistingDataOrNull(DATA);
         if (data != null) data.targets.remove(target.getId());
     }

@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "structure": "beatjapgun_checks:skill_arena",
+  "function": "beatjapgun_checks:mob_response",
+  "max_ticks": 100
+}

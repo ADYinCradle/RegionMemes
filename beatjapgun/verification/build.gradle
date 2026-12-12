@@ -93,6 +93,7 @@ tasks.named('runGameTestServer') {
         required.addAll('emplacement_footprint', 'emplacement_shells')
         required.addAll('emplacement_fire', 'emplacement_blast')
         required.add('emplacement_suppression')
+        required.add('mob_response')
         if (withBeatjap) required.addAll('suppression_skill', 'emplacement_duo', 'emplacement_capture')
         if (withWorld) required.add('arsenal_settlements')
         required.each {
