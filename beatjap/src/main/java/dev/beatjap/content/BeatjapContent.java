@@ -59,8 +59,12 @@ public final class BeatjapContent {
     private static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, MOD_ID);
 
-    public static final DeferredBlock<TelephoneBlock> FIELD_TELEPHONE = telephone("field_telephone");
-    public static final DeferredBlock<TelephoneBlock> FIELD_TELEGRAPH_SET = telephone("field_telegraph_set");
+    public static final DeferredBlock<TelephoneBlock> FIELD_TELEPHONE = telephone("field_telephone", Shapes.or(
+            box(1.7, 0, 2.2, 14.05, 4.75, 12.85), box(2.25, 4.75, 5.75, 15, 6.75, 11.5),
+            box(2.5, 6.75, 8, 15, 9, 11)));
+    public static final DeferredBlock<TelephoneBlock> FIELD_TELEGRAPH_SET = telephone("field_telegraph_set", Shapes.or(
+            box(1, 0, 2, 15, 4.35, 14), box(2.6, 4.35, 7.6, 13.4, 9.85, 13.35),
+            box(6, 4.35, 3, 8.5, 7.35, 7.6)));
     public static final DeferredItem<Item> LIANGMIN_PASS_FAKE =
             ITEMS.registerSimpleItem("liangmin_pass_fake", properties -> properties.stacksTo(1));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TelephoneBlockEntity>> TELEPHONE_ENTITY =
@@ -146,9 +150,10 @@ public final class BeatjapContent {
         return properties.mapColor(MapColor.WOOD).strength(2.0F, 3.0F).sound(SoundType.WOOD);
     }
 
-    private static DeferredBlock<TelephoneBlock> telephone(String id) {
-        return BLOCKS.registerBlock(id, TelephoneBlock::new, properties -> properties.mapColor(MapColor.WOOD)
-                .strength(2.5F, 3.0F).sound(SoundType.COPPER).pushReaction(PushReaction.POPPED).noOcclusion());
+    private static DeferredBlock<TelephoneBlock> telephone(String id, VoxelShape northShape) {
+        return BLOCKS.registerBlock(id, properties -> new TelephoneBlock(properties, northShape),
+                properties -> properties.mapColor(MapColor.WOOD).strength(2.5F, 3.0F).sound(SoundType.COPPER)
+                        .pushReaction(PushReaction.POPPED).noOcclusion());
     }
 
     private static DeferredItem<Item> wearable(String id, EquipmentSlot slot) {
