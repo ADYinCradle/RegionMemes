@@ -190,5 +190,12 @@
   "armory.beatjapgun.gold_block_tip": "在附魔台选择任意一档，即可将金块变为压缩附魔金。",
   "block.beatjapgun.wire_post": "接线柱",
   "block.beatjapgun.power_cable": "电缆",
-  "block.beatjapgun.battery_box": "铅酸蓄电池组"
+  "block.beatjapgun.battery_box": "铅酸蓄电池组",
+  "item.beatjapgun.type_38_damaged_blank": "损坏的三八式步枪毛坯",
+  "item.beatjapgun.type_99_rifle_damaged_blank": "损坏的九九式步枪毛坯",
+  "item.beatjapgun.type_100_damaged_blank": "损坏的百式冲锋枪毛坯",
+  "item.beatjapgun.nambu_type14_damaged_blank": "损坏的南部十四年式手枪毛坯",
+  "item.beatjapgun.type_11_lmg_damaged_blank": "损坏的歪把子轻机枪毛坯",
+  "item.beatjapgun.type_96_lmg_damaged_blank": "损坏的九六式轻机枪毛坯",
+  "armory.beatjapgun.damaged_blank_tip": "在铁砧上用 1 个钢锭和 %1$s 级经验修复，成品耐久为 %2$s%%。"
 }

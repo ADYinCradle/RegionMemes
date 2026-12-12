@@ -4,6 +4,7 @@ import dev.beatjapgun.BeatjapGun;
 import dev.beatjapgun.armory.Armory;
 import dev.beatjapgun.armory.HistoricGun;
 import dev.beatjapgun.armory.WeaponBody;
+import dev.beatjapgun.capture.DamagedBlank;
 import dev.beatjapgun.industry.GunTierUpgradeRecipe;
 import dev.beatjapgun.industry.LatheRecipe;
 import dev.beatjapgun.industry.SteelSmeltingRecipe;
@@ -40,42 +41,48 @@ final class CraftingRecipeChecks {
             if (!body.faction.equals("japan")) continue;
             test.assertTrue(Armory.blank(body) == null, "No body blank for " + body);
             captured.add(new ItemStack(Armory.gun(body)));
+            var blank = new ItemStack(BuiltInRegistries.ITEM.getValue(Armory.id(body.id() + "_damaged_blank")));
+            test.assertTrue(blank.getItem() instanceof DamagedBlank && blank.getMaxStackSize() == 1 && Armory.bodyOf(blank) == null,
+                    "Unstackable captured blank outside the workshop for " + body);
+            captured.add(blank);
         }
 
         for (var holder : level.recipeAccess().getRecipes()) {
             var id = holder.id().identifier();
             switch (holder.value()) {
-                case LatheRecipe lathe -> assertNoJapaneseGun(test, id, lathe.result().create());
-                case SteelSmeltingRecipe steel -> assertNoJapaneseGun(test, id, steel.result().create());
+                case LatheRecipe lathe -> assertNoCapture(test, id, lathe.result().create());
+                case SteelSmeltingRecipe steel -> assertNoCapture(test, id, steel.result().create());
                 case GunTierUpgradeRecipe upgrade -> upgrade.baseIngredient().items().forEach(base -> {
                     var input = new ItemStack(base.value());
                     var result = upgrade.assemble(new SmithingRecipeInput(ItemStack.EMPTY, input, ItemStack.EMPTY));
-                    if (isJapaneseGun(result))
-                        test.assertTrue(result.is(input.getItem()), "Smithing " + id + " must retain the original gun");
+                    if (isCaptureOnly(result))
+                        test.assertTrue(result.getItem() instanceof HistoricGun && result.is(input.getItem()),
+                                "Smithing " + id + " must retain the original gun");
                 });
                 case CraftingRecipe crafting when crafting.display().isEmpty() -> {
                     if (crafting instanceof RepairItemRecipe) {
-                        for (var gun : captured) {
-                            var input = grid(List.of(gun, gun.copy()));
-                            test.assertFalse(crafting.matches(input, level), id + " accepts two captured guns");
-                            assertNoJapaneseGun(test, id, crafting.assemble(input));
+                        for (var stack : captured) {
+                            var input = grid(List.of(stack, stack.copy()));
+                            test.assertFalse(crafting.matches(input, level), id + " accepts two " + stack);
+                            assertNoCapture(test, id, crafting.assemble(input));
                         }
                     }
-                    for (var input : inputs(test, id, crafting)) assertNoJapaneseGun(test, id, crafting.assemble(input));
+                    for (var input : inputs(test, id, crafting)) assertNoCapture(test, id, crafting.assemble(input));
                 }
                 default -> holder.value().display().forEach(display -> display.result().resolveForStacks(context)
-                        .forEach(result -> assertNoJapaneseGun(test, id, result)));
+                        .forEach(result -> assertNoCapture(test, id, result)));
             }
         }
         test.succeed();
     }
 
-    private static boolean isJapaneseGun(ItemStack stack) {
-        return stack.getItem() instanceof HistoricGun gun && gun.body.faction.equals("japan");
+    private static boolean isCaptureOnly(ItemStack stack) {
+        return stack.getItem() instanceof DamagedBlank
+                || stack.getItem() instanceof HistoricGun gun && gun.body.faction.equals("japan");
     }
 
-    private static void assertNoJapaneseGun(GameTestHelper test, Identifier id, ItemStack result) {
-        test.assertFalse(isJapaneseGun(result), "Recipe " + id + " produces a Japanese gun");
+    private static void assertNoCapture(GameTestHelper test, Identifier id, ItemStack result) {
+        test.assertFalse(isCaptureOnly(result), "Recipe " + id + " produces a capture-only item " + result);
     }
 
     static void collisions(GameTestHelper test) {

@@ -26,6 +26,7 @@ public final class BeatjapGun {
     public BeatjapGun(IEventBus bus, ModContainer container) {
         var items = DeferredRegister.createItems(MOD_ID);
         Armory.register(items, bus);
+        dev.beatjapgun.capture.DamagedBlank.register(items);
         RedesignItems.register(items, bus);
         GunTierConfig.register(container);
         GunTierEffects.register(bus);
