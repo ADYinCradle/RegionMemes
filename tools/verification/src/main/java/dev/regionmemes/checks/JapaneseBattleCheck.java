@@ -275,8 +275,7 @@ final class JapaneseBattleCheck {
                             && inventory.getNonEquipmentItems().stream().anyMatch(s -> s.is(equipment) && rounds(s) == 29)
                             && inventory.countItem(BuiltInRegistries.ITEM.getValue(Identifier.parse("beatjapgun:rifle_ammo"))) == 60,
                     "Packing and withdrawal lost or duplicated equipment, reserves or side cells");
-            var drops = level.getEntitiesOfClass(ItemEntity.class, new AABB(anchor).minmax(new AABB(gun))
-                    .minmax(new AABB(other)).inflate(3)).stream().map(ItemEntity::getItem).toList();
+            var drops = test.getEntities(EntityTypes.ITEM).stream().map(ItemEntity::getItem).toList();
             test.assertTrue(drops.size() == 2 && drops.stream().anyMatch(s -> s.is(body) && s.getCount() == 1)
                             && drops.stream().anyMatch(s -> s.is(shells) && s.getCount() == 6),
                     "Only the unsupported station should drop one body and its remaining reserve: " + drops);
