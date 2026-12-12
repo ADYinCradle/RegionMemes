@@ -234,7 +234,7 @@ final class JapaneseBattleCheck {
         });
         test.runAfterDelay(60, () -> {
             var pending = level.getBlockEntity(anchor).getUpdateTag(level.registryAccess());
-            test.assertTrue(guard.onCrew() && post.equals(guard.blockPosition()) && pending.getBooleanOr("guard", false)
+            test.assertTrue(guard.onCrew() && post.equals(guard.blockPosition()) && pending.getIntOr("guard_id", -1) == guard.getId()
                             && pending.getLongOr("reload_end", 0) > level.getGameTime(),
                     "The assigned member did not walk to the post and start the transfer");
             checkStock(test, pending, 0, 90);

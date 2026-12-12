@@ -33,6 +33,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
@@ -46,8 +47,9 @@ public final class EmplacementBlockEntity extends BlockEntity {
     private long readyAt;
     private @Nullable EmplacementSeat seat;
     private @Nullable EmplacementCrew guard, assistant;
-    private boolean clientGuard, clientAssistant;
-    private int clientOperator = -1;
+    private boolean clientAssistant;
+    private int clientOperator = -1, clientGuard = -1;
+    private @Nullable Vec2 clientGuardLook;
     private long nextShot, lastShot = -100, reloadEnd;
     private @Nullable Player loader;
     private @Nullable InteractionHand supplyHand;
@@ -76,7 +78,9 @@ public final class EmplacementBlockEntity extends BlockEntity {
     public int rounds() { return equipment.getOrDefault(Emplacements.ROUNDS.get(), 0); }
     public boolean ready() { return level.getGameTime() >= readyAt; }
     public boolean occupied() { return (level.isClientSide() ? clientOperator != -1 : seat != null) || guarded(); }
-    public boolean guarded() { return level.isClientSide() ? clientGuard : guard != null && guard.onDuty(); }
+    public boolean guarded() { return level.isClientSide() ? clientGuard != -1 : guard != null && guard.onDuty(); }
+    public int clientGuardId() { return clientGuard; }
+    public @Nullable Vec2 clientGuardLook() { return clientGuardLook; }
     public boolean assisted() { return level.isClientSide() ? clientAssistant : assistant != null && assistant.onDuty(); }
 
     /** Server orders include recruits still walking. Check onDuty() before using a role. */
@@ -260,10 +264,12 @@ public final class EmplacementBlockEntity extends BlockEntity {
         if (target != null && !actor.clear(server, aim, kind.radius())) return;
         equipment.set(Emplacements.ROUNDS.get(), rounds() - 1);
         lastShot = level.getGameTime();
+        var rotation = target == null ? operator.getRotationVector() : look.rotation();
+        if (guard != null) guard.displayLook = rotation;
         nextShot = lastShot + kind.interval() * intervalMultiplier;
         setChanged();
         sync();
-        aim.resolve(server, actor, this, equipment, target == null ? operator.getRotationVector() : look.rotation());
+        aim.resolve(server, actor, this, equipment, rotation);
         if (kind.machineGun() && operator instanceof ServerPlayer shooter) {
             double scale = SkillLink.recoilMultiplier(shooter);
             PacketDistributor.sendToPlayer(shooter, new Armory.ShotRecoil(
@@ -357,7 +363,8 @@ public final class EmplacementBlockEntity extends BlockEntity {
         readyAt = input.getLongOr("ready_at", 0);
         nextShot = input.getLongOr("next_shot", 0);
         clientOperator = input.getIntOr("operator", -1);
-        clientGuard = input.getBooleanOr("guard", false);
+        clientGuard = input.getIntOr("guard_id", -1);
+        clientGuardLook = input.read("guard_look", Vec2.CODEC).orElse(null);
         clientAssistant = input.getBooleanOr("assistant", false);
         lastShot = input.getLongOr("last_shot", -100);
         reloadEnd = input.getLongOr("reload_end", 0);
@@ -378,7 +385,11 @@ public final class EmplacementBlockEntity extends BlockEntity {
         var tag = saveWithoutMetadata(registries);
         var player = operator();
         if (player != null) tag.putInt("operator", player.getId());
-        if (guarded()) tag.putBoolean("guard", true);
+        if (guarded()) {
+            tag.putInt("guard_id", guard.soldier().getId());
+            if (level.getGameTime() - lastShot < EmplacementCrew.LOOK_TICKS)
+                tag.storeNullable("guard_look", Vec2.CODEC, guard.displayLook);
+        }
         if (assisted()) tag.putBoolean("assistant", true);
         tag.putLong("last_shot", lastShot);
         tag.putLong("reload_end", reloadEnd);

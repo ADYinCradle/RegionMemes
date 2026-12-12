@@ -12,10 +12,12 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec2;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.attachment.AttachmentType;
+import net.neoforged.neoforge.capabilities.BlockCapability;
 import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -28,6 +30,8 @@ public final class CrewPoses {
             DeferredHolder.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, Identifier.parse("beatjapgun:crew_pose"));
     private static final DeferredHolder<AttachmentType<?>, AttachmentType<Pair<Item, Long>>> SUPPLY =
             DeferredHolder.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, Identifier.parse("beatjapgun:crew_supply_pose"));
+    private static final BlockCapability<Vec2, Float> FACING =
+            BlockCapability.create(Identifier.parse("beatjapgun:crew_facing"), Vec2.class, Float.class);
     private static final Map<FactionSoldier, Motion> ACTIVE = new IdentityHashMap<>();
 
     private static final class Track {
@@ -80,7 +84,7 @@ public final class CrewPoses {
         if (motion.duty.previous == LAST && duty == null) ACTIVE.remove(soldier);
     }
 
-    record Pose(float guardFrame, float offerFrame, float bowFrame, ItemStack icon) {
+    record Pose(float guardFrame, float offerFrame, float bowFrame, float pitch, ItemStack icon) {
         boolean showIcon() {
             return !icon.isEmpty() && bowFrame == LAST && CrewPoseLibrary.clips().prop().visibleFrames().contains((int) offerFrame);
         }
@@ -91,11 +95,12 @@ public final class CrewPoses {
         if (motion == null) return null;
         float duty = motion.duty.sample(partialTick);
         float weight = 1 - duty / LAST;
-        float yaw = (float) Math.toDegrees(Math.atan2(state.x - motion.anchor.getX() - .5,
+        var look = motion.operator ? soldier.level().getCapability(FACING, motion.anchor, partialTick) : null;
+        float yaw = look != null ? look.y : (float) Math.toDegrees(Math.atan2(state.x - motion.anchor.getX() - .5,
                 motion.anchor.getZ() + .5 - state.z));
         state.bodyRot = Mth.rotLerp(weight, state.bodyRot, yaw);
         if (!motion.operator) state.yRot *= 1 - weight;
         return new Pose(motion.operator ? duty : LAST, motion.offer.sample(partialTick),
-                motion.bow.sample(partialTick), motion.icon);
+                motion.bow.sample(partialTick), look == null ? 0 : weight * look.x, motion.icon);
     }
 }
