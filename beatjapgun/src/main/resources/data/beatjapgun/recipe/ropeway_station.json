@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " R ",
+    "IBI",
+    "I I"
+  ],
+  "key": {
+    "R": "beatjapgun:steel_rope",
+    "B": "minecraft:barrel",
+    "I": "#c:ingots/iron"
+  },
+  "result": {
+    "id": "beatjapgun:ropeway_station",
+    "count": 1
+  }
+}

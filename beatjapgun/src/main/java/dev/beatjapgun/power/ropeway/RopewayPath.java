@@ -33,7 +33,15 @@ public final class RopewayPath {
     }
 
     public double length() { return distances[distances.length - 1]; }
+    public int nodeCount() { return anchors.length; }
+    public Vec3 anchor(int index) { return anchors[index]; }
     public double distanceAtNode(int index) { return distances[index]; }
+
+    /** Start node of the span containing this distance, taking the outgoing span at a tower. */
+    public int segmentAt(double distance) {
+        int i = Arrays.binarySearch(distances, distance);
+        return Math.clamp(i >= 0 ? i : -i - 2, 0, anchors.length - 2);
+    }
 
     /** World-space hanger position at a distance in blocks from the departure station. */
     public Vec3 positionAt(double distance) {

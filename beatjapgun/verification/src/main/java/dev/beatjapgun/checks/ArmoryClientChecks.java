@@ -88,7 +88,7 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
 @EventBusSubscriber(modid = "beatjapgun_checks", value = Dist.CLIENT)
 public final class ArmoryClientChecks {
     private enum Stage { TITLE, WORLD, POWER, EMPLACEMENT_PREVIEW, EMPLACEMENT, NARROW, CLOSEUP, ENTER, SEATED, ZOOM, BURST,
-        AIM_VIEWS, MORTAR, IMPACT, EXIT_VIEW, DISMOUNT, SELECT_GUARD, GUARD, CREW_POSES,
+        AIM_VIEWS, MORTAR, IMPACT, EXIT_VIEW, DISMOUNT, ROPEWAY, SELECT_GUARD, GUARD, CREW_POSES,
         GENERATOR_FUEL, GENERATOR_AMBIENT, PROCESSOR, BATTERY, BATTERY_DAMAGED, FURNACE,
         PRESS_OPEN, PRESS_SELECTED, PRESS_OUTPUT, PRESS_MOTOR, LATHE, LATHE_SELECTED,
         OPEN, KITS, BLANKS, PREVIEW, BARE, SINGLE, FIT, BENCH_PICTURE, SCALED, TAKE, RETURN, LOAD, AIM, HOLD,
@@ -409,11 +409,24 @@ public final class ArmoryClientChecks {
                 pass("aim layers, HUD visibility, long binding, both single-shot direct views and arc states.");
                 previousLanguage = client.getLanguageManager().getSelected();
                 IndustryClientChecks.language(client, "zh_cn");
-                if (ModList.get().isLoaded("beatjap")) {
-                    frames = 0;
-                    stage = Stage.SELECT_GUARD;
-                    EmplacementClientChecks.selectGuard(client);
-                } else openFuel(client);
+                RopewayClientChecks.arrange(client);
+                stage = Stage.ROPEWAY;
+            }
+            case ROPEWAY -> {
+                if (!RopewayClientChecks.ready(client)) return;
+                stage = Stage.SAVING;
+                picture(client, RopewayClientChecks.pictureName(), () -> {
+                    if (RopewayClientChecks.advance(client)) {
+                        stage = Stage.ROPEWAY;
+                        return;
+                    }
+                    pass("ropeway models and Chinese two-span connection.");
+                    if (ModList.get().isLoaded("beatjap")) {
+                        frames = 0;
+                        stage = Stage.SELECT_GUARD;
+                        EmplacementClientChecks.selectGuard(client);
+                    } else openFuel(client);
+                });
             }
             case SELECT_GUARD -> {
                 if (!EmplacementClientChecks.guardReady(client, false) || ++frames < 6) return;

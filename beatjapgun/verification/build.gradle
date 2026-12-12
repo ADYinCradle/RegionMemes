@@ -84,6 +84,7 @@ tasks.named('runGameTestServer') {
         required.add('melee')
         if (withBeatjap) required.add('skill_link')
         required.addAll('power_cable_transfer', 'power_aerial_wire', 'power_battery_storage')
+        required.add('ropeway_link')
         required.addAll('generator_fuel', 'generator_ambient')
         required.addAll('lathe_power', 'ammo_press_power')
         required.addAll('processor_power', 'processor_batches')
@@ -114,7 +115,8 @@ tasks.named('runClientCheck') {
         if (withBeatjap && !report.contains('PASS: crew poses, empty assistant, synced suppression, crate offer, solo pickup and recall'))
             throw new GradleException('Missing crew pose check')
         ['blank-driven workshop', 'officer sword display contexts, drawn and sheathed.', 'steel furnace screen', 'ammo press screen', 'machine lathe screen',
-         'power grid models and aerial wire geometry', 'generator models, menus and rotating geometry',
+         'power grid models and aerial wire geometry', 'ropeway models and Chinese two-span connection',
+         'generator models, menus and rotating geometry',
          'processor models, menus, gauges and batch results',
          'Chinese industrial menus, battery charge, redstone and damage sync',
          'Chinese workshop kits at 656x500 and return to blanks', 'ammo press motor selection, power and progress',

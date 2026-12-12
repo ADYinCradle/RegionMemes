@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "SSS"
+  ],
+  "key": {
+    "S": "#c:ingots/steel"
+  },
+  "result": {
+    "id": "beatjapgun:steel_rope",
+    "count": 3
+  }
+}
