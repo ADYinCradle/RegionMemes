@@ -2,8 +2,10 @@ package dev.beatjap.battle;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
@@ -11,6 +13,7 @@ import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.world.BossEvent;
+import org.jspecify.annotations.Nullable;
 
 public final class Battle {
     private static final int MAX_WAVE_SIZE = 8;
@@ -26,7 +29,8 @@ public final class Battle {
             Codec.INT.fieldOf("deployed").forGetter(battle -> battle.deployed),
             Codec.INT.fieldOf("directions").forGetter(battle -> battle.directions),
             UUIDUtil.CODEC.listOf().fieldOf("members").forGetter(battle -> List.copyOf(battle.members)),
-            Codec.BOOL.optionalFieldOf("random_attack", false).forGetter(battle -> battle.randomAttack)
+            Codec.BOOL.optionalFieldOf("random_attack", false).forGetter(battle -> battle.randomAttack),
+            BattlePost.CODEC.listOf(0, BattleConfig.MAX_FORCE).optionalFieldOf("posts", List.of()).forGetter(Battle::posts)
     ).apply(instance, Battle::new));
 
     private final UUID id;
@@ -40,12 +44,19 @@ public final class Battle {
     final ServerBossEvent bar;
     final Set<UUID> members;
     final boolean randomAttack;
+    private final List<BattlePost> posts;
     long nextWave;
     int deployed;
     int directions;
 
     Battle(UUID id, BlockPos target, BattleNames.Place place, String suffix, int occurrence, int size, long deadline,
-            long nextWave, int deployed, int directions, List<UUID> members, boolean randomAttack) {
+            long nextWave, boolean randomAttack) {
+        this(id, target, place, suffix, occurrence, size, deadline, nextWave, 0, 0, List.of(), randomAttack, List.of());
+        if (randomAttack) posts.addAll(BattlePost.plan(id, suffix, size, nextWaveSize()));
+    }
+
+    private Battle(UUID id, BlockPos target, BattleNames.Place place, String suffix, int occurrence, int size, long deadline,
+            long nextWave, int deployed, int directions, List<UUID> members, boolean randomAttack, List<BattlePost> posts) {
         this.id = id;
         this.target = target.immutable();
         this.place = place;
@@ -58,6 +69,7 @@ public final class Battle {
         this.directions = directions;
         this.members = new LinkedHashSet<>(members);
         this.randomAttack = randomAttack;
+        this.posts = new ArrayList<>(posts);
         name = BattleNames.title(place, suffix, occurrence);
         bar = new ServerBossEvent(id, name, BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.PROGRESS);
     }
@@ -72,6 +84,29 @@ public final class Battle {
 
     public Component name() {
         return name;
+    }
+
+    public List<BattlePost> posts() {
+        return List.copyOf(posts);
+    }
+
+    public @Nullable BattlePost postFor(UUID member) {
+        for (var post : posts) {
+            if (member.equals(post.member().orElse(null))) return post;
+        }
+        return null;
+    }
+
+    void deploy(UUID member) {
+        members.add(member);
+        deployed++;
+        for (int i = 0; i < posts.size(); i++) {
+            var post = posts.get(i);
+            if (post.ordinal() == deployed) {
+                posts.set(i, new BattlePost(deployed, post.kind(), Optional.of(member)));
+                break;
+            }
+        }
     }
 
     int nextWaveSize() {

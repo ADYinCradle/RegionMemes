@@ -1,16 +1,25 @@
 package dev.regionmemes.checks;
 
+import com.mojang.serialization.Codec;
 import dev.beatjap.Beatjap;
 import dev.beatjap.battle.Battle;
+import dev.beatjap.battle.BattlePost;
+import dev.beatjap.battle.BattlePost.Kind;
 import dev.beatjap.battle.JapaneseBattles;
 import dev.beatjap.soldier.FactionSoldier;
 import dev.beatjap.soldier.SoldierFaction;
+import java.util.Collections;
+import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
@@ -38,17 +47,23 @@ final class JapaneseBattleCheck {
         for (var pos : BlockPos.betweenClosed(new BlockPos(48, 0, 0), new BlockPos(80, 0, 42))) {
             test.setBlock(pos, Blocks.STONE);
         }
-        checkAttacks(test, target);
+        try {
+            checkAttacks(test, target);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
         checkVanillaRaid(test, target);
         test.succeed();
     }
 
-    private static void checkAttacks(GameTestHelper test, BlockPos target) {
+    private static void checkAttacks(GameTestHelper test, BlockPos target) throws ReflectiveOperationException {
         var level = test.getLevel();
-        var first = start(test, target, 8);
+        var first = startRandom(test, target, 8);
         Component place;
         try {
             place = checkSuffix(test, first.name(), "skirmish");
+            test.assertTrue(first.posts().size() == 1 && List.of(Kind.TYPE92_HMG, Kind.TYPE89_DISCHARGER)
+                    .contains(first.posts().getFirst().kind()), "The skirmish must choose one post for the whole attack");
             var members = level.getEntitiesOfClass(FactionSoldier.class, new AABB(target).inflate(80),
                     soldier -> first.id().equals(soldier.getBattleId()));
             test.assertTrue(members.size() == 4, "The eight-soldier attack did not deploy four in its first wave");
@@ -76,28 +91,106 @@ final class JapaneseBattleCheck {
             JapaneseBattles.stop(level, first);
         }
 
-        var second = start(test, target, 20);
+        var second = startRandom(test, target, 20);
         try {
             var name = Component.translatable("battle.beatjap.name.battle", place);
             test.assertTrue(second.name().equals(Component.translatableWithFallback("battle.beatjap.repeat",
                     "第%3$s次%1$s", name, 2, "二")), "The same site did not produce the second named battle");
+            checkQuotas(test, second, 1, 1, 1, 0);
+            test.assertTrue(second.posts().stream().map(post -> (post.ordinal() - 1) / 7).distinct().count() == 3,
+                    "The 7/7/6 waves must each receive a post");
         } finally {
             JapaneseBattles.stop(level, second);
         }
 
-        var third = start(test, target, 21);
+        var third = startRandom(test, target, 21);
         try {
             var repeated = (TranslatableContents) third.name().getContents();
             checkSuffix(test, (Component) repeated.getArgs()[0], "grand_battle");
+            checkQuotas(test, third, 2, 1, 2, 2);
         } finally {
             JapaneseBattles.stop(level, third);
         }
+
+        var command = JapaneseBattles.start(level, target, 9);
+        test.assertTrue(command != null && JapaneseBattles.stop(level, command) && command.posts().isEmpty(),
+                "A command attack received a random roster or failed to stop");
+        var retry = startRandom(test, target, 9);
+        try {
+            checkRetryAndReload(test, retry);
+        } finally {
+            JapaneseBattles.stop(level, retry);
+        }
+        var large = startRandom(test, target, 41);
+        try {
+            checkQuotas(test, large, 4, 3, 4, 4);
+        } finally {
+            JapaneseBattles.stop(level, large);
+        }
     }
 
-    private static Battle start(GameTestHelper test, BlockPos target, int size) {
-        var battle = JapaneseBattles.start(test.getLevel(), target, size);
+    private static Battle startRandom(GameTestHelper test, BlockPos target, int size) throws ReflectiveOperationException {
+        var start = JapaneseBattles.class.getDeclaredMethod("start", ServerLevel.class, BlockPos.class, Integer.class, boolean.class);
+        start.setAccessible(true);
+        var battle = (Battle) start.invoke(null, test.getLevel(), target, size, true);
         test.assertTrue(battle != null, "Starting a " + size + "-soldier attack failed");
         return battle;
+    }
+
+    private static void checkQuotas(GameTestHelper test, Battle battle, int hmg, int dischargers, int guns, int howitzers) {
+        var kinds = battle.posts().stream().map(BattlePost::kind).toList();
+        var rotation = List.of(Kind.TYPE92_INFANTRY_GUN, Kind.TYPE41_MOUNTAIN_GUN, Kind.TYPE94_37MM_AT_GUN, Kind.TYPE92_INFANTRY_GUN);
+        test.assertTrue(Collections.frequency(kinds, Kind.TYPE92_HMG) == hmg
+                        && Collections.frequency(kinds, Kind.TYPE89_DISCHARGER) == dischargers
+                        && Collections.frequency(kinds, Kind.TYPE96_150MM_HOWITZER) == howitzers
+                        && kinds.stream().filter(rotation::contains).toList().equals(rotation.subList(0, guns)),
+                "Wrong attack quotas or gun rotation: " + kinds);
+    }
+
+    private static void checkRetryAndReload(GameTestHelper test, Battle battle) throws ReflectiveOperationException {
+        var level = test.getLevel();
+        var field = Battle.class.getDeclaredField("CODEC");
+        field.setAccessible(true);
+        @SuppressWarnings("unchecked")
+        var codec = (Codec<Battle>) field.get(null);
+        var wave = JapaneseBattles.class.getDeclaredMethod("spawnWave", ServerLevel.class, Battle.class);
+        wave.setAccessible(true);
+        var saved = (CompoundTag) codec.encodeStart(NbtOps.INSTANCE, battle).getOrThrow();
+        var plan = battle.posts();
+        var first = saved.read("members", UUIDUtil.CODEC.listOf()).orElseThrow();
+        test.assertTrue(first.size() == 5 && plan.size() == 3 && plan.stream().anyMatch(post -> post.member().isPresent())
+                        && plan.stream().anyMatch(post -> post.member().isEmpty()), "Nine soldiers did not split across waves");
+        saved.putInt("directions", 255);
+        var blocked = codec.parse(NbtOps.INSTANCE, saved).getOrThrow();
+        test.assertTrue(!(boolean) wave.invoke(null, level, blocked) && blocked.posts().equals(plan),
+                "A failed wave changed the roster");
+        var retry = (CompoundTag) codec.encodeStart(NbtOps.INSTANCE, blocked).getOrThrow();
+        retry.putInt("directions", 0); // Reuse the preloaded east sector.
+        var restored = codec.parse(NbtOps.INSTANCE, retry).getOrThrow();
+        try {
+            test.assertTrue((boolean) wave.invoke(null, level, restored), "The reloaded wave did not deploy");
+            var end = (CompoundTag) codec.encodeStart(NbtOps.INSTANCE, restored).getOrThrow();
+            var members = end.read("members", UUIDUtil.CODEC.listOf()).orElseThrow();
+            test.assertTrue(members.size() == 9 && end.getIntOr("deployed", 0) == 9
+                            && members.subList(0, 5).equals(first)
+                            && members.stream().map(level::getEntity).filter(e -> ((FactionSoldier) e).isBattleSapper()).count() == 2,
+                    "Retry changed the force, first wave or sapper count");
+            for (var post : plan) {
+                var member = members.get(post.ordinal() - 1);
+                var soldier = (FactionSoldier) level.getEntity(member);
+                var assigned = restored.postFor(member);
+                test.assertTrue(!soldier.isBattleSapper() && assigned != null && assigned.kind() == post.kind()
+                                && assigned.ordinal() == post.ordinal()
+                                && (post.member().isEmpty() || post.equals(JapaneseBattles.postFor(level, soldier))),
+                        "A post moved, repeated or replaced a sapper: " + post);
+            }
+        } finally {
+            level.getEntitiesOfClass(FactionSoldier.class, new AABB(battle.target()).inflate(80),
+                    soldier -> battle.id().equals(soldier.getBattleId()) && !first.contains(soldier.getUUID()))
+                    .forEach(FactionSoldier::discard);
+        }
+        saved.remove("posts");
+        test.assertTrue(codec.parse(NbtOps.INSTANCE, saved).getOrThrow().posts().isEmpty(), "A legacy attack gained posts");
     }
 
     private static Component checkSuffix(GameTestHelper test, Component name, String suffix) {
