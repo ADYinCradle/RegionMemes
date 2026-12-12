@@ -95,19 +95,17 @@ final class FeudRules {
         var village = context.village();
         var site = FeudSites.site(village, context.rule());
         var home = site.getLong("return").map(BlockPos::of).orElse(null);
-        if (home == null) return;
         var level = context.level();
+        if (home == null || !Decoration.loaded(level, home)) return;
         var box = village.bounds();
         var area = new AABB(box.minX(), box.minY() - 3, box.minZ(), box.maxX() + 1, box.maxY() + 4, box.maxZ() + 1);
         for (var villager : level.getEntitiesOfClass(Villager.class, area, entity -> entity.isAlive()
                 && !entity.isSleeping() && Humor.regionOf(entity).filter(FeudSites.SUBEI::equals).isPresent())) {
-            var edge = FeudSites.surface(level, villager.blockPosition().getX(), box.minZ() - 2);
-            var destination = edge != null && FeudSites.standing(level, edge.above()) ? edge.above() : home;
-            if (!Decoration.loaded(level, destination)) continue;
-            var direction = Vec3.atBottomCenterOf(destination).subtract(villager.position()).multiply(1, 0, 1).normalize();
+            var direction = Vec3.atBottomCenterOf(home).subtract(villager.position()).multiply(1, 0, 1).normalize();
             if (villager.getNavigation().isDone()
                     || (level.getGameTime() + villager.getId() * 20L) % 80 == 0) {
-                MemeEvents.walk(villager, destination, .8F, 100);
+                // The walk must outlast the city tick area on the way to the hut.
+                MemeEvents.walk(villager, home, .8F, 140);
             }
             villager.push(direction.scale(.25));
         }
