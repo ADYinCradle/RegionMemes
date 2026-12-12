@@ -141,7 +141,7 @@ public final class MachineIoWindow {
             case IN -> Flow.IN;
             case OUT -> Flow.OUT;
             case BOTH -> Flow.BOTH;
-            case IDLE, WAITING, DISCONNECTED, UNLOADED -> Flow.NONE;
+            case IDLE, WAITING, DISCONNECTED, UNLOADED, ROPEWAY_PICKUP, ROPEWAY_DELIVERY -> Flow.NONE;
             default -> Flow.BLOCKED;
         };
     }

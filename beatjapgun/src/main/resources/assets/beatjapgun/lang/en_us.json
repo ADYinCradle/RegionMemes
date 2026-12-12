@@ -543,5 +543,13 @@
   "gui.beatjapgun.industrial_io.status.loader_blocked": "Outlet blocked",
   "gui.beatjapgun.industrial_io.hint.loader_blocked": "The loader's outlet cannot accept this item right now.",
   "gui.beatjapgun.industrial_io.status.unverified": "Route unknown",
-  "gui.beatjapgun.industrial_io.hint.unverified": "The loader's destination cannot be verified. Check which inventory receives the items."
+  "gui.beatjapgun.industrial_io.hint.unverified": "The loader's destination cannot be verified. Check which inventory receives the items.",
+  "gui.beatjapgun.industrial_io.status.ropeway_pickup": "Station pickup",
+  "gui.beatjapgun.industrial_io.hint.ropeway_pickup": "The departure station collects products from this face. The machine does not push to the station. A link does not guarantee delivery.",
+  "gui.beatjapgun.industrial_io.status.ropeway_delivery": "Station delivery",
+  "gui.beatjapgun.industrial_io.hint.ropeway_delivery": "The terminal delivers to this face. The machine does not pull items. It needs space and must accept the cargo.",
+  "gui.beatjapgun.industrial_io.status.ropeway_needs_output": "Output disabled",
+  "gui.beatjapgun.industrial_io.hint.ropeway_needs_output": "Allow output on this face so the departure station can collect products.",
+  "gui.beatjapgun.industrial_io.status.ropeway_needs_input": "Input disabled",
+  "gui.beatjapgun.industrial_io.hint.ropeway_needs_input": "Allow input on this face so the terminal can deliver cargo."
 }

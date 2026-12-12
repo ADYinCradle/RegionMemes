@@ -543,5 +543,13 @@
   "gui.beatjapgun.industrial_io.status.loader_blocked": "装卸口出口不通",
   "gui.beatjapgun.industrial_io.hint.loader_blocked": "装卸口前方当前不能接收此物。",
   "gui.beatjapgun.industrial_io.status.unverified": "去向未确定",
-  "gui.beatjapgun.industrial_io.hint.unverified": "无法预判装卸口能否转送，请以实际收货为准。"
+  "gui.beatjapgun.industrial_io.hint.unverified": "无法预判装卸口能否转送，请以实际收货为准。",
+  "gui.beatjapgun.industrial_io.status.ropeway_pickup": "起站来取货",
+  "gui.beatjapgun.industrial_io.hint.ropeway_pickup": "索道起站来取成品，本机不向站内推送。\n线路接通不保证到货。",
+  "gui.beatjapgun.industrial_io.status.ropeway_delivery": "终站来送料",
+  "gui.beatjapgun.industrial_io.hint.ropeway_delivery": "索道终站来送料，本机不从站内拉取。\n来料合适且有空位才能收下。",
+  "gui.beatjapgun.industrial_io.status.ropeway_needs_output": "本面不出料",
+  "gui.beatjapgun.industrial_io.hint.ropeway_needs_output": "索道起站要取成品，请将这面设为「出料」或「进出」。",
+  "gui.beatjapgun.industrial_io.status.ropeway_needs_input": "本面不进料",
+  "gui.beatjapgun.industrial_io.hint.ropeway_needs_input": "索道终站要送料，请允许这面进料。"
 }

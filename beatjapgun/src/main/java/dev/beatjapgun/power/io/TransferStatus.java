@@ -1,6 +1,8 @@
 package dev.beatjapgun.power.io;
 
 import dev.beatjapgun.power.PoweredMachineBlock;
+import dev.beatjapgun.power.ropeway.RopewayBlock;
+import dev.beatjapgun.power.ropeway.RopewayLines;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -19,11 +21,12 @@ import net.neoforged.neoforge.transfer.item.VanillaContainerWrapper;
 import net.neoforged.neoforge.transfer.item.WorldlyContainerWrapper;
 import org.jspecify.annotations.Nullable;
 
-/** Availability at the next transfer attempt, never a receipt for a past delivery. */
+/** Direct transfer availability or a station's role, never a receipt for a delivery. */
 public enum TransferStatus {
     DISCONNECTED, UNLOADED, CLOSED, OTHER_CLOSED, DAMAGED, OTHER_DAMAGED, INPUTS, OUTPUTS,
     NO_OUTPUT, RESTRICTED, IDLE, REJECTED, BLOCKED, NO_MATCH, FULL, WAITING, IN, OUT, BOTH,
-    LOADER_PAUSED, LOADER_COOLDOWN, LOADER_FULL, LOADER_BLOCKED, UNVERIFIED;
+    LOADER_PAUSED, LOADER_COOLDOWN, LOADER_FULL, LOADER_BLOCKED, UNVERIFIED,
+    ROPEWAY_PICKUP, ROPEWAY_DELIVERY, ROPEWAY_NEEDS_OUTPUT, ROPEWAY_NEEDS_INPUT;
 
     private static final Direction[] SIDES = Direction.values();
 
@@ -56,6 +59,8 @@ public enum TransferStatus {
             if (target == null) return UNLOADED;
             var state = target.state();
             if (state.isAir()) return DISCONNECTED;
+            if (state.is(RopewayBlock.STATION.get()) && state.getValue(RopewayBlock.FACING) == side)
+                return station(level, next, local, mode);
             var face = side.getOpposite();
             var entity = level.getBlockEntity(next);
             var other = entity instanceof MachineIO machine ? machine : null;
@@ -131,6 +136,18 @@ public enum TransferStatus {
             destination = side.get3DDataValue();
             return OUT;
         }
+    }
+
+    // Stations use the machine's port independently of direct transfer priorities.
+    private static TransferStatus station(ServerLevel level, BlockPos pos, MachineIO local, FaceMode mode) {
+        var lines = level.getDataStorage().get(RopewayLines.TYPE);
+        var line = lines == null ? null : lines.at(pos);
+        if (line == null || !line.complete()) return DISCONNECTED;
+        if (pos.equals(line.nodes().getFirst())) {
+            if (local.itemFaces().slots(FaceMode.OUTPUT).length == 0) return NO_OUTPUT;
+            return mode.canExtract() ? ROPEWAY_PICKUP : ROPEWAY_NEEDS_OUTPUT;
+        }
+        return mode.canInsert() ? ROPEWAY_DELIVERY : ROPEWAY_NEEDS_INPUT;
     }
 
     private static boolean unopened(ServerLevel level, DirectTransfer.Neighbor target, @Nullable BlockEntity entity) {
