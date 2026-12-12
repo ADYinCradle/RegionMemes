@@ -1,0 +1,13 @@
+{
+  "pack": {
+    "description": "行军背包 · Field Backpacks",
+    "min_format": [
+      97,
+      1
+    ],
+    "max_format": [
+      97,
+      1
+    ]
+  }
+}
