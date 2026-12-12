@@ -7,6 +7,7 @@ import dev.beatjap.skill.SkillProgress;
 import java.util.Arrays;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -125,6 +126,7 @@ public final class SkillScreen extends AbstractContainerScreen<SkillMenu> {
         Entry(int x, int y, Skill skill) {
             super(x, y, 133, 28, label(skill.getSerializedName()), button -> send(skill.ordinal()), DEFAULT_NARRATION);
             this.skill = skill;
+            if (skill == Skill.SUPPRESSION && skill.active) setTooltip(Tooltip.create(label("suppression.hint")));
             points = progress.points(skill);
             active = !confirming && points < Skill.LIMIT && progress.available() > 0;
             String arrow = skill == Skill.STEADINESS ? "→" : " → ";
