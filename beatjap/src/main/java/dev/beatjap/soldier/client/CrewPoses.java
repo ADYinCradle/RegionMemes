@@ -10,6 +10,8 @@ import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -22,28 +24,30 @@ import org.jspecify.annotations.Nullable;
 
 @EventBusSubscriber(modid = Beatjap.MOD_ID, value = Dist.CLIENT)
 public final class CrewPoses {
-    public enum Action { BOW, OFFER }
-
     private static final DeferredHolder<AttachmentType<?>, AttachmentType<Pair<Boolean, BlockPos>>> DUTY =
             DeferredHolder.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, Identifier.parse("beatjapgun:crew_pose"));
+    private static final DeferredHolder<AttachmentType<?>, AttachmentType<Pair<Item, Long>>> SUPPLY =
+            DeferredHolder.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, Identifier.parse("beatjapgun:crew_supply_pose"));
     private static final Map<FactionSoldier, Motion> ACTIVE = new IdentityHashMap<>();
+
+    private static final class Track {
+        int previous = LAST, frame = LAST;
+
+        void tick(boolean active) {
+            previous = frame;
+            frame = Math.clamp(frame + (active ? -1 : 1), 0, LAST);
+        }
+
+        float sample(float partialTick) {
+            return Mth.lerp(partialTick, previous, frame);
+        }
+    }
 
     private static final class Motion {
         BlockPos anchor;
         boolean operator;
-        int previous, progress;
-        boolean onDuty;
-        @Nullable Action action;
-        int start, release;
-    }
-
-    /** Client thread, once per action. Enter in reverse, hold F00, then return to the current base pose. */
-    public static void play(FactionSoldier soldier, Action action, int holdTicks) {
-        var motion = ACTIVE.get(soldier);
-        if (motion == null || !motion.onDuty) return;
-        motion.action = action;
-        motion.start = soldier.tickCount;
-        motion.release = motion.start + LAST + holdTicks;
+        final Track duty = new Track(), offer = new Track(), bow = new Track();
+        ItemStack icon = ItemStack.EMPTY;
     }
 
     @SubscribeEvent
@@ -62,33 +66,36 @@ public final class CrewPoses {
             motion.operator = duty.getFirst();
         }
 
-        motion.onDuty = duty != null;
-        motion.previous = motion.progress;
-        motion.progress = Math.clamp(motion.progress + (duty == null ? -1 : 1), 0, LAST);
-        if (motion.action != null) {
-            if (duty == null && soldier.tickCount < motion.release)
-                motion.release = soldier.tickCount - Math.max(0, LAST - (soldier.tickCount - motion.start));
-            if (soldier.tickCount >= motion.release + LAST) motion.action = null;
+        var supply = duty == null ? null : soldier.getExistingDataOrNull(SUPPLY);
+        if (supply == null) motion.icon = ItemStack.EMPTY;
+        else if (!motion.icon.is(supply.getFirst())) {
+            motion.icon = supply.getFirst().getDefaultInstance();
+            // Tracking may begin halfway through a transfer.
+            long elapsed = soldier.level().getGameTime() - supply.getSecond();
+            motion.offer.frame = Math.min(motion.offer.frame, Math.clamp(LAST - elapsed, 0, LAST));
         }
-        if (motion.previous == 0 && duty == null) ACTIVE.remove(soldier);
+        motion.duty.tick(duty != null);
+        motion.offer.tick(supply != null);
+        motion.bow.tick(duty != null && soldier.isAttackPaused());
+        if (motion.duty.previous == LAST && duty == null) ACTIVE.remove(soldier);
     }
 
-    record Pose(float guardFrame, @Nullable Action action, float actionFrame) {
+    record Pose(float guardFrame, float offerFrame, float bowFrame, ItemStack icon) {
         boolean showIcon() {
-            return action == Action.OFFER && CrewPoseLibrary.clips().prop().visibleFrames().contains((int) actionFrame);
+            return !icon.isEmpty() && bowFrame == LAST && CrewPoseLibrary.clips().prop().visibleFrames().contains((int) offerFrame);
         }
     }
 
     static @Nullable Pose extract(FactionSoldier soldier, FactionSoldierRenderer.State state, float partialTick) {
         var motion = ACTIVE.get(soldier);
         if (motion == null) return null;
-        float weight = Mth.lerp(partialTick, motion.previous, motion.progress);
+        float duty = motion.duty.sample(partialTick);
+        float weight = 1 - duty / LAST;
         float yaw = (float) Math.toDegrees(Math.atan2(state.x - motion.anchor.getX() - .5,
                 motion.anchor.getZ() + .5 - state.z));
-        state.bodyRot = Mth.rotLerp(weight / LAST, state.bodyRot, yaw);
-        if (!motion.operator) state.yRot *= 1 - weight / LAST;
-        float frame = motion.action == null ? LAST : Math.max(0, Math.max(LAST - (soldier.tickCount - motion.start + partialTick),
-                soldier.tickCount - motion.release + partialTick));
-        return new Pose(motion.operator ? LAST - weight : LAST, motion.action, frame);
+        state.bodyRot = Mth.rotLerp(weight, state.bodyRot, yaw);
+        if (!motion.operator) state.yRot *= 1 - weight;
+        return new Pose(motion.operator ? duty : LAST, motion.offer.sample(partialTick),
+                motion.bow.sample(partialTick), motion.icon);
     }
 }
