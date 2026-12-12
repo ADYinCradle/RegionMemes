@@ -8,10 +8,12 @@ import dev.beatjap.battle.BattlePost.Kind;
 import dev.beatjap.battle.JapaneseBattles;
 import dev.beatjap.soldier.FactionSoldier;
 import dev.beatjap.soldier.SoldierFaction;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
@@ -19,6 +21,7 @@ import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
@@ -30,6 +33,8 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.gamerules.GameRules;
@@ -37,6 +42,7 @@ import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.fml.ModList;
 
 final class JapaneseBattleCheck {
     private JapaneseBattleCheck() {}
@@ -99,6 +105,11 @@ final class JapaneseBattleCheck {
             checkQuotas(test, second, 1, 1, 1, 0);
             test.assertTrue(second.posts().stream().map(post -> (post.ordinal() - 1) / 7).distinct().count() == 3,
                     "The 7/7/6 waves must each receive a post");
+            var departed = second.posts().getFirst().member().orElseThrow();
+            level.getEntity(departed).discard();
+            test.assertTrue(JapaneseBattles.postFor(level, second.id(), departed) == null
+                            && !JapaneseBattles.tryTransferKit(level, second.id(), departed, kit -> true),
+                    "A departed member could still deliver its kit");
         } finally {
             JapaneseBattles.stop(level, second);
         }
@@ -155,21 +166,25 @@ final class JapaneseBattleCheck {
         var codec = (Codec<Battle>) field.get(null);
         var wave = JapaneseBattles.class.getDeclaredMethod("spawnWave", ServerLevel.class, Battle.class);
         wave.setAccessible(true);
-        var saved = (CompoundTag) codec.encodeStart(NbtOps.INSTANCE, battle).getOrThrow();
+        var ops = level.registryAccess().createSerializationContext(NbtOps.INSTANCE);
+        var saved = (CompoundTag) codec.encodeStart(ops, battle).getOrThrow();
         var plan = battle.posts();
         var first = saved.read("members", UUIDUtil.CODEC.listOf()).orElseThrow();
         test.assertTrue(first.size() == 5 && plan.size() == 3 && plan.stream().anyMatch(post -> post.member().isPresent())
                         && plan.stream().anyMatch(post -> post.member().isEmpty()), "Nine soldiers did not split across waves");
+        boolean equipped = ModList.get().isLoaded("beatjapgun");
+        test.assertTrue(plan.stream().allMatch(post -> post.hasKit() == (equipped && post.member().isPresent())),
+                "Kits must only be issued to deployed posts with the provider installed");
         saved.putInt("directions", 255);
-        var blocked = codec.parse(NbtOps.INSTANCE, saved).getOrThrow();
+        var blocked = codec.parse(ops, saved).getOrThrow();
         test.assertTrue(!(boolean) wave.invoke(null, level, blocked) && blocked.posts().equals(plan),
                 "A failed wave changed the roster");
-        var retry = (CompoundTag) codec.encodeStart(NbtOps.INSTANCE, blocked).getOrThrow();
+        var retry = (CompoundTag) codec.encodeStart(ops, blocked).getOrThrow();
         retry.putInt("directions", 0); // Reuse the preloaded east sector.
-        var restored = codec.parse(NbtOps.INSTANCE, retry).getOrThrow();
+        var restored = codec.parse(ops, retry).getOrThrow();
         try {
             test.assertTrue((boolean) wave.invoke(null, level, restored), "The reloaded wave did not deploy");
-            var end = (CompoundTag) codec.encodeStart(NbtOps.INSTANCE, restored).getOrThrow();
+            var end = (CompoundTag) codec.encodeStart(ops, restored).getOrThrow();
             var members = end.read("members", UUIDUtil.CODEC.listOf()).orElseThrow();
             test.assertTrue(members.size() == 9 && end.getIntOr("deployed", 0) == 9
                             && members.subList(0, 5).equals(first)
@@ -184,13 +199,61 @@ final class JapaneseBattleCheck {
                                 && (post.member().isEmpty() || post.equals(JapaneseBattles.postFor(level, soldier))),
                         "A post moved, repeated or replaced a sapper: " + post);
             }
+            if (equipped) {
+                checkKit(test, restored.posts().getFirst(), "rifle_ammo", 90);
+                checkKit(test, restored.posts().getLast(), "shell_standard", 6);
+            } else {
+                test.assertTrue(restored.posts().stream().noneMatch(BattlePost::hasKit), "Reload supplied a missing mod's items");
+            }
         } finally {
             level.getEntitiesOfClass(FactionSoldier.class, new AABB(battle.target()).inflate(80),
                     soldier -> battle.id().equals(soldier.getBattleId()) && !first.contains(soldier.getUUID()))
                     .forEach(FactionSoldier::discard);
         }
+        checkTransfer(test, battle, codec, equipped);
+        saved.remove("issue_kits");
+        for (var tag : saved.getListOrEmpty("posts")) ((CompoundTag) tag).remove("kit");
+        var legacy = codec.parse(ops, saved).getOrThrow();
+        test.assertTrue(legacy.posts().size() == plan.size() && legacy.posts().stream().noneMatch(BattlePost::hasKit),
+                "Loading old posts changed their number or issued retroactive kits");
         saved.remove("posts");
-        test.assertTrue(codec.parse(NbtOps.INSTANCE, saved).getOrThrow().posts().isEmpty(), "A legacy attack gained posts");
+        test.assertTrue(codec.parse(ops, saved).getOrThrow().posts().isEmpty(), "A legacy attack gained posts");
+    }
+
+    private static void checkKit(GameTestHelper test, BattlePost post, String ammo, int count) {
+        var id = Identifier.fromNamespaceAndPath("beatjapgun", post.kind().getSerializedName());
+        var equipment = BuiltInRegistries.ITEM.getOptional(id).orElseThrow();
+        var supply = BuiltInRegistries.ITEM.getOptional(Identifier.fromNamespaceAndPath("beatjapgun", ammo)).orElseThrow();
+        var stacks = post.kit().itemCopies().toList();
+        test.assertTrue(post.hasKit() && ItemStack.matches(stacks.getFirst(), equipment.getDefaultInstance())
+                        && stacks.stream().skip(1).allMatch(stack -> stack.is(supply) && stack.getCount() <= stack.getMaxStackSize())
+                        && stacks.stream().skip(1).mapToInt(ItemStack::getCount).sum() == count,
+                "Wrong equipment, reserve or stack size for " + post.kind());
+    }
+
+    private static void checkTransfer(GameTestHelper test, Battle battle, Codec<Battle> codec, boolean equipped) {
+        var level = test.getLevel();
+        var member = battle.posts().getFirst().member().orElseThrow();
+        var offers = new ArrayList<ItemContainerContents>();
+        if (!equipped) {
+            test.assertTrue(!JapaneseBattles.tryTransferKit(level, battle.id(), member, offers::add) && offers.isEmpty(),
+                    "A post without the optional provider delivered a kit");
+            return;
+        }
+        var original = JapaneseBattles.postFor(level, battle.id(), member).kit();
+        test.assertFalse(JapaneseBattles.tryTransferKit(level, battle.id(), member, kit -> {
+            offers.add(kit);
+            return false;
+        }), "A rejected transfer succeeded");
+        test.assertTrue(JapaneseBattles.tryTransferKit(level, battle.id(), member, kit -> {
+            test.assertFalse(JapaneseBattles.tryTransferKit(level, battle.id(), member, offers::add),
+                    "A receiver claimed the same post recursively");
+            return offers.add(kit);
+        }) && offers.equals(List.of(original, original)), "Retry did not offer exactly the original kit");
+        var ops = level.registryAccess().createSerializationContext(NbtOps.INSTANCE);
+        var spent = codec.parse(ops, codec.encodeStart(ops, battle).getOrThrow()).getOrThrow();
+        test.assertTrue(!JapaneseBattles.tryTransferKit(level, battle.id(), member, offers::add)
+                        && !spent.postFor(member).hasKit(), "An accepted kit was available again or restored on reload");
     }
 
     private static Component checkSuffix(GameTestHelper test, Component name, String suffix) {
