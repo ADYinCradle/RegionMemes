@@ -23,7 +23,6 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 public final class RopewayPackets {
     // 32 KiB of positions plus at most 64 bounded display stacks, below the 1 MiB play payload limit.
     static final int NODES = 4096, LOADS = 64;
-    public static final double SPEED = .3, GAP_TICKS = 20;
 
     @SubscribeEvent public static void register(RegisterPayloadHandlersEvent event) {
         event.registrar("1").playToClient(Page.TYPE, Page.CODEC)

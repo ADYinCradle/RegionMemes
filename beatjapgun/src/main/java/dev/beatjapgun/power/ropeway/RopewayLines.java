@@ -110,6 +110,8 @@ public final class RopewayLines extends SavedData {
     private final Map<BlockPos, Route> byStart = new LinkedHashMap<>();
     private final Map<BlockPos, Line> byNode = new HashMap<>();
 
+    private boolean registered;
+
     private RopewayLines() {}
 
     private RopewayLines(List<Route> routes) {
@@ -123,15 +125,28 @@ public final class RopewayLines extends SavedData {
         if (!(event.getLevel() instanceof ServerLevel level)) return;
         var lines = level.getDataStorage().get(TYPE);
         if (lines == null) return;
+        lines.register(level);
         boolean active = level.tickRateManager().runsNormally();
         for (var route : lines.byStart.values()) {
             if (route.cargo == null) continue;
             var ports = active ? route.ports(level) : null;
             if (ports != null && route.cargo.tick(ports, null)) lines.setDirty();
+            RopewaySync.step(level, route.line, ports != null);
         }
     }
 
-    public static RopewayLines get(ServerLevel level) { return level.getDataStorage().computeIfAbsent(TYPE); }
+    public static RopewayLines get(ServerLevel level) {
+        var lines = level.getDataStorage().computeIfAbsent(TYPE);
+        lines.register(level);
+        return lines;
+    }
+
+    // A player may edit a restored line before this dimension's first tick.
+    private void register(ServerLevel level) {
+        if (registered) return;
+        for (var route : byStart.values()) RopewaySync.put(level, route.line, route.cargo);
+        registered = true;
+    }
 
     public @Nullable Line at(BlockPos pos) { return byNode.get(pos); }
 
@@ -140,12 +155,14 @@ public final class RopewayLines extends SavedData {
         for (var pos : route.line.nodes) byNode.put(pos, route.line);
     }
 
-    @Nullable Line extend(BlockPos start, @Nullable Line previous, BlockPos end, boolean station) {
+    @Nullable Line extend(ServerLevel level, BlockPos start, @Nullable Line previous, BlockPos end, boolean station) {
         var nodes = new ArrayList<>(previous == null ? List.of(start) : previous.nodes());
         nodes.add(end.immutable());
         var line = new SavedLine(nodes, station).build().orElse(null);
         if (line == null) return null;
-        index(new Route(line, station ? new RopewayCargo(line.path) : null));
+        var route = new Route(line, station ? new RopewayCargo(line.path) : null);
+        index(route);
+        RopewaySync.put(level, line, route.cargo);
         setDirty();
         return line;
     }
@@ -153,8 +170,10 @@ public final class RopewayLines extends SavedData {
     int disconnect(ServerLevel level, BlockPos pos) {
         var line = byNode.get(pos);
         if (line == null) return 0;
-        var route = byStart.remove(line.nodes.getFirst());
+        var start = line.nodes.getFirst();
+        var route = byStart.remove(start);
         for (var node : line.nodes()) byNode.remove(node);
+        RopewaySync.remove(level, start);
         setDirty();
         int spans = line.nodes().size() - 1;
         var rope = new ItemStack(RopewayBlock.ROPE.get(), spans);

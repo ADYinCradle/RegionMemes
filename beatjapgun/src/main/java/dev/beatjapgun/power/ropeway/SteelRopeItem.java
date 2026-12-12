@@ -52,7 +52,7 @@ public final class SteelRopeItem extends Item {
                 || start.line() == null && !stationPresent(level, start.pos())) {
             tell(player, "changed");
         } else {
-            var line = lines.extend(start.pos(), start.line(), pos, station);
+            var line = lines.extend(level, start.pos(), start.line(), pos, station);
             if (line == null) {
                 tell(player, "too_far", RopewayPath.MAX_SEGMENT_LENGTH);
                 return;

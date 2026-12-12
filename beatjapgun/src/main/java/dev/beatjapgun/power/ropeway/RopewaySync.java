@@ -126,7 +126,7 @@ public final class RopewaySync {
         Track(Line line, @Nullable RopewayCargo cargo) {
             nodes = line.nodes();
             for (int i = 1; i < nodes.size(); i++) cover(chunks, nodes.get(i - 1), nodes.get(i));
-            end = line.path().length() / RopewayPackets.SPEED;
+            end = line.path().length() / RopewayCargo.SPEED;
             buckets = cargo == null ? List.of() : cargo.buckets();
             size = buckets.size();
             headCount = size == 0 ? 0 : buckets.getFirst().count();
@@ -167,7 +167,7 @@ public final class RopewaySync {
             int head = count == 0 ? 0 : buckets.getFirst().count();
             boolean atEnd = count > 0 && buckets.getFirst().travelTicks() == end;
             var last = count == 0 ? null : buckets.getLast();
-            boolean stopped = count > 0 && last.travelTicks() >= end - (count - 1) * RopewayPackets.GAP_TICKS;
+            boolean stopped = count > 0 && last.travelTicks() >= end - (count - 1) * RopewayCargo.GAP_TICKS;
             // At most one pop and one append. A tail already jammed at zero is not another dispatch.
             boolean launched = count > 0 && last != tail && last.travelTicks() == 0;
             boolean delivered = size + (launched ? 1 : 0) > count;

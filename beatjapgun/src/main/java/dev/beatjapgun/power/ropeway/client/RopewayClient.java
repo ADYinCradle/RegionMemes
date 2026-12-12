@@ -1,7 +1,7 @@
 package dev.beatjapgun.power.ropeway.client;
 
 import dev.beatjapgun.BeatjapGun;
-import dev.beatjapgun.power.ropeway.RopewayPackets;
+import dev.beatjapgun.power.ropeway.RopewayCargo;
 import dev.beatjapgun.power.ropeway.RopewayPackets.Forget;
 import dev.beatjapgun.power.ropeway.RopewayPackets.Load;
 import dev.beatjapgun.power.ropeway.RopewayPackets.Motion;
@@ -48,10 +48,10 @@ public final class RopewayClient {
             if (page.last()) {
                 pending.remove(page.id());
                 RopewayPath.create(snapshot.nodes).ifPresent(path -> {
-                    double limit = path.length() / RopewayPackets.SPEED;
+                    double limit = path.length() / RopewayCargo.SPEED;
                     for (var load : snapshot.loads) {
                         if (!(load.travel() >= 0 && load.travel() <= limit) || load.stack().getCount() > 64) return;
-                        limit = load.travel() - RopewayPackets.GAP_TICKS;
+                        limit = load.travel() - RopewayCargo.GAP_TICKS;
                     }
                     changes.add(() -> lines.put(page.id(), new View(path, snapshot.loads, page.tick(), page.running())));
                 });
@@ -137,7 +137,7 @@ public final class RopewayClient {
         }
 
         private double limit(int index) {
-            return path.length() / RopewayPackets.SPEED - index * RopewayPackets.GAP_TICKS;
+            return path.length() / RopewayCargo.SPEED - index * RopewayCargo.GAP_TICKS;
         }
 
         void apply(Motion motion) {
@@ -167,7 +167,7 @@ public final class RopewayClient {
                 double travel = now - carrier.departure;
                 double current = Math.min(travel, limit(i));
                 double previous = running ? Math.clamp(travel - 1, 0, current) : current;
-                double distance = (previous + (current - previous) * partial) * RopewayPackets.SPEED;
+                double distance = (previous + (current - previous) * partial) * RopewayCargo.SPEED;
                 buckets.add(new RopewayRenderer.Bucket(distance, carrier.stack));
             }
             return buckets;

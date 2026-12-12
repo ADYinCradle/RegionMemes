@@ -18,7 +18,8 @@ import org.jspecify.annotations.Nullable;
 /** One directed line. Only the endpoints interact with the world. */
 public final class RopewayCargo {
     private static final int INTERVAL = 20, MAX_STACK = 64;
-    private static final double SPEED = 0.3, SPACING = 6, GAP_TICKS = SPACING / SPEED;
+    private static final double SPACING = 6;
+    public static final double SPEED = 0.3, GAP_TICKS = SPACING / SPEED;
 
     public record Bucket(ItemResource item, int count, double travelTicks) {
         private static final Codec<Bucket> CODEC = RecordCodecBuilder.create(i -> i.group(
