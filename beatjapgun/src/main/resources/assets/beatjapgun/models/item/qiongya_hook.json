@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "beatjapgun:item/qiongya_hook"
+  }
+}

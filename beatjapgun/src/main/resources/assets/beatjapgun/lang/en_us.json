@@ -190,5 +190,12 @@
   "armory.beatjapgun.gold_block_tip": "Any enchanting table offer converts this block into Compressed Enchanted Gold.",
   "block.beatjapgun.wire_post": "Wire Post",
   "block.beatjapgun.power_cable": "Power Cable",
-  "block.beatjapgun.battery_box": "Lead-Acid Battery Bank"
+  "block.beatjapgun.battery_box": "Lead-Acid Battery Bank",
+  "item.beatjapgun.huangpu_sword": "Huangpu Sword",
+  "item.beatjapgun.xuefeng_saber": "Xuefeng Saber",
+  "item.beatjapgun.sapper_shovel": "Sapper Shovel",
+  "item.beatjapgun.carrying_pole": "Carrying Pole",
+  "item.beatjapgun.qiongya_hook": "Qiongya Billhook",
+  "item.beatjapgun.railway_crowbar": "Railway Crowbar",
+  "item.beatjapgun.police_baton": "Police Baton"
 }
