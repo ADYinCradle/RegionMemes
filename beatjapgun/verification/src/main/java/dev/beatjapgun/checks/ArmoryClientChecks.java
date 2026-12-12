@@ -88,7 +88,7 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
 @EventBusSubscriber(modid = "beatjapgun_checks", value = Dist.CLIENT)
 public final class ArmoryClientChecks {
     private enum Stage { TITLE, WORLD, POWER, EMPLACEMENT_PREVIEW, EMPLACEMENT, NARROW, CLOSEUP, ENTER, SEATED, ZOOM, BURST,
-        AIM_VIEWS, MORTAR, IMPACT, DISMOUNT, SELECT_GUARD, GUARD, CREW_POSES,
+        AIM_VIEWS, MORTAR, IMPACT, EXIT_VIEW, DISMOUNT, SELECT_GUARD, GUARD, CREW_POSES,
         GENERATOR_FUEL, GENERATOR_AMBIENT, PROCESSOR, BATTERY, BATTERY_DAMAGED, FURNACE,
         PRESS_OPEN, PRESS_SELECTED, PRESS_OUTPUT, PRESS_MOTOR, LATHE, LATHE_SELECTED,
         OPEN, KITS, BLANKS, PREVIEW, BARE, SINGLE, FIT, BENCH_PICTURE, SCALED, TAKE, RETURN, LOAD, AIM, HOLD,
@@ -370,11 +370,20 @@ public final class ArmoryClientChecks {
             }
             case MORTAR -> {
                 if (!EmplacementClientChecks.mortarReady(client)) return;
-                if (++frames == 6) EmplacementClientChecks.sideView(client);
-                if (frames < 14) return;
-                KeyMapping.click(client.options.keyAttack.getKey());
-                frames = 0;
-                stage = Stage.IMPACT;
+                if (++frames == 1) {
+                    client.gui.hud.toggle();
+                    EmplacementClientChecks.seatCamera(client, true);
+                }
+                if (frames == 8) picture(client, "seat-profile.png", () -> {});
+                if (frames == 10) EmplacementClientChecks.seatCamera(client, false);
+                if (frames < 18) return;
+                EmplacementClientChecks.checkStanding(client);
+                stage = Stage.SAVING;
+                picture(client, "seat-stable.png", () -> {
+                    KeyMapping.click(client.options.keyAttack.getKey());
+                    frames = 0;
+                    stage = Stage.IMPACT;
+                });
             }
             case IMPACT -> {
                 if (!EmplacementClientChecks.mortarFired(client)) return;
@@ -382,8 +391,17 @@ public final class ArmoryClientChecks {
                 if (frames == 4) EmplacementClientChecks.impactView(client);
                 if (frames == 7) firePicture(client, "dust");
                 if (frames < 9) return;
-                EmplacementClientChecks.clear(client);
-                stage = Stage.DISMOUNT;
+                EmplacementClientChecks.exitView(client);
+                frames = 0;
+                stage = Stage.EXIT_VIEW;
+            }
+            case EXIT_VIEW -> {
+                if (player.isPassenger() || ++frames < 12) return;
+                stage = Stage.SAVING;
+                picture(client, "seat-exit.png", () -> {
+                    EmplacementClientChecks.clear(client);
+                    stage = Stage.DISMOUNT;
+                });
             }
             case DISMOUNT -> {
                 if (!EmplacementClientChecks.backAtStart(client)) return;
