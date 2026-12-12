@@ -59,6 +59,7 @@ public final class GunReleaseChecks {
         tests.register("emplacement_fire", () -> EmplacementChecks::fire);
         tests.register("emplacement_blast", () -> EmplacementChecks::blast);
         tests.register("emplacement_suppression", () -> SuppressionChecks::run);
+        tests.register("mob_response", () -> SuppressionChecks::mobs);
         tests.register(bus);
     }
 }

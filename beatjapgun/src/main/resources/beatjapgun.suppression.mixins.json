@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.beatjapgun.emplaced.suppression.mixin",
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "mixins": ["MobMixin", "BrainMixin"]
+}
