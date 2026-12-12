@@ -102,7 +102,7 @@ final class CraftingRecipeChecks {
                 "steam_generator", "power_cable", "arc_furnace", "electric_motor",
                 "charcoal_gas_generator", "water_wheel_generator", "wind_turbine", "diesel_generator",
                 "wire_post", "battery_box", "wrench", "plate_press", "vehicle_part_press", "oil_refinery",
-                "machine_lathe", "ammo_press", "conveyor_belt");
+                "machine_lathe", "ammo_press", "conveyor_belt", "belt_loader");
         var available = new HashSet<Identifier>();
         for (var name : industry) {
             var id = Armory.id(name);
@@ -130,7 +130,7 @@ final class CraftingRecipeChecks {
                 test.assertFalse(pressOnly.contains(result.getItem()), id + " crafts a press-only plate");
                 if (industry.contains(id.getPath())) {
                     int count = switch (id.getPath()) {
-                        case "wire_post" -> 2;
+                        case "wire_post", "belt_loader" -> 2;
                         case "power_cable" -> 8;
                         case "conveyor_belt" -> 16;
                         default -> 1;

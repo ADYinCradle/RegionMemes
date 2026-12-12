@@ -510,5 +510,8 @@
   "gui.beatjapgun.industrial_io.hint.out": "本机有成品，对方有空位可以接收。",
   "gui.beatjapgun.industrial_io.status.both": "可双向传输",
   "gui.beatjapgun.industrial_io.hint.both": "双方都有可传的物品，也都有接收余量。",
-  "block.beatjapgun.conveyor_belt": "输送带"
+  "block.beatjapgun.conveyor_belt": "输送带",
+  "block.beatjapgun.belt_loader": "装卸口",
+  "block.beatjapgun.belt_loader.empty": "装卸口不过滤。手持物品右键任意面，放入一件样品。",
+  "block.beatjapgun.belt_loader.filter": "装卸口只搬运%1$s。空手右键任意面取回样品。"
 }

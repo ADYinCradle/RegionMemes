@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [{"type": "minecraft:item", "name": "beatjapgun:belt_loader"}],
+      "condition": {"type": "minecraft:survives_explosion"}
+    }
+  ]
+}
