@@ -42,6 +42,7 @@ public final class Emplacements {
 
     private static void packets(RegisterPayloadHandlersEvent event) {
         event.registrar("1").optional().playToClient(Tinnitus.TYPE, Tinnitus.CODEC);
+        event.registrar("1").optional().playToClient(CannonShake.TYPE, ByteBufCodecs.FLOAT.map(CannonShake::new, CannonShake::degrees));
         event.registrar("1").playToServer(Control.TYPE, StreamCodec.composite(
                 ByteBufCodecs.VAR_INT, Control::seatId, ByteBufCodecs.BOOL, Control::reload, Control::new),
                 (packet, context) -> EmplacementSeat.control(context.player(), packet));
@@ -56,6 +57,7 @@ public final class Emplacements {
         COMPONENTS.register(bus);
         EmplacementCrew.register(bus);
         bus.addListener(Emplacements::packets);
+        NeoForge.EVENT_BUS.addListener(CannonShake::impact);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, EmplacementBlast::prepare);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, EmplacementBlast::resolve);
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> {
