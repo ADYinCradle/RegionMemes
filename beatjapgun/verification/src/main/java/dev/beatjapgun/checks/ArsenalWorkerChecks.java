@@ -68,9 +68,10 @@ final class ArsenalWorkerChecks {
                     var level = test.getLevel();
                     int onDuty = IndustryMetrics.snapshot(level).activeArsenalWorkers();
                     PoweredMachineBlock.setDamaged(level, furnace.getBlockPos(), true);
-                    chest.setItem(0, new ItemStack(Items.IRON_INGOT));
-                    chest.setItem(1, new ItemStack(Items.COAL));
-                    chest.setItem(2, new ItemStack(Items.OAK_PLANKS));
+                    // Side automation takes fuel first. Keep recipe coal available for the worker.
+                    chest.setItem(0, new ItemStack(Items.OAK_PLANKS, 3));
+                    chest.setItem(1, new ItemStack(Items.IRON_INGOT));
+                    chest.setItem(2, new ItemStack(Items.COAL));
                     test.assertTrue(IndustryMetrics.snapshot(level).activeArsenalWorkers() == onDuty - 1,
                             "A damaged furnace takes its worker off duty");
                 })
@@ -88,13 +89,26 @@ final class ArsenalWorkerChecks {
                     chest.setItem(2, new ItemStack(Armory.STEEL_INGOT.get(), 64));
                 })
                 .thenExecuteAfter(260, () -> {
-                    test.assertTrue(furnace.isEmpty() && chest.getItem(0).getCount() == 64 && chest.getItem(1).getCount() == 64,
-                            "The worker leaves supplies untouched while the chest is full");
+                    test.assertTrue(furnace.countItem(Items.OAK_PLANKS) == 2 && furnace.getItem(0).isEmpty()
+                            && furnace.getItem(1).isEmpty() && furnace.getItem(SteelFurnaceBlockEntity.OUTPUT).isEmpty()
+                            && chest.getItem(0).getCount() == 64 && chest.getItem(1).getCount() == 64,
+                            "Only spare side fuel remains while the worker waits for output space");
                     chest.setItem(2, new ItemStack(Armory.STEEL_INGOT.get(), 63));
                 })
                 .thenWaitUntil(() -> test.assertTrue(chest.getItem(2).getCount() == 64 && chest.getItem(0).getCount() == 63,
                         "The worker resumes when there is room for one steel ingot"))
                 .thenSucceed();
+    }
+
+    static void beforeTransfer(GameTestHelper test, Villager villager, int ticks) {
+        var level = test.getLevel();
+        test.assertTrue(ArsenalWorker.activeSite(level, villager) != null
+                && Math.floorMod(test.absolutePos(SITE).hashCode() - level.getGameTime(), 10) == ticks,
+                "Wait for an on-duty worker and the next machine interval");
+    }
+
+    static void workNextTick(Villager villager) {
+        villager.tickCount += Math.floorMod(39 - villager.tickCount, 40);
     }
 
     static void power(GameTestHelper test) {
@@ -104,33 +118,46 @@ final class ArsenalWorkerChecks {
         var refinery = test.getBlockEntity(SITE, ProcessorBlockEntity.class);
         var chest = test.getBlockEntity(SITE.east(), ChestBlockEntity.class);
         var diesel = BuiltInRegistries.ITEM.getValue(Armory.id("diesel_bucket"));
-        chest.setItem(0, new ItemStack(Items.COAL, 3));
-        chest.setItem(1, new ItemStack(Items.CHARCOAL, 3));
-        chest.setItem(2, new ItemStack(Items.WATER_BUCKET));
-
         claim(test, villager)
-                .thenExecuteAfter(80, () -> {
+                .thenWaitUntil(() -> beforeTransfer(test, villager, 5))
+                .thenExecute(() -> {
+                    chest.setItem(0, new ItemStack(Items.COAL, 3));
+                    chest.setItem(1, new ItemStack(Items.CHARCOAL, 3));
+                    chest.setItem(2, new ItemStack(Items.WATER_BUCKET));
+                    workNextTick(villager);
+                })
+                .thenExecuteAfter(1, () -> {
                     test.assertTrue(refinery.isEmpty() && chest.countItem(Items.WATER_BUCKET) == 1,
-                            "A complete batch stays in the chest without power");
+                            "The worker leaves a complete batch in the chest without power");
                     chest.removeItem(2, 1);
                     ProcessorChecks.charge(battery, 20 * refinery.kind.fePerTick);
                 })
-                .thenExecuteAfter(80, () -> {
+                .thenExecuteAfter(2, () -> workNextTick(villager))
+                .thenExecuteAfter(1, () -> {
                     test.assertTrue(refinery.isEmpty() && chest.countItem(Items.COAL) == 3 && chest.countItem(Items.CHARCOAL) == 3,
                             "Missing water leaves both feed stacks in the chest");
                     chest.setItem(2, new ItemStack(Items.WATER_BUCKET));
+                    chest.getItem(0).grow(1);
+                    workNextTick(villager);
                 })
-                .thenWaitUntil(() -> test.assertTrue(refinery.progress() == 20, "The worker starts an empty powered refinery"))
+                .thenExecuteAfter(1, () -> test.assertTrue(refinery.progress() == 1 && chest.isEmpty()
+                        && refinery.countItem(Items.COAL) == 4 && refinery.countItem(Items.CHARCOAL) == 3
+                        && refinery.getItem(ProcessorKind.WATER).is(Items.WATER_BUCKET) && refinery.getItem(refinery.kind.output).isEmpty(),
+                        "Worker loads six plus water and automation tops up the seventh unit in the same tick"))
+                .thenWaitUntil(() -> test.assertTrue(refinery.progress() == 20, "Twenty paid ticks complete"))
                 .thenExecuteAfter(80, () -> {
-                    test.assertTrue(refinery.progress() == 20 && chest.isEmpty() && refinery.countItem(Items.COAL) == 3
+                    test.assertTrue(refinery.progress() == 20 && chest.isEmpty() && refinery.countItem(Items.COAL) == 4
                             && refinery.countItem(Items.CHARCOAL) == 3 && refinery.getItem(ProcessorKind.WATER).is(Items.WATER_BUCKET),
                             "The power cut leaves one intact batch in the correct slots");
                     ProcessorChecks.charge(battery, (refinery.kind.ticks - 20) * refinery.kind.fePerTick);
                 })
                 .thenWaitUntil(() -> test.assertTrue(chest.countItem(diesel) == 1, "The worker collects the finished bucket"))
                 .thenExecute(() -> {
-                    test.assertTrue(refinery.isEmpty() && refinery.energyStorage().getAmountAsInt() == 0
-                            && chest.countItem(Items.BUCKET) == 0, "Exactly one batch uses the entire charge and the original bucket");
+                    test.assertTrue(refinery.countItem(Items.CHARCOAL) == 1 && refinery.countItem(Items.COAL) == 0
+                            && refinery.getItem(ProcessorKind.WATER).isEmpty() && refinery.getItem(refinery.kind.output).isEmpty()
+                            && refinery.energyStorage().getAmountAsInt() == 0 && chest.countItem(Items.BUCKET) == 0,
+                            "One finished bucket and one spare feed account for the whole batch");
+                    chest.setItem(4, refinery.removeItem(1, 1));
                     test.setBlock(SITE, AmmoPressBlock.BLOCK.get());
                     chest.setItem(1, Armory.CARTRIDGE_CASE.toStack(32));
                     chest.setItem(2, new ItemStack(Items.GUNPOWDER, 6));
@@ -139,11 +166,16 @@ final class ArsenalWorkerChecks {
                 })
                 .thenWaitUntil(() -> test.assertTrue(chest.countItem(Armory.RIFLE_AMMO.get()) == 16,
                         "The motor finishes a single powered batch at the same job site"))
-                .thenExecuteAfter(80, () -> test.assertTrue(test.getBlockEntity(SITE, AmmoPressBlockEntity.class).isEmpty()
-                        && chest.countItem(Armory.RIFLE_AMMO.get()) == 16 && chest.countItem(Armory.CARTRIDGE_CASE.get()) == 16
-                        && chest.countItem(Items.GUNPOWDER) == 3 && chest.countItem(Items.IRON_NUGGET) == 2,
-                        "Without motor power the worker neither loads nor triggers the next batch"))
-                .thenExecute(() -> AmmoPressChecks.batches(test, SITE, battery, chest));
+                .thenExecuteAfter(80, () -> {
+                    var press = test.getBlockEntity(SITE, AmmoPressBlockEntity.class);
+                    test.assertTrue(press.countItem(Armory.CARTRIDGE_CASE.get()) == 16 && press.countItem(Items.GUNPOWDER) == 3
+                            && press.countItem(Items.IRON_NUGGET) == 2 && press.getItem(AmmoPressBlockEntity.OUTPUT).isEmpty()
+                            && chest.countItem(Armory.RIFLE_AMMO.get()) == 16 && chest.countItem(Armory.CARTRIDGE_CASE.get()) == 0
+                            && chest.countItem(Items.GUNPOWDER) == 0 && chest.countItem(Items.IRON_NUGGET) == 0,
+                            "Automation stocks the next batch without granting a second motor cycle");
+                    for (int i = 0; i < AmmoPressBlockEntity.OUTPUT; i++) chest.setItem(10 + i, press.removeItem(i, 64));
+                    AmmoPressChecks.batches(test, SITE, battery, chest, villager);
+                });
     }
 
     private static void checkOffers(GameTestHelper test, Villager villager) {

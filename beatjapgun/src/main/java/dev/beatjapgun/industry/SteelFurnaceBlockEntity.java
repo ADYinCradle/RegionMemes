@@ -63,7 +63,10 @@ public final class SteelFurnaceBlockEntity extends BaseContainerBlockEntity impl
     }
 
     static void serverTick(Level level, BlockPos pos, BlockState state, SteelFurnaceBlockEntity furnace) {
-        if (level instanceof ServerLevel server) furnace.tick(server, pos, state);
+        if (level instanceof ServerLevel server) {
+            furnace.tick(server, pos, state);
+            furnace.transferItems(server);
+        }
     }
 
     private void tick(ServerLevel level, BlockPos pos, BlockState state) {

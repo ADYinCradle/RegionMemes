@@ -2,6 +2,7 @@ package dev.beatjapgun.power.io;
 
 import net.minecraft.core.Direction;
 import net.minecraft.network.Connection;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -13,6 +14,11 @@ import org.jspecify.annotations.Nullable;
 public interface MachineIO extends WorldlyContainer, IBlockEntityExtension {
     ItemFaces itemFaces();
     boolean canOpen(Player player);
+
+    default void transferItems(ServerLevel level) { itemFaces().tick(level, this); }
+
+    /** Extra constraints for active stocking of an empty input slot. */
+    default boolean needsInput(int slot, ItemStack stack) { return true; }
 
     static @Nullable WorldlyContainerWrapper handler(MachineIO machine, @Nullable Direction side) {
         // An unsided wrapper skips canTakeItemThroughFace entirely.

@@ -12,6 +12,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
@@ -114,7 +115,7 @@ final class AmmoPressChecks {
         });
     }
 
-    static void batches(GameTestHelper test, BlockPos site, BatteryBoxBlockEntity battery, ChestBlockEntity chest) {
+    static void batches(GameTestHelper test, BlockPos site, BatteryBoxBlockEntity battery, ChestBlockEntity chest, Villager villager) {
         var press = test.getBlockEntity(site, AmmoPressBlockEntity.class);
         var player = test.makeMockPlayer(GameType.SURVIVAL);
         player.setPos(Vec3.atCenterOf(press.getBlockPos()));
@@ -160,6 +161,7 @@ final class AmmoPressChecks {
                 .thenExecuteAfter(59, () -> test.assertTrue(menu.progress() == 159 && menu.energy() == 30
                         && press.countItem(Items.REDSTONE) == 8, "The heavy batch reserves materials through tick 159"))
                 .thenWaitUntil(() -> test.assertTrue(chest.countItem(heavy) == 1, "The worker returns the heavy output"))
+                .thenWaitUntil(() -> ArsenalWorkerChecks.beforeTransfer(test, villager, 4))
                 .thenExecute(() -> {
                     test.assertTrue(press.isEmpty() && menu.energy() == 0, "The heavy batch costs exactly 4800 FE");
                     menu.clickMenuButton(player, SATCHEL);
@@ -167,9 +169,15 @@ final class AmmoPressChecks {
                     chest.setItem(22, new ItemStack(Items.REDSTONE, 4));
                     ProcessorChecks.charge(battery, 2400);
                 })
-                .thenExecuteAfter(90, () -> {
-                    test.assertTrue(press.isEmpty() && menu.energy() == 2400 && chest.countItem(Items.WOOL.red()) == 2
+                .thenExecuteAfter(2, () -> ArsenalWorkerChecks.workNextTick(villager))
+                .thenExecuteAfter(1, () -> {
+                    test.assertTrue(press.isEmpty() && menu.energy() > 0 && chest.countItem(Items.WOOL.red()) == 2
                             && chest.countItem(Items.REDSTONE) == 4, "A missing third input rolls back the worker's whole transfer");
+                })
+                .thenExecuteAfter(87, () -> {
+                    test.assertTrue(press.countItem(Items.WOOL.red()) == 2 && press.countItem(Items.REDSTONE) == 4
+                            && chest.countItem(Items.WOOL.red()) == 0 && chest.countItem(Items.REDSTONE) == 0
+                            && menu.energy() == 2400 && menu.progress() == 0, "Automatic partial stocking spends no power");
                     chest.setItem(23, new ItemStack(Items.TNT));
                 })
                 .thenWaitUntil(() -> test.assertTrue(chest.countItem(satchel) == 1, "The worker loads and collects the complete batch"))

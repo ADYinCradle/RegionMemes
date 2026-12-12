@@ -49,6 +49,25 @@ public final class ProcessorBlockEntity extends PoweredContainerBlockEntity {
     /** Candidate batches after unloading. Leave a complete batch to the machine, even between ticks. */
     public List<LoadPlan> loadingPlans() {
         if (!hasPower() || level.hasNeighborSignal(worldPosition)) return List.of();
+        return materialPlans();
+    }
+
+    @Override public boolean needsInput(int slot, ItemStack stack) {
+        for (var plan : materialPlans()) {
+            for (var need : plan.missing()) {
+                if (slot < need.firstSlot() || slot >= need.endSlot() || !need.accepts().test(stack)) continue;
+                // The two refinery slots may combine variants of one feed, not different recipes.
+                if (kind == ProcessorKind.OIL_REFINERY && slot != ProcessorKind.WATER) {
+                    var other = getItem(1 - slot);
+                    if (!other.isEmpty() && !need.accepts().test(other)) continue;
+                }
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private List<LoadPlan> materialPlans() {
         var plans = new ArrayList<LoadPlan>();
         for (var recipe : kind.recipes()) {
             var missing = new ArrayList<Need>();
