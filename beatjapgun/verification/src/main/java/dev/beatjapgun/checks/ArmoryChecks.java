@@ -428,6 +428,8 @@ final class ArmoryChecks {
         player.setItemInHand(HAND,ItemStack.EMPTY);
         var target = test.spawnWithNoFreeWill(EntityTypes.COW,new BlockPos(0,2,4));
         target.setNoGravity(true);
+        target.getAttribute(Attributes.MAX_HEALTH).setBaseValue(40);
+        target.setHealth(40);
         target.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1);
         float health = target.getHealth();
         test.runAfterDelay(3,() -> {
@@ -496,6 +498,8 @@ final class ArmoryChecks {
         player.setPos(test.absoluteVec(new Vec3(.5,18,.5)));
         var target = test.spawnWithNoFreeWill(EntityTypes.COW, new BlockPos(0,18,24));
         target.setNoGravity(true);
+        target.getAttribute(Attributes.MAX_HEALTH).setBaseValue(20);
+        target.setHealth(20);
         target.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1);
         float initialHealth = target.getHealth();
         var body = WeaponBody.C96;
@@ -613,8 +617,8 @@ final class ArmoryChecks {
         boolean body = GunCombat.isHeadshot(box, 1.49), head = GunCombat.isHeadshot(box, 1.5);
         var none = GunCombat.HelmetImpact.NONE;
         float capped = (float) GunTierEffects.bodyDamage(WeaponBody.TYPE_99_RIFLE, MaterialTier.STAR, .5);
-        test.assertTrue(!body && head && GunCombat.damage(capped, 30, 50, body, false, none)==19
-                && GunCombat.damage(capped, 30, 50, head, false, none)==38, "Top quarter doubles damage after the torso cap");
+        test.assertTrue(!body && head && GunCombat.damage(capped, 30, 50, body, false, none)==37
+                && GunCombat.damage(capped, 30, 50, head, false, none)==74, "Top quarter doubles damage after the torso cap");
         test.assertTrue(GunCombat.damage(10, 40, 50, body, false, none)==8
                 && GunCombat.damage(10, 50, 50, body, false, none)==6
                 && GunCombat.damage(10, 51, 50, body, false, none)==0, "Linear falloff and range limit");

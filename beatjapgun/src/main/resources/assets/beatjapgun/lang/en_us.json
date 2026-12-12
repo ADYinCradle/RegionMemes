@@ -228,5 +228,6 @@
   "item.beatjapgun.mauser_5_round_clip.tooltip": "Carry for 35% shorter rifle and LMG reloads. Reusable, does not stack. Requires ammo.",
   "item.beatjapgun.arisaka_5_round_clip.tooltip": "Carry for 35% shorter rifle and LMG reloads. Reusable, does not stack. Requires ammo.",
   "item.beatjapgun.zb26_magazine.tooltip": "Carry for 35% shorter rifle and LMG reloads. Reusable, does not stack. Requires ammo.",
-  "item.beatjapgun.thompson_50_round_drum.tooltip": "Carry for 35% shorter pistol and SMG reloads. Reusable, does not stack. Requires ammo."
+  "item.beatjapgun.thompson_50_round_drum.tooltip": "Carry for 35% shorter pistol and SMG reloads. Reusable, does not stack. Requires ammo.",
+  "armory.beatjapgun.plates": "Plates %1$s/%2$s"
 }

@@ -228,5 +228,6 @@
   "item.beatjapgun.mauser_5_round_clip.tooltip": "随身携带时，步枪和轻机枪换弹用时缩短 35%。不叠加，不消耗，仍需备弹。",
   "item.beatjapgun.arisaka_5_round_clip.tooltip": "随身携带时，步枪和轻机枪换弹用时缩短 35%。不叠加，不消耗，仍需备弹。",
   "item.beatjapgun.zb26_magazine.tooltip": "随身携带时，步枪和轻机枪换弹用时缩短 35%。不叠加，不消耗，仍需备弹。",
-  "item.beatjapgun.thompson_50_round_drum.tooltip": "随身携带时，手枪和冲锋枪换弹用时缩短 35%。不叠加，不消耗，仍需备弹。"
+  "item.beatjapgun.thompson_50_round_drum.tooltip": "随身携带时，手枪和冲锋枪换弹用时缩短 35%。不叠加，不消耗，仍需备弹。",
+  "armory.beatjapgun.plates": "插板 %1$s/%2$s"
 }

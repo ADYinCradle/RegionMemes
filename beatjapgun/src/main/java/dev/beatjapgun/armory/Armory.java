@@ -35,6 +35,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
@@ -162,7 +163,7 @@ public final class Armory {
         bus.addListener(Armory::addToTabs);
         bus.addListener(Armory::registerPackets);
         NeoForge.EVENT_BUS.addListener(HistoricGun::onPlayerTick);
-        NeoForge.EVENT_BUS.addListener(GunCombat::armorEffect);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, GunCombat::armorEffect);
         NeoForge.EVENT_BUS.addListener(GunCombat::helmetWear);
         NeoForge.EVENT_BUS.addListener(Armory::blockAttack);
         NeoForge.EVENT_BUS.addListener(Armory::entityAttack);

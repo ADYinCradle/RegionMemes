@@ -5,6 +5,8 @@ import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
+import dev.beatjapgun.armor.ArmorPlates;
+import dev.beatjapgun.armor.PlateTier;
 import dev.beatjapgun.armory.*;
 import dev.beatjapgun.armory.client.WorkshopScreen;
 import dev.beatjapgun.industry.AmmoPressBlock;
@@ -212,6 +214,10 @@ public final class ArmoryClientChecks {
                 player.getInventory().setItem(1+i,new ItemStack(Armory.module(PARTS.get(i))));
                 player.getInventory().setItem(9+i,new ItemStack(Armory.module(PARTS.get(i))));
             }
+            var chest = new ItemStack(Items.NETHERITE_CHESTPLATE);
+            chest.setDamageValue(80);
+            chest.set(ArmorPlates.PLATES.get(), List.of(new ArmorPlates.Plate(PlateTier.STEEL, 12)));
+            player.getInventory().setItem(14, chest);
             for (var body : WeaponBody.values())
                 player.getInventory().setItem(18+body.ordinal(),new ItemStack(Armory.gun(body)));
             for (int i=0; i<PREVIEWS.size(); i++)
@@ -461,6 +467,10 @@ public final class ArmoryClientChecks {
             }
             case INVENTORY_PICTURE -> {
                 if (!(client.gui.screen() instanceof InventoryScreen) || ++frames<6) return;
+                var chest = player.getInventory().getItem(14);
+                var tooltip = chest.getTooltipLines(Item.TooltipContext.of(client.level), player, TooltipFlag.NORMAL);
+                String count = Component.translatable("armory.beatjapgun.plates", 1, 3).getString();
+                if (tooltip.stream().noneMatch(line -> line.getString().equals(count))) throw new AssertionError("Missing plate count");
                 stage=Stage.SAVING;
                 picture(client,"armory-inventory.png",() -> {
                     player.closeContainer();
@@ -608,6 +618,13 @@ public final class ArmoryClientChecks {
                     var slot = inventory.getMenu().getSlot(9+i);
                     if (!slot.getItem().is(Armory.module(PARTS.get(i)))) throw new AssertionError("Missing inventory sample "+PARTS.get(i));
                     verifySlot(image, inventory, slot, scale, false);
+                }
+                if (inventory != null) {
+                    var slot = inventory.getMenu().getSlot(14);
+                    int x = inventory.getLeftPos() + slot.x + 2, y = inventory.getTopPos() + slot.y + 15;
+                    for (int i = 0; i < 13; i++)
+                        if (((image.getPixel((x + i) * scale, y * scale) & 0xffffff) == 0x985e3a) != (i < 7))
+                            throw new AssertionError("Expected half a plate bar below the durability bar");
                 }
                 image.writeToFile(report.resolveSibling(name));
             }

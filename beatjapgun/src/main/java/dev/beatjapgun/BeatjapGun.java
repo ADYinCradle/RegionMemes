@@ -1,5 +1,6 @@
 package dev.beatjapgun;
 
+import dev.beatjapgun.armor.ArmorPlates;
 import dev.beatjapgun.armory.Armory;
 import dev.beatjapgun.armory.RedesignItems;
 import dev.beatjapgun.industry.ArsenalWorker;
@@ -28,6 +29,7 @@ public final class BeatjapGun {
         Armory.register(items, bus);
         dev.beatjapgun.capture.DamagedBlank.register(items);
         RedesignItems.register(items, bus);
+        ArmorPlates.register(bus);
         GunTierConfig.register(container);
         GunTierEffects.register(bus);
         GunTierUpgradeRecipe.register(bus);
