@@ -160,6 +160,7 @@ final class FeudSites {
             }
             if (!placed && !checkpointFallback(level, floor, direction, flank)) continue;
             var booth = floor.relative(flank, 3).above();
+            if (level.getBlockState(booth).is(Blocks.SNOW)) put(level, booth, Blocks.AIR);
             var entrance = BlockPos.betweenClosedStream(booth.offset(-2, -1, -2), booth.offset(2, 1, 2))
                     .filter(pos -> standing(level, pos)).map(BlockPos::immutable)
                     .min(Comparator.comparingDouble(booth::distSqr)).orElse(floor.above());
@@ -323,7 +324,8 @@ final class FeudSites {
             if (!state.getFluidState().isEmpty() || state.hasBlockEntity()) return false;
             if (pos.getY() == bounds.minY()) {
                 var below = level.getBlockState(pos.below());
-                return (natural(state) || road && state.is(Blocks.DIRT_PATH) || state.isAir() && natural(below))
+                return (natural(state) || state.is(Blocks.GRASS_BLOCK) || road && state.is(Blocks.DIRT_PATH)
+                        || state.isAir() && natural(below))
                         && !below.isAir() && below.getFluidState().isEmpty();
             }
             return state.canBeReplaced() && !state.is(BlockTags.LEAVES);

@@ -197,7 +197,14 @@ final class FeudRules {
                 || player.getItemInHand(pending.hand) != pending.pick
                 || !(level.getEntity(pending.villager) instanceof Villager villager) || !villager.isAlive()
                 || villager.isSleeping() || villager.isTrading() || villager.distanceToSqr(player) > 20 * 20) return false;
-        if (villager.distanceToSqr(player) > 9 || !villager.hasLineOfSight(player)) return true;
+        if (villager.distanceToSqr(player) > 9 || !villager.hasLineOfSight(player)) {
+            var navigation = villager.getNavigation();
+            var target = player.blockPosition();
+            if (navigation.isDone() || !target.equals(navigation.getTargetPos())) {
+                MemeEvents.walk(villager, target, .9F, (int) (pending.expires - level.getGameTime()));
+            }
+            return true;
+        }
         var context = new Meme.Context(pending.rule, level, pending.village, player, villager, null,
                 player.blockPosition(), null, null, null);
         var relic = releaseRelic(player);
