@@ -1,5 +1,6 @@
 package dev.beatjapgun.power;
 
+import dev.beatjapgun.power.io.MachineIO;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -55,6 +56,7 @@ public abstract class PoweredMachineBlockEntity extends BlockEntity {
     final void serverTick(ServerLevel level, BlockState state) {
         if (state.getValue(PoweredMachineBlock.DAMAGED)) return;
         tickMachine(level, state);
+        if (this instanceof MachineIO machine) machine.transferItems(level);
     }
 
     protected abstract void tickMachine(ServerLevel level, BlockState state);
