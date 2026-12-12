@@ -1,8 +1,7 @@
-"""第五批独立瞄准界面。工作树根目录运行 python -I beatjapgun/tools/aim_direct.py。"""
+"""直射瞄准界面。工作树根目录运行 python -I beatjapgun/tools/aim_direct.py。"""
 from functools import cache
 from io import BytesIO
 import json
-from math import hypot
 from pathlib import Path
 from random import Random
 from zipfile import ZipFile
@@ -16,7 +15,6 @@ PREVIEW = ROOT / "_preview/art-aim-direct"
 CACHE = ROOT.parents[1] / "_gradle-astra/caches/neoformruntime"
 SITTING = ROOT.parents[1] / "_pm/out/build/code-full-332ee3b3/preview/emplacement-seated.png"
 NEAR = Image.Resampling.NEAREST
-# 后两项沿用美术文件名，尚无对应阵位注册。
 NAMES = {
     "maxim_type24": "二四式马克沁",
     "type92_hmg": "九二式重机枪",
@@ -24,169 +22,39 @@ NAMES = {
     "pak36": "三七战防炮",
 }
 
-INK, DEEP, DARK, IRON, STEEL, LIGHT, GLINT = (
-    "#101416", "#1c2125", "#30363a", "#485055", "#68747a", "#959e9c", "#cad0c6")
-PATINA, COPPER, GOLD, IVORY = "#604632", "#966c45", "#d2a56b", "#fff1c6"
-GREEN, SAGE, RED, CLAY = "#414c43", "#78836b", "#6c3830", "#b86343"
+INK, EDGE = "#111b21ed", "#f0f7f2bc"
 
 
-class Layer:
-    """原点为贴图几何中心。矩形不含右边和下边，偶数宽度共轴。"""
-    def __init__(self, w, h):
-        self.image = Image.new("RGBA", (w, h))
-        self.x, self.y = w // 2, h // 2
-        self.draw = ImageDraw.Draw(self.image)
-
-    def box(self, x, y, r, b, color):
-        self.draw.rectangle((self.x+x, self.y+y, self.x+r-1, self.y+b-1), color)
-
-    def pair(self, x, y, r, b, color):
-        self.box(x, y, r, b, color)
-        self.box(-r, y, -x, b, color)
-
-    def stud(self, x, y):
-        self.pair(x-2, y-2, x+2, y+2, INK)
-        self.pair(x-1, y-1, x+1, y+1, COPPER)
-        self.pair(x-1, y-1, x+1, y, GOLD)
-
-    def dot(self):
-        self.box(-2, -2, 2, 2, INK)
-        self.box(-1, -1, 1, 1, IVORY)
+def mechanical(round_top):
+    image = Image.new("RGBA", (96, 64))
+    d = ImageDraw.Draw(image)
+    for shift, color in ((1, EDGE), (0, INK)):
+        y = 31 + shift
+        if round_top:
+            d.arc((36-shift, 20-shift, 59+shift, 43+shift), 135, 405, fill=color)
+        else:
+            d.line((37+shift, 27, 37+shift, y, 23, y), color)
+            d.line((58-shift, 27, 58-shift, y, 72, y), color)
+        d.line((47+shift, 36, 47+shift, 49), color)
+    d.rectangle((46, 30, 49, 33), fill=INK)
+    d.rectangle((47, 31, 48, 32), fill=EDGE)
+    return image
 
 
-def mechanical(hood):
-    p = Layer(96, 64)
-    if hood:
-        # 九二式的窄护环、两侧夹块和旧漆。
-        for radius, color in [(19, INK), (18, LIGHT), (17, DARK), (15, INK), (14, (0, 0, 0, 0))]:
-            p.draw.ellipse((48-radius, 32-radius, 47+radius, 31+radius), fill=color)
-        p.box(-5, -18, 5, -17, GLINT)
-        p.pair(17, -3, 22, 12, INK)
-        p.pair(18, -2, 21, 10, IRON)
-        p.pair(18, -2, 21, -1, LIGHT)
-        p.pair(22, 4, 27, 16, INK)
-        p.pair(23, 5, 26, 15, DARK)
-        p.pair(23, 5, 26, 6, STEEL)
-        p.pair(23, 8, 26, 10, CLAY)
-        p.pair(12, 10, 23, 19, INK)
-        p.pair(14, 11, 22, 17, IRON)
-        p.pair(14, 11, 22, 12, LIGHT)
-        p.stud(18, 15)
-        p.box(-20, 18, 20, 23, INK)
-        p.box(-19, 19, 19, 21, DARK)
-        p.box(-12, 16, 12, 22, DEEP)
-        p.box(-10, 18, 10, 19, IRON)
-        p.box(-4, 20, 4, 21, RED)
-    else:
-        # 马克沁的开口双翼，平面压暗，保留上沿亮线。
-        p.box(-29, 14, 29, 23, INK)
-        p.box(-27, 15, 27, 21, GREEN)
-        p.box(-23, 21, 23, 25, INK)
-        p.box(-22, 21, 22, 23, DEEP)
-        p.box(-16, 16, 16, 22, DARK)
-        p.box(-13, 17, 13, 21, DEEP)
-        p.box(-9, 18, 9, 19, IRON)
-        p.pair(8, 6, 27, 16, INK)
-        p.pair(9, 7, 26, 15, IRON)
-        p.pair(9, 7, 26, 8, GLINT)
-        p.pair(9, 9, 24, 11, STEEL)
-        p.pair(21, -7, 29, 14, INK)
-        p.pair(22, -6, 28, 12, DARK)
-        p.pair(22, -5, 24, 11, STEEL)
-        p.pair(22, -6, 28, -5, GLINT)
-        p.pair(25, -4, 28, 3, GREEN)
-        p.pair(24, 3, 28, 5, COPPER)
-        p.pair(24, 3, 28, 4, GOLD)
-        p.pair(17, 2, 23, 9, INK)
-        p.pair(18, 3, 22, 9, IRON)
-        p.pair(18, 3, 22, 4, LIGHT)
-        p.pair(27, 8, 34, 17, INK)
-        p.pair(28, 9, 33, 16, DARK)
-        p.pair(28, 9, 33, 10, LIGHT)
-        p.pair(30, 11, 31, 16, IRON)
-        p.stud(21, 14)
-        p.pair(10, 10, 14, 12, IVORY)
-    p.box(-2, 0, 2, 14, INK)
-    p.box(-1, 2, 0, 12, STEEL)
-    p.box(-3, 10, 3, 15, INK)
-    p.box(-6, 13, 6, 17, INK)
-    p.box(-5, 14, 5, 15, STEEL)
-    p.box(-3, 15, 3, 16, DARK)
-    p.dot()
-    return p.image
-
-
-def optic(brass):
-    p = Layer(160, 160)
-    # 每像素按到中心的距离取离散环带，分区受光。镜内、镜外均留空。
-    for j in range(160):
-        for i in range(160):
-            x, y = i - 79.5, j - 79.5
-            r = int(hypot(x, y))
-            if not 69 <= r < 78:
-                continue
-            lit = x + 2*y < -30
-            if brass:
-                face = COPPER if lit else PATINA
-                bands = (INK, GOLD if lit else COPPER, DEEP, DARK, face, face,
-                         GOLD if lit else COPPER, DARK, INK)
-            else:
-                face = SAGE if lit else GREEN
-                bands = (INK, STEEL if lit else LIGHT, DEEP, DEEP, face, face,
-                         LIGHT if lit else IRON, DARK, INK)
-            p.draw.point((i, j), bands[r-69])
-    if brass:
-        for y in (-54, 50):
-            p.stud(52, y+2)
-        p.pair(70, -11, 80, 11, INK)
-        p.pair(71, -10, 79, 10, DARK)
-        p.pair(71, -10, 79, -9, LIGHT)
-        p.pair(72, -7, 77, 7, RED)
-        p.pair(72, -7, 77, -6, CLAY)
-        p.stud(75, 0)
-        p.box(-12, -79, 12, -70, INK)
-        p.box(-11, -78, 11, -71, IRON)
-        p.box(-11, -78, 11, -77, LIGHT)
-        p.box(-7, -75, 7, -72, DEEP)
-        p.box(-2, -75, 2, -72, COPPER)
-    else:
-        for y in (-74, 66):
-            p.box(-16, y-3, 16, y+9, INK)
-            p.box(-15, y-2, 15, y+8, GREEN)
-            p.box(-15, y-2, 15, y-1, LIGHT)
-            p.box(-14, y+5, 14, y+8, DARK)
-            p.pair(6, y, 8, y+4, SAGE)
-            p.stud(11, y+2)
-        for y in (-38, 30):
-            p.pair(62, y, 70, y+8, INK)
-            p.pair(63, y+1, 69, y+7, IRON)
-            p.stud(66, y+4)
-        p.pair(73, -6, 77, 6, DARK)
-        p.pair(73, -4, 77, -2, SAGE)
-        p.pair(73, 2, 77, 4, SAGE)
-    # 无数字、无量程的装饰分划，深线在亮天上显形，浅边在阴影里显形。
-    p.pair(7, -1, 69, 1, INK)
-    p.pair(7, 1, 68, 2, (255, 241, 198, 165))
-    p.box(-1, 7, 1, 22, INK)
-    p.box(1, 7, 2, 22, (255, 241, 198, 165))
-    if brass:
-        p.pair(46, -2, 70, 2, DEEP)
-        p.pair(47, -1, 68, 0, COPPER)
-        for x in (17, 27, 37):
-            p.pair(x, -3, x+1, 4, INK)
-            p.pair(x+1, 2, x+2, 4, IVORY)
-        p.box(-2, 16, 2, 23, DEEP)
-    else:
-        p.box(-1, -69, 1, -10, INK)
-        p.box(1, -68, 2, -10, (255, 241, 198, 165))
-        p.pair(30, -2, 69, 2, INK)
-        p.pair(36, -1, 68, 0, STEEL)
-        p.pair(29, -4, 31, 4, DEEP)
-        p.pair(31, -4, 32, 4, IVORY)
-        p.box(-4, 15, 4, 16, INK)
-    p.dot()
-    return p.image
-
+def optic(split):
+    image = Image.new("RGBA", (160, 160))
+    d = ImageDraw.Draw(image)
+    d.ellipse((5, 5, 154, 154), outline=EDGE, width=2)
+    d.ellipse((5, 5, 154, 154), outline=INK)
+    for start, end in ([(12, 25), (32, 75)] if split else [(12, 75)]):
+        for a, b in ((start, end), (159-end, 159-start)):
+            d.line((a, 79, b, 79), INK)
+            d.line((a, 80, b, 80), EDGE)
+            d.line((79, a, 79, b), INK)
+            d.line((80, a, 80, b), EDGE)
+    d.rectangle((78, 78, 81, 81), fill=INK)
+    d.rectangle((79, 79, 80, 80), fill=EDGE)
+    return image
 
 
 # 以下均为预览。只用本地客户端素材，模组目录只接收上面的透明层。

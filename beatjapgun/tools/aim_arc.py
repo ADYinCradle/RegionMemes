@@ -33,160 +33,43 @@ VIEWS = [
     ("sFH 18 十五榴", "heavy", "wall", 86),
 ]
 
-INK, DARK, IRON, EDGE = "#201f1d", "#363c3b", "#596360", "#a4aaa0"
-OXIDE, COPPER, BRASS, CREAM = "#62432e", "#a47142", "#e1af64", "#fff0c5"
-RUST, RED, FLARE = "#73352d", "#cc5941", "#ff9b6b"
-
-
-def plate(draw, box, face=IRON, light=EDGE, shade=DARK):
-    x, y, r, b = box
-    draw.rectangle(box, INK)
-    draw.rectangle((x+1, y+1, r-1, b-1), face)
-    draw.line((x+1, b-2, x+1, y+1, r-1, y+1), light)
-    draw.line((x+1, b-1, r-1, b-1, r-1, y+2), shade)
-
-
-def rivet(d, x, y):
-    d.rectangle((x-1, y-1, x+2, y+2), INK)
-    d.rectangle((x, y, x+1, y+1), COPPER)
-    d.line((x, y, x+1, y), CREAM)
+INK, EDGE, ALERT = "#111b21ed", "#f0f7f2bc", "#ff6955"
 
 
 def rail(kind):
-    """48×80 左侧，原点相对中心 (-96,-48)，各式都在 x=18 处接游标。"""
-    layer = Image.new("RGBA", (48, 80))
-    d = ImageDraw.Draw(layer)
-    # 上下端、齿距、齿长循环
-    top, foot, step, teeth = {
-        "mortar":   (4, 70, 5, (17, 6, 10, 6)),
-        "light":    (23, 66, 7, (13, 5)),
-        "field":    (15, 69, 6, (20, 9, 9)),
-        "mountain": (8, 70, 5, (20, 7, 12, 7)),
-        "heavy":    (3, 72, 4, (21, 7, 8, 7)),
-        "drum":     (18, 68, 8, (16, 10)),
-    }[kind]
-    if kind == "heavy":
-        plate(d, (6, top+2, 13, foot-2))
-        d.rectangle((9, top+5, 10, foot-4), INK)
-    if kind == "mountain":
-        plate(d, (9, top+7, 15, foot-7), DARK, IRON, INK)
-        d.line((12, top+9, 12, foot-10), BRASS)
-    if kind == "drum":
-        plate(d, (8, top, 23, foot), OXIDE, COPPER, DARK)
-        d.rectangle((11, top+3, 12, foot-3), RUST)
-        d.line((14, 33, 14, 44), COPPER)
-        d.line((13, 52, 13, 61), INK)
-    if kind == "light":
-        plate(d, (16, top, 21, foot), COPPER, BRASS, OXIDE)
-    else:
-        plate(d, (14, top, 22, foot))
-        d.rectangle((17, top+3, 19, foot-3), DARK)
-        d.line((18, top+3, 18, foot-3), INK)
-    for i in range(-10, 7):
-        y = 48 + i*step
-        if not top+5 <= y <= foot-5:
-            continue
-        n = teeth[i % len(teeth)]
-        thick = n >= 15 or kind == "drum"
-        end = 21+n
-        d.rectangle((21, y-1, end, y+1+thick), INK)
-        d.rectangle((22, y, end-1, y+thick), CREAM if thick else "#e1d6b7")
-        if thick:
-            d.line((22, y+1, end-1, y+1), BRASS)
-            d.line((22, y, 24, y), COPPER)
-    for upper, y in ((True, top), (False, foot)):
-        h = 1 if upper else -1
-        def band(x, w, depth, a=IRON, b=EDGE, c=DARK):
-            y2 = y + h*depth
-            plate(d, (x, min(y, y2), x+w-1, max(y, y2)), a, b, c)
-        if kind == "mortar":
-            band(11, 15, 6)
-            rivet(d, 17, y+h*3)
-            d.line((15, y+h*8, 21, y+h*8), BRASS)
-        elif kind == "light":
-            band(14, 10, 4)
-            d.line((17, y+h*2, 20, y+h*2), CREAM)
-        elif kind == "field":
-            band(10, 28 if upper else 19, 5)
-            band(9, 15, 8)
-            rivet(d, 15, y+h*4)
-            d.line((24, y+h*2, 35 if upper else 26, y+h*2), BRASS)
-        elif kind == "mountain":
-            band(12, 29, 4, COPPER, BRASS, OXIDE)
-            band(9, 22, 7)
-            band(7, 13, 10)
-            rivet(d, 12, y+h*5)
-            d.rectangle((22, min(y+h*2, y+h*4), 26, max(y+h*2, y+h*4)), DARK)
-        elif kind == "heavy":
-            band(6, 31, 5)
-            band(3, 24, 9)
-            for x in (9, 19):
-                rivet(d, x, y+h*4)
-            d.line((13, y+h, 15, y+h), BRASS)
-        else:
-            band(5, 23, 7, "#684238", "#c67e60", RUST)
-            rivet(d, 10, y+h*3)
-            d.line((15, y+h*3, 24, y+h*3), IRON)
-            d.point((22, y+h*3), EDGE)
-    return layer
+    # The slider moves between rows 36 and 60. The right rail mirrors the left.
+    image = Image.new("RGBA", (48, 80))
+    d = ImageDraw.Draw(image)
+    step, length = {"light": (12, 4), "drum": (12, 7), "mortar": (6, 4),
+                    "field": (6, 7), "mountain": (4, 4), "heavy": (4, 7)}[kind]
+    for shift, color in ((1, EDGE), (0, INK)):
+        d.line((24+shift, 36, 24+shift, 60), color)
+        for y in range(36, 61, step):
+            w = length + (3 if y in (36, 48, 60) else 0)
+            d.line((24-w, y+shift, 24, y+shift), color)
+    return image
 
 
 def slider(over):
-    layer = Image.new("RGBA", (32, 12))
-    d = ImageDraw.Draw(layer)
-    base, mid, bright = (RUST, RED, FLARE) if over else (OXIDE, COPPER, BRASS)
-    for i in range(5):
-        end = 21 + 2*i
-        d.rectangle((10, 1+i, end, 10-i), INK)
-    for i in range(4):
-        d.rectangle((11, 2+i, 20+2*i, 9-i), mid if i < 3 else bright)
-    d.line((14, 2, 20, 2), CREAM)
-    d.line((14, 8, 21, 8), base)
-    d.rectangle((18, 5, 26, 6), CREAM)
-    plate(d, (1, 0, 16, 11), mid, bright, base)
-    d.rectangle((4, 3, 12, 8), base)
-    for x in (5, 8, 11):
-        d.line((x, 4, x, 7), bright)
-        d.point((x, 4), CREAM)
-    return layer
+    image = Image.new("RGBA", (32, 12))
+    d = ImageDraw.Draw(image)
+    d.polygon(((16, 5), (22, 1), (22, 10), (16, 6)), fill=INK)
+    d.polygon(((18, 5), (21, 3), (21, 8), (18, 6)), fill=ALERT if over else EDGE)
+    return image
 
 
 def mark(over):
-    """正中留空给原版准星。正常为透空方块顶面，超程换成朱红断角和叉。"""
-    part = Image.new("RGBA", (18, 36))
-    d = ImageDraw.Draw(part)
-    if over:
-        for outline in (True, False):
-            p = int(outline)
-            for i in range(6):
-                x = 12+i
-                for y in (2+i, 12-i):
-                    d.rectangle((x-p, y-p, x+1+p, y+1+p), INK if outline else RED)
-                    if not outline:
-                        d.point((x, y), FLARE)
-        d.rectangle((2, 16, 5, 23), INK)
-        d.rectangle((2, 19, 10, 22), INK)
-        d.rectangle((3, 17, 4, 21), RED)
-        d.rectangle((4, 20, 9, 21), RED)
-        d.line((3, 17, 3, 20, 9, 20), FLARE)
-    else:
-        # 对称像素轮廓，双线区分顶面、侧面。
-        for outline in (True, False):
-            p = int(outline)
-            for x in range(3, 18):
-                j = (x-3)//2
-                for y, color in ((17-j, CREAM), (18+j, BRASS), (22+j, COPPER)):
-                    d.rectangle((x-p, y-p, x+p, y+p), INK if outline else color)
-            for x, y in ((3, 18), (17, 25)):
-                d.rectangle((x-p, y-p, x+p, y+4+p), INK if outline else BRASS)
-        for i in range(5):
-            d.rectangle((11+i, 1+i, 17, 3+i), INK)
-        for i in range(5):
-            d.line((12+i, 2+i, 17, 2+i), CREAM if i == 0 else BRASS)
-    layer = Image.new("RGBA", (36, 36))
-    layer.paste(part)
-    layer.paste(ImageOps.mirror(part), (18, 0))
-    return layer
+    image = Image.new("RGBA", (36, 36))
+    d = ImageDraw.Draw(image)
+    # Leave the central vanilla crosshair unobstructed in both states.
+    for x, dx in ((5, 1), (30, -1)):
+        for y, dy in ((5, 1), (30, -1)):
+            for shift, color in ((1, INK), (0, ALERT if over else EDGE)):
+                if over:
+                    d.line((x, y+shift, x+5*dx, y+5*dy+shift), color)
+                else:
+                    d.line((x+shift, y+5*dy, x+shift, y+shift, x+5*dx, y+shift), color)
+    return image
 
 
 def layers():
@@ -198,6 +81,9 @@ def layers():
 
 
 # 以下只用于合成预览。方块、字形和快捷栏均由 26.3 缓存读取。
+COPPER, BRASS, CREAM, FLARE = "#a47142", "#e1af64", "#fff0c5", "#ff9b6b"
+
+
 @cache
 def texture(name):
     data = client.read(f"assets/minecraft/textures/{name}.png")
@@ -520,7 +406,7 @@ def sheet(views, narrow):
         img, over, scale = views[idx]
         box = (640-36*scale, 360-30*scale, 640+36*scale, 360+22*scale)
         board.paste(img.crop(box).resize((288, 208), NEAREST), (xx, 2004))
-        label(board, xx, 2236, ("超程   断角与红叉" if over else "正常   方块落点"), 24,
+        label(board, xx, 2236, ("超程   红色斜线" if over else "正常   四角细线"), 24,
               FLARE if over else BRASS)
     d.line((x, 2290, x+615, 2290), "#535c56", 2)
     label(board, x, 2310, "左右侧尺对称，中央保留原版准星。", 16, quiet)

@@ -4,7 +4,6 @@ import json
 import random
 from functools import lru_cache
 from io import BytesIO
-from math import hypot
 from pathlib import Path
 from zipfile import ZipFile
 
@@ -17,136 +16,39 @@ OUTPUT = TEXTURES / "gui/aim/hand"
 PREVIEW = ROOT / "_preview/art-aim-hand"
 RADIUS = 80
 TAB = (52, -60)
-IRON = ("#101517", "#1c2428", "#303c40", "#455358", "#68777a", "#9aa8a5", "#c1c6b9")
-BRASS = ("#45301f", "#805133", "#b28551", "#e5c183")
-IVORY = "#f5eaca"
-
-
-def center_edge(draw, x, y):
-    draw.rectangle((x-1, y-1, x+1, y+1), outline="#101517ba")
+INK, EDGE = "#111b21ed", "#f0f7f2bc"
 
 
 def iron_sight():
-    # 以 (24,6) 为中心。两翼包着开口，中心点和文字由界面绘制。
-    im = Image.new("RGBA", (49, 17))
-    draw = ImageDraw.Draw(im)
-    center_edge(draw, 24, 6)
-
-    def pair(x, y, end, bottom, color):
-        for a, b in ((24 + x, 24 + end), (24 - end, 24 - x)):
-            draw.rectangle((a, 6 + y, b, 6 + bottom), color)
-
-    pair(0, 7, 19, 10, IRON[0])
-    pair(0, 8, 15, 8, IRON[3])
-    pair(0, 9, 14, 9, IRON[1])
-    pair(2, 5, 3, 7, IRON[0])
-    pair(1, 4, 2, 7, IRON[2])
-    pair(0, 2, 1, 7, IRON[0])
-    pair(0, 3, 0, 6, BRASS[2])
-    pair(0, 3, 0, 4, IVORY)
-    # 折角、亮棱、凹槽和两枚暗铜钉。
-    for x, y, end, bottom, tone in (
-        (6, 4, 21, 9, 0), (8, -1, 23, 8, 0), (11, -3, 24, 6, 0),
-        (15, -5, 22, -2, 0), (7, 5, 19, 8, 2), (9, 0, 22, 7, 3),
-        (12, -2, 23, 5, 3), (16, -4, 21, -1, 4), (16, -4, 21, -4, 6),
-        (12, -2, 15, -2, 5), (9, 0, 11, 0, 6), (9, 1, 9, 4, 4),
-        (10, 2, 22, 6, 2), (11, 5, 21, 7, 1), (12, 7, 19, 7, 3),
-        (22, -1, 22, 4, 1), (23, 0, 23, 4, 2), (7, 5, 8, 5, 5),
-        (5, 7, 6, 7, 4), (15, 1, 19, 5, 0), (14, 2, 20, 4, 0),
-    ):
-        pair(x, y, end, bottom, IRON[tone])
-    pair(10, 1, 12, 1, IVORY)
-    pair(16, 2, 18, 4, BRASS[1])
-    pair(16, 2, 18, 2, BRASS[3])
-    pair(17, 3, 18, 3, BRASS[0])
-    return im
+    image = Image.new("RGBA", (49, 17))
+    d = ImageDraw.Draw(image)
+    for sign in (-1, 1):
+        x = 24 + sign * 6
+        d.line((x - sign, 3, x - sign, 7, x + sign * 9, 7), EDGE)
+        d.line((x, 3, x, 6, x + sign * 9, 6), INK)
+    d.line((25, 10, 25, 15), EDGE)
+    d.line((24, 10, 24, 15), INK)
+    d.rectangle((23, 5, 25, 7), outline=INK)
+    return image
 
 
 def scope_rim():
-    # 独立的同心金属圈，按光照方向用整块色阶，玻璃只在内沿着色。
-    im = Image.new("RGBA", (161, 161))
-    d = ImageDraw.Draw(im)
-    for y in range(-80, 81):
-        for x in range(-80, 81):
-            r = hypot(x, y)
-            if not 62 <= r < 80:
-                continue
-            light = -x - 2 * y
-            tone = sum(light > k for k in (-131, -48, 76, 147))
-            if r >= 79:
-                color = "#0d1215ac"
-            elif r >= 77:
-                color = IRON[0]
-            elif r >= 76:
-                color = IRON[2 + tone]
-            elif r >= 73:
-                color = IRON[1 + min(tone, 3)]
-            elif r >= 72:
-                color = IRON[0]
-            elif r >= 71:
-                color = BRASS[min(tone, 3)]
-            elif r >= 68:
-                color = IRON[1 + (4 - tone) // 2]
-            elif r >= 66:
-                color = "#0c1416"
-            elif r >= 65:
-                color = "#96b9b1cc" if abs(light) > 103 else "#496565ce"
-            elif r >= 63:
-                color = "#17444464"
-            else:
-                color = "#719b952e"
-            if (y < 0 and -48 <= x < -29 and r < 65 or
-                    y > 0 and 17 < x < 37 and 63 <= r < 65):
-                color = "#d2ebdd88"
-            d.point((80+x, 80+y), color)
-
-    for x, y in ((-52, -52), (-52, 52), (52, 52)):
-        u, v = x + 80, y + 80
-        d.ellipse((u-3, v-3, u+3, v+3), IRON[0])
-        d.ellipse((u-2, v-2, u+2, v+2), IRON[4])
-        d.line((u-1, v-2, u+1, v-2), IRON[6])
-        d.line((u-1, v+1, u+1, v-1), IRON[0])
-    # 旧漆定位线与左右接缝。
-    for x in (5, 155):
-        d.rectangle((x-2, 74, x+2, 86), IRON[0])
-        d.rectangle((x-2, 75, x+1, 85), IRON[3])
-        for y in (76, 79, 82):
-            d.line((x-2, y, x+1, y), IRON[5])
-            d.line((x-2, y+1, x+1, y+1), IRON[1])
-    d.rectangle((79, 3, 81, 7), BRASS[1])
-    d.rectangle((79, 3, 80, 6), IVORY)
-    # 右上角只有底座。8×8 拨片沿用原界面精灵。
-    u, v = (80 + t for t in TAB)
-    d.rounded_rectangle((u-3, v-3, u+10, v+10), 3, IRON[0])
-    d.rounded_rectangle((u-2, v-2, u+9, v+9), 2, IRON[4])
-    d.rectangle((u-1, v-1, u+8, v+8), IRON[1])
-    d.rectangle((u, v, u+7, v+7), IRON[0])
-    return im
+    image = Image.new("RGBA", (161, 161))
+    d = ImageDraw.Draw(image)
+    d.ellipse((5, 5, 155, 155), outline=EDGE, width=2)
+    d.ellipse((5, 5, 155, 155), outline=INK)
+    return image
 
 
 def scope_lines():
-    im = Image.new("RGBA", (161, 161))
-    d = ImageDraw.Draw(im)
-    center_edge(d, 80, 80)
-    ink, edge = "#101415f4", "#f6edcfad"
+    image = Image.new("RGBA", (161, 161))
+    d = ImageDraw.Draw(image)
     for sign in (-1, 1):
-        def stroke(a, b, y, color):
-            d.line((80 + sign*a, 80+y, 80 + sign*b, 80+y), color)
-
-        stroke(4, 66, 0, ink)
-        stroke(4, 34, 1, edge)
-        stroke(35, 66, -1, ink)
-        stroke(35, 66, 1, ink)
-        stroke(35, 65, 2, edge)
-        x = 80 + sign * 21
-        d.line((x, 78, x, 82), ink)
-        d.point((x, 83), edge)
-    for a, b in ((-66, -4), (4, 9), (25, 66)):
-        d.line((80, 80+a, 80, 80+b), ink)
-        d.line((81, 80+a, 81, 80+b), edge)
-    d.rectangle((79, 115, 81, 146), ink)
-    d.line((82, 115, 82, 145), edge)
-    return im
+        for shift, color in ((1, EDGE), (0, INK)):
+            d.line((80 + sign * 4, 80 + shift, 80 + sign * 67, 80 + shift), color)
+            d.line((80 + shift, 80 + sign * 4, 80 + shift, 80 + sign * 67), color)
+    d.rectangle((79, 79, 81, 81), outline=INK)
+    return image
 
 
 # 以下仅用于预览，底图、界面精灵、字体均不写进模组。
@@ -359,7 +261,8 @@ def sample(world, layers, hud, font, scoped, state):
     if scoped:
         paste(layers["scope_rim"], -RADIUS, -RADIUS)
         paste(layers["scope_lines"], -RADIUS, -RADIUS)
-        tab = Image.open(TEXTURES / "gui/sprites/hud/scope_tab_off.png")
+        suffix = "on" if state == "steady" else "off"
+        tab = Image.open(TEXTURES / f"gui/sprites/hud/scope_tab_{suffix}.png")
         paste(tab.convert("RGBA"), *TAB)
     else:
         paste(layers["iron_sight"], -24, -6)
@@ -388,7 +291,7 @@ def comparison(shots, font):
     d.rectangle((32, 25, 39, 56), gold)
     write(54, 24, "手持瞄准", white, 32)
     write(208, 36, "同景合成预览   /   青砖院落", grey)
-    write(1112, 36, "铁灰  ·  暗铜  ·  米白", gold)
+    write(1112, 36, "细线  ·  明暗双色", gold)
     d.line((32, 75, 1367, 75), "#455452")
     for x, mode, title in ((32, "iron", "无镜   机械瞄具"), (712, "scope", "装镜   镜缘与分划")):
         write(x+8, 90, title, gold, 32)
