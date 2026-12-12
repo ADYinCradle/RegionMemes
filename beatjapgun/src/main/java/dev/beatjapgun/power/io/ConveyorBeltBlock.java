@@ -34,10 +34,8 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
-import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
-import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
@@ -53,9 +51,7 @@ public class ConveyorBeltBlock extends BaseEntityBlock {
     }
 
     public enum Speed implements StringRepresentable {
-        STOPPED(0), NORMAL(2), FAST(4);
-        final int step;
-        Speed(int step) { this.step = step; }
+        STOPPED, NORMAL, FAST;
         @Override public String getSerializedName() { return name().toLowerCase(java.util.Locale.ROOT); }
     }
 
@@ -78,9 +74,6 @@ public class ConveyorBeltBlock extends BaseEntityBlock {
     private static final VoxelShape FLAT = box(0, 0, 0, 16, 8, 16);
     private static final Map<Direction, VoxelShape> RAMPS = Shapes.rotateHorizontal(ramp());
     private static final Direction[] SIDES = Direction.values();
-    private static final ModConfigSpec.Builder CONFIG = new ModConfigSpec.Builder();
-    static final ModConfigSpec.IntValue COST = CONFIG.comment("FE per tick for one connected conveyor line at fast speed.")
-            .defineInRange("line_fe_per_tick", 1, 1, PowerGrid.TRANSFER_LIMIT);
 
     ConveyorBeltBlock(Properties properties) {
         super(properties);
@@ -92,7 +85,7 @@ public class ConveyorBeltBlock extends BaseEntityBlock {
         BLOCKS.register(bus);
         ITEMS.register(bus);
         ENTITIES.register(bus);
-        container.registerConfig(ModConfig.Type.SYNCED, CONFIG.build(), "beatjapgun-conveyor-server.toml");
+        ConveyorConfig.register(bus, container);
         bus.addListener((BuildCreativeModeTabContentsEvent e) -> {
             if (e.getTabKey().equals(CreativeModeTabs.FUNCTIONAL_BLOCKS)) {
                 e.accept(ITEM);
@@ -247,7 +240,7 @@ public class ConveyorBeltBlock extends BaseEntityBlock {
     }
 
     @Override public void stepOn(Level level, BlockPos pos, BlockState state, Entity entity) {
-        double speed = state.getValue(SPEED).step / 10.0;
+        double speed = ConveyorConfig.current.step(state.getValue(SPEED)) / 10.0;
         if (speed == 0 || !(entity instanceof LivingEntity)) return;
         var facing = state.getValue(FACING);
         var forward = facing.getUnitVec3();

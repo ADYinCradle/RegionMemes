@@ -152,19 +152,24 @@ public class ConveyorBeltEntity extends BlockEntity {
 
     @Nullable ConveyorBeltEntity next() { return route() == Route.PENDING ? null : output().next; }
 
+    int step(ConveyorConfig config) { return config.step(getBlockState().getValue(SPEED)); }
+
     void updateSpeed(ServerLevel server, boolean powered) {
         var state = getBlockState();
         var updated = state.setValue(SPEED, stopped ? Speed.STOPPED : powered ? Speed.FAST : Speed.NORMAL);
         if (state == updated) return;
         server.setBlock(worldPosition, updated, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
         // advance reports stops and restarts when the parcel's blocked flag changes.
-        if (stopped) return;
+        if (!stopped) notifySpeed();
+    }
+
+    void notifySpeed() {
         for (var parcel : cargo) if (!parcel.blocked) send(motion(parcel));
     }
 
     private BeltMotion motion(Parcel parcel) {
         return new BeltMotion(parcel.id, worldPosition, parcel.stack, parcel.progress,
-                parcel.blocked ? 0 : getBlockState().getValue(SPEED).step,
+                parcel.blocked ? 0 : step(PowerGrid.belts((ServerLevel) level).config),
                 this instanceof SortingBeltEntity && parcel != cargo.getFirst() ? Route.PENDING : route());
     }
 
@@ -191,8 +196,7 @@ public class ConveyorBeltEntity extends BlockEntity {
         return Math.min(LENGTH, LENGTH + next.cargo.getLast().progress - GAP);
     }
 
-    void advance(ServerLevel server, long tick, boolean ticking) {
-        int step = ticking ? getBlockState().getValue(SPEED).step : 0;
+    void advance(ServerLevel server, long tick, int step) {
         for (int i = 0; i < cargo.size(); ) {
             var parcel = cargo.get(i);
             if (parcel.moved == tick) break;
@@ -274,10 +278,16 @@ public class ConveyorBeltEntity extends BlockEntity {
             int count = Math.min(amount, getCapacityAsInt(index, item));
             updateSnapshots(transaction);
             // A loader may forward a belt delivery into another active line during this pass.
-            long moved = level instanceof ServerLevel server ? PowerGrid.belts(server).advancing : Long.MIN_VALUE;
+            long moved = Long.MIN_VALUE;
+            var config = ConveyorConfig.current;
+            if (level instanceof ServerLevel server) {
+                var lines = PowerGrid.belts(server);
+                moved = lines.advancing;
+                config = lines.config;
+            }
             // Keep the fraction of a step left when the previous parcel cleared the inlet.
             int offset = empty() ? 0 : cargo.getLast().progress - GAP;
-            int start = offset > 0 && offset < getBlockState().getValue(SPEED).step ? offset : 0;
+            int start = offset > 0 && offset < step(config) ? offset : 0;
             cargo.add(new Parcel(IDS.incrementAndGet(), item.toStack(count), start, false, moved));
             return count;
         }

@@ -21,6 +21,7 @@ public final class BeltLines {
     private final Map<BlockPos, List<Line>> contacts = new HashMap<>();
     private final Map<BlockPos, List<Feed>> feeds = new HashMap<>();
     private boolean dirty;
+    ConveyorConfig config = ConveyorConfig.current;
     long advancing = Long.MIN_VALUE;
 
     public static final class Line {
@@ -63,7 +64,7 @@ public final class BeltLines {
     public void invalidate() { dirty = true; }
     public void clearRoutes() { feeds.clear(); }
     public boolean hasContacts() { return !contacts.isEmpty(); }
-    public int cost() { return ConveyorBeltBlock.COST.get(); }
+    public int cost() { return config.lineCost(); }
 
     public List<Feed> feeds(BlockPos source, Set<BlockPos> reachable) {
         return feeds.computeIfAbsent(source, key -> {
@@ -77,6 +78,12 @@ public final class BeltLines {
     }
 
     public void prepare(ServerLevel level, BiPredicate<BlockPos, Direction> gridContact) {
+        // Apply a reload once per level, before power distribution and parcel movement.
+        var previous = config;
+        config = ConveyorConfig.current;
+        if (config != previous) {
+            for (var belt : active) if (belt.step(previous) != belt.step(config)) belt.notifySpeed();
+        }
         if (!dirty) return;
         dirty = false;
         contacts.clear();
@@ -131,7 +138,7 @@ public final class BeltLines {
             }
             while (!pending.isEmpty()) {
                 var belt = pending.pop();
-                belt.advance(level, now, level.shouldTickBlocksAt(ChunkPos.pack(belt.getBlockPos())));
+                belt.advance(level, now, level.shouldTickBlocksAt(ChunkPos.pack(belt.getBlockPos())) ? belt.step(config) : 0);
             }
         }
         advancing = Long.MIN_VALUE;
