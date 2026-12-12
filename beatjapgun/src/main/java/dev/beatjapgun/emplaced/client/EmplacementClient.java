@@ -29,11 +29,14 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.capabilities.BlockCapability;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.ComputeFovModifierEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
@@ -63,6 +66,11 @@ public final class EmplacementClient {
     }
 
     @SubscribeEvent public static void models(ModelEvent.RegisterStandalone event) { EmplacementModel.register(event); }
+
+    @SubscribeEvent public static void crewFacing(RegisterCapabilitiesEvent event) {
+        var facing = BlockCapability.create(Armory.id("crew_facing"), Vec2.class, Float.class);
+        event.registerBlockEntity(facing, Emplacements.TYPE.get(), CrewFacing::sample);
+    }
 
     public record Preview(BlockPos pos, boolean allowed, EmplacementModel.Pose pose, int setupTicks) {
         public void submit(PoseStack poses, SubmitNodeCollector submits, Vec3 camera) {

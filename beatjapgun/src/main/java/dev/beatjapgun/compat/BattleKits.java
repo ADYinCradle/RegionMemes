@@ -1,5 +1,6 @@
 package dev.beatjapgun.compat;
 
+import com.mojang.datafixers.util.Pair;
 import dev.beatjapgun.BeatjapGun;
 import dev.beatjapgun.armory.Armory;
 import dev.beatjapgun.emplaced.BattlePlacement;
@@ -11,6 +12,7 @@ import java.util.List;
 import java.util.UUID;
 import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
+import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.Mob;
@@ -39,6 +41,9 @@ public final class BattleKits {
     @SubscribeEvent
     public static void register(RegisterCapabilitiesEvent event) {
         var deploy = ItemCapability.create(Armory.id("battle_deploy"), BiFunction.class, Mob.class);
+        var duty = BlockCapability.create(Armory.id("battle_duty"), Function.class, UUID.class);
+        event.registerBlockEntity(duty, Emplacements.TYPE.get(), (station, battle) ->
+                (Function<Mob, Pair<BlockPos, Runnable>>) soldier -> BattleStock.order(station, battle, soldier));
         var exit = BlockCapability.create(Armory.id("battle_exit"), BiConsumer.class, UUID.class);
         event.registerBlockEntity(exit, Emplacements.TYPE.get(), (station, battle) ->
                 (BiConsumer<UUID, Boolean>) (member, withdraw) -> BattleStock.exit(station, battle, member, withdraw));

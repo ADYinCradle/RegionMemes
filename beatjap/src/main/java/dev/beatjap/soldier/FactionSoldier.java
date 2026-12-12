@@ -8,6 +8,7 @@ import dev.beatjap.battle.JapaneseBattles;
 import dev.beatjap.recruit.PlayerRecruitData;
 import dev.beatjap.recruit.Recruitment;
 import dev.beatjap.skill.SkillExperience;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -36,6 +37,7 @@ import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
@@ -226,6 +228,7 @@ public class FactionSoldier extends PathfinderMob {
         crew = temporary;
         if (crew) setTarget(null);
         getNavigation().stop();
+        if (battleId != null) return;
         entityData.set(ORDER_NOTICE, Optional.of(Recruitment.text(guardPost == null ? "following" : "guarding")));
         noticeExpires = tickCount + 60;
     }
@@ -406,6 +409,7 @@ public class FactionSoldier extends PathfinderMob {
         this.goalSelector.addGoal(0, suppressionGoal);
         this.goalSelector.addGoal(1, new RecruitMovementGoal(this));
         this.goalSelector.addGoal(1, new BattleSapperGoal(this));
+        this.goalSelector.addGoal(1, new BattlePostGoal());
         this.registerAttackGoals();
         this.goalSelector.addGoal(6, new SquadMarchGoal(this));
         this.goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 1.0) {
@@ -418,6 +422,38 @@ public class FactionSoldier extends PathfinderMob {
         this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8.0F));
         this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
         this.registerTargetGoals();
+    }
+
+    private final class BattlePostGoal extends Goal {
+        private Pair<BlockPos, Runnable> order;
+        private int pathDelay;
+
+        BattlePostGoal() {
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        @Override public boolean canUse() {
+            if (battleId == null) return false;
+            if (crew) return true; // Resume the same order after suppression.
+            order = JapaneseBattles.dutyOrder((ServerLevel) level(), FactionSoldier.this);
+            return order != null;
+        }
+
+        @Override public void start() {
+            pathDelay = 0;
+            if (crew) return;
+            setPost(order.getFirst(), true);
+            order.getSecond().run();
+            order = null;
+        }
+
+        @Override public boolean canContinueToUse() { return crew; }
+
+        @Override public void tick() {
+            if (guardPost.equals(blockPosition()) || --pathDelay > 0) return;
+            pathDelay = adjustedTickDelay(10);
+            getNavigation().moveTo(guardPost.getX() + .5, guardPost.getY(), guardPost.getZ() + .5, 0, 1.0);
+        }
     }
 
     protected void registerAttackGoals() {
@@ -555,7 +591,7 @@ public class FactionSoldier extends PathfinderMob {
 
     @Override
     public void setTarget(@Nullable LivingEntity target) {
-        super.setTarget(target == null || getOwnerId() == null || canAttack(target) ? target : null);
+        super.setTarget(crew || target != null && getOwnerId() != null && !validTarget(target) ? null : target);
     }
 
     @Override
