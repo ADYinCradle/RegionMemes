@@ -1,4 +1,4 @@
-"""Regenerate the placeholder village, town, and city templates."""
+"""Regenerate the village, town, and city templates."""
 
 from pathlib import Path
 from random import Random
@@ -8,44 +8,11 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from structure_nbt import Template
 from rural import rural_plaza, rural_road, courtyard
+from county import county_walls, county_house, garden
 
 
 OUTPUT = Path(__file__).resolve().parents[1] / "src/main/resources/data/beatjap_world/structure"
 SEED = 5023
-
-
-def house(entrance, walls, roof):
-    home = Template((5, 4, 5))
-    for x in range(5):
-        for z in range(5):
-            home.block((x, 0, z), walls)
-            home.block((x, 3, z), roof)
-            for y in (1, 2):
-                border = x in (0, 4) or z in (0, 4)
-                doorway = x == 0 and z == 2
-                home.block((x, y, z), walls if border and not doorway else "minecraft:air")
-    home.jigsaw((0, 1, 2), "west_up", name=entrance)
-    return home
-
-
-def county_walls(*, arsenal=False):
-    # An interior jigsaw piece must fit inside the parent bounding box.
-    walls = Template((96, 8 if arsenal else 5, 96))
-    for x in range(96):
-        for z in range(96):
-            walls.block((x, 0, z), "minecraft:cobblestone")
-            if x not in (0, 95) and z not in (0, 95):
-                continue
-            gate = 46 <= x <= 49 or 46 <= z <= 49
-            for y in range(1, 5):
-                walls.block((x, y, z), "minecraft:air" if gate else "minecraft:stone_bricks")
-    for x, z in ((35, 36), (35, 59), (55, 36), (55, 59)):
-        walls.jigsaw((x, 1, z), "east_up", name="beatjap_world:county/lot",
-                     target="beatjap_world:county/house", pool="beatjap_world:county/houses")
-    if arsenal:
-        walls.jigsaw((44, 1, 47), "east_up", name="beatjap_world:county/lot",
-                     target="beatjap_world:arsenal/county", pool="beatjap_world:arsenal/county")
-    return walls
 
 
 def city_block():
@@ -74,7 +41,9 @@ def main():
         "rural/house": courtyard(),
         "rural/weaver": courtyard(weaver=True),
         "county/walls": county_walls(),
-        "county/house": house("beatjap_world:county/house", "minecraft:spruce_planks", "minecraft:dark_oak_planks"),
+        "county/house": county_house(),
+        "county/court": county_house(court=True),
+        "county/garden": garden(),
         "city/block": city_block(),
     }
     for name, template in templates.items():
