@@ -97,7 +97,8 @@ public final class EmplacementBlockEntity extends BlockEntity {
     }
 
     public boolean canRemove(Player player) {
-        return !occupied() && intact() && EmplacementPart.mayRemove(level, worldPosition, kind, player);
+        return !BattleStock.of(this).occupied() && !occupied() && intact()
+                && EmplacementPart.mayRemove(level, worldPosition, kind, player);
     }
     boolean intact() {
         return EmplacementPart.layout(level, worldPosition, kind) == EmplacementPart.Layout.INTACT;
@@ -233,10 +234,11 @@ public final class EmplacementBlockEntity extends BlockEntity {
     }
 
     public void interact(Player player) {
-        if (!ready() || !EmplacementSeat.active(player) || player.level() != level || player.isPassenger()
+        if (!ready() || BattleStock.of(this).occupied() || !EmplacementSeat.active(player) || player.level() != level || player.isPassenger()
                 || !player.isWithinBlockInteractionRange(worldPosition, 0) || !intact()) return;
         if (EmplacementCrew.selecting(player)) {
             EmplacementCrew.assign(this, player);
+            if (guard != null) BattleStock.capture(this);
             return;
         }
         if (occupied()) return;
@@ -249,6 +251,7 @@ public final class EmplacementBlockEntity extends BlockEntity {
         if (seat == null) player.sendOverlayMessage(Component.translatable("emplaced.beatjapgun.no_room"));
         else if (guard != null) guard.release();
         else sync();
+        if (seat != null) BattleStock.capture(this);
     }
 
     private void pack(Player player) {
@@ -259,11 +262,14 @@ public final class EmplacementBlockEntity extends BlockEntity {
             packStart = now;
         }
         lastUse = now;
-        if (now - packStart < EmplacementConfig.PACK.get() || !level.removeBlock(worldPosition, false)) return;
+        if (now - packStart < EmplacementConfig.PACK.get()) return;
+        var reserve = BattleStock.removeForPacking(this);
+        if (reserve == null) return;
         var packed = equipment();
         if (kind == EmplacementConfig.Kind.TYPE92_INFANTRY_GUN && capturedByBalu(player))
             packed.set(DataComponents.ITEM_MODEL, BALU_MODEL);
         player.getInventory().placeItemBackInInventory(packed, Prediction.SERVER_ONLY);
+        reserve.itemCopies().forEach(stack -> player.getInventory().placeItemBackInInventory(stack, Prediction.SERVER_ONLY));
     }
 
     private static boolean capturedByBalu(Player player) {
@@ -279,7 +285,10 @@ public final class EmplacementBlockEntity extends BlockEntity {
     }
 
     @Override public void preRemoveSideEffects(BlockPos pos, BlockState state) {
-        if (level instanceof ServerLevel server) EmplacementPart.clear(server, pos, kind);
+        if (level instanceof ServerLevel server) {
+            BattleStock.drop(server, this);
+            EmplacementPart.clear(server, pos, kind);
+        }
         super.preRemoveSideEffects(pos, state);
     }
 

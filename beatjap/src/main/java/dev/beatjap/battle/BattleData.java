@@ -20,21 +20,25 @@ final class BattleData extends SavedData {
     private static final Codec<BattleData> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Site.CODEC.listOf().fieldOf("sites").forGetter(data -> List.copyOf(data.sites.values())),
             Codec.unboundedMap(UUIDUtil.STRING_CODEC, Codec.LONG).fieldOf("daily_rolls").forGetter(data -> data.dailyRolls),
-            Battle.CODEC.listOf().fieldOf("active").forGetter(data -> List.copyOf(data.active.values()))
+            Battle.CODEC.listOf().fieldOf("active").forGetter(data -> List.copyOf(data.active.values())),
+            BattleDeployment.CODEC.listOf().optionalFieldOf("pending_exits", List.of())
+                    .forGetter(data -> List.copyOf(data.pendingExits.values()))
     ).apply(instance, BattleData::new));
     private static final SavedDataType<BattleData> TYPE = new SavedDataType<>(
             Identifier.fromNamespaceAndPath(Beatjap.MOD_ID, "battles"),
-            () -> new BattleData(List.of(), Map.of(), List.of()), CODEC);
+            () -> new BattleData(List.of(), Map.of(), List.of(), List.of()), CODEC);
 
     final Map<Long, Site> sites = new HashMap<>();
     final Map<UUID, Battle> active = new LinkedHashMap<>();
+    final Map<UUID, BattleDeployment> pendingExits = new HashMap<>();
     final List<FinishedBar> finishedBars = new ArrayList<>();
     private final Map<UUID, Long> dailyRolls;
 
-    private BattleData(List<Site> sites, Map<UUID, Long> dailyRolls, List<Battle> active) {
+    private BattleData(List<Site> sites, Map<UUID, Long> dailyRolls, List<Battle> active, List<BattleDeployment> exits) {
         sites.forEach(site -> this.sites.put(site.cell(), site));
         this.dailyRolls = new HashMap<>(dailyRolls);
         active.forEach(battle -> this.active.put(battle.id(), battle));
+        exits.forEach(exit -> pendingExits.put(exit.member(), exit));
     }
 
     static BattleData get(ServerLevel level) {

@@ -3,9 +3,11 @@ package dev.beatjap.battle;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Predicate;
@@ -34,7 +36,10 @@ public final class Battle {
             UUIDUtil.CODEC.listOf().fieldOf("members").forGetter(battle -> List.copyOf(battle.members)),
             Codec.BOOL.optionalFieldOf("random_attack", false).forGetter(battle -> battle.randomAttack),
             BattlePost.CODEC.listOf(0, BattleConfig.MAX_FORCE).optionalFieldOf("posts", List.of()).forGetter(Battle::posts),
-            Codec.BOOL.optionalFieldOf("issue_kits", false).forGetter(battle -> battle.issueKits)
+            Codec.BOOL.optionalFieldOf("issue_kits", false).forGetter(battle -> battle.issueKits),
+            Codec.BOOL.optionalFieldOf("deploy_kits", false).forGetter(battle -> battle.deployKits),
+            Codec.unboundedMap(UUIDUtil.STRING_CODEC, BlockPos.CODEC).optionalFieldOf("anchors", Map.of())
+                    .forGetter(battle -> battle.anchors)
     ).apply(instance, Battle::new));
 
     private final UUID id;
@@ -50,6 +55,9 @@ public final class Battle {
     final boolean randomAttack;
     private final List<BattlePost> posts;
     private final boolean issueKits;
+    final boolean deployKits;
+    final Map<UUID, BlockPos> anchors;
+    long nextPlacement;
     private final Set<UUID> transferring = new HashSet<>();
     long nextWave;
     int deployed;
@@ -57,13 +65,14 @@ public final class Battle {
 
     Battle(UUID id, BlockPos target, BattleNames.Place place, String suffix, int occurrence, int size, long deadline,
             long nextWave, boolean randomAttack) {
-        this(id, target, place, suffix, occurrence, size, deadline, nextWave, 0, 0, List.of(), randomAttack, List.of(), true);
+        this(id, target, place, suffix, occurrence, size, deadline, nextWave, 0, 0, List.of(), randomAttack, List.of(),
+                true, true, Map.of());
         if (randomAttack) posts.addAll(BattlePost.plan(id, suffix, size, nextWaveSize()));
     }
 
     private Battle(UUID id, BlockPos target, BattleNames.Place place, String suffix, int occurrence, int size, long deadline,
             long nextWave, int deployed, int directions, List<UUID> members, boolean randomAttack, List<BattlePost> posts,
-            boolean issueKits) {
+            boolean issueKits, boolean deployKits, Map<UUID, BlockPos> anchors) {
         this.id = id;
         this.target = target.immutable();
         this.place = place;
@@ -78,6 +87,8 @@ public final class Battle {
         this.randomAttack = randomAttack;
         this.posts = new ArrayList<>(posts);
         this.issueKits = randomAttack && issueKits && ModList.get().isLoaded("beatjapgun");
+        this.deployKits = this.issueKits && deployKits;
+        this.anchors = new HashMap<>(anchors);
         name = BattleNames.title(place, suffix, occurrence);
         bar = new ServerBossEvent(id, name, BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.PROGRESS);
     }
@@ -96,6 +107,11 @@ public final class Battle {
 
     public List<BattlePost> posts() {
         return List.copyOf(posts);
+    }
+
+    /** Last successful placement. The block may since have been removed or claimed. */
+    public @Nullable BlockPos anchorFor(UUID member) {
+        return anchors.get(member);
     }
 
     public @Nullable BattlePost postFor(UUID member) {
