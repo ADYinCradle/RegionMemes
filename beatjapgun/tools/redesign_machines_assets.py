@@ -2,7 +2,7 @@
 
 Run with python -I. The four items use their idle block models in the inventory.
 The retrofit sides fit the existing base-face UVs: lathe (0, 9, 16, 16),
-ammo press (2, 12, 14, 16). The two 8x8 scope tabs share a hinge at (5, 6).
+ammo press (2, 12, 14, 16). The two 8x8 scope tabs show a dash or a check.
 """
 
 import argparse
@@ -358,18 +358,9 @@ def damage_tile():
 def scope_tab(active):
     image = Image.new("RGBA", (8, 8))
     draw = ImageDraw.Draw(image)
-    rects(draw, "#2e2821", (3, 5, 7, 7), (2, 6, 7, 6))
-    rects(draw, "#66533b", (3, 6, 7, 6))
-    if active:
-        rects(draw, "#413322", (3, 0, 5, 5), (4, 1, 6, 5))
-        rects(draw, "#c39e53", (4, 1, 5, 5))
-        rects(draw, "#e5c37a", (4, 1, 4, 4))
-        rects(draw, "#977343", (5, 2, 5, 5))
-    else:
-        rects(draw, "#493326", (0, 4, 5, 5))
-        rects(draw, "#986b4c", (1, 4, 4, 4))
-        rects(draw, "#735139", (1, 5, 4, 5))
-    rects(draw, "#a58654" if active else "#8a6448", (5, 6, 5, 6))
+    path = [(1, 4), (3, 6), (7, 2)] if active else [(1, 4), (6, 4)]
+    draw.line([(x, y + 1) for x, y in path], "#111b21ed")
+    draw.line(path, "#66dd81" if active else "#f0f7f2")
     return image
 
 
@@ -511,8 +502,8 @@ def write_preview(client_jar):
     examples = (
         ("textures/block/machine_lathe_motor_side.png", "Lathe motor"),
         ("textures/block/ammo_press_motor_side.png", "Ammo press motor"),
-        (f"{SCOPE_SPRITES}/scope_tab_on.png", "Tab upright"),
-        (f"{SCOPE_SPRITES}/scope_tab_off.png", "Tab folded"),
+        (f"{SCOPE_SPRITES}/scope_tab_on.png", "Active"),
+        (f"{SCOPE_SPRITES}/scope_tab_off.png", "Idle"),
     )
     for i, (path, name) in enumerate(examples):
         x = 30 + 275 * i
