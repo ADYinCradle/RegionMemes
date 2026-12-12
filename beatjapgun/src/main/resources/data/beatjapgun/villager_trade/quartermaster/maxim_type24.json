@@ -1,0 +1,7 @@
+{
+  "wants": {"id": "minecraft:emerald", "count": 60},
+  "gives": {"id": "beatjapgun:maxim_type24"},
+  "max_uses": 2,
+  "xp": 1,
+  "reputation_discount": 0.0
+}

@@ -88,6 +88,7 @@ tasks.named('runGameTestServer') {
         required.addAll('lathe_power', 'ammo_press_power')
         required.addAll('processor_power', 'processor_batches')
         required.add('arsenal_worker_power')
+        required.add('quartermaster')
         required.addAll('emplacement_occupancy', 'emplacement_packing')
         required.addAll('emplacement_footprint', 'emplacement_shells')
         required.addAll('emplacement_fire', 'emplacement_blast')
@@ -109,6 +110,8 @@ tasks.named('runClientCheck') {
          'power grid models and aerial wire geometry', 'generator models, menus and rotating geometry',
          'processor models, menus, gauges and batch results',
          'Chinese industrial menus, battery charge, redstone and damage sync',
+         'Chinese workshop kits at 656x500 and return to blanks', 'ammo press motor selection, power and progress',
+         'aim layers, HUD visibility, long binding, both single-shot direct views and arc states',
          'emplacement layers and textures after resource reload', 'deployed 2x2 payload and 3x3 side cells',
          'emplacement models, placement preview and controls'].each {
             if (!report.contains('PASS: ' + it)) throw new GradleException('Missing successful client check: ' + it)

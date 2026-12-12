@@ -3,6 +3,7 @@ package dev.beatjapgun.emplaced.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.beatjapgun.BeatjapGun;
 import dev.beatjapgun.armory.Armory;
+import dev.beatjapgun.armory.client.AimOverlay;
 import dev.beatjapgun.emplaced.EmplacementAim;
 import dev.beatjapgun.emplaced.EmplacementBlockEntity;
 import dev.beatjapgun.emplaced.EmplacementConfig;
@@ -50,6 +51,8 @@ public final class EmplacementClient {
     private static final ContextKey<Preview> PREVIEW = new ContextKey<>(Armory.id("emplacement_preview"));
     private static @Nullable Preview preview;
     private static @Nullable Component hint;
+    private record Mounted(EmplacementSeat seat, EmplacementConfig.Kind kind, EmplacementAim aim, Component status) {}
+    private static @Nullable Mounted mounted;
     private static boolean tapped;
     private static int activeSeat = -1, nextRequest;
 
@@ -134,6 +137,7 @@ public final class EmplacementClient {
     public static void tick(ClientTickEvent.Post event) {
         preview = null;
         hint = null;
+        mounted = null;
         var client = Minecraft.getInstance();
         var player = client.player;
         if (player == null || !player.isAlive() || player.isSpectator() || client.gui.screen() != null) return;
@@ -145,7 +149,7 @@ public final class EmplacementClient {
             boolean held = client.options.keyAttack.isDown();
             if (!(client.level.getBlockEntity(seat.blockPosition()) instanceof EmplacementBlockEntity station)) return;
             var aim = EmplacementAim.trace(player, station);
-            hint = status(station, aim);
+            mounted = new Mounted(seat, station.kind, aim, status(station, aim));
             if (!aim.valid()) return;
             if (client.options.keyUse.isDown() && player.tickCount % 4 == 0) {
                 for (int i = 0; i < aim.arc().size(); i += 2) {
@@ -193,15 +197,31 @@ public final class EmplacementClient {
         return client.font.split(message, width - 24);
     }
 
+    @SubscribeEvent public static void sights(RenderGuiLayerEvent.Pre event) {
+        if (mounted == null || !VanillaGuiLayers.CROSSHAIR.equals(event.getName())) return;
+        var client = Minecraft.getInstance();
+        if (!AimOverlay.visible(client) || client.player.getVehicle() != mounted.seat) return;
+        if (!mounted.kind.indirect()) event.setCanceled(true);
+        var g = event.getGuiGraphics();
+        AimOverlay.mounted(g, mounted.kind, mounted.aim);
+        var lines = lines(client, mounted.status, g.guiWidth());
+        int step = client.font.lineHeight + 2;
+        int y = Math.max(g.guiHeight() / 2 + 29, g.guiHeight() - 84 - (lines.size() - 1) * step);
+        for (var line : lines) {
+            AimOverlay.line(g, client.font, line, y, 0xFFFFFFFF);
+            y += step;
+        }
+    }
+
     @SubscribeEvent public static void controls(RenderGuiLayerEvent.Post event) {
         if (hint == null || !VanillaGuiLayers.CROSSHAIR.equals(event.getName())) return;
         var client = Minecraft.getInstance();
-        if (client.gui.hud.isHidden()) return;
+        if (client.gui.hud.isHidden() || client.gui.screen() != null || seated(client)) return;
         var graphics = event.getGuiGraphics();
         int color = preview == null ? 0xFFFFFFFF : preview.allowed() ? 0xFF76FF99 : 0xFFFF7970;
         var lines = lines(client, hint, graphics.guiWidth());
         int lineHeight = client.font.lineHeight + 1;
-        int y = seated(client) ? graphics.guiHeight() - 84 - (lines.size() - 1) * lineHeight : graphics.guiHeight() / 2 + 16;
+        int y = graphics.guiHeight() / 2 + 16;
         for (var line : lines) {
             graphics.centeredText(client.font, line, graphics.guiWidth() / 2, y, color);
             y += lineHeight;

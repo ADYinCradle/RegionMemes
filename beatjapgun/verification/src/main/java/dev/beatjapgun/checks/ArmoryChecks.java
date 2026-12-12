@@ -129,6 +129,7 @@ final class ArmoryChecks {
         test.assertTrue(!menu.clickMenuButton(player, WorkshopMenu.makeBlankButton(WeaponBody.TYPE_38))
                         && menu.getCarried().isEmpty(),
                 "A barrel, receiver and stock cannot assemble a Japanese rifle blank");
+        WorkshopEmplacementChecks.check(test, player, menu);
         test.assertTrue(menu.clickMenuButton(player, WorkshopMenu.makeBlankButton(WeaponBody.HANYANG_88))
                         && menu.getCarried().is(Armory.blank(WeaponBody.HANYANG_88)) && menu.getCarried().getCount() == 1
                         && menu.getSlot(WorkshopMenu.BARREL).getItem().isEmpty()

@@ -4,9 +4,11 @@ import dev.beatjapgun.armory.Armory;
 import dev.beatjapgun.industry.AmmoPressBlock;
 import dev.beatjapgun.industry.AmmoPressBlockEntity;
 import dev.beatjapgun.industry.AmmoPressMenu;
+import dev.beatjapgun.power.BatteryBoxBlockEntity;
 import dev.beatjapgun.power.PoweredMachineBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.ProblemReporter;
@@ -14,6 +16,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -21,6 +25,7 @@ import java.util.List;
 
 final class AmmoPressChecks {
     private static final BlockPos PRESS = new BlockPos(1, 1, 1);
+    static final int STANDARD = 5, HEAVY = 6, SATCHEL = 7;
 
     static AmmoPressBlockEntity loadPress(GameTestHelper test, int batches) {
         test.setBlock(PRESS, AmmoPressBlock.BLOCK.get());
@@ -107,6 +112,70 @@ final class AmmoPressChecks {
                     && press.getItem(AmmoPressBlockEntity.OUTPUT).getCount() == 48, "Manual pressing resumes after cooldown");
             test.succeed();
         });
+    }
+
+    static void batches(GameTestHelper test, BlockPos site, BatteryBoxBlockEntity battery, ChestBlockEntity chest) {
+        var press = test.getBlockEntity(site, AmmoPressBlockEntity.class);
+        var player = test.makeMockPlayer(GameType.SURVIVAL);
+        player.setPos(Vec3.atCenterOf(press.getBlockPos()));
+        var menu = (AmmoPressMenu) press.createMenu(1, player.getInventory(), player);
+        var heavy = BuiltInRegistries.ITEM.getValue(Armory.id("shell_heavy"));
+        var satchel = BuiltInRegistries.ITEM.getValue(Armory.id("satchel_charge"));
+        menu.clickMenuButton(player, STANDARD);
+        player.getInventory().setItem(0, Armory.STEEL_INGOT.toStack(3));
+        menu.quickMoveStack(player, press.getContainerSize() + 27);
+        test.setBlock(site.above(), Blocks.HOPPER);
+        var hopper = test.getBlockEntity(site.above(), HopperBlockEntity.class);
+        hopper.setItem(0, new ItemStack(Items.GUNPOWDER));
+        hopper.setItem(1, new ItemStack(Items.REDSTONE, 8));
+
+        test.startSequence()
+                .thenWaitUntil(() -> test.assertTrue(press.countItem(Items.REDSTONE) == 8, "The hopper feeds the selected batch"))
+                .thenExecute(() -> {
+                    test.assertTrue(press.countItem(Armory.STEEL_INGOT.get()) == 3 && hopper.countItem(Items.GUNPOWDER) == 1
+                            && !menu.clickMenuButton(player, AmmoPressMenu.PRESS), "Shift insertion follows the batch and pressing needs power");
+                    test.pulseRedstone(site.above(), 2);
+                })
+                .thenExecuteAfter(3, () -> {
+                    test.assertTrue(press.getItem(AmmoPressBlockEntity.OUTPUT).isEmpty(), "A pulse cannot bypass the motor");
+                    ProcessorChecks.charge(battery, 600);
+                })
+                .thenWaitUntil(() -> test.assertTrue(menu.progress() == 20, "The standard batch starts on battery power"))
+                .thenExecuteAfter(3, () -> {
+                    test.assertTrue(menu.progress() == 20 && menu.energy() == 0 && !press.tryPress(),
+                            "Loss of power pauses the batch without allowing a free finish");
+                    menu.clickMenuButton(player, HEAVY);
+                    test.assertTrue(menu.progress() == 0, "The same inputs cannot transfer paid progress to another batch");
+                    var data = press.saveWithoutMetadata(test.getLevel().registryAccess());
+                    data.putInt("energy", 4800);
+                    press.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, test.getLevel().registryAccess(), data));
+                })
+                .thenExecuteAfter(100, () -> {
+                    var data = press.saveWithoutMetadata(test.getLevel().registryAccess());
+                    menu.clickMenuButton(player, 0);
+                    press.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, test.getLevel().registryAccess(), data));
+                    test.assertTrue(menu.selection() == HEAVY && menu.progress() == 100 && menu.energy() == 1800,
+                            "The heavy selection, long cycle and remaining charge survive a reload");
+                })
+                .thenExecuteAfter(59, () -> test.assertTrue(menu.progress() == 159 && menu.energy() == 30
+                        && press.countItem(Items.REDSTONE) == 8, "The heavy batch reserves materials through tick 159"))
+                .thenWaitUntil(() -> test.assertTrue(chest.countItem(heavy) == 1, "The worker returns the heavy output"))
+                .thenExecute(() -> {
+                    test.assertTrue(press.isEmpty() && menu.energy() == 0, "The heavy batch costs exactly 4800 FE");
+                    menu.clickMenuButton(player, SATCHEL);
+                    chest.setItem(21, new ItemStack(Items.WOOL.red(), 2));
+                    chest.setItem(22, new ItemStack(Items.REDSTONE, 4));
+                    ProcessorChecks.charge(battery, 2400);
+                })
+                .thenExecuteAfter(90, () -> {
+                    test.assertTrue(press.isEmpty() && menu.energy() == 2400 && chest.countItem(Items.WOOL.red()) == 2
+                            && chest.countItem(Items.REDSTONE) == 4, "A missing third input rolls back the worker's whole transfer");
+                    chest.setItem(23, new ItemStack(Items.TNT));
+                })
+                .thenWaitUntil(() -> test.assertTrue(chest.countItem(satchel) == 1, "The worker loads and collects the complete batch"))
+                .thenExecute(() -> test.assertTrue(press.isEmpty() && menu.energy() == 0 && chest.countItem(Items.TNT) == 0
+                        && chest.countItem(Armory.CARTRIDGE_CASE.get()) == 16, "Only the chosen batch runs for 80 powered ticks"))
+                .thenSucceed();
     }
 
     static void ironFallback(GameTestHelper test) {
