@@ -72,7 +72,7 @@ import net.neoforged.neoforge.common.NeoForge;
 
 @EventBusSubscriber(modid = "beatjapgun_checks", value = Dist.CLIENT)
 public final class ArmoryClientChecks {
-    private enum Stage { TITLE, WORLD, POWER, FURNACE, PRESS_OPEN, PRESS_SELECTED, PRESS_OUTPUT, LATHE, LATHE_SELECTED,
+    private enum Stage { TITLE, WORLD, POWER, GENERATOR_FUEL, GENERATOR_AMBIENT, FURNACE, PRESS_OPEN, PRESS_SELECTED, PRESS_OUTPUT, LATHE, LATHE_SELECTED,
         OPEN, PREVIEW, BARE, SINGLE, FIT, BENCH_PICTURE, SCALED, TAKE, RETURN, LOAD, AIM, HOLD,
         HAND_PICTURE, INVENTORY_PICTURE, IRON_SIGHTS, PISTOL, SHIELD, SHIELD_FIRE, SAVING }
     private static Stage stage = Stage.TITLE;
@@ -250,7 +250,22 @@ public final class ArmoryClientChecks {
             case POWER -> {
                 if (!checkWire(client)) return;
                 pass("power grid models and aerial wire geometry.");
-                openSteelFurnace(client);
+                stage = Stage.GENERATOR_FUEL;
+                GeneratorClientChecks.openFuel(client);
+            }
+            case GENERATOR_FUEL -> {
+                if (!GeneratorClientChecks.fuelReady(client)) return;
+                stage = Stage.SAVING;
+                picture(client, "generator-fuel.png", () -> {
+                    stage = Stage.GENERATOR_AMBIENT;
+                    GeneratorClientChecks.openAmbient(client);
+                });
+            }
+            case GENERATOR_AMBIENT -> {
+                if (!GeneratorClientChecks.ambientReady(client)) return;
+                pass("generator models, menus and rotating geometry. Wind 15/28/35 FE/t, water wheel 15 FE/t.");
+                stage = Stage.SAVING;
+                picture(client, "generator-ambient.png", () -> openSteelFurnace(client));
             }
             case FURNACE -> {
                 if (!(client.gui.screen() instanceof SteelFurnaceScreen screen)) return;

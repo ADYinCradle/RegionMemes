@@ -190,5 +190,13 @@
   "armory.beatjapgun.gold_block_tip": "在附魔台选择任意一档，即可将金块变为压缩附魔金。",
   "block.beatjapgun.wire_post": "接线柱",
   "block.beatjapgun.power_cable": "电缆",
-  "block.beatjapgun.battery_box": "铅酸蓄电池组"
+  "block.beatjapgun.battery_box": "铅酸蓄电池组",
+  "block.beatjapgun.steam_generator": "蒸汽锅炉发电机",
+  "block.beatjapgun.charcoal_gas_generator": "木炭煤气发电机",
+  "block.beatjapgun.diesel_generator": "柴油发电机",
+  "block.beatjapgun.water_wheel_generator": "水车发电机",
+  "block.beatjapgun.wind_turbine": "木叶风力发电机",
+  "container.beatjapgun.generator.efficiency": "效率 %s%%",
+  "container.beatjapgun.generator.fuel": "剩余燃料可用 %s 秒",
+  "container.beatjapgun.generator.water": "水量 %s / %s mB（手持水桶右键加水）"
 }

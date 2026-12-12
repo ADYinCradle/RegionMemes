@@ -190,5 +190,13 @@
   "armory.beatjapgun.gold_block_tip": "Any enchanting table offer converts this block into Compressed Enchanted Gold.",
   "block.beatjapgun.wire_post": "Wire Post",
   "block.beatjapgun.power_cable": "Power Cable",
-  "block.beatjapgun.battery_box": "Lead-Acid Battery Bank"
+  "block.beatjapgun.battery_box": "Lead-Acid Battery Bank",
+  "block.beatjapgun.steam_generator": "Steam Boiler Generator",
+  "block.beatjapgun.charcoal_gas_generator": "Charcoal Gas Generator",
+  "block.beatjapgun.diesel_generator": "Diesel Generator",
+  "block.beatjapgun.water_wheel_generator": "Water Wheel Generator",
+  "block.beatjapgun.wind_turbine": "Wooden-Bladed Wind Turbine",
+  "container.beatjapgun.generator.efficiency": "Efficiency %s%%",
+  "container.beatjapgun.generator.fuel": "%s s of fuel left",
+  "container.beatjapgun.generator.water": "Water %s / %s mB (use a water bucket to refill)"
 }
