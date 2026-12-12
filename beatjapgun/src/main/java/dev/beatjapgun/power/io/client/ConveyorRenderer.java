@@ -1,0 +1,161 @@
+package dev.beatjapgun.power.io.client;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import dev.beatjapgun.BeatjapGun;
+import dev.beatjapgun.power.io.BeltMotion;
+import dev.beatjapgun.power.io.ConveyorBeltBlock;
+import dev.beatjapgun.power.io.ConveyorBeltEntity;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.item.ItemModelResolver;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
+import net.neoforged.neoforge.event.level.ChunkEvent;
+import net.neoforged.neoforge.event.level.LevelEvent;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
+import org.jspecify.annotations.Nullable;
+
+@EventBusSubscriber(modid = BeatjapGun.MOD_ID, value = Dist.CLIENT)
+public final class ConveyorRenderer implements BlockEntityRenderer<ConveyorBeltEntity, ConveyorRenderer.State> {
+    private static final Map<Long, BeltMotion> tracked = new LinkedHashMap<>();
+    private static final Map<BlockPos, List<BeltMotion>> visible = new HashMap<>();
+    private final ItemModelResolver models;
+
+    private ConveyorRenderer(ItemModelResolver models) { this.models = models; }
+
+    private record Load(ItemStackRenderState model, Vec3 position) {}
+    public static final class State extends BlockEntityRenderState {
+        private final List<Load> loads = new ArrayList<>(2);
+    }
+
+    @SubscribeEvent public static void register(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerBlockEntityRenderer(ConveyorBeltBlock.ENTITY.get(), context -> new ConveyorRenderer(context.itemModelResolver()));
+    }
+
+    @SubscribeEvent public static void packets(RegisterClientPayloadHandlersEvent event) {
+        event.register(BeltMotion.TYPE, (packet, context) -> {
+            if (packet.stack().isEmpty()) tracked.remove(packet.id());
+            else tracked.put(packet.id(), packet);
+        });
+    }
+
+    @SubscribeEvent public static void unloaded(ChunkEvent.Unload event) {
+        if (event.getLevel().isClientSide()) {
+            long chunk = event.getChunk().getPos().pack();
+            tracked.values().removeIf(m -> ChunkPos.pack(m.pos()) == chunk);
+        }
+    }
+
+    @SubscribeEvent public static void clear(LevelEvent.Unload event) {
+        if (event.getLevel().isClientSide()) {
+            tracked.clear();
+            visible.clear();
+        }
+    }
+
+    // The server hands off at chunk boundaries, even if a viewer tracks just one side.
+    private static BeltMotion advance(Level level, BeltMotion motion) {
+        if (motion.step() == 0) return motion;
+        var pos = motion.pos();
+        var state = level.getBlockState(pos);
+        if (!state.is(ConveyorBeltBlock.BLOCK.get())) return motion;
+        int progress = motion.progress() + motion.step();
+        if (progress >= 10) {
+            var next = ConveyorBeltBlock.exit(pos, state);
+            if (ChunkPos.pack(next) != ChunkPos.pack(pos)
+                    || !level.getBlockState(next).is(ConveyorBeltBlock.BLOCK.get()))
+                return new BeltMotion(motion.id(), pos, motion.stack(), 10, 0);
+            pos = next;
+            progress -= 10;
+        }
+        return new BeltMotion(motion.id(), pos, motion.stack(), progress, motion.step());
+    }
+
+    @SubscribeEvent public static void tick(LevelTickEvent.Post event) {
+        var level = event.getLevel();
+        if (!level.isClientSide() || !level.tickRateManager().runsNormally()) return;
+        visible.clear();
+        tracked.replaceAll((id, motion) -> {
+            var moved = advance(level, motion);
+            visible.computeIfAbsent(moved.pos(), key -> new ArrayList<>(2)).add(moved);
+            return moved;
+        });
+    }
+
+    @Override public State createRenderState() { return new State(); }
+    @Override public int getViewDistance() { return 32; }
+    @Override public AABB getRenderBoundingBox(ConveyorBeltEntity belt) {
+        return new AABB(belt.getBlockPos()).expandTowards(0, 1, 0).inflate(.25);
+    }
+
+    @Override public boolean shouldRender(ConveyorBeltEntity belt, Vec3 camera) {
+        return visible.containsKey(belt.getBlockPos()) && camera.closerThan(Vec3.atCenterOf(belt.getBlockPos()), 32);
+    }
+
+    private static Vec3 position(ConveyorBeltEntity belt, double t) {
+        var state = belt.getBlockState();
+        if (t <= 1) return ConveyorBeltBlock.point(state, t);
+        var pos = belt.getBlockPos();
+        var next = ConveyorBeltBlock.exit(pos, state);
+        var target = belt.getLevel().getBlockState(next);
+        if (!target.is(ConveyorBeltBlock.BLOCK.get())
+                || ConveyorBeltBlock.input(target) != state.getValue(ConveyorBeltBlock.FACING).getOpposite())
+            return ConveyorBeltBlock.point(state, 1);
+        return Vec3.atLowerCornerOf(next.subtract(pos)).add(ConveyorBeltBlock.point(target, t - 1));
+    }
+
+    @Override public void extractRenderState(ConveyorBeltEntity belt, State state, float partialTick,
+            Vec3 camera, ModelFeatureRenderer.@Nullable CrumblingOverlay breaking) {
+        BlockEntityRenderer.super.extractRenderState(belt, state, partialTick, camera, breaking);
+        state.loads.clear();
+        var loads = visible.getOrDefault(belt.getBlockPos(), List.of());
+        boolean queued = loads.size() == 2 && loads.getFirst().step() == 0 && loads.getLast().step() == 0;
+        for (var motion : loads) {
+            var model = new ItemStackRenderState();
+            models.updateForTopItem(model, motion.stack(), ItemDisplayContext.GROUND, belt.getLevel(), null, (int) motion.id());
+            double t = (motion.progress() + partialTick * motion.step()) / 10.0;
+            // Two packets can enter a stopped belt at exactly the same progress.
+            if (queued) {
+                var front = loads.getFirst().progress() >= loads.getLast().progress() ? loads.getFirst() : loads.getLast();
+                t = motion == front ? .75 : .25;
+            } else if (motion.step() == 0) t = Math.clamp(t, .2, .8);
+            state.loads.add(new Load(model, position(belt, t)));
+        }
+    }
+
+    @Override public void submit(State state, PoseStack poses, SubmitNodeCollector submits, CameraRenderState camera) {
+        for (var load : state.loads) {
+            var bounds = load.model.getModelBoundingBox();
+            var bottom = bounds.getBottomCenter();
+            var offset = camera.pos.subtract(Vec3.atLowerCornerOf(state.blockPos).add(load.position));
+            float scale = (float) (.39 / Math.max(.25, Math.max(bounds.getYsize(), Math.max(bounds.getXsize(), bounds.getZsize()))));
+            poses.pushPose();
+            poses.translate(load.position.x, load.position.y + .02, load.position.z);
+            poses.rotate(Axis.YP, (float) Math.atan2(offset.x, offset.z));
+            poses.scale(scale, scale, scale);
+            poses.translate(-bottom.x, -bottom.y, -bottom.z);
+            load.model.submit(poses, submits, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
+            poses.popPose();
+        }
+    }
+}

@@ -23,6 +23,7 @@ public final class GunReleaseChecks {
         tests.register("machine_io_faces", () -> MachineIOChecks::faces);
         tests.register("machine_io_chain", () -> DirectTransferChecks::chain);
         tests.register("machine_io_backoff", () -> DirectTransferChecks::backoff);
+        tests.register("conveyor_line", () -> ConveyorChecks::line);
         tests.register("gun_tiers", () -> GunTierChecks::tiers);
         tests.register("redesign_registry", () -> IndustryChecks::redesignRegistry);
         tests.register("steel_furnace_smelts", () -> SteelFurnaceChecks::smelts);

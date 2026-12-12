@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.beatjapgun.BeatjapGun;
 import dev.beatjapgun.power.generator.GeneratorBlockEntity;
+import dev.beatjapgun.power.io.BeltLines;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -28,6 +29,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.level.ChunkEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.neoforge.transfer.energy.EnergyHandlerUtil;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 @EventBusSubscriber(modid = BeatjapGun.MOD_ID)
 public final class PowerGrid extends SavedData {
@@ -79,6 +81,7 @@ public final class PowerGrid extends SavedData {
     private final Map<BlockPos, List<Edge>> graph = new HashMap<>();
     private final Map<BlockPos, Map<BlockPos, Edge>> routes = new HashMap<>();
     private final List<List<BlockPos>> networks = new ArrayList<>();
+    private final BeltLines belts = new BeltLines();
     private boolean topologyDirty = true;
 
     private PowerGrid() {}
@@ -95,6 +98,8 @@ public final class PowerGrid extends SavedData {
     }
 
     static PowerGrid get(ServerLevel level) { return level.getDataStorage().computeIfAbsent(TYPE); }
+
+    public static BeltLines belts(ServerLevel level) { return get(level).belts; }
 
     static boolean isLoaded(ServerLevel level, BlockPos pos) {
         return level.isLoaded(pos) && level.getChunkSource().getChunkNow(
@@ -120,8 +125,14 @@ public final class PowerGrid extends SavedData {
 
     private void topologyChanged() {
         topologyDirty = true;
-        routes.clear();
+        belts.invalidate();
+        clearRoutes();
         setDirty();
+    }
+
+    private void clearRoutes() {
+        routes.clear();
+        belts.clearRoutes();
     }
 
     static NodeKind kindOf(Block block) {
@@ -193,7 +204,7 @@ public final class PowerGrid extends SavedData {
     }
 
     void postPowerChanged(ServerLevel level, BlockPos pos, boolean powered) {
-        if (powered ? poweredPosts.add(pos.immutable()) : poweredPosts.remove(pos)) routes.clear();
+        if (powered ? poweredPosts.add(pos.immutable()) : poweredPosts.remove(pos)) clearRoutes();
         if (powered) disconnectWires(level, pos);
     }
 
@@ -213,7 +224,7 @@ public final class PowerGrid extends SavedData {
 
     private static void chunkAvailabilityChanged(ServerLevel level, ChunkPos chunk) {
         var grid = level.getDataStorage().get(TYPE);
-        if (grid != null && grid.chunkNodes.containsKey(chunk)) grid.routes.clear();
+        if (grid != null && grid.chunkNodes.containsKey(chunk)) grid.clearRoutes();
     }
 
     @SubscribeEvent public static void tick(LevelTickEvent.Post event) {
@@ -256,7 +267,7 @@ public final class PowerGrid extends SavedData {
                     if (visited.add(other)) pending.addLast(other);
                 }
             }
-            if (machines.size() > 1) networks.add(List.copyOf(machines));
+            if (!machines.isEmpty()) networks.add(List.copyOf(machines));
         }
         topologyDirty = false;
     }
@@ -302,6 +313,7 @@ public final class PowerGrid extends SavedData {
         if (topologyDirty) rebuildTopology();
         int connected = 0;
         for (var network : networks) {
+            if (network.size() == 1) continue;
             // A saved network may be split by unloaded chunks. Visit each live component once.
             for (var start : network) {
                 if (!remaining.contains(start)) continue;
@@ -316,7 +328,12 @@ public final class PowerGrid extends SavedData {
 
     private void distribute(ServerLevel level) {
         if (topologyDirty) rebuildTopology();
+        belts.prepare(level, (pos, side) -> {
+            var kind = nodes.get(pos);
+            return kind != null && (kind != NodeKind.CABLE || side.getAxis().isHorizontal());
+        });
         for (var network : networks) {
+            if (network.size() == 1 && !belts.hasContacts()) continue;
             var sources = new ArrayList<PoweredMachineBlockEntity>();
             var consumers = new ArrayList<PoweredMachineBlockEntity>();
             var batteries = new ArrayList<PoweredMachineBlockEntity>();
@@ -335,6 +352,10 @@ public final class PowerGrid extends SavedData {
             var budget = new TransferBudget(level);
             budget.distribute(sources, consumers);
             budget.distribute(batteries, consumers);
+            if (belts.hasContacts()) {
+                budget.supplyBelts(sources);
+                budget.supplyBelts(batteries);
+            }
             budget.distribute(sources, batteries);
             for (var source : batteries) {
                 for (var target : batteries) {
@@ -343,6 +364,7 @@ public final class PowerGrid extends SavedData {
                 }
             }
         }
+        belts.tick(level);
     }
 
     private static void rotate(List<?> machines, long tick) {
@@ -370,16 +392,44 @@ public final class PowerGrid extends SavedData {
             var end = target.getBlockPos();
             var path = routes.computeIfAbsent(start, pos -> findRoutes(level, pos));
             if (!path.containsKey(end)) return;
-            int available = Math.min(limit, TRANSFER_LIMIT);
+            int available = Math.min(limit, remaining(path, start, end));
+            if (available == 0) return;
+            int sent = EnergyHandlerUtil.move(from, to, available, null);
+            if (sent > 0) recordUse(path, start, end, sent);
+        }
+
+        private void supplyBelts(List<PoweredMachineBlockEntity> sources) {
+            int cost = belts.cost();
+            for (var source : sources) {
+                var from = source.energyStorage();
+                if (topologyDirty || from.getAmountAsLong() < cost) continue;
+                var start = source.getBlockPos();
+                var path = routes.computeIfAbsent(start, pos -> findRoutes(level, pos));
+                for (var feed : belts.feeds(start, path.keySet())) {
+                    if (!feed.line().needsPower() || remaining(path, start, feed.contact()) < cost) continue;
+                    try (var transaction = Transaction.openRoot()) {
+                        if (from.extract(cost, transaction) != cost) break;
+                        transaction.commit();
+                    }
+                    recordUse(path, start, feed.contact(), cost);
+                    feed.line().supplied();
+                }
+            }
+        }
+
+        private int remaining(Map<BlockPos, Edge> path, BlockPos start, BlockPos end) {
+            int available = TRANSFER_LIMIT;
             for (var pos = end; !pos.equals(start); ) {
                 var edge = path.get(pos);
                 available = Math.min(available, TRANSFER_LIMIT - edgeUse.getOrDefault(edge, 0));
                 available = Math.min(available, TRANSFER_LIMIT - cableUse.getOrDefault(pos, 0));
-                if (available == 0) return;
+                if (available == 0) break;
                 pos = edge.other(pos);
             }
-            int sent = EnergyHandlerUtil.move(from, to, available, null);
-            if (sent == 0) return;
+            return available;
+        }
+
+        private void recordUse(Map<BlockPos, Edge> path, BlockPos start, BlockPos end, int sent) {
             for (var pos = end; !pos.equals(start); ) {
                 var edge = path.get(pos);
                 edgeUse.merge(edge, sent, Integer::sum);

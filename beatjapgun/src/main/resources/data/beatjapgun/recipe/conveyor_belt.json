@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "III",
+    "BBB",
+    "III"
+  ],
+  "key": {
+    "I": "#c:ingots/iron",
+    "B": "#beatjapgun:conveyor_materials"
+  },
+  "result": {
+    "id": "beatjapgun:conveyor_belt",
+    "count": 16
+  }
+}
