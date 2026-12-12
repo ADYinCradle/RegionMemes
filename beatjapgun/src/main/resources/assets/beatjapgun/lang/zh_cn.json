@@ -197,5 +197,7 @@
   "item.beatjapgun.carrying_pole": "扁担",
   "item.beatjapgun.qiongya_hook": "琼崖钩刀",
   "item.beatjapgun.railway_crowbar": "铁路撬棍",
-  "item.beatjapgun.police_baton": "巡警短棍"
+  "item.beatjapgun.police_baton": "巡警短棍",
+  "item.beatjapgun.type98_officer_sword": "九八式军官刀",
+  "item.beatjapgun.type98_officer_sword_sheathed": "九八式军官刀（入鞘）"
 }
