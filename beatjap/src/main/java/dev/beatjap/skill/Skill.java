@@ -2,14 +2,15 @@ package dev.beatjap.skill;
 
 import java.util.Locale;
 import net.minecraft.util.StringRepresentable;
+import net.neoforged.fml.ModList;
 
 public enum Skill implements StringRepresentable {
     HEALTH(4, true),
     RESISTANCE(10, true),
-    GUN_DAMAGE(20, false),
-    MELEE_DAMAGE(3, false),
-    RELOAD(15, false),
-    STEADINESS(20, false),
+    GUN_DAMAGE(20, gunsLoaded()),
+    MELEE_DAMAGE(3, true),
+    RELOAD(15, gunsLoaded()),
+    STEADINESS(20, gunsLoaded()),
     SUPPRESSION(25, false),
     SPEED(15, true);
 
@@ -21,6 +22,10 @@ public enum Skill implements StringRepresentable {
     Skill(int perPoint, boolean active) {
         this.perPoint = perPoint;
         this.active = active;
+    }
+
+    private static boolean gunsLoaded() {
+        return ModList.get().isLoaded("beatjapgun");
     }
 
     public int bonus(int points) {

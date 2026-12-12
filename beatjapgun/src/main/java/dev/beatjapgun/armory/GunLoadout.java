@@ -4,6 +4,7 @@ import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import dev.beatjapgun.compat.SkillLink;
 import dev.beatjapgun.enchant.GunEnchantConfig;
 import dev.beatjapgun.industry.FittingStats;
 import dev.beatjapgun.industry.GunTierEffects;
@@ -102,13 +103,18 @@ public record GunLoadout(int rounds, List<Fitting> fittings) {
     }
     public int reloadTicks(WeaponBody body) { return reloadTicks(body, MaterialTier.FACTORY); }
     public int reloadTicks(WeaponBody body, ItemStack gun, @Nullable Player player) {
-        double carried = player == null ? 1 : Armory.carriedReloadMultiplier(player, gun);
-        return reloadTicks(body, MaterialTier.of(gun), carried * GunEnchantConfig.reloadMultiplier(gun));
+        var tier = MaterialTier.of(gun);
+        double enchanted = GunEnchantConfig.reloadMultiplier(gun);
+        if (player == null) return reloadTicks(body, tier, enchanted);
+        return reloadTicks(body, tier, Armory.carriedReloadMultiplier(player, gun) * enchanted, SkillLink.reloadTimeMultiplier(player));
     }
     public int reloadTicks(WeaponBody body, MaterialTier bodyTier) {
         return reloadTicks(body, bodyTier, 1);
     }
     public int reloadTicks(WeaponBody body, MaterialTier bodyTier, double extraMultiplier) {
+        return reloadTicks(body, bodyTier, extraMultiplier, 1);
+    }
+    private int reloadTicks(WeaponBody body, MaterialTier bodyTier, double extraMultiplier, double personal) {
         double multiplier = extraMultiplier * GunTierEffects.handlingMultiplier(bodyTier);
         for (var fitting : fittings) {
             switch (fitting.part) {
@@ -118,8 +124,7 @@ public record GunLoadout(int rounds, List<Fitting> fittings) {
             }
         }
         double equipmentTime = body.reloadTicks * Math.max(.40, multiplier);
-        // Apply future personal modifiers here, before the single rounding step.
-        return (int)Math.ceil(equipmentTime);
+        return (int)Math.ceil(equipmentTime * personal);
     }
     public double aimTimeMultiplier(MaterialTier bodyTier) {
         var scope = highestTier(WorkshopModule.SCOPE);

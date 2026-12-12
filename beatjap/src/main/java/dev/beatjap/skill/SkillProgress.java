@@ -80,8 +80,17 @@ public record SkillProgress(int experience, Map<Skill, Integer> allocation) {
 
     /** Additional full-strength primary hit damage, above vanilla Strength. */
     public static int meleeBonus(Player player) {
+        return Math.max(0, get(player).bonus(Skill.MELEE_DAMAGE) - strength(player));
+    }
+
+    /** For attacks that do not include the player's attack damage attribute. */
+    public static int flatMeleeBonus(Player player) {
+        return Math.max(get(player).bonus(Skill.MELEE_DAMAGE), strength(player));
+    }
+
+    private static int strength(Player player) {
         var strength = player.getEffect(MobEffects.STRENGTH);
-        return Math.max(0, get(player).bonus(Skill.MELEE_DAMAGE) - (strength == null ? 0 : 3 * (strength.getAmplifier() + 1)));
+        return strength == null ? 0 : 3 * (strength.getAmplifier() + 1);
     }
 
     public double reloadTimeMultiplier() {

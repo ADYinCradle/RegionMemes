@@ -73,6 +73,7 @@ import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
@@ -640,12 +641,19 @@ public final class ArmoryClientChecks {
         rifle.enchant(enchants.getOrThrow(GunEnchantment.LONG_SHOT.key), 2);
         var tooltip = rifle.getTooltipLines(Item.TooltipContext.of(client.level), client.player, TooltipFlag.NORMAL)
                 .stream().map(Component::getString).toList();
+        boolean skilled = ModList.get().isLoaded("beatjap");
         if (!tooltip.contains(Component.translatable("armory.beatjapgun.ammo_count", 0, 8).getString())
-                || !tooltip.contains(Component.translatable("armory.beatjapgun.reload_ticks", 20).getString())
+                || !tooltip.contains(Component.translatable("armory.beatjapgun.reload_ticks", skilled ? 8 : 20).getString())
                 || !tooltip.contains(Component.translatable("armory.beatjapgun.stats", "18", 16, "62.4").getString())
                 || !tooltip.contains(Component.translatable("armory.beatjapgun.distance_stats", "30", "20.88").getString()))
             throw new AssertionError("Enchanted rifle tooltip " + tooltip);
         pass("enchanted rifle capacity, reload, range and conditional damage.");
+        if (skilled) {
+            if (!tooltip.contains(Component.translatable("armory.beatjapgun.skill_damage", 80).getString())
+                    || !tooltip.contains(Component.translatable("armory.beatjapgun.skill_steadiness", 80, 60).getString()))
+                throw new AssertionError("Missing synchronized personal bonuses " + tooltip);
+            pass("personal damage, recoil, spread and reload use the local player's synced skills.");
+        }
         for (var body:WeaponBody.values()) {
             var id=Armory.id(body.id());
             var gun = new ItemStack(Armory.gun(body));

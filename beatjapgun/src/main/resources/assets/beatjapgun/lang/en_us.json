@@ -266,5 +266,7 @@
   "emplaced.beatjapgun.enter": "Empty hand + %1$s to sit | Hold %2$s + %1$s for 1 s to pack up",
   "emplaced.beatjapgun.occupied": "Seat occupied",
   "emplaced.beatjapgun.leave": "Press %s to leave",
-  "emplaced.beatjapgun.no_room": "No room behind the emplacement"
+  "emplaced.beatjapgun.no_room": "No room behind the emplacement",
+  "armory.beatjapgun.skill_damage": "Skill · Damage after protection +%s%%",
+  "armory.beatjapgun.skill_steadiness": "Skill · Recoil −%1$s%% · Spread −%2$s%%"
 }

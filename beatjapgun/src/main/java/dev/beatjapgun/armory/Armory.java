@@ -2,6 +2,7 @@ package dev.beatjapgun.armory;
 
 import com.mojang.serialization.Codec;
 import dev.beatjapgun.BeatjapGun;
+import dev.beatjapgun.compat.SkillLink;
 import dev.beatjapgun.emplaced.EmplacementItem;
 import dev.beatjapgun.emplaced.Emplacements;
 import dev.beatjapgun.enchant.GunEnchantConfig;
@@ -294,6 +295,7 @@ public final class Armory {
                     stat(state.range(gun.body, stack))).withStyle(ChatFormatting.GRAY));
             text.add(Component.translatable("armory.beatjapgun.reload_ticks", state.reloadTicks(gun.body, stack, e.getEntity()))
                     .withStyle(ChatFormatting.GRAY));
+            if (e.getEntity() != null) SkillLink.tooltip(e.getEntity(), text);
             double steady = GunEnchantConfig.steadyDamage(stack);
             double handling = GunEnchantConfig.steadyMultiplier(stack);
             if (steady > 0 || handling < 1)

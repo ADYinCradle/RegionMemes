@@ -266,5 +266,7 @@
   "emplaced.beatjapgun.enter": "空手按 %1$s 入位 ｜ 按住 %2$s 和 %1$s 1 秒收起",
   "emplaced.beatjapgun.occupied": "阵位已有人",
   "emplaced.beatjapgun.leave": "按 %s 离座",
-  "emplaced.beatjapgun.no_room": "阵位后方没有容身空间"
+  "emplaced.beatjapgun.no_room": "阵位后方没有容身空间",
+  "armory.beatjapgun.skill_damage": "个人加点 · 防护结算后伤害 +%s%%",
+  "armory.beatjapgun.skill_steadiness": "个人加点 · 后坐 −%1$s%% · 散布 −%2$s%%"
 }

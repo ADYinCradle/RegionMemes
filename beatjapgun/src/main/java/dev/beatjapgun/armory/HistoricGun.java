@@ -1,5 +1,6 @@
 package dev.beatjapgun.armory;
 
+import dev.beatjapgun.compat.SkillLink;
 import dev.beatjapgun.enchant.GunEnchantConfig;
 import dev.beatjapgun.enchant.GunEnchantment;
 import dev.beatjapgun.industry.FittingStats;
@@ -221,7 +222,8 @@ public final class HistoricGun extends Item {
         var load = GunLoadout.of(stack);
         float scale = isAiming(player) ? load.scopeSwayMultiplier() * (float) GunEnchantConfig.steadyMultiplier(stack) : 1;
         var bipod = deployedBipod(player, stack, load);
-        return bipod == null ? scale : scale * (float) bipod.recoil();
+        if (bipod != null) scale *= (float) bipod.recoil();
+        return (float) (scale * SkillLink.recoilMultiplier(player));
     }
 
     private static FittingStats.@Nullable Bipod deployedBipod(Player player, ItemStack stack, GunLoadout load) {
@@ -276,6 +278,7 @@ public final class HistoricGun extends Item {
         if (moving(player)) angle *= 1.5;
         if (!player.onGround()) angle *= 3;
         if (sprinted) angle *= 2;
+        angle *= SkillLink.spreadMultiplier(player);
         Vec3 look = Entity.calculateViewVector(pitch, Mth.wrapDegrees(yaw));
         gun.fire(level, player, hand, stack, load, look, GunCombat.spread(look, angle, MaterialTier.of(stack), player.getRandom()));
         if (!stack.isEmpty() && load.has(WorkshopModule.QUICK_RELEASE) && GunLoadout.of(stack).rounds() == 0)
@@ -304,7 +307,7 @@ public final class HistoricGun extends Item {
         if (hit instanceof EntityHitResult entityHit) {
             var target = entityHit.getEntity();
             if (!target.isAttackable() || (target instanceof Player other && !player.canHarmPlayer(other))) return;
-            if (blade == null) target.hurtServer(level, level.damageSources().playerAttack(player), 3);
+            if (blade == null) target.hurtServer(level, level.damageSources().playerAttack(player), 3 + SkillLink.flatMeleeBonus(player));
             else BayonetStrike.hit(level, player, target, blade, deployedBipod(player, stack, load) != null);
         }
     }
