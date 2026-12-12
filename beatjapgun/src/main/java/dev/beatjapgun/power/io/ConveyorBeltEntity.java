@@ -157,7 +157,9 @@ public class ConveyorBeltEntity extends BlockEntity {
         var updated = state.setValue(SPEED, stopped ? Speed.STOPPED : powered ? Speed.FAST : Speed.NORMAL);
         if (state == updated) return;
         server.setBlock(worldPosition, updated, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
-        snapshot(this::send);
+        // advance reports stops and restarts when the parcel's blocked flag changes.
+        if (stopped) return;
+        for (var parcel : cargo) if (!parcel.blocked) send(motion(parcel));
     }
 
     private BeltMotion motion(Parcel parcel) {

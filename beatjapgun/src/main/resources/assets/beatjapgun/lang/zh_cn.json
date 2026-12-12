@@ -518,5 +518,8 @@
   "block.beatjapgun.sorting_belt.left": "左",
   "block.beatjapgun.sorting_belt.right": "右",
   "block.beatjapgun.sorting_belt.empty": "左右轮送，先向%1$s。持物右键放样品，扳手切换方向。",
-  "block.beatjapgun.sorting_belt.filter": "%1$s向%2$s，其余直行。空手右键取回样品，扳手换侧。"
+  "block.beatjapgun.sorting_belt.filter": "%1$s向%2$s，其余直行。空手右键取回样品，扳手换侧。",
+  "block.beatjapgun.ropeway_station": "索道站",
+  "block.beatjapgun.ropeway_tower": "中继塔",
+  "item.beatjapgun.steel_rope": "钢丝绳"
 }
