@@ -50,6 +50,8 @@ public final class GunReleaseChecks {
         tests.register("generator_ambient", () -> GeneratorChecks::ambient);
         tests.register("processor_power", () -> ProcessorChecks::power);
         tests.register("processor_batches", () -> ProcessorChecks::batches);
+        tests.register("emplacement_occupancy", () -> EmplacementChecks::occupancy);
+        tests.register("emplacement_packing", () -> EmplacementChecks::packing);
         tests.register(bus);
     }
 }

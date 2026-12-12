@@ -258,5 +258,13 @@
   "item.beatjapgun.type98_officer_sword.tooltip": "Sneak and use in the air to sheath or draw. Attacking draws the blade.",
   "item.beatjapgun.qiongya_hook.tooltip": "Quickly clears vines and cobwebs.",
   "item.beatjapgun.railway_crowbar.tooltip": "Quickly recovers one rail at a time.",
-  "module.beatjapgun.bayonet.shield": "Sprint strikes disable shields unless the bipod is deployed."
+  "module.beatjapgun.bayonet.shield": "Sprint strikes disable shields unless the bipod is deployed.",
+  "entity.beatjapgun.emplacement_seat": "Emplacement Seat",
+  "emplaced.beatjapgun.place": "%s to place (1.5 s setup)",
+  "emplaced.beatjapgun.blocked": "Needs one clear space on solid ground",
+  "emplaced.beatjapgun.deploying": "Setting up…",
+  "emplaced.beatjapgun.enter": "Empty hand + %1$s to sit | Hold %2$s + %1$s for 1 s to pack up",
+  "emplaced.beatjapgun.occupied": "Seat occupied",
+  "emplaced.beatjapgun.leave": "Press %s to leave",
+  "emplaced.beatjapgun.no_room": "No room behind the emplacement"
 }

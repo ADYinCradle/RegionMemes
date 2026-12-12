@@ -2,6 +2,8 @@ package dev.beatjapgun.armory;
 
 import com.mojang.serialization.Codec;
 import dev.beatjapgun.BeatjapGun;
+import dev.beatjapgun.emplaced.EmplacementItem;
+import dev.beatjapgun.emplaced.Emplacements;
 import dev.beatjapgun.enchant.GunEnchantConfig;
 import dev.beatjapgun.enchant.GunEnchantment;
 import dev.beatjapgun.industry.GunTierEffects;
@@ -160,6 +162,7 @@ public final class Armory {
         registerIndustryItems(items);
         registerSaveAliases(items);
         BLOCKS.register(bus);
+        Emplacements.register(bus, MAXIM, TYPE_92, MORTAR);
         COMPONENTS.register(bus);
         MENUS.register(bus);
         bus.addListener(Armory::addToTabs);
@@ -192,9 +195,9 @@ public final class Armory {
             COMBAT_ITEMS.add(items.registerSimpleItem(name));
         }
         MeleeItems.register(items, bus, COMBAT_ITEMS);
-        COMBAT_ITEMS.add(items.registerSimpleBlockItem(MAXIM));
-        COMBAT_ITEMS.add(items.registerSimpleBlockItem(TYPE_92));
-        COMBAT_ITEMS.add(items.registerSimpleBlockItem(MORTAR));
+        COMBAT_ITEMS.add(EmplacementItem.register(items, MAXIM));
+        COMBAT_ITEMS.add(EmplacementItem.register(items, TYPE_92));
+        COMBAT_ITEMS.add(EmplacementItem.register(items, MORTAR));
     }
 
     private static void registerIndustryItems(DeferredRegister.Items items) {

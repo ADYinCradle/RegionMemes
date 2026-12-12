@@ -1,0 +1,71 @@
+package dev.beatjapgun.emplaced;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
+
+public final class EmplacementSeat extends Entity {
+    private static final double REAR_OFFSET = .85;
+    private EmplacementBlockEntity emplacement;
+
+    EmplacementSeat(EntityType<EmplacementSeat> type, Level level) {
+        super(type, level);
+        noPhysics = true;
+    }
+
+    static @Nullable EmplacementSeat mount(EmplacementBlockEntity emplacement, Player player) {
+        var level = player.level();
+        var center = Vec3.atBottomCenterOf(emplacement.getBlockPos());
+        var facing = emplacement.getBlockState().getValue(HorizontalDirectionalBlock.FACING);
+        var feet = center.relative(facing, -REAR_OFFSET);
+        if (!level.isLoaded(BlockPos.containing(feet))
+                || !level.noCollision(player, player.getDimensions(Pose.STANDING).makeBoundingBox(feet))) return null;
+        var seat = new EmplacementSeat(Emplacements.SEAT.get(), level);
+        seat.emplacement = emplacement;
+        seat.snapTo(center, facing.toYRot(), 0);
+        if (!level.addFreshEntity(seat)) return null;
+        // A fresh seat has no other passengers. Allow immediate re-entry after dismounting.
+        if (player.startRiding(seat, true, true)) return seat;
+        seat.discard();
+        return null;
+    }
+
+    @Override public Vec3 getPassengerRidingPosition(Entity passenger) {
+        return position().relative(getDirection(), -REAR_OFFSET).add(passenger.getVehicleAttachmentPoint(this));
+    }
+
+    @Override public void tick() {
+        if (level().isClientSide()) return;
+        var rider = getFirstPassenger();
+        if (rider == null || !rider.isAlive() || rider instanceof ServerPlayer player && player.hasDisconnected()
+                || !level().isLoaded(blockPosition()) || level().getBlockEntity(blockPosition()) != emplacement) discard();
+    }
+
+    @Override protected void removePassenger(Entity passenger) {
+        super.removePassenger(passenger);
+        if (!level().isClientSide()) {
+            emplacement.release();
+            if (!isRemoved()) discard();
+        }
+    }
+
+    // EntityType.noSave() prevents server-side riding. Suppress chunk and RootVehicle saves here.
+    @Override public boolean shouldBeSaved() { return false; }
+    @Override public boolean saveAsPassenger(ValueOutput output) { return false; }
+    @Override public boolean hurtServer(ServerLevel level, DamageSource source, float damage) { return false; }
+    @Override protected void defineSynchedData(SynchedEntityData.Builder builder) {}
+    @Override protected void readAdditionalSaveData(ValueInput input) {}
+    @Override protected void addAdditionalSaveData(ValueOutput output) {}
+}
