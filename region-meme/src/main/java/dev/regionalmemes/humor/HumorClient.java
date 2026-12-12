@@ -31,7 +31,7 @@ public final class HumorClient {
     @SubscribeEvent
     public static void villageFog(ViewportEvent.RenderFog event) {
         var player = Minecraft.getInstance().player;
-        if (player == null || event.getType() != FogType.NONE || !VillageFog.active(player, event.getCamera().blockPosition())) return;
+        if (player == null || event.getType() != FogType.ATMOSPHERIC || !VillageFog.active(player, event.getCamera().blockPosition())) return;
         var fog = event.getFogData();
         fog.environmentalStart = Math.min(fog.environmentalStart, 6);
         fog.environmentalEnd = Math.min(fog.environmentalEnd, 30);
