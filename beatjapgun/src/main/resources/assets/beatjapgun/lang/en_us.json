@@ -408,5 +408,13 @@
   "gui.beatjapgun.panel.locked": "Locked",
   "gui.beatjapgun.panel.available": "Enabled",
   "gui.beatjapgun.panel.empty": "Empty",
-  "gui.beatjapgun.panel.residue": "Fuel %s s"
+  "gui.beatjapgun.panel.residue": "Fuel %s s",
+  "gui.beatjapgun.panel.lack": "Low stock",
+  "armory.beatjapgun.blank_plan": "Blank plans",
+  "armory.beatjapgun.blank_preview": "Blank Preview",
+  "armory.beatjapgun.waiting": "Awaiting parts",
+  "armory.beatjapgun.workshop_hint": "Add parts for the selected plan, or insert a blank or a finished gun to change fittings",
+  "armory.beatjapgun.holding": "Item held",
+  "armory.beatjapgun.wrong_material": "Wrong material",
+  "armory.beatjapgun.wrong_receiver": "Wrong receiver"
 }
