@@ -36,6 +36,7 @@ neoForge {
 }
 
 tasks.named('processResources', ProcessResources) {
+    from('tools/emplaced_sites.json') { into 'dev/beatjap/fortification' }
     def metadata = [
         minecraft_version: minecraft_version,
         neo_version: neo_version,

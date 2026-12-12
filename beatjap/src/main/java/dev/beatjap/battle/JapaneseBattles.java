@@ -177,7 +177,7 @@ public final class JapaneseBattles {
         int occurrence = site == null ? 1 : Math.incrementExact(site.count());
         long time = level.getGameTime();
         var battle = new Battle(UUID.randomUUID(), target, name, BattleNames.suffix(size), occurrence, size,
-                time + 1200L * BattleConfig.TIMEOUT_MINUTES.get(), time, 0, 0, List.of(), randomAttack);
+                time + 1200L * BattleConfig.TIMEOUT_MINUTES.get(), time, randomAttack);
         if (!spawnWave(level, battle)) {
             return null;
         }
@@ -225,10 +225,9 @@ public final class JapaneseBattles {
                 if (!members.isEmpty()) {
                     for (var member : members) {
                         member.joinBattle(battle.id(), target);
-                        battle.members.add(member.getUUID());
+                        battle.deploy(member.getUUID());
                     }
                     battle.directions |= bit;
-                    battle.deployed += members.size();
                     battle.nextWave = level.getGameTime() + 20L * BattleConfig.WAVE_INTERVAL_SECONDS.get();
                     return true;
                 }
@@ -302,19 +301,25 @@ public final class JapaneseBattles {
     }
 
     public static boolean isActiveMember(ServerLevel level, FactionSoldier soldier) {
-        return isMember(level, soldier, false);
+        return memberBattle(level, soldier) != null;
     }
 
     public static boolean isRandomMember(ServerLevel level, FactionSoldier soldier) {
-        return isMember(level, soldier, true);
+        var battle = memberBattle(level, soldier);
+        return battle != null && battle.randomAttack;
     }
 
-    private static boolean isMember(ServerLevel level, FactionSoldier soldier, boolean randomOnly) {
+    public static @Nullable BattlePost postFor(ServerLevel level, FactionSoldier soldier) {
+        var battle = memberBattle(level, soldier);
+        return battle == null ? null : battle.postFor(soldier.getUUID());
+    }
+
+    private static @Nullable Battle memberBattle(ServerLevel level, FactionSoldier soldier) {
         if (!level.dimension().equals(Level.OVERWORLD) || soldier.getBattleId() == null) {
-            return false;
+            return null;
         }
         var battle = BattleData.get(level).active.get(soldier.getBattleId());
-        return battle != null && (!randomOnly || battle.randomAttack) && battle.members.contains(soldier.getUUID());
+        return battle != null && battle.members.contains(soldier.getUUID()) ? battle : null;
     }
 
     private static void leave(EntityLeaveLevelEvent event) {

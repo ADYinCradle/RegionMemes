@@ -9,6 +9,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
@@ -32,6 +33,53 @@ final class SuppressionChecks {
         test.assertTrue((sway == null ? nausea == 0 : sway.getDuration() == nausea && sway.getAmplifier() == 0)
                 && (dark == null ? blindness == 0 : dark.getDuration() == blindness && dark.getAmplifier() == 0),
                 "Expected nausea " + nausea + " and blindness " + blindness + ", got " + sway + " and " + dark);
+    }
+
+    static void mobs(GameTestHelper test) {
+        var gun = new BlockPos(2, 15, 0);
+        var stop = gun.east(16).above();
+        for (int x = 2; x < 20; x++) for (int z = 0; z < 6; z++) test.setBlock(x, 14, z, Blocks.STONE);
+        var station = EmplacementChecks.setup(test, gun, "maxim_type24", 4);
+        test.setBlock(stop, Blocks.STONE);
+        var aim = Vec3.atCenterOf(test.absolutePos(stop));
+        var light = test.spawnWithNoFreeWill(EntityTypes.HUSK, new Vec3(5.5, 15, 2.5));
+        var heavy = test.spawnWithNoFreeWill(EntityTypes.HUSK, new Vec3(10.5, 15, 1.5));
+        var target = test.spawn(EntityTypes.COW, new Vec3(11.7, 15, 1.5));
+        target.setNoAi(true);
+        var passive = test.spawnWithNoFreeWill(EntityTypes.COW, new Vec3(14.5, 15, 1.5));
+        var source = test.absoluteVec(new Vec3(14.5, 15, .5));
+        var start = light.position();
+        test.runAfterDelay(31, () -> fire(EmplacementChecks.mount(test, gun), aim));
+        test.runAfterDelay(34, () -> fire(station.operator(), aim));
+        test.runAfterDelay(37, () -> fire(station.operator(), aim));
+        test.runAfterDelay(38, () -> {
+            passive.getRandom().setSeed(1);
+            // Isolate vanilla pursuit and melee from random wandering and other tests' targets.
+            for (var husk : List.of(light, heavy)) {
+                husk.setTarget(target);
+                husk.getGoalSelector().addGoal(1, new MeleeAttackGoal(husk, 1, true));
+            }
+        });
+        test.runAfterDelay(48, () -> {
+            fire(station.operator(), aim);
+            station.operator().stopRiding();
+        });
+        test.runAfterDelay(58, () -> {
+            test.assertTrue(light.distanceToSqr(start) < .01 && light.getTarget() == target,
+                    "Light suppression stops movement for 20 ticks without dropping the target");
+            test.assertTrue(passive.distanceToSqr(source) > 4 && passive.getTarget() == null,
+                    "A passive mob must flee the resolved source without acquiring an enemy");
+        });
+        test.runAfterDelay(65, () -> {
+            test.assertTrue(light.distanceToSqr(start) > .25, "A light pass during cooldown must not delay pursuit");
+            light.discard();
+        });
+        test.runAfterDelay(89, () -> test.assertTrue(heavy.getTarget() == target && !heavy.isAlliedTo(target)
+                && target.getHealth() == target.getMaxHealth(), "A heavy refresh pauses melee for another 40 ticks"));
+        test.runAfterDelay(95, () -> {
+            test.assertTrue(target.getLastHurtByMob() == heavy, "Melee resumes against the original target");
+            test.succeed();
+        });
     }
 
     static void run(GameTestHelper test) {

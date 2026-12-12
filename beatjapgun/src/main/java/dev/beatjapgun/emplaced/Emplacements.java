@@ -52,12 +52,14 @@ public final class Emplacements {
         types.register(bus);
         ENTITIES.register(bus);
         COMPONENTS.register(bus);
+        EmplacementCrew.register(bus);
         bus.addListener(Emplacements::packets);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, EmplacementBlast::prepare);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, EmplacementBlast::resolve);
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> {
             var player = event.getEntity();
             if (player.getVehicle() instanceof EmplacementSeat) player.stopRiding();
+            EmplacementCrew.logout(player);
         });
     }
 }

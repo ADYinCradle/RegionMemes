@@ -38,6 +38,8 @@ public final class EmplacementBlockEntity extends BlockEntity {
     private ItemStack equipment;
     private long readyAt;
     private @Nullable EmplacementSeat seat;
+    private @Nullable EmplacementCrew guard, assistant;
+    private boolean clientGuard, clientAssistant;
     private int clientOperator = -1;
     private long nextShot, lastShot = -100, reloadEnd;
     private @Nullable Player loader;
@@ -64,7 +66,31 @@ public final class EmplacementBlockEntity extends BlockEntity {
     public @Nullable Identifier itemModel() { return equipment.get(DataComponents.ITEM_MODEL); }
     public int rounds() { return equipment.getOrDefault(Emplacements.ROUNDS.get(), 0); }
     public boolean ready() { return level.getGameTime() >= readyAt; }
-    public boolean occupied() { return level.isClientSide() ? clientOperator != -1 : seat != null; }
+    public boolean occupied() { return (level.isClientSide() ? clientOperator != -1 : seat != null) || guarded(); }
+    public boolean guarded() { return level.isClientSide() ? clientGuard : guard != null && guard.onDuty(); }
+    public boolean assisted() { return level.isClientSide() ? clientAssistant : assistant != null && assistant.onDuty(); }
+
+    /** Server orders include recruits still walking. Check onDuty() before using a role. */
+    public @Nullable EmplacementCrew crew(EmplacementCrew.Role role) {
+        return role == EmplacementCrew.Role.OPERATOR ? guard : assistant;
+    }
+
+    void reserve(EmplacementCrew order) {
+        if (order.role() == EmplacementCrew.Role.OPERATOR) guard = order;
+        else assistant = order;
+    }
+
+    void releaseCrew(EmplacementCrew.Role role) {
+        if (role == EmplacementCrew.Role.OPERATOR) {
+            guard = null;
+            if (assistant != null) {
+                assistant.release();
+                return;
+            }
+        } else assistant = null;
+        if (!isRemoved()) sync();
+    }
+
     public boolean canRemove(Player player) {
         return !occupied() && intact() && EmplacementPart.mayRemove(level, worldPosition, kind, player);
     }
@@ -166,8 +192,13 @@ public final class EmplacementBlockEntity extends BlockEntity {
     }
 
     public void interact(Player player) {
-        if (!ready() || occupied() || !player.isAlive() || player.isSpectator()
+        if (!ready() || !EmplacementSeat.active(player) || player.level() != level || player.isPassenger()
                 || !player.isWithinBlockInteractionRange(worldPosition, 0) || !intact()) return;
+        if (EmplacementCrew.selecting(player)) {
+            EmplacementCrew.assign(this, player);
+            return;
+        }
+        if (occupied()) return;
         if (player.isShiftKeyDown()) {
             if (player.mayBuild() && EmplacementPart.mayRemove(level, worldPosition, kind, player)) pack(player);
             return;
@@ -175,6 +206,7 @@ public final class EmplacementBlockEntity extends BlockEntity {
         packingPlayer = null;
         seat = EmplacementSeat.mount(this, player);
         if (seat == null) player.sendOverlayMessage(Component.translatable("emplaced.beatjapgun.no_room"));
+        else if (guard != null) guard.release();
         else sync();
     }
 
@@ -213,12 +245,14 @@ public final class EmplacementBlockEntity extends BlockEntity {
     void release() {
         seat = null;
         cancelReload();
-        if (!isRemoved()) sync();
+        if (assistant != null) assistant.release();
+        else if (!isRemoved()) sync();
     }
 
     @Override public void setRemoved() {
         super.setRemoved();
         packingPlayer = null;
+        if (guard != null) guard.release();
         if (seat != null) seat.discard();
     }
 
@@ -234,6 +268,8 @@ public final class EmplacementBlockEntity extends BlockEntity {
         readyAt = input.getLongOr("ready_at", 0);
         nextShot = input.getLongOr("next_shot", 0);
         clientOperator = input.getIntOr("operator", -1);
+        clientGuard = input.getBooleanOr("guard", false);
+        clientAssistant = input.getBooleanOr("assistant", false);
         lastShot = input.getLongOr("last_shot", -100);
         reloadEnd = input.getLongOr("reload_end", 0);
         equipment = input.read("equipment", ItemStack.CODEC)
@@ -241,7 +277,7 @@ public final class EmplacementBlockEntity extends BlockEntity {
                 .orElseGet(() -> new ItemStack(getBlockState().getBlock()));
     }
 
-    private void sync() {
+    void sync() {
         level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
     }
 
@@ -253,6 +289,8 @@ public final class EmplacementBlockEntity extends BlockEntity {
         var tag = saveWithoutMetadata(registries);
         var player = operator();
         if (player != null) tag.putInt("operator", player.getId());
+        if (guarded()) tag.putBoolean("guard", true);
+        if (assisted()) tag.putBoolean("assistant", true);
         tag.putLong("last_shot", lastShot);
         tag.putLong("reload_end", reloadEnd);
         return tag;

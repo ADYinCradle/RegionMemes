@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:paper",
+    "minecraft:paper",
+    "minecraft:paper",
+    "beatjap:ammo_crate"
+  ],
+  "result": {
+    "id": "beatjap:blueprint_artillery_position"
+  }
+}

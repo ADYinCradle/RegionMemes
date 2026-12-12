@@ -7,6 +7,7 @@ import dev.beatjapgun.armory.client.AimOverlay;
 import dev.beatjapgun.emplaced.EmplacementAim;
 import dev.beatjapgun.emplaced.EmplacementBlockEntity;
 import dev.beatjapgun.emplaced.EmplacementConfig;
+import dev.beatjapgun.emplaced.EmplacementCrew;
 import dev.beatjapgun.emplaced.EmplacementItem;
 import dev.beatjapgun.emplaced.EmplacementPart;
 import dev.beatjapgun.emplaced.EmplacementSeat;
@@ -87,6 +88,11 @@ public final class EmplacementClient {
 
     public static Component prompt(Minecraft client, EmplacementBlockEntity emplacement) {
         if (!emplacement.ready()) return Component.translatable("emplaced.beatjapgun.deploying");
+        if (emplacement.assisted()) return Component.translatable("emplaced.beatjapgun.crew.full");
+        if (EmplacementCrew.selecting(client.player))
+            return Component.translatable(emplacement.occupied() ? "emplaced.beatjapgun.crew.assist" : "emplaced.beatjapgun.crew.assign",
+                    client.options.keyUse.getTranslatedKeyMessage());
+        if (emplacement.guarded()) return Component.translatable("emplaced.beatjapgun.crew.guarded");
         if (emplacement.occupied()) return Component.translatable("emplaced.beatjapgun.occupied");
         return Component.translatable("emplaced.beatjapgun.enter", client.options.keyUse.getTranslatedKeyMessage(),
                 client.options.keyShift.getTranslatedKeyMessage(), seconds(EmplacementConfig.PACK.get()));
@@ -178,7 +184,7 @@ public final class EmplacementClient {
         var emplacement = EmplacementPart.stationAt(client.level, hit.getBlockPos());
         if (emplacement != null) {
             if (player.getMainHandItem().isEmpty()) hint = prompt(client, emplacement);
-            else if (emplacement.occupied() && player.getMainHandItem().is(emplacement.kind.ammo()))
+            else if (emplacement.occupied() && !emplacement.guarded() && player.getMainHandItem().is(emplacement.kind.ammo()))
                 hint = Component.translatable("emplaced.beatjapgun.assist", client.options.keyUse.getTranslatedKeyMessage());
         }
     }
