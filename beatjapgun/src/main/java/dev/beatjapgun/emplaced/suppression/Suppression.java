@@ -5,7 +5,6 @@ import dev.beatjapgun.armory.Armory;
 import dev.beatjapgun.emplaced.EmplacementImpactEvent;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.UUID;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -14,7 +13,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.phys.AABB;
@@ -24,7 +22,6 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.attachment.AttachmentType;
-import net.neoforged.neoforge.capabilities.EntityCapability;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
@@ -36,8 +33,6 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 public final class Suppression {
     private static final TagKey<EntityType<?>> BOSSES = TagKey.create(Registries.ENTITY_TYPE, Armory.id("bosses"));
     private static final TagKey<Item> HELMETS = TagKey.create(Registries.ITEM, Identifier.parse("beatjap:steel_helmets"));
-    private static final EntityCapability<UUID, Void> SOLDIER_OWNER =
-            EntityCapability.createVoid(Identifier.parse("beatjap:soldier_owner"), UUID.class);
     private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
             DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, BeatjapGun.MOD_ID);
     private static final DeferredHolder<AttachmentType<?>, AttachmentType<Suppression>> DATA =
@@ -73,7 +68,7 @@ public final class Suppression {
             var box = target.getBoundingBox();
             var point = burst ? Exposure.closest(box, shot.origin, end) : end;
             double distance = box.distanceToSqr(point);
-            if (distance > radius * radius || !eligible(level, shot.operator, target)) continue;
+            if (distance > radius * radius || !eligible(shot, target)) continue;
             int grade = distance <= inner * inner ? 2 : 1;
             if (target.getItemBySlot(EquipmentSlot.HEAD).is(HELMETS)) grade--;
             var start = point.equals(end) && shot.impact instanceof BlockHitResult block && block.getType() == HitResult.Type.BLOCK
@@ -87,19 +82,10 @@ public final class Suppression {
         }
     }
 
-    private static boolean eligible(ServerLevel level, Player operator, LivingEntity target) {
-        if (!target.isAlive() || operator.isAlliedTo(target)
+    private static boolean eligible(EmplacementImpactEvent shot, LivingEntity target) {
+        if (!target.isAlive() || shot.friendly(target)
                 || target.typeHolder().is(Tags.EntityTypes.BOSSES) || target.typeHolder().is(BOSSES)) return false;
-        if (target instanceof Player player) return player.gameMode().isSurvival() && level.isPvpAllowed();
-        if (!(target instanceof Mob)) return false;
-        UUID owner;
-        if (target instanceof OwnableEntity pet) {
-            var reference = pet.getOwnerReference();
-            owner = reference == null ? null : reference.getUUID();
-        } else owner = target.getCapability(SOLDIER_OWNER);
-        if (owner == null) return true;
-        return level.isPvpAllowed() && !owner.equals(operator.getUUID())
-                && !operator.isAlliedTo(level.getPlayerInAnyDimension(owner));
+        return target instanceof Player player ? player.gameMode().isSurvival() : target instanceof Mob;
     }
 
     private static void finish(LevelTickEvent.Post event) {

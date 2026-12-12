@@ -15,6 +15,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 
 public final class FireParticles {
@@ -30,19 +31,19 @@ public final class FireParticles {
         dust(level, hit, counts.dust().get(), false);
     }
 
-    public static void emplaced(ServerLevel level, Player player, EmplacementBlockEntity station, EmplacementAim aim) {
+    public static void emplaced(ServerLevel level, Vec2 rotation, EmplacementBlockEntity station, EmplacementAim aim) {
         boolean large = !station.kind.machineGun();
         var facing = station.getBlockState().getValue(HorizontalDirectionalBlock.FACING);
         var rig = EmplacementRig.of(station.kind);
         var pivot = Vec3.atLowerCornerOf(station.getBlockPos()).add(rig.center() / 16, rig.y() / 16, rig.center() / 16)
                 .relative(facing, (rig.center() - rig.z()) / 16);
-        var pitch = EmplacementRig.pitch(station.kind, player.getXRot());
+        var pitch = EmplacementRig.pitch(station.kind, rotation.x);
         var offset = rig.tip().xRot((float) Math.toRadians(-pitch));
-        var look = Vec3.directionFromRotation(0, player.getYRot()).scale(-offset.z).add(0, offset.y, 0);
+        var look = Vec3.directionFromRotation(0, rotation.y).scale(-offset.z).add(0, offset.y, 0);
         var pos = pivot.add(look.scale(1.0 / 16));
         var counts = large ? FireParticleConfig.MORTAR : FireParticleConfig.MOUNTED;
         flash(level, pos, look.normalize(), counts.flash().get(), large ? .14 : .05);
-        smoke(level, pos, Vec3.directionFromRotation(0, player.getYRot() + 90), counts.smoke().get(), large);
+        smoke(level, pos, Vec3.directionFromRotation(0, rotation.y + 90), counts.smoke().get(), large);
         dust(level, aim.hit(), counts.dust().get(), large);
         if (counts.smoke().get() > 0) {
             for (int i = 0; i < aim.arc().size(); i += 3) {

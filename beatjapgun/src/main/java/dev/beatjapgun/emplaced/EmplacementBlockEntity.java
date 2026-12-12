@@ -21,6 +21,7 @@ import net.minecraft.util.Prediction;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -29,6 +30,8 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import org.jspecify.annotations.Nullable;
@@ -210,21 +213,37 @@ public final class EmplacementBlockEntity extends BlockEntity {
         reloadEnd = 0;
     }
 
+    boolean canFire() { return ready() && rounds() > 0 && !cycling(); }
+
     void fire(ServerLevel server, Player player) {
-        if (rounds() == 0 || cycling() || loader == player) return;
-        double spread = kind.machineGun() ? EmplacementConfig.SPREAD.get() * SkillLink.spreadMultiplier(player) : 0;
-        var aim = EmplacementAim.trace(player, this, spread);
+        if (loader == player || !canFire()) return;
+        fire(server, new EmplacementActor(player, player), null, 1);
+    }
+
+    // Called after the station and duty checks, with a visible target or the player's view.
+    void fire(ServerLevel server, EmplacementActor actor, @Nullable LivingEntity target, int intervalMultiplier) {
+        var operator = actor.operator();
+        Vec3 look = target == null ? operator.getLookAngle()
+                : (kind.indirect() ? target.position() : target.getBoundingBox().getCenter()).subtract(operator.getEyePosition()).normalize();
+        var aim = EmplacementAim.trace(operator, this, look);
+        if (target != null && !kind.indirect()
+                && (!(aim.hit() instanceof EntityHitResult hit) || hit.getEntity() != target)) return;
+        if (aim.valid() && kind.machineGun()) {
+            double scale = operator instanceof Player player ? SkillLink.spreadMultiplier(player) : 1;
+            aim = aim.spread(operator, this, look, EmplacementConfig.SPREAD.get() * scale);
+        }
         if (!aim.valid()) {
-            player.sendOverlayMessage(aim.message());
+            if (operator instanceof Player player) player.sendOverlayMessage(aim.message());
             return;
         }
+        if (target != null && !actor.clear(server, aim, kind.radius())) return;
         equipment.set(Emplacements.ROUNDS.get(), rounds() - 1);
         lastShot = level.getGameTime();
-        nextShot = lastShot + kind.interval();
+        nextShot = lastShot + kind.interval() * intervalMultiplier;
         setChanged();
         sync();
-        aim.resolve(server, player, this, equipment);
-        if (kind.machineGun() && player instanceof ServerPlayer shooter) {
+        aim.resolve(server, actor, this, equipment, target == null ? operator.getRotationVector() : look.rotation());
+        if (kind.machineGun() && operator instanceof ServerPlayer shooter) {
             double scale = SkillLink.recoilMultiplier(shooter);
             PacketDistributor.sendToPlayer(shooter, new Armory.ShotRecoil(
                     (float) (EmplacementConfig.RECOIL_PITCH.get() * scale),
