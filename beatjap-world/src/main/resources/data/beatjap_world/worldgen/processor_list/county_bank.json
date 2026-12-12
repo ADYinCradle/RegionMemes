@@ -1,0 +1,7 @@
+{
+  "processors": [
+    {
+      "processor_type": "beatjap_world:county_bank"
+    }
+  ]
+}

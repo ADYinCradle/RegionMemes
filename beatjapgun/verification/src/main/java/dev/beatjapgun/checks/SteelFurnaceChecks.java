@@ -28,6 +28,11 @@ final class SteelFurnaceChecks {
         var side = test.getBlockEntity(pos.east(), HopperBlockEntity.class);
         var bottom = test.getBlockEntity(pos.below(), HopperBlockEntity.class);
         var furnace = test.getBlockEntity(pos, SteelFurnaceBlockEntity.class);
+        var coal = new ItemStack(Items.COAL);
+        test.assertTrue(!furnace.canPlaceItemThroughFace(SteelFurnaceBlockEntity.FUEL, coal, Direction.UP)
+                && furnace.canPlaceItemThroughFace(SteelFurnaceBlockEntity.FUEL, coal, Direction.EAST)
+                && !furnace.canPlaceItemThroughFace(SteelFurnaceBlockEntity.INPUT_LEFT, coal, Direction.EAST),
+                "Coal from the top is material and coal from the side is fuel");
         top.setItem(0, new ItemStack(Items.COAL));
         top.setItem(1, new ItemStack(Items.IRON_INGOT));
         side.setItem(0, new ItemStack(Items.OAK_PLANKS));

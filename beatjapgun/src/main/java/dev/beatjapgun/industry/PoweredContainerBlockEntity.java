@@ -1,19 +1,22 @@
 package dev.beatjapgun.industry;
 
 import dev.beatjapgun.power.PoweredMachineBlockEntity;
+import dev.beatjapgun.power.io.MachineIO;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.LockCode;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.Nameable;
-import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -28,7 +31,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 public abstract class PoweredContainerBlockEntity extends PoweredMachineBlockEntity
-        implements WorldlyContainer, MenuProvider, Nameable {
+        implements MachineIO, MenuProvider, Nameable {
     protected final NonNullList<ItemStack> items;
     private LockCode lock = LockCode.NO_LOCK;
     private @Nullable Component name;
@@ -61,7 +64,7 @@ public abstract class PoweredContainerBlockEntity extends PoweredMachineBlockEnt
     @Override public Component getName() { return name != null ? name : getBlockState().getBlock().getName(); }
     @Override public Component getDisplayName() { return getName(); }
     @Override public @Nullable Component getCustomName() { return name; }
-    public boolean canOpen(Player player) { return lock.canUnlock(player); }
+    @Override public boolean canOpen(Player player) { return lock.canUnlock(player); }
     public boolean isLocked() { return !lock.equals(LockCode.NO_LOCK); }
 
     @Override public @Nullable AbstractContainerMenu createMenu(int id, Inventory inventory, Player player) {
@@ -72,8 +75,15 @@ public abstract class PoweredContainerBlockEntity extends PoweredMachineBlockEnt
 
     protected abstract AbstractContainerMenu createMenu(int id, Inventory inventory);
 
+    @Override public ClientboundBlockEntityDataPacket getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    @Override public CompoundTag getUpdateTag(HolderLookup.Provider registries) { return itemFaces().updateTag(); }
+
     @Override protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
+        itemFaces().load(input);
         lock = LockCode.fromTag(input);
         name = parseCustomNameSafe(input, "CustomName");
         items.clear();
@@ -82,6 +92,7 @@ public abstract class PoweredContainerBlockEntity extends PoweredMachineBlockEnt
 
     @Override protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
+        itemFaces().save(output);
         lock.addToTag(output);
         output.storeNullable("CustomName", ComponentSerialization.CODEC, name);
         ContainerHelper.saveAllItems(output, items);

@@ -1,5 +1,7 @@
 package dev.beatjapgun.industry;
 
+import dev.beatjapgun.power.io.FaceMode;
+import dev.beatjapgun.power.io.ItemFaces;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -35,9 +37,8 @@ public final class LatheBlockEntity extends PoweredContainerBlockEntity {
     public static final int FE_PER_TICK = 40;
     public static final int ELECTRIC_WORK = 2;
     private static final int CAPACITY = 2 * WORK_TICKS / ELECTRIC_WORK * FE_PER_TICK;
-    private static final int[] TOP_SLOTS = {INPUT, BLUEPRINT, TEMPLATE, COPY_BASE};
-    private static final int[] SIDE_SLOTS = {FUEL};
-    private static final int[] BOTTOM_SLOTS = {OUTPUT, FUEL};
+    private final ItemFaces faces = new ItemFaces(this, new int[]{INPUT, BLUEPRINT, TEMPLATE, COPY_BASE, FUEL},
+            new int[]{OUTPUT, FUEL}, FUEL);
 
     private @Nullable Identifier selectedRecipe;
     private int remainingFuel, progress;
@@ -157,20 +158,13 @@ public final class LatheBlockEntity extends PoweredContainerBlockEntity {
         return output.isEmpty() ? 0 : 1 + Mth.floor(14F * output.getCount() / getMaxStackSize(output));
     }
 
-    @Override public int[] getSlotsForFace(Direction side) {
-        return switch (side) {
-            case UP -> TOP_SLOTS;
-            case DOWN -> BOTTOM_SLOTS;
-            default -> SIDE_SLOTS;
-        };
-    }
+    @Override public ItemFaces itemFaces() { return faces; }
 
-    @Override public boolean canPlaceItemThroughFace(int slot, ItemStack stack, @Nullable Direction side) {
-        if (side == Direction.DOWN) return false;
-        if (slot == FUEL) return side != Direction.UP && stack.has(DataComponents.COOKING_FUEL);
-        if (side != null && side != Direction.UP) return false;
+    @Override public boolean acceptsInput(int slot, ItemStack stack, FaceMode mode) {
         if (!(getLevel() instanceof ServerLevel server)) return false;
         var recipe = findRecipe(server.recipeAccess(), selectedRecipe);
+        if (slot == FUEL) return stack.has(DataComponents.COOKING_FUEL) && (mode == FaceMode.FUEL || recipe == null
+                || !recipe.input().ingredient().test(stack) && recipe.copyBase().stream().noneMatch(base -> base.ingredient().test(stack)));
         if (recipe == null) return false;
         return switch (slot) {
             case INPUT -> recipe.input().ingredient().test(stack);
@@ -182,7 +176,8 @@ public final class LatheBlockEntity extends PoweredContainerBlockEntity {
     }
 
     @Override public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction side) {
-        return side == Direction.DOWN && (slot == OUTPUT || (slot == FUEL && stack.is(ItemTags.FURNACE_FUEL_BOTTOM_TAKEABLE)));
+        return super.canTakeItemThroughFace(slot, stack, side)
+                && (slot != FUEL || stack.is(ItemTags.FURNACE_FUEL_BOTTOM_TAKEABLE));
     }
 
     @Override protected void saveAdditional(ValueOutput output) {

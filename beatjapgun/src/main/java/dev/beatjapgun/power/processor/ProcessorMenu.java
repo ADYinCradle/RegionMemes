@@ -37,10 +37,10 @@ public final class ProcessorMenu extends AbstractContainerMenu {
                 @Override public boolean mayPlace(ItemStack stack) { return kind.accepts(getContainerSlot(), stack); }
             });
         }
-        addSlot(new Slot(container, kind.output, 111, 35) {
+        addSlot(new Slot(container, kind.output, kind == ProcessorKind.OIL_REFINERY ? 101 : 111, 53) {
             @Override public boolean mayPlace(ItemStack stack) { return false; }
         });
-        addStandardInventorySlots(inventory, 8, 84);
+        addStandardInventorySlots(inventory, 8, 120);
         data = machine == null ? new SimpleContainerData(DATA_COUNT) : new ContainerData() {
             @Override public int get(int index) {
                 return switch (index) {

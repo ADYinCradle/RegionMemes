@@ -32,11 +32,11 @@ public final class AmmoPressMenu extends AbstractContainerMenu {
     private AmmoPressMenu(int id, Inventory inventory, Container container, @Nullable AmmoPressBlockEntity press) {
         super(AmmoPressBlock.MENU.get(), id);
         this.press = press;
-        addSlot(new PressSlot(container, AmmoPressBlockEntity.CASES, 17, 18));
-        addSlot(new PressSlot(container, AmmoPressBlockEntity.POWDER, 17, 37));
-        addSlot(new PressSlot(container, AmmoPressBlockEntity.METAL, 17, 56));
-        addSlot(new PressSlot(container, AmmoPressBlockEntity.OUTPUT, 145, 25));
-        addStandardInventorySlots(inventory, 8, 84);
+        addSlot(new PressSlot(container, AmmoPressBlockEntity.CASES, 21, 43));
+        addSlot(new PressSlot(container, AmmoPressBlockEntity.POWDER, 21, 62));
+        addSlot(new PressSlot(container, AmmoPressBlockEntity.METAL, 21, 81));
+        addSlot(new PressSlot(container, AmmoPressBlockEntity.OUTPUT, 141, 47));
+        addStandardInventorySlots(inventory, 8, 120);
         data = press == null ? new SimpleContainerData(DATA_COUNT) : new ContainerData() {
             @Override public int get(int index) {
                 return switch (index) {

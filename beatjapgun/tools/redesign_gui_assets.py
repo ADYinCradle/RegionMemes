@@ -1,5 +1,6 @@
 """Generate processor GUIs and the historical comparison sheet. Run with python -I and Pillow.
 
+Only processor_ui.py writes game assets. For the historical comparison below,
 GUI textures are 256×256, with a 176×166 panel at (0,0). Coordinates are
 relative to the panel. Slot coordinates refer to the top-left of a 16×16
 item. Other coordinates refer to the top-left of the sprite or text area.
@@ -165,15 +166,6 @@ def machine_guis():
     yield "battery_box", *readout_panel(BATTERY_POWER)
 
 
-def write_gui(name, panel, sprites):
-    root = ASSETS / "textures/gui"
-    texture = Image.new("RGBA", (256, 256))
-    texture.paste(panel, (0, 0))
-    save_png(root / f"container/{name}.png", texture)
-    for key, sprite in sprites.items():
-        save_png(root / f"sprites/container/{name}/{key}.png", sprite)
-
-
 def vanilla_texture(jar, path):
     with Image.open(BytesIO(jar.read(f"assets/minecraft/textures/{path}.png"))) as image:
         return image.convert("RGBA")
@@ -335,13 +327,9 @@ def main():
     if not args.assets_only and not args.client_jar.is_file():
         parser.error("pass the Minecraft 26.3 --client-jar, or use --assets-only")
 
-    guis = {}
-    for name, panel, sprites in machine_guis():
-        # The legacy comparison sheet still shows the original power panels.
-        if name in PROCESS_INPUTS:
-            write_gui(name, panel, sprites)
-        guis[name] = (panel, sprites)
+    run_path(str(TOOLS / "processor_ui.py"))["generate"]()
     if not args.assets_only:
+        guis = {name: (panel, sprites) for name, panel, sprites in machine_guis()}
         write_preview(args.client_jar, guis)
 
 

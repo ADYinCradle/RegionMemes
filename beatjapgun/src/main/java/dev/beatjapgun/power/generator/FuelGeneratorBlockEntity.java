@@ -1,12 +1,16 @@
 package dev.beatjapgun.power.generator;
 
+import dev.beatjapgun.power.io.ItemFaces;
+import dev.beatjapgun.power.io.MachineIO;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
-import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -14,18 +18,19 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import org.jspecify.annotations.Nullable;
 
-public final class FuelGeneratorBlockEntity extends GeneratorBlockEntity implements WorldlyContainer {
+public final class FuelGeneratorBlockEntity extends GeneratorBlockEntity implements MachineIO {
     public static final int FUEL = 0, EMPTY_BUCKET = 1, TANK = 2000;
     private static final int BUCKET = 1000, WATER_COST = 100;
     private static final int[] INPUT = {FUEL}, OUTPUT = {EMPTY_BUCKET}, NONE = {};
+    private final ItemFaces faces;
     private final NonNullList<ItemStack> items;
     private int remainingFE, water;
     private long nextRefill;
 
     FuelGeneratorBlockEntity(BlockPos pos, BlockState state) {
         super(GeneratorBlock.FUEL_ENTITY.get(), pos, state);
+        faces = new ItemFaces(this, INPUT, kind == GeneratorKind.DIESEL ? OUTPUT : NONE, INPUT);
         items = NonNullList.withSize(kind.slots(), ItemStack.EMPTY);
     }
 
@@ -92,24 +97,10 @@ public final class FuelGeneratorBlockEntity extends GeneratorBlockEntity impleme
 
     @Override int comparatorSignal() { return Math.ceilDiv(15 * remainingFE, kind.output * kind.burnTicks); }
 
-    @Override public int[] getSlotsForFace(Direction side) {
-        if (kind != GeneratorKind.DIESEL) return side == Direction.UP ? INPUT : NONE;
-        return switch (side) {
-            case UP -> NONE;
-            case DOWN -> OUTPUT;
-            default -> INPUT;
-        };
-    }
+    @Override public ItemFaces itemFaces() { return faces; }
+    @Override public boolean canOpen(Player player) { return true; }
 
     @Override public boolean canPlaceItem(int slot, ItemStack stack) { return slot == FUEL && kind.accepts(stack); }
-
-    @Override public boolean canPlaceItemThroughFace(int slot, ItemStack stack, @Nullable Direction side) {
-        return (side == null || getSlotsForFace(side) == INPUT) && canPlaceItem(slot, stack);
-    }
-
-    @Override public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction side) {
-        return slot == EMPTY_BUCKET && side == Direction.DOWN;
-    }
 
     @Override public int getContainerSize() { return items.size(); }
     @Override public boolean isEmpty() { return items.stream().allMatch(ItemStack::isEmpty); }
@@ -131,8 +122,15 @@ public final class FuelGeneratorBlockEntity extends GeneratorBlockEntity impleme
         setChanged();
     }
 
+    @Override public ClientboundBlockEntityDataPacket getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    @Override public CompoundTag getUpdateTag(HolderLookup.Provider registries) { return faces.updateTag(); }
+
     @Override protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
+        faces.load(input);
         items.clear();
         ContainerHelper.loadAllItems(input, items);
         remainingFE = Math.clamp(input.getIntOr("remaining_fuel_fe", 0), 0, kind.output * kind.burnTicks);
@@ -141,6 +139,7 @@ public final class FuelGeneratorBlockEntity extends GeneratorBlockEntity impleme
 
     @Override protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
+        faces.save(output);
         ContainerHelper.saveAllItems(output, items);
         output.putInt("remaining_fuel_fe", remainingFE);
         if (kind == GeneratorKind.STEAM) output.putInt("water", water);

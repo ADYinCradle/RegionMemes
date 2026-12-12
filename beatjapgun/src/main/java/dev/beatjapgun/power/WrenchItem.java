@@ -1,6 +1,7 @@
 package dev.beatjapgun.power;
 
 import dev.beatjapgun.industry.SteelFurnaceBlockEntity;
+import dev.beatjapgun.power.io.MachineIO;
 import java.util.Map;
 import java.util.WeakHashMap;
 import java.util.function.Consumer;
@@ -18,9 +19,11 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 
 public final class WrenchItem extends Item {
     private final Map<LivingEntity, BlockEntity> repairs = new WeakHashMap<>();
@@ -29,6 +32,7 @@ public final class WrenchItem extends Item {
 
     @Override public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
             Consumer<Component> text, TooltipFlag flag) {
+        text.accept(Component.translatable("item.beatjapgun.wrench.faces").withStyle(ChatFormatting.GRAY));
         text.accept(Component.translatable("item.beatjapgun.wrench.tooltip").withStyle(ChatFormatting.GRAY));
     }
 
@@ -40,8 +44,23 @@ public final class WrenchItem extends Item {
         var level = context.getLevel();
         var pos = context.getClickedPos();
         var target = level.getBlockEntity(pos);
-        if (!(target instanceof PoweredMachineBlockEntity || target instanceof SteelFurnaceBlockEntity)
-                || !target.getBlockState().getValue(PoweredMachineBlock.DAMAGED)) return InteractionResult.PASS;
+        if (!(target instanceof PoweredMachineBlockEntity || target instanceof SteelFurnaceBlockEntity)) return InteractionResult.PASS;
+        if (!target.getBlockState().getValue(PoweredMachineBlock.DAMAGED)) {
+            if (!(target instanceof MachineIO machine)) return InteractionResult.PASS;
+            if (!level.mayInteract(player, pos)) return InteractionResult.FAIL;
+            if (!level.isClientSide()) {
+                if (!machine.canOpen(player)) {
+                    BaseContainerBlockEntity.sendChestLockedNotifications(Vec3.atCenterOf(pos), player,
+                            target.getBlockState().getBlock().getName());
+                    return InteractionResult.FAIL;
+                }
+                var side = context.getClickedFace();
+                machine.itemFaces().cycle(side, context.isSecondaryUseActive());
+                var mode = machine.itemFaces().mode(side);
+                player.sendOverlayMessage(Component.translatable(mode.translationKey()).withColor(mode.color));
+            }
+            return InteractionResult.SUCCESS;
+        }
         if (!player.mayBuild() || !level.mayInteract(player, pos)) return InteractionResult.FAIL;
         player.startUsingItem(context.getHand());
         if (!level.isClientSide() && player.isUsingItem()) repairs.put(player, target);

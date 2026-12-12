@@ -3,6 +3,7 @@ package dev.beatjapgun.industry;
 import dev.beatjapgun.BeatjapGun;
 import dev.beatjapgun.power.MachineSabotage;
 import dev.beatjapgun.power.PoweredMachineBlock;
+import dev.beatjapgun.power.io.MachineIO;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -32,7 +33,6 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
-import net.neoforged.neoforge.transfer.item.WorldlyContainerWrapper;
 import org.jspecify.annotations.Nullable;
 
 public final class SteelFurnaceBlock extends AbstractFurnaceBlock {
@@ -87,7 +87,7 @@ public final class SteelFurnaceBlock extends AbstractFurnaceBlock {
             if (e.getTabKey().equals(CreativeModeTabs.FUNCTIONAL_BLOCKS)) e.accept(ITEM);
         });
         bus.addListener((RegisterCapabilitiesEvent e) -> {
-            e.registerBlockEntity(Capabilities.Item.BLOCK, BLOCK_ENTITY.get(), WorldlyContainerWrapper::new);
+            e.registerBlockEntity(Capabilities.Item.BLOCK, BLOCK_ENTITY.get(), MachineIO::handler);
             MachineSabotage.register(e, BLOCK_ENTITY.get());
         });
     }
