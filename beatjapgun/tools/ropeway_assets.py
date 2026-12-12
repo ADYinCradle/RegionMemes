@@ -327,19 +327,22 @@ def station():
 
 
 def tower():
-    parts = [box([3, 0, 6], [13, 1, 10], ("frame", 3, 1), up=("frame", 3, 10),
+    # Set the posts behind the saddle so the turn clears the open front.
+    parts = [box([2, 0, 12], [14, 1, 15], ("frame", 2, 1), up=("frame", 2, 10),
                  down=("deck", 3, 6), east=None, west=None)]
-    for x, foot, arm, u in ((0, 0, 0, 0), (14, 13, 10, 6)):
+    for x, arm, u, guide in ((0, 0, 0, 1), (14, 13, 6, 13)):
         parts.extend([
-            box([foot, 0, 5], [foot+3, 2, 11], ("tower", 0, 10),
+            box([x, 0, 12], [x+2, 2, 16], ("tower", 0, 10),
                 up=("tower", 12, 0), down=("tower", 12, 0)),
-            box([x, 2, 6], [x+2, 11, 10], ("tower", 0, 0),
+            box([x, 2, 13], [x+2, 11, 16], ("tower", 0, 0),
                 north=("tower", 4, 0), south=("tower", 4, 0), up=None, down=None),
-            box([arm, 11, 5], [arm+6, 14, 11], ("case", 0, 10),
+            box([arm, 11, 9], [arm+3, 14, 16], ("case", 0, 10),
                 north=("saddle", 6-u, 8), south=("saddle", u, 8),
                 up=("tower", 6, 0), down=("deck", 0, 0)),
+            box([guide, 14, 8], [guide+2, 16, 11], ("saddle", 12, 0),
+                up=("saddle", 13, 0), down=IRON),
         ])
-    return parts + guides()
+    return parts
 
 
 def bucket():
@@ -348,14 +351,14 @@ def bucket():
         box([3, 2, 4], [13, 3, 12], ("bucket", 0, 3),
             up=("bucket", 0, 8), down=("bucket", 0, 8)),
         box([3, 10, 7], [13, 11, 9], IRON, up=IRON),
-        box([7, 11, 7], [9, 14, 9], ("bucket", 10, 2), down=None, up=None),
-        box([6.5, 14, 7], [9.5, 14.5, 9], ("saddle", 12, 1, 3, 1),
+        box([7, 11, 7], [9, 13.5, 9], ("bucket", 10, 2), down=None, up=IRON),
+        box([6.25, 13.5, 7.5], [9.75, 13.8125, 8.5], ("saddle", 12, 1, 3, 1),
             up=("saddle", 12, 2), down=IRON),
-        box([6.5, 15.5, 7], [9.5, 16, 9], ("saddle", 12, 0, 3, 1),
+        box([6.25, 16.1875, 7.5], [9.75, 16.5, 8.5], ("saddle", 12, 0, 3, 1),
             up=("saddle", 12, 0), down=IRON),
     ]
-    for x in (6.5, 8.5):
-        parts.append(box([x, 14.5, 7], [x+1, 15.5, 9], ("saddle", 13, 1),
+    for x in (6.25, 9):
+        parts.append(box([x, 13.8125, 7.5], [x+.75, 16.1875, 8.5], ("saddle", 13, 1),
                          up=None, down=None))
     for z in (4, 11):
         parts.append(box([3, 3, z], [13, 5, z+1], ("bucket", 0, 0), down=None))
@@ -633,12 +636,12 @@ preview_models.py 和本机微软雅黑。主图为 ../art-ropeway.png，物品�
 
 - 以方块西北下角为原点，X 向东，Y 向上，Z 向南。以下坐标均按 16 单位一格。
 - 站和塔默认朝北，东、南、西分别绕 Y 转 90°、180°、270°。站北面接索，南面交货。
-- 站、塔绳槽和吊耳共用 (8, 15, 8)。绳槽沿 Z 轴，吊耳净孔为 X 7.5..8.5、Y 14.5..15.5。
+- 站、塔绳槽和吊耳共用 (8, 15, 8)。绳槽沿 Z 轴，吊耳净孔为 X 7..9、Y 13.8125..16.1875。
   将 beatjapgun:block/ropeway_bucket 的吊耳中心对准索上插值点，斗身竖直，绕 Y 随线路转向。
 - 斗内净空 X 4..12、Z 5..11，底板上表面 Y=3。货物中心 (8, 6, 8)，相对吊耳向下 9/16 格。
   建议单位方块等比缩放 0.375，成品边长 6/16 格。物品自带变换时按实际包围盒居中并缩放。
-- 塔的空隙按直行设计，转角或陡坡过塔时请在后续动态渲染阶段检查避让。站内收斗需由渲染端处理。
-- 吊斗无物品定义。场景中的钢索、包裹、地形和木架仅用于说明比例，未写入方块模型。尚未实机验证。
+- 塔柱靠后，折线朝开口一侧转弯。斗身在吊耳下缘 Y=13.5 处收起，货物跟随斗底。
+- 吊斗无物品定义。合成图中的场景仅用于说明比例，钢索和吊斗由客户端动态绘制。
 """, encoding="utf-8")
 
 
