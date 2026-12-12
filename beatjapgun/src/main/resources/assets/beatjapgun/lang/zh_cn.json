@@ -386,5 +386,19 @@
   "ammo_press.beatjapgun.motor": "仅电动",
   "ammo_press.beatjapgun.requires_power": "需通电，手动和红石脉冲无效",
   "ammo_press.beatjapgun.switch": "切换批次会清空当前进度",
-  "ammo_press.beatjapgun.unused": "本批次不用此槽"
+  "ammo_press.beatjapgun.unused": "本批次不用此槽",
+  "emplaced.beatjapgun.crew.selected": "10 秒内松开潜行，空手右键阵位下令。再次潜行右键士兵可取消",
+  "emplaced.beatjapgun.crew.cancelled": "已取消选中，士兵恢复跟随",
+  "emplaced.beatjapgun.crew.assign": "按 %s 派士兵驻守阵位",
+  "emplaced.beatjapgun.crew.assist": "按 %s 派士兵到友方旁待命",
+  "emplaced.beatjapgun.crew.unavailable": "无法下令，请靠近自己的驻守士兵和阵位",
+  "emplaced.beatjapgun.crew.busy": "阵位没有可用的友方岗位",
+  "emplaced.beatjapgun.crew.blocked": "阵位旁没有可站立的空地",
+  "emplaced.beatjapgun.crew.going": "士兵正前往阵位",
+  "emplaced.beatjapgun.crew.helping": "助手正前往阵位旁待命",
+  "emplaced.beatjapgun.crew.arrived": "士兵已到岗，双手空时潜行右键士兵可召回",
+  "emplaced.beatjapgun.crew.waiting": "助手已到岗，双手空时潜行右键助手可召回",
+  "emplaced.beatjapgun.crew.guarded": "士兵驻守中",
+  "emplaced.beatjapgun.crew.full": "阵位有人，助手已到岗",
+  "emplaced.beatjapgun.crew.recalled": "士兵已离岗，恢复跟随"
 }

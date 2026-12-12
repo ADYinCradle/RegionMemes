@@ -71,6 +71,7 @@ public class FactionSoldier extends PathfinderMob {
     private @Nullable BlockPos battleTarget;
     private @Nullable UUID battleCaptive;
     private @Nullable BlockPos guardPost;
+    private boolean crew;
     private int noticeExpires;
     private @Nullable EntitySpawnReason creationReason;
     private boolean recruited;
@@ -139,8 +140,23 @@ public class FactionSoldier extends PathfinderMob {
         return guardPost;
     }
 
-    public void toggleGuardPost() {
-        guardPost = guardPost == null ? blockPosition().immutable() : null;
+    public boolean onCrew() { return crew; }
+
+    public boolean toggleGuardPost() {
+        setPost(guardPost == null ? blockPosition().immutable() : null, false);
+        return guardPost != null;
+    }
+
+    // Only an ordinary guard can take an order. A null destination recalls a live assignment.
+    public @Nullable Runnable crewOrder(@Nullable BlockPos destination) {
+        if (destination == null) return crew ? () -> setPost(null, false) : null;
+        return guardPost != null && !crew ? () -> setPost(destination, true) : null;
+    }
+
+    private void setPost(@Nullable BlockPos post, boolean temporary) {
+        guardPost = post;
+        crew = temporary;
+        if (crew) setTarget(null);
         getNavigation().stop();
         entityData.set(ORDER_NOTICE, Optional.of(Recruitment.text(guardPost == null ? "following" : "guarding")));
         noticeExpires = tickCount + 60;
@@ -274,7 +290,7 @@ public class FactionSoldier extends PathfinderMob {
         }
         if (recruited) output.putBoolean("recruited", true);
         if (playerDamage > 0) output.putFloat("player_damage", playerDamage);
-        if (guardPost != null) {
+        if (guardPost != null && !crew) {
             output.store("guard_post", BlockPos.CODEC, guardPost);
         }
         if (creationReason != null && creationReason != getSpawnType()) {
@@ -293,6 +309,7 @@ public class FactionSoldier extends PathfinderMob {
         entityData.set(OWNER, input.read("owner", UUIDUtil.CODEC).map(EntityReference::of));
         recruited = getOwnerId() != null || input.getBooleanOr("recruited", false);
         playerDamage = input.getFloatOr("player_damage", 0);
+        crew = false;
         guardPost = getOwnerId() == null ? null : input.read("guard_post", BlockPos.CODEC).orElse(null);
         if (creationReason == null) {
             creationReason = input.read("recruit_spawn_reason", SPAWN_REASON).orElse(null);
@@ -374,6 +391,7 @@ public class FactionSoldier extends PathfinderMob {
 
     @Override
     public boolean canAttack(LivingEntity target) {
+        if (crew) return false;
         boolean owned = getOwnerId() != null;
         return (!owned || !isAlliedTo(target) && (guardPost == null
                         || guardPost.closerToCenterThan(target.position(), RecruitMovementGoal.GUARD_RADIUS)))

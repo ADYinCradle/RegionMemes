@@ -1,0 +1,130 @@
+package dev.beatjapgun.checks;
+
+import dev.beatjap.Beatjap;
+import dev.beatjap.recruit.PlayerRecruitData;
+import dev.beatjap.soldier.FactionSoldier;
+import dev.beatjap.soldier.SoldierFaction;
+import dev.beatjapgun.emplaced.EmplacementCrew;
+import dev.beatjapgun.emplaced.EmplacementCrew.Role;
+import io.netty.channel.embedded.EmbeddedChannel;
+import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.GameTestInfo;
+import net.minecraft.gametest.framework.GameTestListener;
+import net.minecraft.gametest.framework.GameTestRunner;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.phys.Vec3;
+
+final class EmplacementCrewChecks {
+    private static void toggle(ServerPlayer player, FactionSoldier soldier) {
+        player.setShiftKeyDown(true);
+        player.interactOn(soldier, InteractionHand.MAIN_HAND, Vec3.ZERO);
+        player.setShiftKeyDown(false);
+    }
+
+    private static FactionSoldier recruit(GameTestHelper test, ServerPlayer owner, BlockPos at) {
+        PlayerRecruitData.setFaction(owner, SoldierFaction.GUO);
+        var villager = test.spawnWithNoFreeWill(EntityTypes.VILLAGER, at);
+        owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.EMERALD, 3));
+        owner.setShiftKeyDown(true);
+        owner.interactOn(villager, InteractionHand.MAIN_HAND, Vec3.ZERO);
+        owner.setShiftKeyDown(false);
+        test.assertTrue(villager.isRemoved() && owner.getMainHandItem().isEmpty(), "Recruitment did not complete");
+        return test.getEntities(Beatjap.NATIONALIST_SOLDIER.get()).stream()
+                .filter(mob -> owner.getUUID().equals(mob.getOwnerId())).findFirst().orElseThrow();
+    }
+
+    static void run(GameTestHelper test) {
+        var at = new BlockPos(7, 1, 2);
+        var level = test.getLevel();
+        for (var pos : BlockPos.betweenClosed(0, 0, 0, 10, 0, 4)) test.setBlock(pos, Blocks.STONE);
+        test.setBlock(new BlockPos(1, 1, 0), Blocks.BELL);
+        var station = EmplacementChecks.deployLarge(test, at, "type92_infantry_gun");
+        var original = station.equipment();
+        var first = EmplacementDuoChecks.join(test, "GuardA", test.absoluteVec(new Vec3(4.5, 1, 2.5)));
+        var second = EmplacementDuoChecks.join(test, "GuardB", test.absoluteVec(new Vec3(3.5, 1, 1.5)));
+        var board = level.getScoreboard();
+        var team = board.addPlayerTeam("crew_" + first.getId());
+        test.testInfo.addListener(new GameTestListener() {
+            private void cleanup() {
+                board.removePlayerTeam(team);
+                for (var player : List.of(first, second)) {
+                    level.getServer().getPlayerList().remove(player);
+                    player.connection.resumeFlushing();
+                    ((EmbeddedChannel) player.connection.getConnection().channel()).finishAndReleaseAll();
+                }
+            }
+            @Override public void testStructureLoaded(GameTestInfo info) {}
+            @Override public void testPassed(GameTestInfo info, GameTestRunner runner) { cleanup(); }
+            @Override public void testFailed(GameTestInfo info, GameTestRunner runner) { cleanup(); }
+            @Override public void testAddedForRerun(GameTestInfo info, GameTestInfo copy, GameTestRunner runner) {}
+        });
+
+        test.runAfterDelay(61, () -> {
+            var guard = recruit(test, first, at.west(4).south());
+            toggle(second, guard);
+            test.assertTrue(!EmplacementCrew.selecting(second) && guard.getOrderNotice() == null,
+                    "Another player selected or redirected the recruit");
+            toggle(first, guard);
+            var start = guard.position();
+            test.useBlock(at.west(), first);
+            var duty = station.crew(Role.OPERATOR);
+            test.assertTrue(duty != null && duty.anchor().equals(test.absolutePos(at)) && !station.occupied()
+                    && start.equals(guard.position()) && !first.isPassenger(), "Side cell must order a walk, not mount or teleport");
+
+            test.runAfterDelay(50, () -> {
+                var output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
+                guard.saveWithoutId(output);
+                var saved = output.buildResult();
+                test.assertTrue(station.guarded() && duty.post().equals(guard.blockPosition()) && !station.canRemove(first)
+                        && station.operator() == null && !guard.isPassenger() && guard.shouldBeSaved()
+                        && saved.contains("owner") && !saved.contains("guard_post"), "Expected an independently saved guard at " + duty.post()
+                        + ", got " + guard.position());
+                var helper = recruit(test, second, at.west(5).north());
+                toggle(second, helper);
+                second.snapTo(Vec3.atBottomCenterOf(station.getBlockPos().west(2).north()));
+                test.useBlock(at, second);
+                test.assertTrue(station.crew(Role.ASSISTANT) == null && station.crew(Role.OPERATOR) == duty,
+                        "An unallied owner took a role");
+                for (var player : List.of(first, second)) board.addPlayerToTeam(player.getScoreboardName(), team);
+                test.useBlock(at, second);
+                var pending = station.crew(Role.ASSISTANT);
+                test.assertTrue(pending != null && pending.ownerId().equals(second.getUUID()), "Friendly order rejected");
+                test.runAfterDelay(60, () -> {
+                    var assist = station.crew(Role.ASSISTANT);
+                    test.assertTrue(station.assisted() && assist.soldier() == helper
+                            && helper.blockPosition().distManhattan(guard.blockPosition()) == 1,
+                            "Assistant " + helper.position() + " -> " + pending.post() + ", guard " + guard.position()
+                                    + " -> " + duty.post() + ", still assigned " + helper.onCrew() + "/" + guard.onCrew());
+                    toggle(second, guard);
+                    test.assertTrue(station.guarded(), "A teammate recalled someone else's guard");
+                    toggle(first, guard);
+                    test.useBlock(at.west(), second);
+                    test.assertTrue(station.operator() == second && !helper.onCrew() && !guard.onCrew(),
+                            "Recall must immediately yield to a player and release the assistant");
+                    second.stopRiding();
+                    second.snapTo(Vec3.atBottomCenterOf(station.getBlockPos().west(3).north()));
+                    toggle(first, guard);
+                    test.useBlock(at, first);
+                    test.runAfterDelay(8, () -> {
+                        test.assertTrue(station.guarded(), "Guard did not return after player exit");
+                        test.setBlock(at.east().below(), Blocks.AIR);
+                        var drops = test.getEntities(EntityTypes.ITEM);
+                        test.assertTrue(!guard.onCrew() && EmplacementCrew.of(guard) == null && !station.occupied()
+                                && drops.size() == 1 && ItemStack.matches(original, drops.getFirst().getItem()),
+                                "Lost support must release the guard and return exactly one unchanged kit");
+                        test.succeed();
+                    });
+                });
+            });
+        });
+    }
+}
