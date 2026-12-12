@@ -1,0 +1,12 @@
+{
+  "neoforge:conditions": [
+    { "type": "neoforge:mod_loaded", "modid": "beatjap" }
+  ],
+  "type": "minecraft:function",
+  "environment": { "type": "minecraft:all_of", "definitions": [] },
+  "structure": "beatjapgun_checks:power_grid_empty",
+  "function": "beatjapgun_checks:emplacement_supply",
+  "sky_access": true,
+  "padding": 12,
+  "max_ticks": 200
+}

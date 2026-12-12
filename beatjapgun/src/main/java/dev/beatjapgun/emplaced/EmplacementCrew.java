@@ -68,6 +68,7 @@ public final class EmplacementCrew {
     public Role role() { return role; }
     public BlockPos anchor() { return station.getBlockPos(); }
     public BlockPos post() { return post; }
+    Player owner() { return owner; }
     public UUID ownerId() { return owner.getUUID(); }
     public Mob soldier() { return soldier; }
     public boolean onDuty() { return onDuty; }
@@ -175,6 +176,10 @@ public final class EmplacementCrew {
         // An operator leaving also releases its assistant.
         for (var order : List.copyOf(orders.values()))
             if (orders.containsKey(order.soldier)) order.update(level);
+        // Validate both posts before advancing one transfer per station.
+        for (var order : orders.values())
+            if (order.onDuty() && (order.role == Role.ASSISTANT || !order.station.assisted()))
+                order.station.tickSupply(order);
     }
 
     private void update(ServerLevel level) {
