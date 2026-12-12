@@ -27,20 +27,22 @@ public final class SteelFurnaceMenu extends AbstractContainerMenu {
         super(SteelFurnaceBlock.MENU.get(), id);
         this.furnace = furnace;
         this.data = data;
-        addSlot(new Slot(furnace, INPUT_LEFT, 43, 17));
-        addSlot(new Slot(furnace, INPUT_RIGHT, 65, 17));
-        addSlot(new Slot(furnace, FUEL, 54, 53) {
+        addSlot(new Slot(furnace, INPUT_LEFT, 11, 53));
+        addSlot(new Slot(furnace, INPUT_RIGHT, 32, 53));
+        addSlot(new Slot(furnace, FUEL, 68, 73) {
             @Override public boolean mayPlace(ItemStack stack) { return stack.has(DataComponents.COOKING_FUEL); }
         });
-        addSlot(new Slot(furnace, OUTPUT, 116, 35) {
+        addSlot(new Slot(furnace, OUTPUT, 141, 53) {
             @Override public boolean mayPlace(ItemStack stack) { return false; }
         });
-        addStandardInventorySlots(inventory, 8, 84);
+        addStandardInventorySlots(inventory, 8, 120);
         addDataSlots(data);
     }
 
     public float heat() { return data.get(HEAT) / (float) SCALE; }
     public float progress() { return data.get(PROGRESS) / (float) SCALE; }
+    public int heatPercent() { return data.get(HEAT) * 100 / SCALE; }
+    public int progressPercent() { return data.get(PROGRESS) * 100 / SCALE; }
     public boolean damaged() { return data.get(DAMAGED) != 0; }
     public boolean hasRecipe() { return data.get(RECIPE) != 0; }
     public boolean working() { return data.get(WORKING) != 0; }

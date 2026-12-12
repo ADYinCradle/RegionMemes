@@ -498,7 +498,7 @@ public final class ArmoryClientChecks {
                 var choice = find(screen, Armory.PISTOL_AMMO.toStack().getHoverName());
                 if (choice == null || find(screen, Armory.RIFLE_AMMO.toStack().getHoverName()) == null)
                     throw new AssertionError("Missing rifle or pistol ammo press choice");
-                click(screen, 74, 26);
+                click(screen, 74, 53);
                 stage = Stage.PRESS_SELECTED;
             }
             case PRESS_SELECTED -> {
@@ -509,7 +509,7 @@ public final class ArmoryClientChecks {
                 if (!action.active || client.getWindow().getWidth() != 1280 || ++frames < 5) return;
                 stage = Stage.SAVING;
                 picture(client, "ammo-press.png", () -> {
-                    click(screen, 152, 61);
+                    click(screen, 149, 89);
                     stage = Stage.PRESS_OUTPUT;
                 });
             }
@@ -528,7 +528,7 @@ public final class ArmoryClientChecks {
                     press.setItem(0, Armory.STEEL_INGOT.toStack(3));
                     press.setItem(1, new ItemStack(Items.REDSTONE, 8));
                 });
-                click(screen, 94, 45);
+                click(screen, 94, 72);
                 IndustryClientChecks.hover(client, screen, -12, 45);
                 stage = Stage.PRESS_MOTOR;
             }
@@ -549,7 +549,7 @@ public final class ArmoryClientChecks {
                 var menu = screen.getMenu();
                 if (menu.recipes().size() <= LATHE_RECIPE || menu.selectedRecipeIndex() >= 0)
                     throw new AssertionError("The lathe must open with its recipes and no selection");
-                click(screen, 68, 44);
+                click(screen, 71, 70);
                 frames = 0;
                 stage = Stage.LATHE_SELECTED;
             }
