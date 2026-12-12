@@ -1,6 +1,7 @@
 package dev.beatjapgun.emplaced;
 
 import dev.beatjapgun.armory.GunCombat;
+import dev.beatjapgun.particle.FireParticles;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -112,6 +113,7 @@ public record EmplacementAim(Vec3 origin, HitResult hit, List<Vec3> arc, @Nullab
         level.playSound(null, station.getBlockPos(), SoundEvents.FIREWORK_ROCKET_BLAST, SoundSource.BLOCKS,
                 2, kind.indirect() ? .55F : 1.1F);
         player.gameEvent(GameEvent.PROJECTILE_SHOOT);
+        FireParticles.emplaced(level, player, station, hit);
         if (kind.indirect()) {
             for (int i = 0; i < arc.size(); i += 3) {
                 var point = arc.get(i);
@@ -124,8 +126,6 @@ public record EmplacementAim(Vec3 origin, HitResult hit, List<Vec3> arc, @Nullab
                 GunCombat.mountedHit(level, player, kit, entity, distance(), kind.range(), kind.damage(kit), kind.interval());
             if (hit.getType() != HitResult.Type.MISS)
                 level.sendParticles(ParticleTypes.CRIT, end.x, end.y, end.z, 4, .06, .06, .06, .035);
-            var flash = origin.add(player.getLookAngle().scale(1.4)).add(0, -.25, 0);
-            level.sendParticles(ParticleTypes.ELECTRIC_SPARK, flash.x, flash.y, flash.z, 2, .025, .025, .025, .025);
         }
     }
 }

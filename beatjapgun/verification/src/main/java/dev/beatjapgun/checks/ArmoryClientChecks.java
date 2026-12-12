@@ -83,7 +83,8 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 @EventBusSubscriber(modid = "beatjapgun_checks", value = Dist.CLIENT)
 public final class ArmoryClientChecks {
-    private enum Stage { TITLE, WORLD, POWER, EMPLACEMENT_PREVIEW, EMPLACEMENT, NARROW, CLOSEUP, ENTER, SEATED, ZOOM, BURST, DISMOUNT,
+    private enum Stage { TITLE, WORLD, POWER, EMPLACEMENT_PREVIEW, EMPLACEMENT, NARROW, CLOSEUP, ENTER, SEATED, ZOOM, BURST,
+        MORTAR, IMPACT, DISMOUNT,
         GENERATOR_FUEL, GENERATOR_AMBIENT, PROCESSOR, FURNACE, PRESS_OPEN, PRESS_SELECTED, PRESS_OUTPUT, LATHE, LATHE_SELECTED,
         OPEN, PREVIEW, BARE, SINGLE, FIT, BENCH_PICTURE, SCALED, TAKE, RETURN, LOAD, AIM, HOLD,
         HAND_PICTURE, INVENTORY_PICTURE, IRON_SIGHTS, PISTOL, SHIELD, SHIELD_FIRE, SAVING }
@@ -334,12 +335,33 @@ public final class ArmoryClientChecks {
                 stage = Stage.SAVING;
                 picture(client, "emplacement-seated.png", () -> {
                     client.options.keyAttack.setDown(true);
+                    frames = 0;
                     stage = Stage.BURST;
                 });
             }
             case BURST -> {
                 if (!EmplacementClientChecks.fired(client)) return;
+                if (++frames == 1) firePicture(client, "mounted");
+                if (frames < 6) return;
                 pass("emplacement models, placement preview and controls. Long bindings at 656x500, reload, zoom and automatic fire.");
+                EmplacementClientChecks.enterMortar(client);
+                frames = 0;
+                stage = Stage.MORTAR;
+            }
+            case MORTAR -> {
+                if (!EmplacementClientChecks.mortarReady(client)) return;
+                if (++frames == 6) EmplacementClientChecks.sideView(client);
+                if (frames < 14) return;
+                KeyMapping.click(client.options.keyAttack.getKey());
+                frames = 0;
+                stage = Stage.IMPACT;
+            }
+            case IMPACT -> {
+                if (!EmplacementClientChecks.mortarFired(client)) return;
+                if (++frames == 2) firePicture(client, "mortar");
+                if (frames == 4) EmplacementClientChecks.impactView(client);
+                if (frames == 7) firePicture(client, "dust");
+                if (frames < 9) return;
                 EmplacementClientChecks.clear(client);
                 stage = Stage.DISMOUNT;
             }
@@ -564,10 +586,12 @@ public final class ArmoryClientChecks {
                     var id = player.getUUID();
                     server.execute(() -> server.getPlayerList().getPlayer(id).getInventory().add(Armory.PISTOL_AMMO.toStack(2)));
                     client.options.keyAttack.setDown(true);
+                    frames=0;
                     stage=Stage.HOLD;
                 });
             }
             case HOLD -> {
+                if (player.getMainHandItem().getDamageValue() >= 3 && ++frames == 2) firePicture(client, "scoped");
                 if (GunLoadout.of(player.getMainHandItem()).rounds()!=0 || player.getMainHandItem().getDamageValue()!=6) return;
                 client.options.keyAttack.setDown(false);
                 client.options.keyUse.setDown(false);
@@ -601,11 +625,13 @@ public final class ArmoryClientChecks {
                         GunLoadout.EMPTY.setRounds(gun, 2);
                         server.getPlayerList().getPlayer(id).setItemInHand(InteractionHand.MAIN_HAND, gun);
                     });
+                    frames=0;
                     stage = Stage.IRON_SIGHTS;
                 });
             }
             case IRON_SIGHTS -> {
                 if (client.gui.screen()!=null || !player.getMainHandItem().is(Armory.gun(WeaponBody.C96))) return;
+                if (++frames<8) return;
                 client.options.keyUse.setDown(true);
                 KeyMapping.click(client.options.keyUse.getKey());
                 frames=0;
@@ -620,6 +646,7 @@ public final class ArmoryClientChecks {
                     client.options.keyAttack.setDown(true);
                     KeyMapping.click(client.options.keyAttack.getKey());
                 }
+                if (frames == 4) firePicture(client, "handheld");
                 if (frames<20 || GunLoadout.of(player.getMainHandItem()).rounds()==2) return;
                 if (GunLoadout.of(player.getMainHandItem()).rounds()!=1)
                     throw new AssertionError("A held pistol attack should fire only once");
@@ -751,6 +778,10 @@ public final class ArmoryClientChecks {
                     !material.sprite().contents().name().equals(context == ItemDisplayContext.GUI ? icon : held))
                 throw new AssertionError("Missing weapon geometry or shared material for "+id+" in "+context);
         }
+    }
+
+    private static void firePicture(Minecraft client, String scene) {
+        picture(client, "fire-" + scene + ".png", () -> {});
     }
 
     private static void picture(Minecraft client,String name,Runnable next) {

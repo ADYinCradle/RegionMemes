@@ -5,6 +5,7 @@ import dev.beatjapgun.armory.Armory;
 import dev.beatjapgun.emplaced.EmplacementBlockEntity;
 import dev.beatjapgun.emplaced.EmplacementItem;
 import dev.beatjapgun.emplaced.EmplacementSeat;
+import dev.beatjapgun.emplaced.Emplacements;
 import dev.beatjapgun.emplaced.client.EmplacementClient;
 import java.util.List;
 import net.minecraft.client.KeyMapping;
@@ -16,6 +17,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.locale.Language;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.block.Blocks;
@@ -58,6 +60,10 @@ final class EmplacementClientChecks {
                 level.setBlockAndUpdate(pos.below(), Blocks.STONE.defaultBlockState());
             level.setBlockAndUpdate(center.west(2), BuiltInRegistries.BLOCK.getValue(Armory.id("type92_hmg")).defaultBlockState());
             level.setBlockAndUpdate(center.east(2), BuiltInRegistries.BLOCK.getValue(Armory.id("mortar_82")).defaultBlockState());
+            var mortar = (EmplacementBlockEntity) level.getBlockEntity(center.east(2));
+            var kit = mortar.equipment();
+            kit.set(Emplacements.ROUNDS.get(), 1);
+            mortar.deploy(kit);
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(BuiltInRegistries.ITEM.getValue(Armory.id("maxim_type24"))));
         });
     }
@@ -152,9 +158,55 @@ final class EmplacementClientChecks {
         return station.rounds() == 0 && station.lastShot() > 0;
     }
 
-    static void clear(Minecraft client) {
+    static void enterMortar(Minecraft client) {
         client.options.keyAttack.setDown(false);
         client.options.keyUse.setDown(false);
+        var server = client.getSingleplayerServer();
+        var id = client.player.getUUID();
+        server.execute(() -> {
+            var player = server.getPlayerList().getPlayer(id);
+            var level = player.level();
+            var pos = center.east(2);
+            level.setBlockAndUpdate(pos.north(14).below(), Blocks.RED_SANDSTONE.defaultBlockState());
+            player.stopRiding();
+            ((EmplacementBlockEntity) level.getBlockEntity(pos)).interact(player);
+        });
+    }
+
+    static boolean mortarReady(Minecraft client) {
+        var pos = center.east(2);
+        if (!(client.player.getVehicle() instanceof EmplacementSeat seat) || !seat.blockPosition().equals(pos)) return false;
+        client.player.lookAt(Anchor.EYES, Vec3.atBottomCenterOf(pos.north(14)));
+        return true;
+    }
+
+    static void sideView(Minecraft client) {
+        client.gui.hud.toggle();
+        client.options.fov().set(42);
+        var base = Vec3.atBottomCenterOf(center.east(2));
+        camera(client, base.add(3.2, .5, -1.4), base.add(0, .98, -.15));
+    }
+
+    static boolean mortarFired(Minecraft client) {
+        return ((EmplacementBlockEntity) client.level.getBlockEntity(center.east(2))).lastShot() > 0;
+    }
+
+    static void impactView(Minecraft client) {
+        var ground = Vec3.atBottomCenterOf(center.east(2).north(14));
+        camera(client, ground.add(5, 1.6, 5), ground.add(0, .9, 0));
+    }
+
+    private static void camera(Minecraft client, Vec3 pos, Vec3 focus) {
+        var camera = new ArmorStand(client.level, pos.x, pos.y, pos.z);
+        camera.lookAt(Anchor.EYES, focus);
+        camera.setOldPosAndRot();
+        client.setCameraEntity(camera);
+    }
+
+    static void clear(Minecraft client) {
+        client.setCameraEntity(client.player);
+        client.options.fov().set(fov);
+        client.gui.hud.toggle();
         var server = client.getSingleplayerServer();
         var id = client.player.getUUID();
         server.execute(() -> {
