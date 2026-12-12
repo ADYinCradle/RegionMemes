@@ -189,7 +189,7 @@ final class PowerGridChecks {
         test.succeed();
     }
 
-    private static BatteryBoxBlockEntity placeBattery(GameTestHelper test, BlockPos pos, int charge) {
+    static BatteryBoxBlockEntity placeBattery(GameTestHelper test, BlockPos pos, int charge) {
         test.setBlock(pos, BatteryBoxBlock.BLOCK.get());
         var battery = test.getBlockEntity(pos, BatteryBoxBlockEntity.class);
         if (charge != 0) {
