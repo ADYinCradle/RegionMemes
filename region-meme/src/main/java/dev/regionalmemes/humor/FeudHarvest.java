@@ -17,6 +17,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.entity.TrappedChestBlockEntity;
 
@@ -91,7 +92,7 @@ final class FeudHarvest {
         var data = village.state(key);
         var chest = data.getLong("chest").map(BlockPos::of)
                 .filter(pos -> Decoration.loaded(level, pos)).map(level::getBlockEntity)
-                .filter(ChestBlockEntity.class::isInstance).map(ChestBlockEntity.class::cast).orElse(null);
+                .filter(FeudHarvest::isDeliveryChest).map(ChestBlockEntity.class::cast).orElse(null);
         if (chest == null) chest = findChest(level, village);
         if (chest == null) chest = placeChest(level, village);
         if (chest == null) return;
@@ -102,11 +103,14 @@ final class FeudHarvest {
         save(level, village, context, parcels);
     }
 
+    private static boolean isDeliveryChest(BlockEntity entity) {
+        return entity instanceof ChestBlockEntity && !(entity instanceof TrappedChestBlockEntity);
+    }
+
     private static ChestBlockEntity findChest(ServerLevel level, Village village) {
         return village.bounds().intersectingChunks().map(chunk -> level.getChunkSource().getChunkNow(chunk.x(), chunk.z()))
                 .filter(java.util.Objects::nonNull).flatMap(chunk -> chunk.getBlockEntities().values().stream())
-                .filter(entity -> entity instanceof ChestBlockEntity && !(entity instanceof TrappedChestBlockEntity)
-                        && village.contains(entity.getBlockPos(), 0))
+                .filter(entity -> isDeliveryChest(entity) && village.contains(entity.getBlockPos(), 0))
                 .map(ChestBlockEntity.class::cast)
                 .min(Comparator.comparingDouble(entity -> entity.getBlockPos().distSqr(village.center()))).orElse(null);
     }
