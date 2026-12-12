@@ -1,4 +1,7 @@
 {
   "item.beatjap.japanese_soldier_spawn_egg": "Japanese Infantry Spawn Egg",
-  "entity.beatjap.japanese_soldier": "Japanese Infantry"
+  "entity.beatjap.japanese_soldier": "Japanese Infantry",
+  "entity.beatjap.deepseek": "DeepSeek",
+  "entity.beatjap.claude": "Claude",
+  "entity.beatjap.chatgpt": "ChatGPT"
 }

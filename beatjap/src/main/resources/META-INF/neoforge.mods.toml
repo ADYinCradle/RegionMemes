@@ -4,7 +4,7 @@ license="MIT"
 modId="${mod_id}"
 version="${mod_version}"
 displayName="Beatjap"
-description="Adds the Japanese Soldier mob and its spawn egg."
+description="添加日军步兵及其刷怪蛋，以及可用命令召唤的 DeepSeek、Claude 和 ChatGPT 三位 NPC。"
 
 [[dependencies.${mod_id}]]
 modId="neoforge"
