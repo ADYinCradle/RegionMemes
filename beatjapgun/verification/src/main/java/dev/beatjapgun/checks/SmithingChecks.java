@@ -2,6 +2,7 @@ package dev.beatjapgun.checks;
 
 import dev.beatjapgun.armory.Armory;
 import dev.beatjapgun.armory.GunLoadout;
+import dev.beatjapgun.armory.RedesignItems;
 import dev.beatjapgun.armory.WeaponBody;
 import dev.beatjapgun.armory.WorkshopModule;
 import dev.beatjapgun.industry.MaterialTier;
@@ -46,6 +47,7 @@ final class SmithingChecks {
         var netherite = Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE;
         var upgrades = List.of(
                 new Upgrade(MaterialTier.FACTORY, MaterialTier.GOLD, ordnance, Items.GOLD_INGOT, 86),
+                new Upgrade(MaterialTier.GOLD, MaterialTier.COMPRESSED_GOLD, ordnance, RedesignItems.COMPRESSED_ENCHANTED_GOLD.get(), 173),
                 new Upgrade(MaterialTier.FACTORY, MaterialTier.DIAMOND, ordnance, Items.DIAMOND, 288),
                 new Upgrade(MaterialTier.DIAMOND, MaterialTier.NETHERITE, netherite, Items.NETHERITE_INGOT, 432),
                 new Upgrade(MaterialTier.NETHERITE, MaterialTier.STAR, ordnance, Items.NETHER_STAR, 576));
@@ -58,7 +60,7 @@ final class SmithingChecks {
             test.assertTrue(ItemStack.matches(base, guns.get(upgrade.from())), "Preview keeps the base gun intact");
             test.assertTrue(result.is(gun.getItem()) && MaterialTier.of(result) == upgrade.to(),
                     "Expected smithing result: " + upgrade.to());
-            test.assertTrue(result.getMaxDamage() == upgrade.maxDamage() && result.getDamageValue() * 2 == upgrade.maxDamage(),
+            test.assertTrue(result.getMaxDamage() == upgrade.maxDamage() && result.getDamageValue() == Math.round(upgrade.maxDamage() / 2F),
                     "Smithing rescales wear: " + upgrade.to());
             test.assertTrue(GunLoadout.of(result).equals(loadout)
                             && result.getEnchantments().equals(gun.getEnchantments())
@@ -93,8 +95,10 @@ final class SmithingChecks {
         var netheriteWithStar = stage(test, menu, netherite, starFitting, Items.NETHERITE_INGOT);
         test.assertTrue(MaterialTier.of(netheriteWithStar) == MaterialTier.NETHERITE,
                 "A star fitting can stay on a netherite gun body");
-        test.assertTrue(stage(test, menu, ordnance, netheriteWithStar, Items.NETHER_STAR).isEmpty(),
-                "A star fitting blocks a star gun body");
+        var starWithStar = stage(test, menu, ordnance, netheriteWithStar, Items.NETHER_STAR);
+        test.assertTrue(MaterialTier.of(starWithStar) == MaterialTier.STAR
+                        && GunLoadout.of(starWithStar).equals(GunLoadout.of(starFitting)),
+                "A gun with a star fitting can upgrade to a star body and retain the fitting");
         test.assertTrue(stage(test, menu, netherite, new ItemStack(Items.DIAMOND_CHESTPLATE), Items.NETHERITE_INGOT)
                 .is(Items.NETHERITE_CHESTPLATE), "Vanilla netherite smithing still works");
         test.succeed();

@@ -108,18 +108,6 @@ public final class WorkshopMenu extends AbstractContainerMenu {
         return result;
     }
 
-    public boolean starLimitReached() { return hasStarOutside(-1); }
-
-    private boolean hasStarOutside(int position) {
-        var target = workpiece();
-        List<GunLoadout.Fitting> installed;
-        if (target.getItem() instanceof HistoricGun) {
-            if (MaterialTier.of(target) == MaterialTier.STAR) return true;
-            installed = GunLoadout.of(target).fittings();
-        } else installed = fittings();
-        return installed.stream().anyMatch(fitting -> fitting.slot() != position && fitting.tier() == MaterialTier.STAR);
-    }
-
     public ItemStack previewGun() {
         var body = body();
         if (body == null) return ItemStack.EMPTY;
@@ -163,8 +151,7 @@ public final class WorkshopMenu extends AbstractContainerMenu {
         }
         @Override public boolean mayPickup(Player player) { return isActive(); }
         @Override public boolean mayPlace(ItemStack stack) {
-            return isActive() && Armory.moduleOf(stack) != null
-                    && (MaterialTier.of(stack) != MaterialTier.STAR || !hasStarOutside(position));
+            return isActive() && Armory.moduleOf(stack) != null;
         }
         @Override public ItemStack getItem() {
             if (!(workpiece().getItem() instanceof HistoricGun)) return super.getItem();

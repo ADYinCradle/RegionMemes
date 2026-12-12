@@ -3,17 +3,22 @@ package dev.beatjapgun.armory;
 import java.util.List;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 public final class RedesignItems {
+    public static DeferredItem<Item> COMPRESSED_ENCHANTED_GOLD;
+
     private RedesignItems() {}
 
     public static void register(DeferredRegister.Items items, IEventBus bus) {
+        COMPRESSED_ENCHANTED_GOLD = items.registerSimpleItem("compressed_enchanted_gold",
+                p -> p.component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true));
         var ingredients = List.of(
-                // Material, not a gun: it keeps the enchanted golden apple glint.
-                items.registerSimpleItem("compressed_enchanted_gold", p -> p.component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true)),
+                COMPRESSED_ENCHANTED_GOLD,
                 items.registerSimpleItem("copper_wire_coil"),
                 items.registerSimpleItem("electric_motor"),
                 items.registerSimpleItem("rubber"),

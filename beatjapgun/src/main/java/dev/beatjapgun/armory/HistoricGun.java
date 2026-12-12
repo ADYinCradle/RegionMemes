@@ -252,7 +252,7 @@ public final class HistoricGun extends Item {
         Vec3 eye = player.getEyePosition();
         double range = load.range(body, MaterialTier.of(stack));
         var hit = GunCombat.trace(player, eye, direction, range);
-        if (hit instanceof EntityHitResult entityHit) GunCombat.hit(level, player, body, load, eye, entityHit, range);
+        if (hit instanceof EntityHitResult entityHit) GunCombat.hit(level, player, stack, body, load, eye, entityHit, range);
         if (hit.getType() != HitResult.Type.MISS) {
             Vec3 end = hit.getLocation();
             level.sendParticles(ParticleTypes.CRIT, end.x, end.y, end.z, 4, .06, .06, .06, .035);

@@ -154,7 +154,6 @@
   "armory.beatjapgun.plating_path": "原厂可镀金或钻石。钻石可升下界合金，再升下界之星。",
   "armory.beatjapgun.plating_fitting_hint": "放入一个散装配件",
   "armory.beatjapgun.plating_material_hint": "放入金锭、钻石、下界合金锭或下界之星",
-  "armory.beatjapgun.star_limit": "整枪限 1 颗星（含枪身和配件）",
   "armory.beatjapgun.gun_preview": "枪械预览",
   "armory.beatjapgun.make_blank": "组装毛坯",
   "armory.beatjapgun.previous_blank": "上一个型号",
@@ -187,5 +186,6 @@
   "item.beatjapgun.tire": "轮胎",
   "material_tier.beatjapgun.compressed_gold": "压缩附魔金",
   "item.beatjapgun.rifle_ammo": "步枪弹",
-  "item.beatjapgun.pistol_ammo": "手枪弹"
+  "item.beatjapgun.pistol_ammo": "手枪弹",
+  "armory.beatjapgun.gold_block_tip": "在附魔台选择任意一档，即可将金块变为压缩附魔金。"
 }

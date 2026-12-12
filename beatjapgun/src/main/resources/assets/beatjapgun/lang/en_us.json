@@ -154,7 +154,6 @@
   "armory.beatjapgun.plating_path": "Factory takes gold or diamond. Diamond takes netherite, then a Nether Star.",
   "armory.beatjapgun.plating_fitting_hint": "Insert one loose fitting",
   "armory.beatjapgun.plating_material_hint": "Insert gold, diamond, netherite, or a Nether Star",
-  "armory.beatjapgun.star_limit": "One Nether Star tier per gun, including fittings",
   "armory.beatjapgun.gun_preview": "Gun Preview",
   "armory.beatjapgun.make_blank": "Make Blank",
   "armory.beatjapgun.previous_blank": "Previous model",
@@ -187,5 +186,6 @@
   "item.beatjapgun.tire": "Tire",
   "material_tier.beatjapgun.compressed_gold": "Compressed Enchanted Gold",
   "item.beatjapgun.rifle_ammo": "Rifle Round",
-  "item.beatjapgun.pistol_ammo": "Pistol Round"
+  "item.beatjapgun.pistol_ammo": "Pistol Round",
+  "armory.beatjapgun.gold_block_tip": "Any enchanting table offer converts this block into Compressed Enchanted Gold."
 }

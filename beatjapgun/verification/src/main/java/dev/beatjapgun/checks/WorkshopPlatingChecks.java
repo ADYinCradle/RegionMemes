@@ -2,6 +2,7 @@ package dev.beatjapgun.checks;
 
 import dev.beatjapgun.armory.Armory;
 import dev.beatjapgun.armory.GunLoadout;
+import dev.beatjapgun.armory.RedesignItems;
 import dev.beatjapgun.armory.WeaponBody;
 import dev.beatjapgun.armory.WorkshopMenu;
 import dev.beatjapgun.armory.WorkshopModule;
@@ -22,7 +23,7 @@ final class WorkshopPlatingChecks {
         var menu = new WorkshopMenu(1, player.getInventory());
         try {
             checkPlating(test, menu, player);
-            checkStarLimit(test, menu, player);
+            checkStarFittings(test, menu, player);
             test.succeed();
         } finally {
             menu.removed(player);
@@ -42,6 +43,8 @@ final class WorkshopPlatingChecks {
         test.assertTrue(menu.clickMenuButton(player, WorkshopMenu.PLATE) && material.getItem().getCount() == 1
                         && MaterialTier.of(menu.platingFitting()) == MaterialTier.GOLD,
                 "Plating consumes exactly one material and changes the loose fitting's tier");
+        test.assertFalse(material.mayPlace(RedesignItems.COMPRESSED_ENCHANTED_GOLD.toStack()),
+                "Compressed gold is a smithing material, not a fitting plating material");
 
         place(menu, player, material.index, new ItemStack(Items.DIAMOND, 2));
         menu.setCarried(ItemStack.EMPTY);
@@ -65,7 +68,7 @@ final class WorkshopPlatingChecks {
                 "Netherite can become a star fitting without a template");
     }
 
-    private static void checkStarLimit(GameTestHelper test, WorkshopMenu menu, Player player) {
+    private static void checkStarFittings(GameTestHelper test, WorkshopMenu menu, Player player) {
         var body = WeaponBody.CZECH_ZB26;
         int first = WorkshopMenu.slotFor(0), second = WorkshopMenu.slotFor(1);
         place(menu, player, 0, new ItemStack(Armory.blank(body)));
@@ -74,22 +77,22 @@ final class WorkshopPlatingChecks {
 
         var star = new ItemStack(Armory.module(WorkshopModule.QUICK_RELEASE));
         FittingItems.setTier(star, MaterialTier.STAR);
-        place(menu, player, second, star);
-        test.assertTrue(menu.starLimitReached() && menu.getSlot(second).getItem().isEmpty()
-                        && MaterialTier.of(menu.getCarried()) == MaterialTier.STAR,
-                "A blank may stage one star fitting and rejects a second without taking it");
+        place(menu, player, second, star.copy());
+        test.assertTrue(MaterialTier.of(menu.getSlot(second).getItem()) == MaterialTier.STAR && menu.getCarried().isEmpty(),
+                "A blank can accept a second star fitting");
         var preview = menu.previewGun();
         test.assertTrue(preview.is(Armory.gun(body)) && preview.get(DataComponents.CUSTOM_MODEL_DATA)
                         .strings().get(1 + WorkshopModule.SCOPE.ordinal()).equals("star"),
                 "The blank's model preview includes its staged fitting tier");
 
         menu.setCarried(ItemStack.EMPTY);
-        test.assertTrue(menu.clickMenuButton(player, WorkshopMenu.ASSEMBLE), "A blank with one star fitting can be assembled");
+        test.assertTrue(menu.clickMenuButton(player, WorkshopMenu.ASSEMBLE), "A blank with two star fittings can be assembled");
         menu.clicked(0, 0, ContainerInput.PICKUP, player);
         player.getInventory().setItem(0, star.copy());
         menu.clicked(WorkshopMenu.HOTBAR_START, 0, ContainerInput.QUICK_MOVE, player);
-        test.assertTrue(menu.getSlot(second).getItem().isEmpty() && MaterialTier.of(player.getInventory().getItem(0)) == MaterialTier.STAR,
-                "Shift-click cannot add a second star fitting to a finished gun");
+        test.assertTrue(GunLoadout.of(menu.workpiece()).fittings().stream().filter(f -> f.tier() == MaterialTier.STAR).count() == 3
+                        && player.getInventory().getItem(0).isEmpty(),
+                "Shift-click can add a third star fitting to a finished gun");
 
         var captured = WeaponBody.TYPE_11_LMG;
         var starBody = new ItemStack(Armory.gun(captured));
@@ -97,17 +100,17 @@ final class WorkshopPlatingChecks {
         starBody.setDamageValue(starBody.getMaxDamage() / 2);
         place(menu, player, 0, starBody);
         menu.setCarried(ItemStack.EMPTY);
-        menu.clicked(first, 0, ContainerInput.SWAP, player);
-        test.assertTrue(menu.getSlot(first).getItem().isEmpty() && MaterialTier.of(player.getInventory().getItem(0)) == MaterialTier.STAR,
-                "The star gun body counts toward the cap even when a fitting is installed by hotkey");
-
-        test.assertTrue(menu.clickMenuButton(player, WorkshopMenu.STRIP_GUN)
-                        && MaterialTier.of(menu.workpiece()) == MaterialTier.FACTORY
-                        && menu.workpiece().getDamageValue() == Math.round(captured.durability / 2F),
-                "Stripping the gun frees its star allowance and preserves proportional wear");
+        player.getInventory().setItem(0, star.copy());
         menu.clicked(first, 0, ContainerInput.SWAP, player);
         test.assertTrue(MaterialTier.of(menu.getSlot(first).getItem()) == MaterialTier.STAR && player.getInventory().getItem(0).isEmpty(),
-                "A star fitting can now be installed on the stripped gun");
+                "A star fitting can be installed on a star gun body by hotkey");
+
+        GunTierEffects.apply(menu.workpiece(), MaterialTier.COMPRESSED_GOLD, test.getLevel().registryAccess());
+        test.assertTrue(menu.clickMenuButton(player, WorkshopMenu.STRIP_GUN)
+                        && MaterialTier.of(menu.workpiece()) == MaterialTier.FACTORY
+                        && menu.workpiece().getDamageValue() == Math.round(captured.durability / 2F)
+                        && MaterialTier.of(menu.getSlot(first).getItem()) == MaterialTier.STAR,
+                "Stripping compressed gold restores factory tier and keeps proportional wear and fittings");
     }
 
     private static void place(WorkshopMenu menu, Player player, int slot, ItemStack stack) {

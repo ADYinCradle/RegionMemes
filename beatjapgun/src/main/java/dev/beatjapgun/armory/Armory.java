@@ -2,6 +2,7 @@ package dev.beatjapgun.armory;
 
 import com.mojang.serialization.Codec;
 import dev.beatjapgun.BeatjapGun;
+import dev.beatjapgun.industry.GunTierEffects;
 import dev.beatjapgun.industry.MaterialTier;
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -28,6 +29,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
@@ -273,13 +275,17 @@ public final class Armory {
                     .withStyle(ChatFormatting.GRAY));
             text.add(Component.translatable("armory.beatjapgun.controls", Component.keybind("key.attack"),
                     Component.keybind("key.use"), Component.keybind(RELOAD_KEY), Component.keybind(MELEE_KEY)).withStyle(ChatFormatting.GRAY));
-            text.add(Component.translatable("armory.beatjapgun.stats", displayNumber(gun.body.damage), gun.body.interval,
-                    displayNumber(state.range(gun.body, MaterialTier.of(stack)))).withStyle(ChatFormatting.GRAY));
+            var tier = MaterialTier.of(stack);
+            text.add(Component.translatable("armory.beatjapgun.stats",
+                    displayNumber(GunTierEffects.bodyDamage(gun.body, tier, 0)), gun.body.interval,
+                    displayNumber(state.range(gun.body, tier))).withStyle(ChatFormatting.GRAY));
             for (int slot = 0; slot < gun.body.slotCount; slot++) {
                 var mod = state.installed(slot);
                 text.add(Component.translatable("armory.beatjapgun.socket_row", slot + 1,
                         mod == null ? Component.translatable("armory.beatjapgun.empty") : mod.title()).withStyle(ChatFormatting.DARK_AQUA));
             }
+        } else if (stack.is(Items.GOLD_BLOCK)) {
+            e.getToolTip().add(Component.translatable("armory.beatjapgun.gold_block_tip").withStyle(ChatFormatting.GRAY));
         } else {
             for (var part : WorkshopModule.values()) if (stack.is(module(part))) e.getToolTip().add(part.description());
         }
