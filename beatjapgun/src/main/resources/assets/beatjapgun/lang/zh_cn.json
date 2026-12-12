@@ -199,5 +199,12 @@
   "item.beatjapgun.railway_crowbar": "铁路撬棍",
   "item.beatjapgun.police_baton": "巡警短棍",
   "item.beatjapgun.type98_officer_sword": "九八式军官刀",
-  "item.beatjapgun.type98_officer_sword_sheathed": "九八式军官刀（入鞘）"
+  "item.beatjapgun.type98_officer_sword_sheathed": "九八式军官刀（入鞘）",
+  "item.beatjapgun.type_38_damaged_blank": "损坏的三八式步枪毛坯",
+  "item.beatjapgun.type_99_rifle_damaged_blank": "损坏的九九式步枪毛坯",
+  "item.beatjapgun.type_100_damaged_blank": "损坏的百式冲锋枪毛坯",
+  "item.beatjapgun.nambu_type14_damaged_blank": "损坏的南部十四年式手枪毛坯",
+  "item.beatjapgun.type_11_lmg_damaged_blank": "损坏的歪把子轻机枪毛坯",
+  "item.beatjapgun.type_96_lmg_damaged_blank": "损坏的九六式轻机枪毛坯",
+  "armory.beatjapgun.damaged_blank_tip": "在铁砧上用 1 个钢锭和 %1$s 级经验修复，成品耐久为 %2$s%%。"
 }

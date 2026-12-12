@@ -122,6 +122,45 @@
           }
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:random_chance",
+        "chance": 0.1
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "beatjapgun:type_38_damaged_blank",
+          "weight": 40
+        },
+        {
+          "type": "minecraft:item",
+          "name": "beatjapgun:type_99_rifle_damaged_blank",
+          "weight": 20
+        },
+        {
+          "type": "minecraft:item",
+          "name": "beatjapgun:nambu_type14_damaged_blank",
+          "weight": 15
+        },
+        {
+          "type": "minecraft:item",
+          "name": "beatjapgun:type_100_damaged_blank",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "beatjapgun:type_11_lmg_damaged_blank",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "beatjapgun:type_96_lmg_damaged_blank",
+          "weight": 5
+        }
+      ]
     }
   ],
   "random_sequence": "beatjapgun:chests/japanese_cache"

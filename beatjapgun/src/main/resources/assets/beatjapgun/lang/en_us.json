@@ -199,5 +199,12 @@
   "item.beatjapgun.railway_crowbar": "Railway Crowbar",
   "item.beatjapgun.police_baton": "Police Baton",
   "item.beatjapgun.type98_officer_sword": "Type 98 Officer's Sword",
-  "item.beatjapgun.type98_officer_sword_sheathed": "Type 98 Officer's Sword (Sheathed)"
+  "item.beatjapgun.type98_officer_sword_sheathed": "Type 98 Officer's Sword (Sheathed)",
+  "item.beatjapgun.type_38_damaged_blank": "Damaged Type 38 Rifle Blank",
+  "item.beatjapgun.type_99_rifle_damaged_blank": "Damaged Type 99 Rifle Blank",
+  "item.beatjapgun.type_100_damaged_blank": "Damaged Type 100 SMG Blank",
+  "item.beatjapgun.nambu_type14_damaged_blank": "Damaged Type 14 Nambu Blank",
+  "item.beatjapgun.type_11_lmg_damaged_blank": "Damaged Type 11 LMG Blank",
+  "item.beatjapgun.type_96_lmg_damaged_blank": "Damaged Type 96 LMG Blank",
+  "armory.beatjapgun.damaged_blank_tip": "Repair at an anvil with 1 steel ingot and %1$s XP level for %2$s%% durability."
 }
