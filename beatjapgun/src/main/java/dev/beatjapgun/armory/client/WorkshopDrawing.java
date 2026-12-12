@@ -83,6 +83,13 @@ final class WorkshopDrawing {
             var part = WorkshopModule.valueOf(e.getAttribute("id").toUpperCase(Locale.ROOT));
             decals.put(part, new Decal(number(e,"x"), number(e,"y"), number(e,"width"), number(e,"height"), parts.get(part)));
         }
+        // The original drawings only mark five positions. Anchor the others to each body's existing artwork.
+        var front = decals.get(WorkshopModule.CALIBRATION_SCREW);
+        var rear = decals.get(WorkshopModule.BUDDY_PORTRAIT);
+        float bladeX = Math.min(front.x + 24, bodyArt.width - 104);
+        decals.putIfAbsent(WorkshopModule.BAYONET, new Decal(bladeX, front.y + 19, 103.33F, 26.67F, parts.get(WorkshopModule.BAYONET)));
+        decals.putIfAbsent(WorkshopModule.BIPOD, new Decal(bladeX - 68, front.y + 21, 63.33F, 50, parts.get(WorkshopModule.BIPOD)));
+        decals.putIfAbsent(WorkshopModule.SLING, new Decal(rear.x + rear.width + 6, rear.y - 8, 73.33F, 40, parts.get(WorkshopModule.SLING)));
         if (decals.size() != parts.size()) throw new IllegalArgumentException("Missing fitting placement");
     }
 

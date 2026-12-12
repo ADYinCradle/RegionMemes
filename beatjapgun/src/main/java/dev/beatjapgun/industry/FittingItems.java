@@ -5,7 +5,6 @@ import dev.beatjapgun.armory.GunLoadout;
 import dev.beatjapgun.armory.WorkshopModule;
 import java.util.List;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomModelData;
 import net.neoforged.neoforge.event.ModifyDefaultComponentsEvent;
@@ -19,9 +18,6 @@ public final class FittingItems {
     public static void setDefaults(ModifyDefaultComponentsEvent event) {
         for (var part : WorkshopModule.values())
             event.modify(Armory.module(part), (components, context, item) -> components.set(DataComponents.CUSTOM_MODEL_DATA, FACTORY_MODEL));
-        for (String part : List.of("bayonet", "bipod", "sling"))
-            event.modify(BuiltInRegistries.ITEM.getValue(Armory.id(part)),
-                    (components, context, item) -> components.set(DataComponents.CUSTOM_MODEL_DATA, FACTORY_MODEL));
     }
 
     public static void setTier(ItemStack stack, MaterialTier tier) {

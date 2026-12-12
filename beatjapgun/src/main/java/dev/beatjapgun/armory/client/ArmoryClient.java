@@ -33,6 +33,7 @@ public final class ArmoryClient {
     private record Recovery(float pitch, float yaw, int ticks) {}
     private static final ArrayDeque<Recovery> RECOIL = new ArrayDeque<>();
     private static Player localPlayer;
+    private static HistoricGun.RaiseDelay raise;
     private static WeaponBody lastGun;
     private static boolean attackTapped, sprintBeforeInput;
     private static int nextRequestTick, steadyTicks, outOfRange;
@@ -58,6 +59,7 @@ public final class ArmoryClient {
         var client = Minecraft.getInstance();
         if (client.player != localPlayer) {
             localPlayer = client.player;
+            raise = new HistoricGun.RaiseDelay();
             lastGun = null;
             RECOIL.clear();
             steadyTicks = 0;
@@ -82,7 +84,11 @@ public final class ArmoryClient {
     @SubscribeEvent public static void afterInput(ClientTickEvent.Post e) {
         var client = Minecraft.getInstance();
         var player = client.player;
-        if (player != null && player == localPlayer) recoverRecoil(player);
+        boolean raised = false;
+        if (player != null && player == localPlayer) {
+            recoverRecoil(player);
+            raised = raise.ready(player);
+        }
         boolean active = controlsActive(client);
         while (RELOAD.consumeClick()) {
             if (active) ClientPacketDistributor.sendToServer(Armory.ReloadRequest.INSTANCE);
@@ -104,7 +110,8 @@ public final class ArmoryClient {
         boolean canContinue = load.rounds() > 0 || (load.has(WorkshopModule.QUICK_RELEASE)
                 && Armory.hasReserve(player, stack));
         if (attackTapped || (gun.body.type.automatic && client.options.keyAttack.isDown() && canContinue)) {
-            if (!HistoricGun.canFire(player, gun.body) || (gun.body == lastGun && player.tickCount < nextRequestTick)) return;
+            if ((hand == InteractionHand.MAIN_HAND && !raised) || !HistoricGun.canFire(player, gun.body)
+                    || (gun.body == lastGun && player.tickCount < nextRequestTick)) return;
             boolean stoppedSprint = load.rounds() > 0 && (sprintBeforeInput || player.isSprinting());
             if (stoppedSprint) player.setSprinting(false);
             int slot = hand == InteractionHand.MAIN_HAND ? player.getInventory().getSelectedSlot() : -1;
@@ -134,9 +141,8 @@ public final class ArmoryClient {
 
     private static void recoil(Player player, Armory.ShotRecoil shot) {
         float before = player.getXRot();
-        float sway = scoped(player) ? GunLoadout.of(player.getUseItem()).scopeSwayMultiplier() : 1;
-        float yaw = (2 * player.getRandom().nextFloat() - 1) * shot.yawLimit() * sway;
-        player.setXRot(Mth.clamp(before - shot.pitch() * sway, -90, 90));
+        float yaw = (2 * player.getRandom().nextFloat() - 1) * shot.yawLimit();
+        player.setXRot(Mth.clamp(before - shot.pitch(), -90, 90));
         player.setYRot(player.getYRot() + yaw);
         RECOIL.addLast(new Recovery((before - player.getXRot()) * .7F / RECOIL_RECOVERY_TICKS,
                 -yaw * .7F / RECOIL_RECOVERY_TICKS, RECOIL_RECOVERY_TICKS));

@@ -44,6 +44,7 @@ import net.minecraft.client.renderer.item.TrackingItemStackRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
@@ -83,11 +84,12 @@ public final class ArmoryClientChecks {
     private static byte[] fittedPixels, barePixels;
     private static int partPreview;
     private static final List<WorkshopModule> PARTS = List.of(WorkshopModule.BUDDY_PORTRAIT, WorkshopModule.EXTENDED_MAGAZINE,
-            WorkshopModule.SCOPE, WorkshopModule.CALIBRATION_SCREW, WorkshopModule.QUICK_RELEASE);
+            WorkshopModule.SCOPE, WorkshopModule.CALIBRATION_SCREW, WorkshopModule.QUICK_RELEASE,
+            WorkshopModule.BAYONET, WorkshopModule.BIPOD, WorkshopModule.SLING);
     private static final int PREVIEW_BLANKS = WorkshopMenu.INVENTORY_START + 24;
     private static final int PISTOL_CALIBER = 1;
     private static final int LATHE_RECIPE = 5;
-    private static final int[] SOURCE = {3, 4, 1, 6, 5};
+    private static final int FIRST_PART = WorkshopMenu.HOTBAR_START + 1;
     private static final EnumMap<WorkshopModule, byte[]> singlePixels = new EnumMap<>(WorkshopModule.class);
 
     private static void placeWire(Minecraft client) {
@@ -204,15 +206,12 @@ public final class ArmoryClientChecks {
             var player = server.getPlayerList().getPlayer(id);
             player.setGameMode(GameType.SURVIVAL);
             player.getInventory().setItem(0,new ItemStack(Armory.gun(WeaponBody.TYPE_100)));
-            player.getInventory().setItem(1,new ItemStack(Armory.module(WorkshopModule.SCOPE)));
-            player.getInventory().setItem(2,Armory.PISTOL_AMMO.toStack(4));
-            player.getInventory().setItem(3,new ItemStack(Armory.module(WorkshopModule.BUDDY_PORTRAIT)));
-            player.getInventory().setItem(4,new ItemStack(Armory.module(WorkshopModule.EXTENDED_MAGAZINE)));
-            player.getInventory().setItem(5,new ItemStack(Armory.module(WorkshopModule.QUICK_RELEASE)));
-            player.getInventory().setItem(6,new ItemStack(Armory.module(WorkshopModule.CALIBRATION_SCREW)));
+            player.getInventory().setItem(17,Armory.PISTOL_AMMO.toStack(4));
             // Keep the inventory models visible next to their weapon set while previewing the CAD fittings.
-            for (int i=0; i<PARTS.size(); i++)
+            for (int i=0; i<PARTS.size(); i++) {
+                player.getInventory().setItem(1+i,new ItemStack(Armory.module(PARTS.get(i))));
                 player.getInventory().setItem(9+i,new ItemStack(Armory.module(PARTS.get(i))));
+            }
             for (var body : WeaponBody.values())
                 player.getInventory().setItem(18+body.ordinal(),new ItemStack(Armory.gun(body)));
             for (int i=0; i<PREVIEWS.size(); i++)
@@ -343,7 +342,7 @@ public final class ArmoryClientChecks {
                 if (menu.body()!=WeaponBody.TYPE_100 || ++frames<6) return;
                 stage=Stage.SAVING;
                 picture(client,"armory-workshop-type_100.png",() -> {
-                    move(client,WorkshopMenu.HOTBAR_START+SOURCE[0],WorkshopMenu.slotFor(3));
+                    move(client,FIRST_PART,WorkshopMenu.slotFor(3));
                     frames=0;
                     stage=Stage.SINGLE;
                 });
@@ -352,12 +351,15 @@ public final class ArmoryClientChecks {
                 var menu = (WorkshopMenu)player.containerMenu;
                 var part = PARTS.get(partPreview);
                 if (menu.fitting(3)!=part || ++frames<5) return;
+                var model = menu.previewGun().get(DataComponents.CUSTOM_MODEL_DATA);
+                if (!model.strings().get(1 + partPreview).equals("factory"))
+                    throw new AssertionError("Wrong fitting model index for "+part);
                 stage=Stage.SAVING;
                 picture(client,"armory-fitting-"+part.getSerializedName()+".png",() -> {
-                    move(client,WorkshopMenu.slotFor(3),WorkshopMenu.HOTBAR_START+SOURCE[partPreview]);
+                    move(client,WorkshopMenu.slotFor(3),FIRST_PART+partPreview);
                     if (++partPreview==PARTS.size()) stage=Stage.FIT;
                     else {
-                        move(client,WorkshopMenu.HOTBAR_START+SOURCE[partPreview],WorkshopMenu.slotFor(3));
+                        move(client,FIRST_PART+partPreview,WorkshopMenu.slotFor(3));
                         stage=Stage.SINGLE;
                     }
                     frames=0;
@@ -366,10 +368,10 @@ public final class ArmoryClientChecks {
             case FIT -> {
                 var menu=(WorkshopMenu)player.containerMenu;
                 if (menu.body()!=WeaponBody.TYPE_100) return;
-                move(client,WorkshopMenu.HOTBAR_START+3,WorkshopMenu.slotFor(0));
-                move(client,WorkshopMenu.HOTBAR_START+1,WorkshopMenu.slotFor(1));
-                move(client,WorkshopMenu.HOTBAR_START+5,WorkshopMenu.slotFor(2));
-                move(client,WorkshopMenu.HOTBAR_START+4,WorkshopMenu.slotFor(3));
+                move(client,FIRST_PART+WorkshopModule.BUDDY_PORTRAIT.ordinal(),WorkshopMenu.slotFor(0));
+                move(client,FIRST_PART+WorkshopModule.SCOPE.ordinal(),WorkshopMenu.slotFor(1));
+                move(client,FIRST_PART+WorkshopModule.QUICK_RELEASE.ordinal(),WorkshopMenu.slotFor(2));
+                move(client,FIRST_PART+WorkshopModule.EXTENDED_MAGAZINE.ordinal(),WorkshopMenu.slotFor(3));
                 frames=0;
                 stage=Stage.BENCH_PICTURE;
             }
