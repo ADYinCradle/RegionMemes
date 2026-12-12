@@ -6,13 +6,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 public enum ProcessorKind {
-    ARC_FURNACE("arc_furnace", 60, 100, new int[]{0, 1}, new Input(37, 35), new Input(57, 35)),
+    ARC_FURNACE("arc_furnace", 60, 100, new int[]{0, 1}, new Input(10, 53), new Input(31, 53)),
     PLATE_PRESS("plate_press", 60, 120, new int[]{0, 1, 2, 3},
-            new Input(37, 24), new Input(57, 24), new Input(37, 46), new Input(57, 46)),
+            new Input(10, 45), new Input(31, 45), new Input(10, 66), new Input(31, 66)),
     VEHICLE_PART_PRESS("vehicle_part_press", 80, 160, new int[]{0, 1, 2},
-            new Input(17, 35), new Input(37, 35), new Input(57, 35)),
+            new Input(10, 45), new Input(31, 45), new Input(20, 66)),
     OIL_REFINERY("oil_refinery", 30, 160, new int[]{0, 1},
-            new Input(28, 24), new Input(48, 24), new Input(38, 47));
+            new Input(10, 49), new Input(31, 49), new Input(10, 76));
 
     public static final int WATER = 2;
     private static final int[] BUCKET = {WATER}, NONE = {};

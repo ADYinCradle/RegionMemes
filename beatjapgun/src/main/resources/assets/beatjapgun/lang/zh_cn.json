@@ -429,5 +429,8 @@
   "gui.beatjapgun.panel.powered": "每刻耗电%1$s %2$s刻",
   "gui.beatjapgun.steel_furnace.no_zinc": "无锌，机床可改用铜锭",
   "gui.beatjapgun.steel_furnace.copper": "没有锌锭，无法炼黄铜。机床可用铜锭代替黄铜锭。",
-  "gui.beatjapgun.steel_furnace.steel": "铁锭配煤炭或木炭可炼钢"
+  "gui.beatjapgun.steel_furnace.steel": "铁锭配煤炭或木炭可炼钢",
+  "gui.beatjapgun.panel.check": "检查槽位",
+  "gui.beatjapgun.panel.percent": "%s%%",
+  "gui.beatjapgun.panel.plate_mode": "压制/回收"
 }

@@ -429,5 +429,8 @@
   "gui.beatjapgun.panel.powered": "%1$s/t  %2$s ticks",
   "gui.beatjapgun.steel_furnace.no_zinc": "No zinc. Use copper at the lathe.",
   "gui.beatjapgun.steel_furnace.copper": "Brass smelting needs zinc. The lathe can use copper ingots instead of brass.",
-  "gui.beatjapgun.steel_furnace.steel": "Smelt iron with coal or charcoal for steel."
+  "gui.beatjapgun.steel_furnace.steel": "Smelt iron with coal or charcoal for steel.",
+  "gui.beatjapgun.panel.check": "Check",
+  "gui.beatjapgun.panel.percent": "%s%%",
+  "gui.beatjapgun.panel.plate_mode": "Press or recycle"
 }
