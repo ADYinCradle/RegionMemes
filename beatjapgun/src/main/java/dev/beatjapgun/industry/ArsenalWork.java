@@ -1,8 +1,12 @@
 package dev.beatjapgun.industry;
 
+import dev.beatjapgun.power.processor.ProcessorBlockEntity;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -30,13 +34,15 @@ final class ArsenalWork {
     }
 
     static void run(ServerLevel level, BlockPos pos) {
+        var entity = level.getBlockEntity(pos);
         var chests = adjacentChests(level, pos);
         if (chests.isEmpty()) return;
 
-        switch (level.getBlockEntity(pos)) {
+        switch (entity) {
             case SteelFurnaceBlockEntity furnace -> new ArsenalWork(chests, furnace).smelt(level, furnace);
             case LatheBlockEntity lathe -> new ArsenalWork(chests, lathe).cut(level, lathe);
             case AmmoPressBlockEntity press -> new ArsenalWork(chests, press).press(press);
+            case ProcessorBlockEntity processor -> new ArsenalWork(chests, processor).process(processor);
             case null, default -> {}
         }
     }
@@ -62,7 +68,8 @@ final class ArsenalWork {
 
     private void smelt(ServerLevel level, SteelFurnaceBlockEntity furnace) {
         if (!drain(SteelFurnaceBlockEntity.OUTPUT) || !drainSpentFuel(SteelFurnaceBlockEntity.FUEL)) return;
-        int heat = furnace.remainingFuelTicks();
+        // The furnace decrements burn time before checking the next batch.
+        int heat = furnace.remainingFuelTicks() - 1;
         for (var holder : level.recipeAccess().getRecipes()) {
             if (!(holder.value() instanceof SteelSmeltingRecipe recipe) || !hasRoom(recipe.result().create())) continue;
             if (loadSmelting(recipe.first(), recipe.second(), heat) || loadSmelting(recipe.second(), recipe.first(), heat)) return;
@@ -89,13 +96,13 @@ final class ArsenalWork {
                     || recipe.blueprint().isPresent() && !stock(LatheBlockEntity.BLUEPRINT, 1, recipe::acceptsBlueprint, batch)
                     || copyBase != null && (!stock(LatheBlockEntity.TEMPLATE, 1, LatheRecipe::isOrdnanceTemplate, batch)
                         || !stock(LatheBlockEntity.COPY_BASE, copyBase.count(), copyBase.ingredient()::test, batch))
-                    || !refuel(LatheBlockEntity.FUEL, lathe.remainingFuelTicks(), batch)) return;
+                    || !lathe.hasMotorPower() && !refuel(LatheBlockEntity.FUEL, lathe.remainingFuelTicks(), batch)) return;
             batch.commit();
         }
     }
 
     private void press(AmmoPressBlockEntity press) {
-        if (!drain(AmmoPressBlockEntity.OUTPUT) || !hasRoom(press.caliber().batch())) return;
+        if (!drain(AmmoPressBlockEntity.OUTPUT) || !press.hasMotorPower() || !hasRoom(press.caliber().batch())) return;
         try (var batch = Transaction.openRoot()) {
             if (!stock(AmmoPressBlockEntity.CASES, AmmoPressBlockEntity.CASE_COST, stack -> AmmoPressBlockEntity.accepts(AmmoPressBlockEntity.CASES, stack), batch)
                     || !stock(AmmoPressBlockEntity.POWDER, AmmoPressBlockEntity.POWDER_COST, stack -> AmmoPressBlockEntity.accepts(AmmoPressBlockEntity.POWDER, stack), batch)
@@ -103,7 +110,18 @@ final class ArsenalWork {
                         || stock(AmmoPressBlockEntity.METAL, 2, stack -> AmmoPressBlockEntity.metalCost(stack) == 2, batch))) return;
             batch.commit();
         }
-        if (press.tryPress()) drain(AmmoPressBlockEntity.OUTPUT);
+    }
+
+    private void process(ProcessorBlockEntity processor) {
+        if (!drain(processor.kind.output)) return;
+        for (var plan : processor.loadingPlans()) {
+            if (!hasRoom(plan.result())) continue;
+            try (var batch = Transaction.openRoot()) {
+                if (!plan.missing().stream().allMatch(need -> supply(need, batch))) continue;
+                batch.commit();
+                return;
+            }
+        }
     }
 
     private boolean drainSpentFuel(int slot) {
@@ -139,11 +157,35 @@ final class ArsenalWork {
                 remaining -= chest.insert(item, remaining, transfer);
                 if (remaining == 0) break;
             }
-            int moved = count - remaining;
-            if (moved == 0 || machine.extract(slot, item, moved, transfer) != moved) return false;
+            if (remaining != 0 || machine.extract(slot, item, count, transfer) != count) return false;
             transfer.commit();
-            return remaining == 0;
+            return true;
         }
+    }
+
+    private boolean supply(ProcessorBlockEntity.Need need, TransactionContext batch) {
+        var available = supplies(need.accepts());
+        var slots = new ArrayList<Integer>();
+        // Top up matching stacks first, then use empty slots for the largest remaining variants.
+        for (int slot = need.firstSlot(); slot < need.endSlot(); slot++) {
+            var stored = machine.getResource(slot);
+            if (stored.isEmpty()) slots.add(slot);
+            else if (available.containsKey(stored)) slots.addFirst(slot);
+        }
+        int remaining = need.count();
+        for (int slot : slots) {
+            if (available.isEmpty()) break;
+            var item = machine.getResource(slot);
+            if (item.isEmpty()) item = Collections.max(available.entrySet(), Map.Entry.comparingByValue()).getKey();
+            int room = machine.getCapacityAsInt(slot, item) - machine.getAmountAsInt(slot);
+            int count = Math.min(remaining, Math.min(room, available.getOrDefault(item, 0)));
+            if (count == 0) continue;
+            if (!topUp(slot, item, count, batch)) return false;
+            remaining -= count;
+            if (remaining == 0) return true;
+            if (available.merge(item, -count, Integer::sum) == 0) available.remove(item);
+        }
+        return false;
     }
 
     private boolean stock(int slot, int count, Predicate<ItemStack> accepts, TransactionContext batch) {
@@ -151,14 +193,21 @@ final class ArsenalWork {
         int missing = count - machine.getAmountAsInt(slot);
         if (!stored.isEmpty()) return accepts.test(stored.toStack()) && topUp(slot, stored, missing, batch);
 
-        var checked = new HashSet<ItemResource>();
+        for (var entry : supplies(accepts).entrySet()) {
+            if (entry.getValue() >= missing && topUp(slot, entry.getKey(), missing, batch)) return true;
+        }
+        return false;
+    }
+
+    private Map<ItemResource, Integer> supplies(Predicate<ItemStack> accepts) {
+        var available = new LinkedHashMap<ItemResource, Integer>();
         for (var chest : chests) {
             for (int i = 0; i < chest.size(); i++) {
                 var item = chest.getResource(i);
-                if (!item.isEmpty() && checked.add(item) && accepts.test(item.toStack()) && topUp(slot, item, missing, batch)) return true;
+                if (!item.isEmpty() && accepts.test(item.toStack())) available.merge(item, chest.getAmountAsInt(i), Integer::sum);
             }
         }
-        return false;
+        return available;
     }
 
     private boolean topUp(int slot, ItemResource item, int missing, TransactionContext batch) {

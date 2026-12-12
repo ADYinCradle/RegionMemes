@@ -1,5 +1,6 @@
 package dev.beatjapgun.power.generator;
 
+import dev.beatjapgun.power.PoweredMachineBlock;
 import dev.beatjapgun.power.PoweredMachineBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
@@ -19,6 +20,8 @@ import org.jspecify.annotations.Nullable;
 public abstract class GeneratorBlockEntity extends PoweredMachineBlockEntity implements MenuProvider {
     public static final int CAPACITY = 8000;
     public final GeneratorKind kind;
+    private int generated;
+    private long generatedAt = Long.MIN_VALUE;
 
     GeneratorBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state, EnergyRole.SOURCE, CAPACITY, 0, ((GeneratorBlock) state.getBlock()).kind.output);
@@ -31,6 +34,17 @@ public abstract class GeneratorBlockEntity extends PoweredMachineBlockEntity imp
     }
 
     @Override protected boolean allowsEnergyOutput(ServerLevel level) { return !level.hasNeighborSignal(worldPosition); }
+
+    final int produce(int amount) {
+        generatedAt = level.getGameTime();
+        generated = generateEnergy(amount);
+        return generated;
+    }
+
+    public final int generated() {
+        return getBlockState().getValue(PoweredMachineBlock.ACTIVE) && generatedAt >= level.getGameTime() - 1
+                ? generated : 0;
+    }
 
     abstract int comparatorSignal();
 

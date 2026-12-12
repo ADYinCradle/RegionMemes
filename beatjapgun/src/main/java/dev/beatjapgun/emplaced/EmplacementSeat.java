@@ -46,11 +46,28 @@ public final class EmplacementSeat extends Entity {
         return position().relative(getDirection(), -REAR_OFFSET).add(passenger.getVehicleAttachmentPoint(this));
     }
 
+    static boolean active(Player player) {
+        return player.isAlive() && !player.isSpectator()
+                && !(player instanceof ServerPlayer serverPlayer && serverPlayer.hasDisconnected());
+    }
+
+    private boolean valid(Player player) {
+        return active(player) && level().isLoaded(blockPosition()) && level().getBlockEntity(blockPosition()) == emplacement
+                && emplacement.getBlockState().canSurvive(level(), blockPosition());
+    }
+
+    public static void control(Player player, Emplacements.Control input) {
+        if (!(player.getVehicle() instanceof EmplacementSeat seat) || seat.getId() != input.seatId()
+                || seat.emplacement.operator() != player || !seat.valid(player) || player.isShiftKeyDown()
+                || player.containerMenu != player.inventoryMenu) return;
+        if (input.reload()) seat.emplacement.reload(player, null);
+        else seat.emplacement.fire((ServerLevel) player.level(), player);
+    }
+
     @Override public void tick() {
         if (level().isClientSide()) return;
-        var rider = getFirstPassenger();
-        if (rider == null || !rider.isAlive() || rider instanceof ServerPlayer player && player.hasDisconnected()
-                || !level().isLoaded(blockPosition()) || level().getBlockEntity(blockPosition()) != emplacement) discard();
+        if (!(getFirstPassenger() instanceof Player player) || !valid(player)) discard();
+        else emplacement.tickReload(player);
     }
 
     @Override protected void removePassenger(Entity passenger) {

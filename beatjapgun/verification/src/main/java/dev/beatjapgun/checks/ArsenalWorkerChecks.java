@@ -1,27 +1,38 @@
 package dev.beatjapgun.checks;
 
 import dev.beatjapgun.armory.Armory;
+import dev.beatjapgun.industry.AmmoPressBlock;
+import dev.beatjapgun.industry.AmmoPressBlockEntity;
 import dev.beatjapgun.industry.ArsenalWorker;
 import dev.beatjapgun.industry.SteelFurnaceBlock;
 import dev.beatjapgun.industry.SteelFurnaceBlockEntity;
+import dev.beatjapgun.power.BatteryBoxBlock;
+import dev.beatjapgun.power.BatteryBoxBlockEntity;
+import dev.beatjapgun.power.IndustryMetrics;
+import dev.beatjapgun.power.PoweredMachineBlock;
+import dev.beatjapgun.power.processor.ProcessorBlock;
+import dev.beatjapgun.power.processor.ProcessorBlockEntity;
+import dev.beatjapgun.power.processor.ProcessorKind;
 import java.util.Set;
 import java.util.stream.Collectors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.GameTestSequence;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 
 final class ArsenalWorkerChecks {
-    static void furnace(GameTestHelper test) {
-        var furnacePos = new BlockPos(2, 2, 2);
-        var chestPos = furnacePos.east();
+    private static final BlockPos SITE = new BlockPos(2, 2, 2);
+
+    private static Villager setup(GameTestHelper test, Block machine) {
         for (int x = 0; x <= 4; x++) {
             for (int z = 0; z <= 4; z++) {
                 test.setBlock(new BlockPos(x, 1, z), Blocks.STONE);
@@ -31,21 +42,43 @@ final class ArsenalWorkerChecks {
                 }
             }
         }
-        test.setBlock(furnacePos, SteelFurnaceBlock.BLOCK.get());
-        test.setBlock(chestPos, Blocks.CHEST);
-        var furnace = test.getBlockEntity(furnacePos, SteelFurnaceBlockEntity.class);
-        var chest = test.getBlockEntity(chestPos, ChestBlockEntity.class);
-        chest.setItem(0, new ItemStack(Items.IRON_INGOT));
-        chest.setItem(1, new ItemStack(Items.COAL));
-        chest.setItem(2, new ItemStack(Items.OAK_PLANKS));
-        var villager = test.spawn(EntityTypes.VILLAGER, furnacePos.north());
-        var job = GlobalPos.of(test.getLevel().dimension(), test.absolutePos(furnacePos));
+        test.setBlock(SITE, machine);
+        test.setBlock(SITE.east(), Blocks.CHEST);
+        return test.spawn(EntityTypes.VILLAGER, SITE.north());
+    }
 
-        test.startSequence()
+    private static GameTestSequence claim(GameTestHelper test, Villager villager) {
+        var job = GlobalPos.of(test.getLevel().dimension(), test.absolutePos(SITE));
+        return test.startSequence()
                 .thenWaitUntil(() -> test.assertTrue(villager.getVillagerData().profession().is(ArsenalWorker.PROFESSION)
                         && villager.getBrain().getMemory(MemoryModuleType.JOB_SITE).filter(job::equals).isPresent(),
-                        "The villager claims the furnace through its vanilla brain"))
+                        "The villager claims the machine through its vanilla brain"));
+    }
+
+    static void furnace(GameTestHelper test) {
+        var villager = setup(test, SteelFurnaceBlock.BLOCK.get());
+        var furnace = test.getBlockEntity(SITE, SteelFurnaceBlockEntity.class);
+        var chest = test.getBlockEntity(SITE.east(), ChestBlockEntity.class);
+
+        claim(test, villager)
                 .thenExecute(() -> checkOffers(test, villager))
+                .thenWaitUntil(() -> test.assertTrue(ArsenalWorker.activeSite(test.getLevel(), villager) != null,
+                        "The worker is on duty at the claimed furnace"))
+                .thenExecute(() -> {
+                    var level = test.getLevel();
+                    int onDuty = IndustryMetrics.snapshot(level).activeArsenalWorkers();
+                    PoweredMachineBlock.setDamaged(level, furnace.getBlockPos(), true);
+                    chest.setItem(0, new ItemStack(Items.IRON_INGOT));
+                    chest.setItem(1, new ItemStack(Items.COAL));
+                    chest.setItem(2, new ItemStack(Items.OAK_PLANKS));
+                    test.assertTrue(IndustryMetrics.snapshot(level).activeArsenalWorkers() == onDuty - 1,
+                            "A damaged furnace takes its worker off duty");
+                })
+                .thenExecuteAfter(45, () -> {
+                    test.assertTrue(furnace.isEmpty() && chest.countItem(Items.IRON_INGOT) == 1,
+                            "No material moves while the furnace is damaged");
+                    PoweredMachineBlock.setDamaged(test.getLevel(), furnace.getBlockPos(), false);
+                })
                 .thenWaitUntil(() -> test.assertTrue(chest.countItem(Armory.STEEL_INGOT.get()) == 1,
                         "The worker fuels the furnace and returns the steel to the chest"))
                 .thenExecute(() -> {
@@ -61,6 +94,55 @@ final class ArsenalWorkerChecks {
                 })
                 .thenWaitUntil(() -> test.assertTrue(chest.getItem(2).getCount() == 64 && chest.getItem(0).getCount() == 63,
                         "The worker resumes when there is room for one steel ingot"))
+                .thenSucceed();
+    }
+
+    static void power(GameTestHelper test) {
+        var villager = setup(test, ProcessorBlock.OIL_REFINERY.get());
+        test.setBlock(SITE.below(), BatteryBoxBlock.BLOCK.get());
+        var battery = test.getBlockEntity(SITE.below(), BatteryBoxBlockEntity.class);
+        var refinery = test.getBlockEntity(SITE, ProcessorBlockEntity.class);
+        var chest = test.getBlockEntity(SITE.east(), ChestBlockEntity.class);
+        var diesel = BuiltInRegistries.ITEM.getValue(Armory.id("diesel_bucket"));
+        chest.setItem(0, new ItemStack(Items.COAL, 3));
+        chest.setItem(1, new ItemStack(Items.CHARCOAL, 3));
+        chest.setItem(2, new ItemStack(Items.WATER_BUCKET));
+
+        claim(test, villager)
+                .thenExecuteAfter(80, () -> {
+                    test.assertTrue(refinery.isEmpty() && chest.countItem(Items.WATER_BUCKET) == 1,
+                            "A complete batch stays in the chest without power");
+                    chest.removeItem(2, 1);
+                    ProcessorChecks.charge(battery, 20 * refinery.kind.fePerTick);
+                })
+                .thenExecuteAfter(80, () -> {
+                    test.assertTrue(refinery.isEmpty() && chest.countItem(Items.COAL) == 3 && chest.countItem(Items.CHARCOAL) == 3,
+                            "Missing water leaves both feed stacks in the chest");
+                    chest.setItem(2, new ItemStack(Items.WATER_BUCKET));
+                })
+                .thenWaitUntil(() -> test.assertTrue(refinery.progress() == 20, "The worker starts an empty powered refinery"))
+                .thenExecuteAfter(80, () -> {
+                    test.assertTrue(refinery.progress() == 20 && chest.isEmpty() && refinery.countItem(Items.COAL) == 3
+                            && refinery.countItem(Items.CHARCOAL) == 3 && refinery.getItem(ProcessorKind.WATER).is(Items.WATER_BUCKET),
+                            "The power cut leaves one intact batch in the correct slots");
+                    ProcessorChecks.charge(battery, (refinery.kind.ticks - 20) * refinery.kind.fePerTick);
+                })
+                .thenWaitUntil(() -> test.assertTrue(chest.countItem(diesel) == 1, "The worker collects the finished bucket"))
+                .thenExecute(() -> {
+                    test.assertTrue(refinery.isEmpty() && refinery.energyStorage().getAmountAsInt() == 0
+                            && chest.countItem(Items.BUCKET) == 0, "Exactly one batch uses the entire charge and the original bucket");
+                    test.setBlock(SITE, AmmoPressBlock.BLOCK.get());
+                    chest.setItem(1, Armory.CARTRIDGE_CASE.toStack(32));
+                    chest.setItem(2, new ItemStack(Items.GUNPOWDER, 6));
+                    chest.setItem(3, new ItemStack(Items.IRON_NUGGET, 4));
+                    ProcessorChecks.charge(battery, 300);
+                })
+                .thenWaitUntil(() -> test.assertTrue(chest.countItem(Armory.RIFLE_AMMO.get()) == 16,
+                        "The motor finishes a single powered batch at the same job site"))
+                .thenExecuteAfter(80, () -> test.assertTrue(test.getBlockEntity(SITE, AmmoPressBlockEntity.class).isEmpty()
+                        && chest.countItem(Armory.RIFLE_AMMO.get()) == 16 && chest.countItem(Armory.CARTRIDGE_CASE.get()) == 16
+                        && chest.countItem(Items.GUNPOWDER) == 3 && chest.countItem(Items.IRON_NUGGET) == 2,
+                        "Without motor power the worker neither loads nor triggers the next batch"))
                 .thenSucceed();
     }
 

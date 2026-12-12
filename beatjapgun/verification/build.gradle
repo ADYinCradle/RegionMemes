@@ -18,6 +18,8 @@ if (withBeatjap) {
     def infantry = new Properties()
     file('../../beatjap/gradle.properties').withInputStream { infantry.load(it) }
     testMods.add(file("../../beatjap/build/libs/Beatjap-${infantry.mod_version}.jar"))
+    dependencies { compileOnly files(testMods.last()) }
+    sourceSets.main.java.srcDir('src/withBeatjap/java')
 }
 if (withWorld) {
     def world = new Properties()
@@ -80,11 +82,14 @@ tasks.named('runGameTestServer') {
         required.add('armor_plates')
         required.add('gun_enchantments')
         required.add('melee')
+        if (withBeatjap) required.add('skill_link')
         required.addAll('power_cable_transfer', 'power_aerial_wire', 'power_battery_storage')
         required.addAll('generator_fuel', 'generator_ambient')
         required.addAll('lathe_power', 'ammo_press_power')
         required.addAll('processor_power', 'processor_batches')
+        required.add('arsenal_worker_power')
         required.addAll('emplacement_occupancy', 'emplacement_packing')
+        required.addAll('emplacement_fire', 'emplacement_blast')
         if (withWorld) required.add('arsenal_settlements')
         required.each {
             if (!passed.contains("beatjapgun_checks:" + it)) throw new GradleException("Missing successful test " + it)

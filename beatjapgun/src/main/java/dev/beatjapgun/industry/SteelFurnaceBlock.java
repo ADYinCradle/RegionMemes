@@ -1,10 +1,13 @@
 package dev.beatjapgun.industry;
 
 import dev.beatjapgun.BeatjapGun;
+import dev.beatjapgun.power.MachineSabotage;
+import dev.beatjapgun.power.PoweredMachineBlock;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.MenuType;
@@ -14,11 +17,13 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.AbstractFurnaceBlock;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
@@ -57,7 +62,19 @@ public final class SteelFurnaceBlock extends AbstractFurnaceBlock {
     static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<SteelSmeltingRecipe>> RECIPE_SERIALIZER =
             RECIPE_SERIALIZERS.register(SMELTING, () -> SteelSmeltingRecipe.SERIALIZER);
 
-    private SteelFurnaceBlock(Properties properties) { super(properties); }
+    private SteelFurnaceBlock(Properties properties) {
+        super(properties);
+        registerDefaultState(defaultBlockState().setValue(PoweredMachineBlock.DAMAGED, false));
+    }
+
+    @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        super.createBlockStateDefinition(builder);
+        builder.add(PoweredMachineBlock.DAMAGED);
+    }
+
+    @Override public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        PoweredMachineBlock.damageSmoke(state, level, pos, random);
+    }
 
     public static void register(IEventBus bus) {
         BLOCKS.register(bus);
@@ -69,8 +86,10 @@ public final class SteelFurnaceBlock extends AbstractFurnaceBlock {
         bus.addListener((BuildCreativeModeTabContentsEvent e) -> {
             if (e.getTabKey().equals(CreativeModeTabs.FUNCTIONAL_BLOCKS)) e.accept(ITEM);
         });
-        bus.addListener((RegisterCapabilitiesEvent e) ->
-                e.registerBlockEntity(Capabilities.Item.BLOCK, BLOCK_ENTITY.get(), WorldlyContainerWrapper::new));
+        bus.addListener((RegisterCapabilitiesEvent e) -> {
+            e.registerBlockEntity(Capabilities.Item.BLOCK, BLOCK_ENTITY.get(), WorldlyContainerWrapper::new);
+            MachineSabotage.register(e, BLOCK_ENTITY.get());
+        });
     }
 
     @Override public SteelFurnaceBlockEntity newBlockEntity(BlockPos pos, BlockState state) {
@@ -83,7 +102,8 @@ public final class SteelFurnaceBlock extends AbstractFurnaceBlock {
 
     @Override public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(
             Level level, BlockState state, BlockEntityType<T> type) {
-        return level.isClientSide() ? null : createTickerHelper(type, BLOCK_ENTITY.get(), SteelFurnaceBlockEntity::serverTick);
+        return level.isClientSide() || state.getValue(PoweredMachineBlock.DAMAGED) ? null
+                : createTickerHelper(type, BLOCK_ENTITY.get(), SteelFurnaceBlockEntity::serverTick);
     }
 
     @Override protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction side) {

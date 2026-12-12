@@ -37,6 +37,7 @@ public final class GunReleaseChecks {
         tests.register("compressed_gold", () -> CompressedGoldChecks::compression);
         tests.register("workshop_plating", () -> WorkshopPlatingChecks::plating);
         tests.register("arsenal_worker_furnace", () -> ArsenalWorkerChecks::furnace);
+        tests.register("arsenal_worker_power", () -> ArsenalWorkerChecks::power);
         tests.register("arsenal_settlements", () -> ArsenalSettlementChecks::generate);
         tests.register("workshop_parts", () -> ArmoryChecks::assembleParts);
         tests.register("ammo_classes", () -> ArmoryChecks::ammoClasses);
@@ -52,6 +53,8 @@ public final class GunReleaseChecks {
         tests.register("processor_batches", () -> ProcessorChecks::batches);
         tests.register("emplacement_occupancy", () -> EmplacementChecks::occupancy);
         tests.register("emplacement_packing", () -> EmplacementChecks::packing);
+        tests.register("emplacement_fire", () -> EmplacementChecks::fire);
+        tests.register("emplacement_blast", () -> EmplacementChecks::blast);
         tests.register(bus);
     }
 }

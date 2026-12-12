@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " C ",
+    "CWC",
+    " C "
+  ],
+  "key": {
+    "C": "#c:ingots/copper",
+    "W": "minecraft:stick"
+  },
+  "result": {
+    "id": "beatjapgun:copper_wire_coil",
+    "count": 1
+  }
+}

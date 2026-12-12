@@ -15,7 +15,7 @@ import net.minecraft.world.level.storage.ValueInput;
 
 public final class AmbientGeneratorBlockEntity extends GeneratorBlockEntity {
     private static final int WHEEL_LIMIT = 4, WIND_SPACING = 5;
-    private int rate, generated;
+    private int rate;
     private long nextSample;
     private double lastFrame;
     private float angle;
@@ -65,8 +65,7 @@ public final class AmbientGeneratorBlockEntity extends GeneratorBlockEntity {
                 level.getChunkSource().blockChanged(worldPosition);
             }
         }
-        generated = rate > 0 && allowsEnergyOutput(level) ? generateEnergy(rate) : 0;
-        boolean active = generated > 0;
+        boolean active = rate > 0 && allowsEnergyOutput(level) && produce(rate) > 0;
         if (active != state.getValue(PoweredMachineBlock.ACTIVE)) {
             setActive(level, active);
             level.updateNeighbourForOutputSignal(worldPosition, state.getBlock());
@@ -107,7 +106,6 @@ public final class AmbientGeneratorBlockEntity extends GeneratorBlockEntity {
     }
 
     public int rate() { return rate; }
-    int generated() { return getBlockState().getValue(PoweredMachineBlock.ACTIVE) ? generated : 0; }
 
     @Override int comparatorSignal() {
         return getBlockState().getValue(PoweredMachineBlock.ACTIVE) ? Math.ceilDiv(15 * rate, kind.output) : 0;

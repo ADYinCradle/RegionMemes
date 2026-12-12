@@ -3,6 +3,7 @@ package dev.beatjapgun.power;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.beatjapgun.BeatjapGun;
+import dev.beatjapgun.power.generator.GeneratorBlockEntity;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -278,6 +279,39 @@ public final class PowerGrid extends SavedData {
             }
         }
         return previous;
+    }
+
+    static IndustryMetrics metrics(ServerLevel level, int workers) {
+        var grid = level.getDataStorage().get(TYPE);
+        if (grid == null) return new IndustryMetrics(0, 0, 0, workers);
+        long generation = 0, stored = 0;
+        var intact = new HashSet<BlockPos>();
+        for (var node : grid.nodes.entrySet()) {
+            var pos = node.getKey();
+            if (node.getValue() != NodeKind.MACHINE || !isLoaded(level, pos)
+                    || !(level.getBlockEntity(pos) instanceof PoweredMachineBlockEntity machine)) continue;
+            stored += machine.energyStorage().getAmountAsLong();
+            if (machine.isDamaged()) continue;
+            intact.add(pos);
+            if (machine instanceof GeneratorBlockEntity generator) generation += generator.generated();
+        }
+        return new IndustryMetrics(generation, grid.countConnected(level, intact), stored, workers);
+    }
+
+    private int countConnected(ServerLevel level, Set<BlockPos> remaining) {
+        if (topologyDirty) rebuildTopology();
+        int connected = 0;
+        for (var network : networks) {
+            // A saved network may be split by unloaded chunks. Visit each live component once.
+            for (var start : network) {
+                if (!remaining.contains(start)) continue;
+                var path = routes.computeIfAbsent(start, pos -> findRoutes(level, pos));
+                int size = 0;
+                for (var pos : path.keySet()) if (remaining.remove(pos)) size++;
+                if (size > 1) connected += size;
+            }
+        }
+        return connected;
     }
 
     private void distribute(ServerLevel level) {

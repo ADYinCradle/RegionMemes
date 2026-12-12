@@ -266,5 +266,19 @@
   "emplaced.beatjapgun.enter": "空手按 %1$s 入位 ｜ 按住 %2$s 和 %1$s 1 秒收起",
   "emplaced.beatjapgun.occupied": "阵位已有人",
   "emplaced.beatjapgun.leave": "按 %s 离座",
-  "emplaced.beatjapgun.no_room": "阵位后方没有容身空间"
+  "emplaced.beatjapgun.no_room": "阵位后方没有容身空间",
+  "item.beatjapgun.wrench.tooltip": "对准损毁的机器，按住使用键 2 秒修复",
+  "armory.beatjapgun.skill_damage": "个人加点 · 防护结算后伤害 +%s%%",
+  "armory.beatjapgun.skill_steadiness": "个人加点 · 后坐 −%1$s%% · 散布 −%2$s%%",
+  "emplaced.beatjapgun.status": "余弹 %s｜%s｜%s",
+  "emplaced.beatjapgun.distance": "落点 %s 格",
+  "emplaced.beatjapgun.ready": "就绪",
+  "emplaced.beatjapgun.wait": "冷却中",
+  "emplaced.beatjapgun.range": "超出射程",
+  "emplaced.beatjapgun.unloaded": "区域未加载",
+  "emplaced.beatjapgun.reload": "%s 装填",
+  "emplaced.beatjapgun.loading": "装填中",
+  "emplaced.beatjapgun.assist": "%s 协助装填",
+  "emplaced.beatjapgun.supplying": "正在协助装填…",
+  "emplaced.beatjapgun.supplied": "已装入 %s 发"
 }

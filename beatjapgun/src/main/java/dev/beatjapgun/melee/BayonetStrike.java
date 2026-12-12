@@ -1,5 +1,6 @@
 package dev.beatjapgun.melee;
 
+import dev.beatjapgun.compat.SkillLink;
 import dev.beatjapgun.industry.FittingStats;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
@@ -27,7 +28,7 @@ public final class BayonetStrike extends DamageSource {
         var source = new BayonetStrike(player);
         var motion = target.getDeltaMovement();
         boolean disable = blade.star() && player.isSprinting() && !braced;
-        float damage = blade.damage();
+        float damage = blade.damage() + SkillLink.flatMeleeBonus(player);
         if (target.hurtServer(level, source, damage) && blade.bonusKnockback() > 0)
             player.causeExtraKnockback(target, blade.bonusKnockback() * .5F, motion, source, damage, true);
         if (disable && !source.shield.isEmpty())

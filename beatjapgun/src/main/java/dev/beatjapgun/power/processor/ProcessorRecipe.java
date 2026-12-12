@@ -2,6 +2,7 @@ package dev.beatjapgun.power.processor;
 
 import dev.beatjapgun.armor.PlateTier;
 import dev.beatjapgun.armory.Armory;
+import dev.beatjapgun.power.processor.ProcessorBlockEntity.Need;
 import java.util.Arrays;
 import java.util.List;
 import java.util.function.Predicate;
@@ -16,10 +17,12 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.common.Tags;
+import org.jspecify.annotations.Nullable;
 
 record ProcessorRecipe(String id, Supplier<ItemStack> result, Material... materials) {
     private static final TagKey<Item> ZINC = tag("ingots/zinc"), RUBBER = tag("rubbers");
     private static final Item RUBBER_ITEM = item("rubber");
+    private static final Material WATER_BUCKET = need(Items.WATER_BUCKET, 1);
     static final Item DIESEL = item("diesel_bucket");
 
     static final List<ProcessorRecipe> SMELTING = List.of(
@@ -51,7 +54,22 @@ record ProcessorRecipe(String id, Supplier<ItemStack> result, Material... materi
             oil("wheat", need(Items.WHEAT_SEEDS, 16)), oil("beetroot", need(Items.BEETROOT, 8)),
             oil("kelp", need(Items.DRIED_KELP, 8)), oil("coal", need(ItemTags.COALS, 6)));
 
-    private record Material(Predicate<ItemStack> accepts, int count) {}
+    private record Material(Predicate<ItemStack> accepts, int count) {
+        boolean reserve(ProcessorBlockEntity machine, int[] costs, int first, int end, @Nullable List<Need> missing) {
+            int left = count;
+            for (int slot = first; slot < end && left > 0; slot++) {
+                var stack = machine.getItem(slot);
+                if (!accepts.test(stack)) continue;
+                int used = Math.min(left, stack.getCount() - costs[slot]);
+                costs[slot] += used;
+                left -= used;
+            }
+            if (left == 0) return true;
+            if (missing == null) return false;
+            missing.add(new Need(first, end, left, accepts));
+            return true;
+        }
+    }
 
     private static TagKey<Item> tag(String name) {
         return TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", name));
@@ -92,30 +110,18 @@ record ProcessorRecipe(String id, Supplier<ItemStack> result, Material... materi
     }
 
     // Reserve counts across unordered stacks. Nothing leaves the slots until the last tick.
-    boolean plan(ProcessorBlockEntity machine, int[] costs) {
+    boolean plan(ProcessorBlockEntity machine, int[] costs, @Nullable List<Need> missing) {
         Arrays.fill(costs, 0);
         boolean refinery = machine.kind == ProcessorKind.OIL_REFINERY;
         int slots = refinery ? ProcessorKind.WATER : costs.length;
         for (var material : materials) {
-            int left = material.count;
-            for (int slot = 0; slot < slots && left > 0; slot++) {
-                var stack = machine.getItem(slot);
-                if (!material.accepts.test(stack)) continue;
-                int used = Math.min(left, stack.getCount() - costs[slot]);
-                costs[slot] += used;
-                left -= used;
-            }
-            if (left > 0) return false;
+            if (!material.reserve(machine, costs, 0, slots, missing)) return false;
         }
-        if (refinery) {
-            if (!machine.getItem(ProcessorKind.WATER).is(Items.WATER_BUCKET)) return false;
-            costs[ProcessorKind.WATER] = 1;
-        } else {
-            // An incomplete recipe with extra ingredients must not fall back to a cheaper one.
-            for (int slot = 0; slot < slots; slot++) {
-                var stack = machine.getItem(slot);
-                if (costs[slot] == 0 && !stack.isEmpty() && !accepts(stack)) return false;
-            }
+        if (refinery) return WATER_BUCKET.reserve(machine, costs, ProcessorKind.WATER, costs.length, missing);
+        // An incomplete recipe with extra ingredients must not fall back to a cheaper one.
+        for (int slot = 0; slot < slots; slot++) {
+            var stack = machine.getItem(slot);
+            if (costs[slot] == 0 && !stack.isEmpty() && !accepts(stack)) return false;
         }
         return true;
     }

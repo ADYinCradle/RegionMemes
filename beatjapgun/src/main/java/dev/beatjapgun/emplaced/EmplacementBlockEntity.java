@@ -7,7 +7,11 @@ import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Prediction;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
@@ -19,15 +23,20 @@ import org.jspecify.annotations.Nullable;
 
 public final class EmplacementBlockEntity extends BlockEntity {
     public static final int DEPLOY_TICKS = 30, PACK_TICKS = 20;
+    public final EmplacementConfig.Kind kind;
     private ItemStack equipment;
     private long readyAt;
     private @Nullable EmplacementSeat seat;
-    private boolean clientOccupied;
+    private int clientOperator = -1;
+    private long nextShot, lastShot = -100, reloadEnd;
+    private @Nullable Player loader;
+    private @Nullable InteractionHand supplyHand;
     private @Nullable UUID packingPlayer;
     private long packStart, lastUse;
 
     public EmplacementBlockEntity(BlockPos pos, BlockState state) {
         super(Emplacements.TYPE.get(), pos, state);
+        kind = EmplacementConfig.Kind.of(state);
         equipment = new ItemStack(state.getBlock());
     }
 
@@ -43,8 +52,92 @@ public final class EmplacementBlockEntity extends BlockEntity {
     public ItemStack equipment() { return equipment.copy(); }
     public int rounds() { return equipment.getOrDefault(Emplacements.ROUNDS.get(), 0); }
     public boolean ready() { return level.getGameTime() >= readyAt; }
-    public boolean occupied() { return level.isClientSide() ? clientOccupied : seat != null; }
-    public @Nullable Player operator() { return seat == null ? null : (Player) seat.getFirstPassenger(); }
+    public boolean occupied() { return level.isClientSide() ? clientOperator != -1 : seat != null; }
+    public @Nullable Player operator() {
+        if (level.isClientSide()) return level.getEntity(clientOperator) instanceof Player player ? player : null;
+        return seat == null ? null : (Player) seat.getFirstPassenger();
+    }
+
+    public boolean reloading() { return reloadEnd > 0; }
+    public boolean cycling() { return level.getGameTime() < nextShot; }
+    public long lastShot() { return lastShot; }
+
+    private boolean canSupply(Player helper, InteractionHand hand, Player rider) {
+        return EmplacementSeat.active(helper) && !helper.isPassenger() && helper.level() == level
+                && helper.isWithinBlockInteractionRange(worldPosition, 0) && helper.getItemInHand(hand).is(kind.ammo())
+                && (helper.getTeam() == null && rider.getTeam() == null || rider.isAlliedTo(helper));
+    }
+
+    public void assist(Player helper, InteractionHand hand) {
+        var rider = operator();
+        if (rider != null && canSupply(helper, hand, rider)) reload(helper, hand);
+    }
+
+    void reload(Player player, @Nullable InteractionHand hand) {
+        if (reloading() || rounds() >= kind.capacity()) return;
+        if (hand == null && player.getInventory().countItem(kind.ammo()) == 0) {
+            player.sendOverlayMessage(Component.translatable("armory.beatjapgun.no_reserve", kind.ammo().getDefaultInstance().getHoverName()));
+            return;
+        }
+        loader = player;
+        supplyHand = hand;
+        reloadEnd = level.getGameTime() + kind.reload();
+        if (hand != null) player.sendOverlayMessage(Component.translatable("emplaced.beatjapgun.supplying"));
+        level.playSound(null, worldPosition, SoundEvents.IRON_TRAPDOOR_OPEN, SoundSource.BLOCKS, .45F, 1.6F);
+        sync();
+    }
+
+    void tickReload(Player rider) {
+        if (loader == null) return;
+        if (loader.containerMenu != loader.inventoryMenu || rider.isShiftKeyDown()
+                || supplyHand != null && !canSupply(loader, supplyHand, rider)) {
+            cancelReload();
+            sync();
+            return;
+        }
+        if (level.getGameTime() < reloadEnd) return;
+        int room = Math.max(0, kind.capacity() - rounds());
+        int added = 0;
+        var inventory = loader.getInventory();
+        if (supplyHand != null) {
+            var stack = loader.getItemInHand(supplyHand);
+            added = Math.min(room, stack.getCount());
+            stack.shrink(added);
+            loader.sendOverlayMessage(Component.translatable("emplaced.beatjapgun.supplied", added));
+        } else {
+            for (int slot = 0; slot < inventory.getContainerSize() && added < room; slot++)
+                if (inventory.getItem(slot).is(kind.ammo())) added += inventory.removeItem(slot, room - added).getCount();
+        }
+        if (added > 0) {
+            inventory.setChanged();
+            equipment.set(Emplacements.ROUNDS.get(), rounds() + added);
+            setChanged();
+            level.playSound(null, worldPosition, SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.BLOCKS, .45F, 1.6F);
+        }
+        cancelReload();
+        sync();
+    }
+
+    private void cancelReload() {
+        loader = null;
+        supplyHand = null;
+        reloadEnd = 0;
+    }
+
+    void fire(ServerLevel server, Player player) {
+        if (rounds() == 0 || cycling() || loader == player) return;
+        var aim = EmplacementAim.trace(player, this);
+        if (!aim.valid()) {
+            player.sendOverlayMessage(aim.message());
+            return;
+        }
+        equipment.set(Emplacements.ROUNDS.get(), rounds() - 1);
+        lastShot = level.getGameTime();
+        nextShot = lastShot + kind.interval();
+        setChanged();
+        sync();
+        aim.resolve(server, player, this, equipment);
+    }
 
     public void interact(Player player) {
         if (!ready() || occupied() || !player.isAlive() || player.isSpectator()
@@ -73,6 +166,7 @@ public final class EmplacementBlockEntity extends BlockEntity {
 
     void release() {
         seat = null;
+        cancelReload();
         if (!isRemoved()) sync();
     }
 
@@ -86,12 +180,16 @@ public final class EmplacementBlockEntity extends BlockEntity {
         super.saveAdditional(output);
         output.store("equipment", ItemStack.CODEC, equipment);
         output.putLong("ready_at", readyAt);
+        output.putLong("next_shot", nextShot);
     }
 
     @Override protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
         readyAt = input.getLongOr("ready_at", 0);
-        clientOccupied = input.getBooleanOr("occupied", false);
+        nextShot = input.getLongOr("next_shot", 0);
+        clientOperator = input.getIntOr("operator", -1);
+        lastShot = input.getLongOr("last_shot", -100);
+        reloadEnd = input.getLongOr("reload_end", 0);
         equipment = input.read("equipment", ItemStack.CODEC)
                 .filter(item -> item.is(getBlockState().getBlock().asItem()) && item.getCount() == 1)
                 .orElseGet(() -> new ItemStack(getBlockState().getBlock()));
@@ -107,7 +205,10 @@ public final class EmplacementBlockEntity extends BlockEntity {
 
     @Override public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         var tag = saveWithoutMetadata(registries);
-        tag.putBoolean("occupied", occupied());
+        var player = operator();
+        if (player != null) tag.putInt("operator", player.getId());
+        tag.putLong("last_shot", lastShot);
+        tag.putLong("reload_end", reloadEnd);
         return tag;
     }
 }

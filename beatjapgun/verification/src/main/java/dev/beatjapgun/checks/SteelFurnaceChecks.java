@@ -3,6 +3,7 @@ package dev.beatjapgun.checks;
 import dev.beatjapgun.armory.Armory;
 import dev.beatjapgun.industry.SteelFurnaceBlock;
 import dev.beatjapgun.industry.SteelFurnaceBlockEntity;
+import dev.beatjapgun.power.PoweredMachineBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -37,6 +38,15 @@ final class SteelFurnaceChecks {
             test.assertTrue(state.getValue(SteelFurnaceBlock.LIT) && furnace.isWorking() && signal > 0 && signal < 15,
                     "A working furnace is lit and emits a partial progress signal");
             test.assertTrue(bottom.isEmpty(), "The steel needs the full smelting time");
+            var level = test.getLevel();
+            var saved = furnace.saveWithoutMetadata(level.registryAccess());
+            PoweredMachineBlock.setDamaged(level, furnace.getBlockPos(), true);
+            test.runAfterDelay(5, () -> {
+                test.assertTrue(!furnace.isWorking() && test.getBlockState(pos) == state.setValue(PoweredMachineBlock.DAMAGED, true)
+                        && saved.equals(furnace.saveWithoutMetadata(level.registryAccess())),
+                        "The damaged furnace keeps its facing, heat, fuel, inventory and progress");
+                PoweredMachineBlock.setDamaged(level, furnace.getBlockPos(), false);
+            });
         });
 
         test.succeedWhen(() -> {
