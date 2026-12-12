@@ -1,5 +1,6 @@
 package dev.beatjapgun.industry;
 
+import dev.beatjapgun.power.io.ItemFaces;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -16,7 +17,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 public final class AmmoPressBlockEntity extends PoweredContainerBlockEntity {
     public static final int CASES = 0, POWDER = 1, METAL = 2, OUTPUT = 3;
     private static final int COOLDOWN = 20;
-    private static final int[] INPUT_SLOTS = {CASES, POWDER, METAL}, OUTPUT_SLOTS = {OUTPUT}, NO_SLOTS = {};
+    private final ItemFaces faces = new ItemFaces(this, new int[]{CASES, POWDER, METAL}, new int[]{OUTPUT});
 
     private AmmoPressBatch batch = AmmoPressBatch.RIFLE;
     private int progress;
@@ -178,19 +179,5 @@ public final class AmmoPressBlockEntity extends PoweredContainerBlockEntity {
 
     @Override public boolean canPlaceItem(int slot, ItemStack stack) { return batch.accepts(slot, stack); }
 
-    @Override public int[] getSlotsForFace(Direction side) {
-        return switch (side) {
-            case UP -> INPUT_SLOTS;
-            case DOWN -> OUTPUT_SLOTS;
-            default -> NO_SLOTS;
-        };
-    }
-
-    @Override public boolean canPlaceItemThroughFace(int slot, ItemStack stack, Direction side) {
-        return side == Direction.UP && canPlaceItem(slot, stack);
-    }
-
-    @Override public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction side) {
-        return side == Direction.DOWN && slot == OUTPUT;
-    }
+    @Override public ItemFaces itemFaces() { return faces; }
 }

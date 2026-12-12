@@ -87,6 +87,7 @@ tasks.named('runGameTestServer') {
         required.addAll('generator_fuel', 'generator_ambient')
         required.addAll('lathe_power', 'ammo_press_power')
         required.addAll('processor_power', 'processor_batches')
+        required.add('machine_io_faces')
         required.add('arsenal_worker_power')
         required.add('quartermaster')
         required.addAll('emplacement_occupancy', 'emplacement_packing')

@@ -3,6 +3,7 @@ package dev.beatjapgun.industry;
 import dev.beatjapgun.BeatjapGun;
 import dev.beatjapgun.power.PoweredMachineBlock;
 import dev.beatjapgun.power.PoweredMachineBlockEntity;
+import dev.beatjapgun.power.io.MachineIO;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -33,7 +34,6 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
-import net.neoforged.neoforge.transfer.item.WorldlyContainerWrapper;
 import org.jspecify.annotations.Nullable;
 
 public final class AmmoPressBlock extends PoweredMachineBlock {
@@ -66,8 +66,7 @@ public final class AmmoPressBlock extends PoweredMachineBlock {
     }
 
     private static void registerCapabilities(RegisterCapabilitiesEvent event) {
-        event.registerBlockEntity(Capabilities.Item.BLOCK, BLOCK_ENTITY.get(), (press, side) ->
-                side == Direction.UP || side == Direction.DOWN ? new WorldlyContainerWrapper(press, side) : null);
+        event.registerBlockEntity(Capabilities.Item.BLOCK, BLOCK_ENTITY.get(), MachineIO::handler);
     }
 
     private static void addToTabs(BuildCreativeModeTabContentsEvent event) {

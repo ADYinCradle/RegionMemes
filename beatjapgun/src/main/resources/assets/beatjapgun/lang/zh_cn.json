@@ -439,5 +439,11 @@
   "armory.beatjapgun.workshop_hint": "按图纸放入零件制作毛坯，也可直接放入毛坯或成品调整配件",
   "armory.beatjapgun.holding": "手持物品",
   "armory.beatjapgun.wrong_material": "镀料不符",
-  "armory.beatjapgun.wrong_receiver": "机匣不符"
+  "armory.beatjapgun.wrong_receiver": "机匣不符",
+  "item.beatjapgun.wrench.faces": "右键切换机器面的出入料模式，潜行右键反向切换",
+  "io.beatjapgun.both": "进出",
+  "io.beatjapgun.input": "进料",
+  "io.beatjapgun.output": "出料",
+  "io.beatjapgun.fuel": "燃料",
+  "io.beatjapgun.off": "关"
 }

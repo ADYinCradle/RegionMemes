@@ -439,5 +439,11 @@
   "armory.beatjapgun.workshop_hint": "Add parts for the selected plan, or insert a blank or a finished gun to change fittings",
   "armory.beatjapgun.holding": "Item held",
   "armory.beatjapgun.wrong_material": "Wrong material",
-  "armory.beatjapgun.wrong_receiver": "Wrong receiver"
+  "armory.beatjapgun.wrong_receiver": "Wrong receiver",
+  "item.beatjapgun.wrench.faces": "Right-click a machine face to cycle item modes. Sneak to cycle backward.",
+  "io.beatjapgun.both": "Input and output",
+  "io.beatjapgun.input": "Input",
+  "io.beatjapgun.output": "Output",
+  "io.beatjapgun.fuel": "Fuel",
+  "io.beatjapgun.off": "Off"
 }

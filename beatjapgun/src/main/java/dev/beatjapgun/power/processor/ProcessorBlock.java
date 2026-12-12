@@ -3,6 +3,7 @@ package dev.beatjapgun.power.processor;
 import dev.beatjapgun.BeatjapGun;
 import dev.beatjapgun.power.PoweredMachineBlock;
 import dev.beatjapgun.power.PoweredMachineBlockEntity;
+import dev.beatjapgun.power.io.MachineIO;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -27,7 +28,6 @@ import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
-import net.neoforged.neoforge.transfer.item.WorldlyContainerWrapper;
 
 public final class ProcessorBlock extends PoweredMachineBlock {
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(BeatjapGun.MOD_ID);
@@ -62,7 +62,7 @@ public final class ProcessorBlock extends PoweredMachineBlock {
         MENUS.register(bus);
         PoweredMachineBlockEntity.registerEnergy(bus, ENTITY);
         bus.addListener((RegisterCapabilitiesEvent e) ->
-                e.registerBlockEntity(Capabilities.Item.BLOCK, ENTITY.get(), WorldlyContainerWrapper::new));
+                e.registerBlockEntity(Capabilities.Item.BLOCK, ENTITY.get(), MachineIO::handler));
         bus.addListener((BuildCreativeModeTabContentsEvent e) -> {
             if (e.getTabKey().equals(CreativeModeTabs.FUNCTIONAL_BLOCKS)) ITEMS.getEntries().forEach(item -> e.accept(item.get()));
         });

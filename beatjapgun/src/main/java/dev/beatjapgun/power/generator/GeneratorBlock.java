@@ -3,6 +3,7 @@ package dev.beatjapgun.power.generator;
 import dev.beatjapgun.BeatjapGun;
 import dev.beatjapgun.power.PoweredMachineBlock;
 import dev.beatjapgun.power.PoweredMachineBlockEntity;
+import dev.beatjapgun.power.io.MachineIO;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -32,7 +33,6 @@ import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
-import net.neoforged.neoforge.transfer.item.WorldlyContainerWrapper;
 import org.jspecify.annotations.Nullable;
 
 public final class GeneratorBlock extends PoweredMachineBlock {
@@ -75,7 +75,7 @@ public final class GeneratorBlock extends PoweredMachineBlock {
         PoweredMachineBlockEntity.registerEnergy(bus, FUEL_ENTITY);
         PoweredMachineBlockEntity.registerEnergy(bus, AMBIENT_ENTITY);
         bus.addListener((RegisterCapabilitiesEvent e) ->
-                e.registerBlockEntity(Capabilities.Item.BLOCK, FUEL_ENTITY.get(), WorldlyContainerWrapper::new));
+                e.registerBlockEntity(Capabilities.Item.BLOCK, FUEL_ENTITY.get(), MachineIO::handler));
         bus.addListener((BuildCreativeModeTabContentsEvent e) -> {
             if (e.getTabKey().equals(CreativeModeTabs.FUNCTIONAL_BLOCKS)) ITEMS.getEntries().forEach(item -> e.accept(item.get()));
         });
