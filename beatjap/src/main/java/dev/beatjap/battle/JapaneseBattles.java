@@ -83,6 +83,7 @@ public final class JapaneseBattles {
         }
         var data = BattleData.get(level);
         long time = level.getGameTime();
+        if (data.pendingExits.values().removeIf(exit -> exit.apply(level))) data.setDirty();
         data.finishedBars.removeIf(finished -> {
             if (time < finished.removeAt()) {
                 return false;
@@ -99,9 +100,10 @@ public final class JapaneseBattles {
                 finish(level, data, battle, false);
             } else {
                 if (battle.nextWaveSize() > 0 && time >= battle.nextWave) {
-                    spawnWave(level, battle);
+                    if (spawnWave(level, battle)) battle.nextPlacement = time;
                     data.setDirty();
                 }
+                if (time >= battle.nextPlacement) BattleDeployment.place(level, battle);
                 refreshBar(level, battle);
             }
         }
@@ -185,6 +187,7 @@ public final class JapaneseBattles {
         data.active.put(battle.id(), battle);
         data.sites.put(cell, new BattleData.Site(cell, name, occurrence, day(level)));
         data.setDirty();
+        BattleDeployment.place(level, battle);
         refreshBar(level, battle);
         var title = Component.translatable("battle.beatjap.start", battle.name());
         for (var player : battle.bar.getPlayers()) {
@@ -279,6 +282,8 @@ public final class JapaneseBattles {
     private static void finish(ServerLevel level, BattleData data, Battle battle, boolean defended) {
         data.active.remove(battle.id());
         data.setDirty();
+        if (!defended) battle.anchors.forEach((member, anchor) ->
+                new BattleDeployment(battle.id(), member, anchor, true).exit(level, data));
         for (UUID uuid : battle.members) {
             if (level.getEntity(uuid) instanceof FactionSoldier soldier && battle.id().equals(soldier.getBattleId())) {
                 soldier.releaseBattleCaptive(level);
@@ -349,6 +354,11 @@ public final class JapaneseBattles {
             var data = BattleData.get(level);
             var battle = data.active.get(soldier.getBattleId());
             if (battle != null && battle.members.remove(soldier.getUUID())) {
+                var anchor = battle.anchorFor(soldier.getUUID());
+                if (anchor != null) {
+                    boolean fallen = reason == Entity.RemovalReason.KILLED || soldier.isDeadOrDying();
+                    new BattleDeployment(battle.id(), soldier.getUUID(), anchor, !fallen).exit(level, data);
+                }
                 data.setDirty();
             }
         }
