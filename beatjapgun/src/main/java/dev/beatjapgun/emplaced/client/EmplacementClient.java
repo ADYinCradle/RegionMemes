@@ -7,6 +7,7 @@ import dev.beatjapgun.emplaced.EmplacementAim;
 import dev.beatjapgun.emplaced.EmplacementBlockEntity;
 import dev.beatjapgun.emplaced.EmplacementConfig;
 import dev.beatjapgun.emplaced.EmplacementItem;
+import dev.beatjapgun.emplaced.EmplacementPart;
 import dev.beatjapgun.emplaced.EmplacementSeat;
 import dev.beatjapgun.emplaced.Emplacements;
 import java.util.List;
@@ -71,7 +72,7 @@ public final class EmplacementClient {
     public static Preview preview(EmplacementItem item, BlockPlaceContext context) {
         var state = item.getBlock().getStateForPlacement(context);
         var stack = context.getItemInHand();
-        var model = EmplacementModel.of(EmplacementConfig.Kind.of(state).id(), stack.get(DataComponents.ITEM_MODEL));
+        var model = EmplacementModel.of(EmplacementConfig.Kind.of(state), stack.get(DataComponents.ITEM_MODEL));
         var pose = model.rest(state.getValue(HorizontalDirectionalBlock.FACING), stack.getOrDefault(Emplacements.ROUNDS.get(), 0) > 0);
         return new Preview(context.getClickedPos(), item.canDeploy(context, state), pose);
     }
@@ -164,7 +165,8 @@ public final class EmplacementClient {
                 return;
             }
         }
-        if (client.level.getBlockEntity(hit.getBlockPos()) instanceof EmplacementBlockEntity emplacement) {
+        var emplacement = EmplacementPart.stationAt(client.level, hit.getBlockPos());
+        if (emplacement != null) {
             if (player.getMainHandItem().isEmpty()) hint = prompt(client, emplacement);
             else if (emplacement.occupied() && player.getMainHandItem().is(emplacement.kind.ammo()))
                 hint = Component.translatable("emplaced.beatjapgun.assist", client.options.keyUse.getTranslatedKeyMessage());

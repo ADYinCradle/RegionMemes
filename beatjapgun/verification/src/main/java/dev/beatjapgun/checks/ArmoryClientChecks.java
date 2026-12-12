@@ -325,6 +325,7 @@ public final class ArmoryClientChecks {
                     frames = 0;
                     if (++closeup < EmplacementClientChecks.VIEWS.size()) stage = Stage.CLOSEUP;
                     else {
+                        pass("deployed 2x2 payload and 3x3 side cells, captured model sync and blocked preview.");
                         EmplacementClientChecks.enter(client);
                         stage = Stage.ENTER;
                     }
