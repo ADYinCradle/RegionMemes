@@ -4,6 +4,7 @@ import java.util.function.ToIntBiFunction;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.transfer.RangedResourceHandler;
@@ -49,11 +50,20 @@ final class BeltLoaderPort extends SnapshotJournal<Long> implements ResourceHand
         return loader.sample().isEmpty() || item.is(loader.sample().getItem());
     }
 
+    private boolean coolingDown(long now) { return now < loader.nextTransfer; }
+    private boolean stopped() { return ConveyorBeltBlock.stopped(front.level(), loader.getBlockPos()); }
+
+    TransferStatus inspect(ItemStack stack) {
+        if (!matches(ItemResource.of(stack))) return TransferStatus.REJECTED;
+        if (coolingDown(front.level().getGameTime())) return TransferStatus.LOADER_COOLDOWN;
+        if (stopped()) return TransferStatus.LOADER_PAUSED;
+        return TransferStatus.outlet(front, stack);
+    }
+
     private int transfer(@Nullable TransactionContext parent,
             ToIntBiFunction<ResourceHandler<ItemResource>, TransactionContext> operation) {
-        var level = front.level();
-        long now = level.getGameTime();
-        if (now < loader.nextTransfer || ConveyorBeltBlock.stopped(level, loader.getBlockPos())) return 0;
+        long now = front.level().getGameTime();
+        if (coolingDown(now) || stopped()) return 0;
         var target = DirectTransfer.handler(front, false);
         if (target == null) return 0;
         try (var tx = Transaction.open(parent)) {

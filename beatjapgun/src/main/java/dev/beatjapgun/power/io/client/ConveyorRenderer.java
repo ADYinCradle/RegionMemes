@@ -52,6 +52,7 @@ public final class ConveyorRenderer implements BlockEntityRenderer<ConveyorBeltE
     private record Load(ItemStackRenderState model, Vec3 position) {}
     public static final class State extends BlockEntityRenderState {
         private final List<Load> loads = new ArrayList<>(2);
+        private double loadSize;
         private final ItemStackRenderState sample = new ItemStackRenderState();
         private Direction plate;
     }
@@ -74,15 +75,14 @@ public final class ConveyorRenderer implements BlockEntityRenderer<ConveyorBeltE
         }
         var previous = tracked.put(id, packet);
         if (previous == null) return;
-        if (previous.route() != Route.PENDING) {
-            // Same-belt stops and restarts already include this tick's move.
-            if ((previous.step() == 0 || packet.step() == 0) && previous.pos().equals(packet.pos()))
-                starts.putIfAbsent(id, previous);
-            return;
+        if (previous.route() == Route.PENDING && packet.route() != Route.PENDING) {
+            var start = starts.computeIfAbsent(id, key -> previous);
+            if (start.pos().equals(packet.pos()))
+                starts.put(id, new BeltMotion(id, start.pos(), packet.stack(), start.progress(), start.step(), packet.route()));
+        } else if ((previous.step() == 0 || packet.step() == 0) && previous.pos().equals(packet.pos())) {
+            // Stops and restarts include this tick's move even before the sorter decides.
+            starts.putIfAbsent(id, previous);
         }
-        var start = starts.computeIfAbsent(id, key -> previous);
-        if (packet.route() != Route.PENDING && start.pos().equals(packet.pos()))
-            starts.put(id, new BeltMotion(id, start.pos(), packet.stack(), start.progress(), start.step(), packet.route()));
     }
 
     // A fresh chunk precedes its cargo snapshot, even when we leave and return in one tick.
@@ -140,9 +140,10 @@ public final class ConveyorRenderer implements BlockEntityRenderer<ConveyorBeltE
     // Draw up to a post-move packet once.
     private static @Nullable BeltMotion transition(Level level, BeltMotion motion) {
         var start = starts.get(motion.id());
-        if (start == null || start.route() == Route.PENDING) return null;
+        if (start == null) return null;
         int end = motion.progress();
         if (!start.pos().equals(motion.pos())) {
+            if (start.route() == Route.PENDING) return null;
             var state = level.getBlockState(start.pos());
             if (!(state.getBlock() instanceof ConveyorBeltBlock)
                     || !exit(start.pos(), state, start.route()).equals(motion.pos())
@@ -189,11 +190,12 @@ public final class ConveyorRenderer implements BlockEntityRenderer<ConveyorBeltE
             }
             var loads = frame.computeIfAbsent(draw.pos(), key -> new ArrayList<>(2));
             loads.add(interpolate(draw));
-            // Keep the inlet pair's half-block gap in visible so interpolate holds it through restart.
-            if (loads.size() == 2 && draw.route() == Route.STRAIGHT && draw.progress() == 0 && draw.step() == 0) {
-                var front = loads.getFirst();
-                if (front.progress() == 0 && front.step() == 0)
-                    loads.set(0, new BeltMotion(front.id(), front.pos(), front.stack(), 5, 0, front.route()));
+            // Keep the stopped inlet pair in visible so restart interpolates from the same positions.
+            if (loads.size() == 2 && loads.getFirst().step() == 0 && loads.getLast().step() == 0) {
+                int head = loads.getFirst().progress() >= loads.getLast().progress() ? 0 : 1;
+                var front = loads.get(head);
+                if (front.progress() < 5 && loads.get(1 - head).progress() == 0)
+                    loads.set(head, new BeltMotion(front.id(), front.pos(), front.stack(), 5, 0, front.route()));
             }
         }
         starts.clear();
@@ -238,20 +240,18 @@ public final class ConveyorRenderer implements BlockEntityRenderer<ConveyorBeltE
             state.plate = block.getValue(SortingBeltBlock.TURN).direction(block.getValue(ConveyorBeltBlock.FACING)).getOpposite();
             models.updateForTopItem(state.sample, sorter.sample(), ItemDisplayContext.GUI, belt.getLevel(), null, 0);
         }
-        var loads = visible.getOrDefault(belt.getBlockPos(), List.of());
-        // Preserve the server's half-block gap when the tail stops.
-        boolean queued = loads.size() == 2 && loads.getFirst().step() == 0 && loads.getLast().step() == 0
-                && Math.abs(loads.getFirst().progress() - loads.getLast().progress()) < 5;
-        for (var motion : loads) {
+        for (var motion : visible.getOrDefault(belt.getBlockPos(), List.of())) {
             var model = new ItemStackRenderState();
             models.updateForTopItem(model, motion.stack(), ItemDisplayContext.GROUND, belt.getLevel(), null, (int) motion.id());
             double t = (motion.progress() + partialTick * motion.step()) / 10.0;
-            // Two packets can enter a stopped belt at exactly the same progress.
-            if (queued) {
-                var front = loads.getFirst().progress() >= loads.getLast().progress() ? loads.getFirst() : loads.getLast();
-                t = motion == front ? .75 : .25;
-            }
             state.loads.add(new Load(model, position(belt, motion.route(), t)));
+        }
+        state.loadSize = .39;
+        if (belt instanceof SortingBeltEntity && state.loads.size() == 2) {
+            // Across a corner the centers are closer than the belt gap. Fit both rotating diagonals.
+            var delta = state.loads.getFirst().position.subtract(state.loads.getLast().position);
+            if (delta.x != 0 && delta.z != 0)
+                state.loadSize = Math.min(state.loadSize, delta.horizontalDistance() / Math.sqrt(2));
         }
     }
 
@@ -273,7 +273,7 @@ public final class ConveyorRenderer implements BlockEntityRenderer<ConveyorBeltE
             var bounds = load.model.getModelBoundingBox();
             var bottom = bounds.getBottomCenter();
             var offset = camera.pos.subtract(Vec3.atLowerCornerOf(state.blockPos).add(load.position));
-            float scale = (float) (.39 / Math.max(.25, Math.max(bounds.getYsize(), Math.max(bounds.getXsize(), bounds.getZsize()))));
+            float scale = (float) (state.loadSize / Math.max(.25, Math.max(bounds.getYsize(), Math.max(bounds.getXsize(), bounds.getZsize()))));
             poses.pushPose();
             poses.translate(load.position.x, load.position.y + .02, load.position.z);
             poses.rotate(Axis.YP, (float) Math.atan2(offset.x, offset.z));
