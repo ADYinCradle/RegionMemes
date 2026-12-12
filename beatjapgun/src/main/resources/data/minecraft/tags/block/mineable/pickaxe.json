@@ -27,6 +27,7 @@
     "beatjapgun:type96_150mm_howitzer",
     "beatjapgun:sfh18",
     "beatjapgun:emplacement_part",
-    "beatjapgun:conveyor_belt"
+    "beatjapgun:conveyor_belt",
+    "beatjapgun:belt_loader"
   ]
 }

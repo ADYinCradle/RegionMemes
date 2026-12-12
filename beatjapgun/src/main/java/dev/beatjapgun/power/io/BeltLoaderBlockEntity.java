@@ -30,17 +30,12 @@ public final class BeltLoaderBlockEntity extends BlockEntity {
 
     void useSample(ServerLevel server, Player player, InteractionHand hand) {
         var held = player.getItemInHand(hand);
-        if (held.isEmpty() && !sample.isEmpty()) {
-            player.setItemInHand(hand, sample);
-            sample = ItemStack.EMPTY;
-        } else if (!held.isEmpty() && sample.isEmpty()) {
-            sample = held.split(1);
-        } else {
-            hint(player);
-            return;
+        if (held.isEmpty() != sample.isEmpty()) {
+            if (sample.isEmpty()) sample = held.split(1);
+            else player.setItemInHand(hand, sample.copyAndClear());
+            setChanged();
+            server.getChunkSource().blockChanged(worldPosition);
         }
-        setChanged();
-        server.getChunkSource().blockChanged(worldPosition);
         hint(player);
     }
 

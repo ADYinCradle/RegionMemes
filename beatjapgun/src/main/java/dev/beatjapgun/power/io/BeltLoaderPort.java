@@ -2,10 +2,8 @@ package dev.beatjapgun.power.io;
 
 import java.util.function.ToIntBiFunction;
 import net.minecraft.core.Direction;
-import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.level.ChunkPos;
 import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.transfer.RangedResourceHandler;
@@ -30,32 +28,12 @@ final class BeltLoaderPort extends SnapshotJournal<Long> implements ResourceHand
         front = BlockCapabilityCache.create(Capabilities.Item.BLOCK, level, pos.relative(facing), facing.getOpposite());
     }
 
-    private @Nullable ResourceHandler<ItemResource> handler(
-            BlockCapabilityCache<ResourceHandler<ItemResource>, Direction> neighbor) {
-        var level = neighbor.level();
-        var pos = neighbor.pos();
-        var target = DirectTransfer.loadedNeighbor(level, pos);
-        if (target == null || neighbor == front && !DirectTransfer.allows(target.state(), neighbor.context(), false))
-            return null;
-        // A cache on the near chest does not track replacement of the far chunk.
-        if (target.otherHalf() != null && ChunkPos.pack(pos) != ChunkPos.pack(target.otherHalf()))
-            return level.getCapability(Capabilities.Item.BLOCK, pos, target.state(), null, neighbor.context());
-        return neighbor.getCapability();
-    }
-
-    private boolean poweredOrUnloaded(ServerLevel level) {
-        // A conducting neighbor can query direct power one block farther away.
-        var pos = loader.getBlockPos();
-        int x = pos.getX(), z = pos.getZ();
-        for (int cx = SectionPos.blockToSectionCoord(x - 2); cx <= SectionPos.blockToSectionCoord(x + 2); cx++)
-            for (int cz = SectionPos.blockToSectionCoord(z - 2); cz <= SectionPos.blockToSectionCoord(z + 2); cz++)
-                if (level.getChunkSource().getChunkNow(cx, cz) == null) return true;
-        return level.hasNeighborSignal(pos);
-    }
-
     void pull() {
         transfer(null, (target, tx) -> {
-            var source = handler(back);
+            var neighbor = DirectTransfer.loadedNeighbor(back.level(), back.pos());
+            // A belt delivers at its exit. Only pull from actual inventories behind the loader.
+            if (neighbor == null || neighbor.state().getBlock() instanceof ConveyorBeltBlock) return 0;
+            var source = neighbor.handler(back);
             if (source == null) return 0;
             for (int i = 0; i < source.size(); i++) {
                 var item = source.getResource(i);
@@ -76,8 +54,8 @@ final class BeltLoaderPort extends SnapshotJournal<Long> implements ResourceHand
             ToIntBiFunction<ResourceHandler<ItemResource>, TransactionContext> operation) {
         var level = front.level();
         long now = level.getGameTime();
-        if (now < loader.nextTransfer || poweredOrUnloaded(level)) return 0;
-        var target = handler(front);
+        if (now < loader.nextTransfer || ConveyorBeltBlock.stopped(level, loader.getBlockPos())) return 0;
+        var target = DirectTransfer.handler(front, false);
         if (target == null) return 0;
         try (var tx = Transaction.open(parent)) {
             // Reserve before forwarding. Rejection and outer rollback both release the interval.
@@ -110,8 +88,5 @@ final class BeltLoaderPort extends SnapshotJournal<Long> implements ResourceHand
         return transfer(tx, (target, inner) -> target.insert(item, Math.min(amount, item.getMaxStackSize()), inner));
     }
 
-    @Override public int extract(int index, ItemResource item, int amount, TransactionContext tx) {
-        TransferPreconditions.checkNonEmptyNonNegative(item, amount);
-        return 0;
-    }
+    @Override public int extract(int index, ItemResource item, int amount, TransactionContext tx) { return 0; }
 }
