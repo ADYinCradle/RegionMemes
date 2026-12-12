@@ -328,23 +328,23 @@ public final class TelephoneNetwork {
         var facing = level.getBlockState(pos).getValue(TelephoneBlock.FACING);
         for (Direction direction : List.of(facing, facing.getClockWise(), facing.getCounterClockWise(), facing.getOpposite())) {
             var candidate = pos.relative(direction);
-            if (safe(level, candidate)) {
+            if (!hasRoom(level, candidate)) continue;
+            var below = candidate.below();
+            var floor = level.getBlockState(below);
+            if (floor.isCollisionShapeFullBlock(level, below) && floor.getFluidState().isEmpty()
+                    && !floor.is(BlockTags.FIRE) && !floor.is(Blocks.MAGMA_BLOCK)) {
                 return candidate;
             }
         }
-        return safe(level, pos.above()) ? pos.above() : null;
+        // The connected station supports the player even though its shape is shorter than a full block.
+        var top = pos.above();
+        return hasRoom(level, top) ? top : null;
     }
 
-    private static boolean safe(ServerLevel level, BlockPos feet) {
-        if (!level.isInWorldBounds(feet) || !level.isInWorldBounds(feet.above())
-                || !level.getWorldBorder().isWithinBounds(feet)
-                || !level.getBlockState(feet).isAir() || !level.getBlockState(feet.above()).isAir()) {
-            return false;
-        }
-        var below = feet.below();
-        var floor = level.getBlockState(below);
-        return floor.isCollisionShapeFullBlock(level, below) && floor.getFluidState().isEmpty()
-                && !floor.is(BlockTags.FIRE) && !floor.is(Blocks.MAGMA_BLOCK);
+    private static boolean hasRoom(ServerLevel level, BlockPos feet) {
+        return level.isInWorldBounds(feet) && level.isInWorldBounds(feet.above())
+                && level.getWorldBorder().isWithinBounds(feet)
+                && level.getBlockState(feet).isAir() && level.getBlockState(feet.above()).isAir();
     }
 
     private static boolean message(ServerPlayer player, String key, Object... args) {
