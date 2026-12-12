@@ -5,9 +5,12 @@ import dev.beatjapgun.armory.WeaponBody;
 import dev.beatjapgun.industry.LatheBlockEntity;
 import dev.beatjapgun.industry.LatheMenu;
 import dev.beatjapgun.industry.MachineLathe;
+import dev.beatjapgun.power.BatteryBoxBlock;
+import dev.beatjapgun.power.BatteryBoxBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -18,6 +21,8 @@ import net.minecraft.world.level.block.HopperBlock;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 import static dev.beatjapgun.industry.LatheBlockEntity.*;
 
@@ -58,6 +63,58 @@ final class LatheChecks {
             test.assertValueEqual(2, bottom.countItem(Armory.GUN_BARREL.get()), "Hoppers run two jobs from one selection");
             test.assertValueEqual(0, comparator(test, lathe), "Extraction clears the signal");
             test.succeed();
+        });
+    }
+
+    static void power(GameTestHelper test) {
+        var level = test.getLevel();
+        var lathe = place(test);
+        var menu = select(test, lathe, "gun_barrel");
+        var pos = lathe.getBlockPos();
+        test.setBlock(LATHE.east(), BatteryBoxBlock.BLOCK.get());
+        var battery = test.getBlockEntity(LATHE.east(), BatteryBoxBlockEntity.class);
+        var charge = new CompoundTag();
+        charge.putInt("energy", 2000);
+        battery.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), charge));
+        test.runAfterDelay(1, () -> {
+            test.assertValueEqual(40, menu.energy(), "The grid supplies one lathe tick");
+            lathe.setItem(INPUT, Armory.STEEL_INGOT.toStack(2));
+            lathe.setItem(FUEL, new ItemStack(Items.COAL));
+        });
+        test.runAfterDelay(50, () -> {
+            test.assertTrue(menu.progress() == 98 && lathe.getItem(OUTPUT).isEmpty()
+                    && menu.energy() + battery.energyStorage().getAmountAsInt() == 40,
+                    "After 49 electric ticks the last 40 FE and both inputs remain unspent");
+        });
+        test.runAfterDelay(51, () -> test.assertTrue(lathe.getItem(OUTPUT).getCount() == 1
+                && lathe.getItem(INPUT).getCount() == 1 && lathe.getItem(FUEL).is(Items.COAL) && menu.energy() == 0,
+                "Exactly 50 ticks and 2000 FE produce one result without burning fuel"));
+        test.runAfterDelay(52, () -> {
+            var saved = lathe.saveWithoutMetadata(level.registryAccess());
+            saved.remove("energy");
+            saved.putString("CustomName", "Mill");
+            lathe.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), saved));
+            int fuel = saved.getIntOr("fuel_ticks", 0);
+            test.assertTrue(menu.progress() == 1 && fuel > 0 && lathe.getName().getString().equals("Mill"),
+                    "A legacy save retains the first fuel tick and custom name");
+            var energy = level.getCapability(Capabilities.Energy.BLOCK, pos, Direction.UP);
+            try (var tx = Transaction.openRoot()) {
+                test.assertValueEqual(40, energy.insert(40, tx), "The lathe accepts external FE");
+                tx.commit();
+            }
+            test.setBlock(LATHE.north(), Blocks.REDSTONE_BLOCK);
+            test.runAfterDelay(2, () -> {
+                test.assertTrue(menu.progress() == 1 && menu.energy() == 40, "Redstone freezes both drives");
+                test.setBlock(LATHE.north(), Blocks.AIR);
+            });
+            test.runAfterDelay(4, () -> {
+                test.assertTrue(menu.progress() == 4 && menu.energy() == 0
+                        && lathe.saveWithoutMetadata(level.registryAccess()).getIntOr("fuel_ticks", 0) == fuel - 1,
+                        "One electric tick and one fuel tick add exactly three units of work");
+                level.destroyBlock(pos, true);
+                test.assertItemEntityCountIs(Armory.STEEL_INGOT.get(), LATHE, 1, 1);
+                test.succeed();
+            });
         });
     }
 

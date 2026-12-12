@@ -5,6 +5,7 @@
     "frame": "beatjapgun:block/ammo_press_frame",
     "ram": "beatjapgun:block/ammo_press_ram",
     "handle": "beatjapgun:block/ammo_press_handle",
+    "motor_side": "beatjapgun:block/ammo_press_motor_side",
     "particle": "#frame"
   },
   "elements": [
@@ -45,7 +46,7 @@
             14,
             16
           ],
-          "texture": "#base"
+          "texture": "#motor_side"
         },
         "east": {
           "uv": [
@@ -54,7 +55,7 @@
             14,
             16
           ],
-          "texture": "#base"
+          "texture": "#motor_side"
         },
         "up": {
           "uv": [

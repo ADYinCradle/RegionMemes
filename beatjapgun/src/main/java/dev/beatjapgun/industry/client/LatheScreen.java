@@ -94,13 +94,24 @@ public final class LatheScreen extends AbstractContainerScreen<LatheMenu> {
                 leftPos + SCROLL_X, topPos + LIST_Y + thumbY, SCROLL_WIDTH, THUMB_HEIGHT);
     }
 
+    private Component status() {
+        if (menu.damaged()) return Component.translatable("gui.beatjapgun.machine.damaged");
+        if (menu.paused()) return label("paused");
+        return menu.energy() >= LatheBlockEntity.FE_PER_TICK ? label("electric", menu.energy()) : label("fuel");
+    }
+
     @Override protected void extractLabels(GuiGraphicsExtractor g, int mx, int my) {
         super.extractLabels(g, mx, my);
+        var status = status();
+        int x = WIDTH - 8 - font.width(status);
+        if (x >= titleLabelX + font.width(title) + 4)
+            g.text(font, status, x, titleLabelY, menu.damaged() ? 0xff842e26 : 0xff404040, false);
         int filled = menu.progress() * PROGRESS_WIDTH / LatheBlockEntity.WORK_TICKS;
+        boolean stopped = menu.paused() || menu.damaged();
         g.fill(PROGRESS_X, PROGRESS_Y, PROGRESS_X + PROGRESS_WIDTH, PROGRESS_Y + PROGRESS_HEIGHT,
-                menu.paused() ? 0xff80613e : 0xff717171);
+                stopped ? 0xff80613e : 0xff717171);
         if (filled > 0) g.fill(PROGRESS_X, PROGRESS_Y, PROGRESS_X + filled, PROGRESS_Y + PROGRESS_HEIGHT,
-                menu.paused() ? 0xffcca369 : 0xff507e53);
+                stopped ? 0xffcca369 : 0xff507e53);
     }
 
     @Override protected void extractTooltip(GuiGraphicsExtractor g, int mx, int my) {
@@ -118,9 +129,9 @@ public final class LatheScreen extends AbstractContainerScreen<LatheMenu> {
                 return;
             }
         }
-        if (menu.paused() && mx >= leftPos + PROGRESS_X && mx < leftPos + PROGRESS_X + PROGRESS_WIDTH
+        if (mx >= leftPos + PROGRESS_X && mx < leftPos + PROGRESS_X + PROGRESS_WIDTH
                 && my >= topPos + PROGRESS_Y && my < topPos + PROGRESS_Y + PROGRESS_HEIGHT) {
-            g.setTooltipForNextFrame(font, label("paused"), mx, my);
+            g.setTooltipForNextFrame(font, status(), mx, my);
             return;
         }
         int index = recipeAt(mx, my);
@@ -152,7 +163,7 @@ public final class LatheScreen extends AbstractContainerScreen<LatheMenu> {
     @Override public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
             int recipe = recipeAt(event.x(), event.y());
-            if (recipe >= 0 && minecraft.gameMode != null) {
+            if (recipe >= 0 && !menu.damaged() && minecraft.gameMode != null) {
                 minecraft.gameMode.handleInventoryButtonClick(menu.containerId, recipe);
                 minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_STONECUTTER_SELECT_RECIPE, 1F));
                 return true;

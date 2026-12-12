@@ -66,9 +66,11 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.ComputeFovModifierEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 @EventBusSubscriber(modid = "beatjapgun_checks", value = Dist.CLIENT)
 public final class ArmoryClientChecks {
@@ -93,10 +95,12 @@ public final class ArmoryClientChecks {
     private static void placeWire(Minecraft client) {
         var models = client.getModelManager();
         var blockModels = models.getBlockStateModelSet();
-        for (var item : List.of(WirePostBlock.ITEM, PowerCableBlock.ITEM, BatteryBoxBlock.ITEM)) {
+        for (var item : List.of(WirePostBlock.ITEM, PowerCableBlock.ITEM, BatteryBoxBlock.ITEM,
+                MachineLathe.ITEM, AmmoPressBlock.ITEM)) {
             if (models.getItemModel(item.getId()) instanceof MissingItemModel) throw new AssertionError("Missing " + item.getId());
         }
-        for (var block : List.of(WirePostBlock.BLOCK.get(), PowerCableBlock.BLOCK.get(), BatteryBoxBlock.BLOCK.get())) {
+        for (var block : List.of(WirePostBlock.BLOCK.get(), PowerCableBlock.BLOCK.get(), BatteryBoxBlock.BLOCK.get(),
+                MachineLathe.BLOCK.get(), AmmoPressBlock.BLOCK.get())) {
             for (var state : block.getStateDefinition().getPossibleStates()) {
                 if (blockModels.get(state) == blockModels.missingModel()) throw new AssertionError("Missing model for " + state);
             }
@@ -192,6 +196,10 @@ public final class ArmoryClientChecks {
             var pos = player.blockPosition().offset(2, 0, 0);
             var level = player.level();
             level.setBlockAndUpdate(pos, MachineLathe.BLOCK.get().defaultBlockState());
+            try (var tx = Transaction.openRoot()) {
+                level.getCapability(Capabilities.Energy.BLOCK, pos, null).insert(40, tx);
+                tx.commit();
+            }
             player.openMenu(level.getBlockState(pos).getMenuProvider(level, pos));
         });
     }
@@ -299,7 +307,8 @@ public final class ArmoryClientChecks {
             case LATHE_SELECTED -> {
                 if (!(client.gui.screen() instanceof LatheScreen screen)
                         || screen.getMenu().selectedRecipeIndex() != LATHE_RECIPE) return;
-                pass("machine lathe screen, synced recipes and server-confirmed selection.");
+                if (screen.getMenu().energy() != 40) throw new AssertionError("Missing lathe FE sync");
+                pass("machine lathe screen, synced FE, recipes and server-confirmed selection.");
                 openWorkshop(client);
             }
             case OPEN -> {

@@ -2,6 +2,8 @@ package dev.beatjapgun.industry;
 
 import dev.beatjapgun.BeatjapGun;
 import dev.beatjapgun.armory.Armory;
+import dev.beatjapgun.power.PoweredMachineBlock;
+import dev.beatjapgun.power.PoweredMachineBlockEntity;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -13,23 +15,12 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
-import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.BaseEntityBlock;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Mirror;
-import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.SoundType;
-import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.BooleanProperty;
-import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -42,7 +33,7 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.transfer.item.WorldlyContainerWrapper;
 
-public final class MachineLathe extends BaseEntityBlock {
+public final class MachineLathe extends PoweredMachineBlock {
     private static final String ID = "machine_lathe";
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(BeatjapGun.MOD_ID);
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(BeatjapGun.MOD_ID);
@@ -65,13 +56,7 @@ public final class MachineLathe extends BaseEntityBlock {
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<LatheRecipe>> RECIPE_SERIALIZER =
             SERIALIZERS.register("lathe", () -> new RecipeSerializer<>(LatheRecipe.CODEC, LatheRecipe.STREAM_CODEC));
 
-    public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
-    public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
-
-    private MachineLathe(Properties properties) {
-        super(properties);
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(ACTIVE, false));
-    }
+    private MachineLathe(Properties properties) { super(properties); }
 
     public static void register(IEventBus bus) {
         BLOCKS.register(bus);
@@ -80,6 +65,7 @@ public final class MachineLathe extends BaseEntityBlock {
         MENUS.register(bus);
         TYPES.register(bus);
         SERIALIZERS.register(bus);
+        PoweredMachineBlockEntity.registerEnergy(bus, ENTITY);
         bus.addListener((RegisterCapabilitiesEvent e) ->
                 e.registerBlockEntity(Capabilities.Item.BLOCK, ENTITY.get(), WorldlyContainerWrapper::new));
         bus.addListener((BuildCreativeModeTabContentsEvent e) -> {
@@ -87,30 +73,10 @@ public final class MachineLathe extends BaseEntityBlock {
         });
     }
 
-    @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return new LatheBlockEntity(pos, state); }
+    @Override protected BlockEntityType<LatheBlockEntity> machineType() { return ENTITY.get(); }
 
-    @Override
-    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        return level instanceof ServerLevel server
-                ? createTickerHelper(type, ENTITY.get(), (world, pos, blockState, lathe) -> lathe.tick(server, pos, blockState))
-                : null;
-    }
-
-    @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, ACTIVE);
-    }
-
-    @Override public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
-    }
-
-    @Override protected BlockState rotate(BlockState state, Rotation rotation) {
-        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
-    }
-
-    @Override protected BlockState mirror(BlockState state, Mirror mirror) {
-        return rotate(state, mirror.getRotation(state.getValue(FACING)));
+    @Override public LatheBlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new LatheBlockEntity(pos, state);
     }
 
     @Override
@@ -120,6 +86,7 @@ public final class MachineLathe extends BaseEntityBlock {
     }
 
     @Override protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean moving) {
+        super.affectNeighborsAfterRemoval(state, level, pos, moving);
         Containers.updateNeighboursAfterDestroy(state, level, pos);
     }
 

@@ -22,7 +22,7 @@ import org.jspecify.annotations.Nullable;
 import static dev.beatjapgun.industry.LatheBlockEntity.*;
 
 public final class LatheMenu extends AbstractContainerMenu {
-    private static final int SELECTED = 0, PROGRESS = 1, PAUSED = 2, DATA_COUNT = 3;
+    private static final int SELECTED = 0, PROGRESS = 1, PAUSED = 2, ENERGY = 3, DAMAGED = 4, DATA_COUNT = 5;
 
     public record Entry(Identifier id, LatheRecipe recipe) {
         static final StreamCodec<RegistryFriendlyByteBuf, Entry> CODEC = StreamCodec.composite(
@@ -61,6 +61,8 @@ public final class LatheMenu extends AbstractContainerMenu {
                     case SELECTED -> selectedIndex(lathe.selectedRecipeId());
                     case PROGRESS -> lathe.progress();
                     case PAUSED -> lathe.isPowered() ? 1 : 0;
+                    case ENERGY -> lathe.energyStorage().getAmountAsInt();
+                    case DAMAGED -> lathe.isDamaged() ? 1 : 0;
                     default -> throw new IndexOutOfBoundsException(index);
                 };
             }
@@ -98,6 +100,8 @@ public final class LatheMenu extends AbstractContainerMenu {
     public int selectedRecipeIndex() { return data.get(SELECTED); }
     public int progress() { return data.get(PROGRESS); }
     public boolean paused() { return data.get(PAUSED) != 0; }
+    public int energy() { return data.get(ENERGY); }
+    public boolean damaged() { return data.get(DAMAGED) != 0; }
 
     private int selectedIndex(@Nullable Identifier id) {
         if (id != null) for (int i = 0; i < recipes.size(); i++) if (recipes.get(i).id().equals(id)) return i;

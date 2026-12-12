@@ -190,5 +190,9 @@
   "armory.beatjapgun.gold_block_tip": "Any enchanting table offer converts this block into Compressed Enchanted Gold.",
   "block.beatjapgun.wire_post": "Wire Post",
   "block.beatjapgun.power_cable": "Power Cable",
-  "block.beatjapgun.battery_box": "Lead-Acid Battery Bank"
+  "block.beatjapgun.battery_box": "Lead-Acid Battery Bank",
+  "gui.beatjapgun.machine.damaged": "Damaged",
+  "gui.beatjapgun.lathe.electric": "Motor %s FE",
+  "gui.beatjapgun.ammo_press.auto": "Auto %s FE",
+  "gui.beatjapgun.ammo_press.manual": "Hand / Pulse"
 }

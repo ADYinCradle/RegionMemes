@@ -25,6 +25,8 @@ public final class GunReleaseChecks {
         tests.register("lathe_barrel", () -> LatheChecks::barrel);
         tests.register("lathe_blueprint", () -> LatheChecks::blueprint);
         tests.register("lathe_template", () -> LatheChecks::template);
+        tests.register("lathe_power", () -> LatheChecks::power);
+        tests.register("ammo_press_power", () -> AmmoPressChecks::power);
         tests.register("fitting_tiers", () -> IndustryChecks::fittingTiers);
         tests.register("crafting_recipe_collisions", () -> CraftingRecipeChecks::collisions);
         tests.register("gun_smithing", () -> SmithingChecks::upgrades);
