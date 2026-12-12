@@ -3,6 +3,7 @@ package dev.regionmemes.checks;
 import com.mojang.serialization.Codec;
 import dev.beatjap.Beatjap;
 import dev.beatjap.battle.Battle;
+import dev.beatjap.battle.BattleDemolition;
 import dev.beatjap.battle.BattlePost;
 import dev.beatjap.battle.BattlePost.Kind;
 import dev.beatjap.battle.JapaneseBattles;
@@ -11,6 +12,7 @@ import dev.beatjap.soldier.SoldierFaction;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -33,16 +35,20 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.level.BlockEvent;
 
 final class JapaneseBattleCheck {
     private JapaneseBattleCheck() {}
@@ -55,11 +61,11 @@ final class JapaneseBattleCheck {
         }
         try {
             checkAttacks(test, target);
+            checkVanillaRaid(test, target);
+            checkDeployment(test, target);
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException(e);
         }
-        checkVanillaRaid(test, target);
-        test.succeed();
     }
 
     private static void checkAttacks(GameTestHelper test, BlockPos target) throws ReflectiveOperationException {
@@ -106,10 +112,14 @@ final class JapaneseBattleCheck {
             test.assertTrue(second.posts().stream().map(post -> (post.ordinal() - 1) / 7).distinct().count() == 3,
                     "The 7/7/6 waves must each receive a post");
             var departed = second.posts().getFirst().member().orElseThrow();
+            var anchor = second.anchorFor(departed);
+            test.assertTrue((anchor != null) == ModList.get().isLoaded("beatjapgun"),
+                    "First-wave deployment did not follow the optional provider");
             level.getEntity(departed).discard();
             test.assertTrue(JapaneseBattles.postFor(level, second.id(), departed) == null
+                            && (anchor == null || level.isEmptyBlock(anchor))
                             && !JapaneseBattles.tryTransferKit(level, second.id(), departed, kit -> true),
-                    "A departed member could still deliver its kit");
+                    "A discarded member retained its station or could still deliver its kit");
         } finally {
             JapaneseBattles.stop(level, second);
         }
@@ -126,18 +136,105 @@ final class JapaneseBattleCheck {
         var command = JapaneseBattles.start(level, target, 9);
         test.assertTrue(command != null && JapaneseBattles.stop(level, command) && command.posts().isEmpty(),
                 "A command attack received a random roster or failed to stop");
-        var retry = startRandom(test, target, 9);
+        var denied = new ArrayList<BlockPos>();
+        Consumer<BlockEvent.EntityPlaceEvent> deny = event -> {
+            if (event.getEntity() instanceof FactionSoldier) {
+                test.assertFalse(event.getPlacedBlock().isAir(), "Mob placement reported air instead of the placed block");
+                denied.add(event.getPos());
+                event.setCanceled(true);
+            }
+        };
+        Battle retry;
+        NeoForge.EVENT_BUS.addListener(BlockEvent.EntityPlaceEvent.class, deny);
         try {
+            retry = startRandom(test, target, 9);
+        } finally {
+            NeoForge.EVENT_BUS.unregister(deny);
+        }
+        try {
+            test.assertTrue(denied.size() == retry.posts().stream().filter(BattlePost::hasKit).count()
+                            && denied.stream().allMatch(level::isEmptyBlock),
+                    "Placement fired without a kit, repeated immediately or left a rejected block");
             checkRetryAndReload(test, retry);
         } finally {
             JapaneseBattles.stop(level, retry);
         }
-        var large = startRandom(test, target, 41);
+    }
+
+    private static void checkDeployment(GameTestHelper test, BlockPos target) throws ReflectiveOperationException {
+        var level = test.getLevel();
+        var rules = level.getGameRules();
+        boolean griefing = rules.get(GameRules.MOB_GRIEFING);
+        rules.set(GameRules.MOB_GRIEFING, false, null);
+        Battle large;
         try {
-            checkQuotas(test, large, 4, 3, 4, 4);
+            large = startRandom(test, target, 41);
         } finally {
-            JapaneseBattles.stop(level, large);
+            rules.set(GameRules.MOB_GRIEFING, griefing, null);
         }
+        checkQuotas(test, large, 4, 3, 4, 4);
+        var first = large.posts().getFirst();
+        var member = first.member().orElseThrow();
+        if (!ModList.get().isLoaded("beatjapgun")) {
+            test.assertTrue(large.anchorFor(member) == null && !first.hasKit(), "Missing provider created a station or kit");
+            JapaneseBattles.stop(level, large);
+            test.succeed();
+            return;
+        }
+        checkKit(test, first, "rifle_ammo", 90);
+        // Reuse the loaded sector for the second wave and the first wave's retry.
+        var directions = Battle.class.getDeclaredField("directions");
+        directions.setAccessible(true);
+        directions.setInt(large, 0);
+        var wave = JapaneseBattles.class.getDeclaredMethod("spawnWave", ServerLevel.class, Battle.class);
+        wave.setAccessible(true);
+        test.assertTrue((boolean) wave.invoke(null, level, large), "Could not stage the next wave on loaded ground");
+        var place = Class.forName("dev.beatjap.battle.BattleDeployment").getDeclaredMethod("place", ServerLevel.class, Battle.class);
+        place.setAccessible(true);
+        place.invoke(null, level, large);
+        var anchor = large.anchorFor(member);
+        var other = large.anchorFor(large.posts().get(1).member().orElseThrow());
+        var gun = large.anchorFor(large.posts().get(2).member().orElseThrow());
+        test.assertTrue(anchor != null && other != null && gun != null && !large.postFor(member).hasKit()
+                        && !BattleDemolition.isMachine(level, gun)
+                        && level.getBlockState(gun.east()).is(BuiltInRegistries.BLOCK.getValue(Identifier.parse("beatjapgun:emplacement_part"))),
+                "Retry failed to transfer real kits into separate complete stations");
+        var station = level.getBlockEntity(anchor);
+        var saved = station.saveWithFullMetadata(level.registryAccess());
+        level.removeBlockEntity(anchor);
+        level.setBlockEntity(BlockEntity.loadStatic(anchor, level.getBlockState(anchor), saved, level.registryAccess()));
+        var codec = battleCodec();
+        var ops = level.registryAccess().createSerializationContext(NbtOps.INSTANCE);
+        var restored = codec.parse(ops, codec.encodeStart(ops, large).getOrThrow()).getOrThrow();
+        test.assertTrue(anchor.equals(restored.anchorFor(member)) && !restored.postFor(member).hasKit()
+                        && !JapaneseBattles.tryTransferKit(level, large.id(), member, kit -> true),
+                "Reload lost the anchor or offered a second kit");
+
+        var player = test.makeMockPlayer(GameType.SURVIVAL);
+        player.snapTo(Vec3.atBottomCenterOf(anchor.west(2)));
+        var state = level.getBlockState(anchor);
+        test.assertFalse(state.onDestroyedByPlayer(level, anchor, player, ItemStack.EMPTY, true, state.getFluidState()),
+                "A player dismantled a living member's station");
+        level.getEntity(member).remove(Entity.RemovalReason.KILLED);
+        player.setShiftKeyDown(true);
+        for (int tick = 32; tick <= 52; tick += 4) test.runAfterDelay(tick, () -> test.useBlock(test.relativePos(anchor), player));
+        test.runAfterDelay(53, () -> {
+            var inventory = player.getInventory();
+            var body = level.getBlockState(gun).getBlock().asItem();
+            var shells = BuiltInRegistries.ITEM.getValue(Identifier.parse("beatjapgun:shell_standard"));
+            level.removeBlock(gun.east().below(), false);
+            test.assertTrue(JapaneseBattles.stop(level, large) && level.isEmptyBlock(anchor) && level.isEmptyBlock(other)
+                            && level.isEmptyBlock(gun) && level.isEmptyBlock(gun.east())
+                            && inventory.countItem(first.kit().copyOne().getItem()) == 1
+                            && inventory.countItem(BuiltInRegistries.ITEM.getValue(Identifier.parse("beatjapgun:rifle_ammo"))) == 90,
+                    "Packing and withdrawal lost or duplicated equipment, reserves or side cells");
+            var drops = level.getEntitiesOfClass(ItemEntity.class, new AABB(anchor).minmax(new AABB(gun))
+                    .minmax(new AABB(other)).inflate(3)).stream().map(ItemEntity::getItem).toList();
+            test.assertTrue(drops.size() == 2 && drops.stream().anyMatch(s -> s.is(body) && s.getCount() == 1)
+                            && drops.stream().anyMatch(s -> s.is(shells) && s.getCount() == 6),
+                    "Only the unsupported station should drop one body and its remaining reserve: " + drops);
+            test.succeed();
+        });
     }
 
     private static Battle startRandom(GameTestHelper test, BlockPos target, int size) throws ReflectiveOperationException {
@@ -158,12 +255,17 @@ final class JapaneseBattleCheck {
                 "Wrong attack quotas or gun rotation: " + kinds);
     }
 
-    private static void checkRetryAndReload(GameTestHelper test, Battle battle) throws ReflectiveOperationException {
-        var level = test.getLevel();
+    private static Codec<Battle> battleCodec() throws ReflectiveOperationException {
         var field = Battle.class.getDeclaredField("CODEC");
         field.setAccessible(true);
         @SuppressWarnings("unchecked")
         var codec = (Codec<Battle>) field.get(null);
+        return codec;
+    }
+
+    private static void checkRetryAndReload(GameTestHelper test, Battle battle) throws ReflectiveOperationException {
+        var level = test.getLevel();
+        var codec = battleCodec();
         var wave = JapaneseBattles.class.getDeclaredMethod("spawnWave", ServerLevel.class, Battle.class);
         wave.setAccessible(true);
         var ops = level.registryAccess().createSerializationContext(NbtOps.INSTANCE);

@@ -40,8 +40,8 @@ public final class SkillLink {
     @SubscribeEvent(priority = EventPriority.LOW)
     public static void shot(LivingDamageEvent.Pre event) {
         // Handheld and mounted shots share this source. Blasts have their own.
-        if (event.getSource() instanceof GunCombat.Gunshot shot)
-            event.setNewDamage((float) (event.getNewDamage() * gunDamageMultiplier((Player) shot.getEntity())));
+        if (event.getSource() instanceof GunCombat.Gunshot shot && shot.getEntity() instanceof Player player)
+            event.setNewDamage((float) (event.getNewDamage() * gunDamageMultiplier(player)));
     }
 
     public static void tooltip(Player player, List<Component> text) {

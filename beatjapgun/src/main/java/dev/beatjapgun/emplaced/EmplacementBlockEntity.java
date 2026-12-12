@@ -21,6 +21,7 @@ import net.minecraft.util.Prediction;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -29,6 +30,8 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import org.jspecify.annotations.Nullable;
@@ -97,7 +100,8 @@ public final class EmplacementBlockEntity extends BlockEntity {
     }
 
     public boolean canRemove(Player player) {
-        return !occupied() && intact() && EmplacementPart.mayRemove(level, worldPosition, kind, player);
+        return !BattleStock.of(this).occupied() && !occupied() && intact()
+                && EmplacementPart.mayRemove(level, worldPosition, kind, player);
     }
     boolean intact() {
         return EmplacementPart.layout(level, worldPosition, kind) == EmplacementPart.Layout.INTACT;
@@ -210,21 +214,37 @@ public final class EmplacementBlockEntity extends BlockEntity {
         reloadEnd = 0;
     }
 
+    boolean canFire() { return ready() && rounds() > 0 && !cycling(); }
+
     void fire(ServerLevel server, Player player) {
-        if (rounds() == 0 || cycling() || loader == player) return;
-        double spread = kind.machineGun() ? EmplacementConfig.SPREAD.get() * SkillLink.spreadMultiplier(player) : 0;
-        var aim = EmplacementAim.trace(player, this, spread);
+        if (loader == player || !canFire()) return;
+        fire(server, new EmplacementActor(player, player), null, 1);
+    }
+
+    // Called after the station and duty checks, with a visible target or the player's view.
+    void fire(ServerLevel server, EmplacementActor actor, @Nullable LivingEntity target, int intervalMultiplier) {
+        var operator = actor.operator();
+        Vec3 look = target == null ? operator.getLookAngle()
+                : (kind.indirect() ? target.position() : target.getBoundingBox().getCenter()).subtract(operator.getEyePosition()).normalize();
+        var aim = EmplacementAim.trace(operator, this, look);
+        if (target != null && !kind.indirect()
+                && (!(aim.hit() instanceof EntityHitResult hit) || hit.getEntity() != target)) return;
+        if (aim.valid() && kind.machineGun()) {
+            double scale = operator instanceof Player player ? SkillLink.spreadMultiplier(player) : 1;
+            aim = aim.spread(operator, this, look, EmplacementConfig.SPREAD.get() * scale);
+        }
         if (!aim.valid()) {
-            player.sendOverlayMessage(aim.message());
+            if (operator instanceof Player player) player.sendOverlayMessage(aim.message());
             return;
         }
+        if (target != null && !actor.clear(server, aim, kind.radius())) return;
         equipment.set(Emplacements.ROUNDS.get(), rounds() - 1);
         lastShot = level.getGameTime();
-        nextShot = lastShot + kind.interval();
+        nextShot = lastShot + kind.interval() * intervalMultiplier;
         setChanged();
         sync();
-        aim.resolve(server, player, this, equipment);
-        if (kind.machineGun() && player instanceof ServerPlayer shooter) {
+        aim.resolve(server, actor, this, equipment, target == null ? operator.getRotationVector() : look.rotation());
+        if (kind.machineGun() && operator instanceof ServerPlayer shooter) {
             double scale = SkillLink.recoilMultiplier(shooter);
             PacketDistributor.sendToPlayer(shooter, new Armory.ShotRecoil(
                     (float) (EmplacementConfig.RECOIL_PITCH.get() * scale),
@@ -233,10 +253,11 @@ public final class EmplacementBlockEntity extends BlockEntity {
     }
 
     public void interact(Player player) {
-        if (!ready() || !EmplacementSeat.active(player) || player.level() != level || player.isPassenger()
+        if (!ready() || BattleStock.of(this).occupied() || !EmplacementSeat.active(player) || player.level() != level || player.isPassenger()
                 || !player.isWithinBlockInteractionRange(worldPosition, 0) || !intact()) return;
         if (EmplacementCrew.selecting(player)) {
             EmplacementCrew.assign(this, player);
+            if (guard != null) BattleStock.capture(this);
             return;
         }
         if (occupied()) return;
@@ -249,6 +270,7 @@ public final class EmplacementBlockEntity extends BlockEntity {
         if (seat == null) player.sendOverlayMessage(Component.translatable("emplaced.beatjapgun.no_room"));
         else if (guard != null) guard.release();
         else sync();
+        if (seat != null) BattleStock.capture(this);
     }
 
     private void pack(Player player) {
@@ -259,11 +281,14 @@ public final class EmplacementBlockEntity extends BlockEntity {
             packStart = now;
         }
         lastUse = now;
-        if (now - packStart < EmplacementConfig.PACK.get() || !level.removeBlock(worldPosition, false)) return;
+        if (now - packStart < EmplacementConfig.PACK.get()) return;
+        var reserve = BattleStock.removeForPacking(this);
+        if (reserve == null) return;
         var packed = equipment();
         if (kind == EmplacementConfig.Kind.TYPE92_INFANTRY_GUN && capturedByBalu(player))
             packed.set(DataComponents.ITEM_MODEL, BALU_MODEL);
         player.getInventory().placeItemBackInInventory(packed, Prediction.SERVER_ONLY);
+        reserve.itemCopies().forEach(stack -> player.getInventory().placeItemBackInInventory(stack, Prediction.SERVER_ONLY));
     }
 
     private static boolean capturedByBalu(Player player) {
@@ -279,7 +304,10 @@ public final class EmplacementBlockEntity extends BlockEntity {
     }
 
     @Override public void preRemoveSideEffects(BlockPos pos, BlockState state) {
-        if (level instanceof ServerLevel server) EmplacementPart.clear(server, pos, kind);
+        if (level instanceof ServerLevel server) {
+            BattleStock.drop(server, this);
+            EmplacementPart.clear(server, pos, kind);
+        }
         super.preRemoveSideEffects(pos, state);
     }
 

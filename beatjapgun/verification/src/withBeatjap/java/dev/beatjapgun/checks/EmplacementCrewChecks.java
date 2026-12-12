@@ -3,9 +3,13 @@ package dev.beatjapgun.checks;
 import dev.beatjap.Beatjap;
 import dev.beatjap.content.AmmoCrateBlockEntity;
 import dev.beatjap.content.BeatjapContent;
+import dev.beatjap.recruit.CombatRecord;
 import dev.beatjap.recruit.PlayerRecruitData;
+import dev.beatjap.skill.SkillProgress;
 import dev.beatjap.soldier.FactionSoldier;
 import dev.beatjap.soldier.SoldierFaction;
+import dev.beatjap.soldier.SoldierTier;
+import dev.beatjap.soldier.SoldierUnit;
 import dev.beatjapgun.emplaced.EmplacementBlockEntity;
 import dev.beatjapgun.emplaced.EmplacementCrew;
 import dev.beatjapgun.emplaced.EmplacementCrew.Role;
@@ -13,14 +17,18 @@ import dev.beatjapgun.emplaced.EmplacementSeat;
 import dev.beatjapgun.emplaced.Emplacements;
 import io.netty.channel.embedded.EmbeddedChannel;
 import java.util.List;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestInfo;
 import net.minecraft.gametest.framework.GameTestListener;
 import net.minecraft.gametest.framework.GameTestRunner;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -28,6 +36,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.PlayerTeam;
+import net.neoforged.neoforge.capabilities.EntityCapability;
 
 final class EmplacementCrewChecks {
     private static void toggle(ServerPlayer player, FactionSoldier soldier) {
@@ -75,6 +84,69 @@ final class EmplacementCrewChecks {
         var crate = test.getBlockEntity(at, AmmoCrateBlockEntity.class);
         block.setPlacedBy(test.getLevel(), crate.getBlockPos(), crate.getBlockState(), owner, new ItemStack(block));
         return crate;
+    }
+
+    static void actors(GameTestHelper test) {
+        var level = test.getLevel();
+        var at = new BlockPos(4, 1, 2);
+        var target = at.east(7);
+        for (var pos : BlockPos.betweenClosed(0, 0, 0, 15, 0, 4)) test.setBlock(pos, Blocks.STONE);
+        test.setBlock(new BlockPos(1, 1, 0), Blocks.BELL);
+        test.setBlock(target.below(), Blocks.GLASS);
+        var indirect = EmplacementChecks.setup(test, at, "type89_discharger", 1);
+        var direct = EmplacementChecks.setup(test, at.south(), "type92_hmg", 4);
+        var owner = EmplacementDuoChecks.join(test, "GuardLead", test.absoluteVec(new Vec3(2.5, 1, 1.5)));
+        var friend = EmplacementDuoChecks.join(test, "GuardAlly", test.absoluteVec(new Vec3(11.5, 1, 4.5)));
+        var team = team(test, owner, friend);
+        for (var player : List.of(owner, friend)) level.getScoreboard().addPlayerToTeam(player.getScoreboardName(), team);
+
+        test.runAfterDelay(31, () -> {
+            var guard = recruit(test, owner, at.west());
+            toggle(owner, guard);
+            test.useBlock(at, owner);
+            var enemy = Beatjap.JAPANESE_SOLDIER.get().create(level, EntitySpawnReason.STRUCTURE);
+            enemy.snapTo(test.absolutePos(target), 0, 0);
+            enemy.setSpawnUnit(SoldierUnit.find(level.registryAccess(), SoldierFaction.RI, SoldierTier.COMPANY)
+                    .orElseThrow().key().identifier());
+            enemy.setNoAi(true);
+            level.addFreshEntity(enemy);
+            var response = EntityCapability.create(Identifier.parse("beatjap:soldier_suppression"), Consumer.class, BooleanSupplier.class);
+            @SuppressWarnings("unchecked")
+            Consumer<Vec3> suppress = guard.getCapability(response, () -> EmplacementCrew.of(guard).onDuty());
+            test.runAfterDelay(6, () -> {
+                test.assertTrue(indirect.guarded() && indirect.rounds() == 1, "A teammate in the blast area must hold fire");
+                suppress.accept(enemy.position());
+                friend.snapTo(test.absoluteVec(new Vec3(4.5, 1, 4.5)));
+            });
+            test.runAfterDelay(30, () -> test.assertTrue(guard.isAttackPaused() && indirect.rounds() == 1,
+                    "A paused guard spent ammunition"));
+            test.runAfterDelay(51, () -> {
+                test.assertTrue(indirect.rounds() == 0 && !enemy.isAlive() && enemy.getLastDamageSource().getEntity() == guard
+                        && CombatRecord.summary(owner).score() == 5 && SkillProgress.get(owner).experience() == 0,
+                        "One soldier hit must credit the owner once without personal experience");
+                test.assertBlockPresent(Blocks.GLASS, target.below());
+                SuppressionChecks.effects(test, friend, 0, 0);
+                SkillLinkChecks.invest(owner);
+                toggle(owner, guard);
+                toggle(owner, guard);
+                test.useBlock(at.south(), owner);
+            });
+            test.runAfterDelay(71, () -> {
+                test.assertTrue(direct.guarded() && direct.rounds() == 4, "Expected the same guard at the second station");
+                var next = test.spawnWithNoFreeWill(Beatjap.JAPANESE_SOLDIER.get(), target.south());
+                suppress.accept(null);
+                test.runAfterDelay(4, () -> {
+                    test.assertTrue(direct.rounds() == 3 && direct.cycling() && next.isAlive() && next.getLastHurtByMob() == guard,
+                            "Expected one direct hit with a longer interval and no personal bonus from the owner");
+                    toggle(owner, guard);
+                });
+                test.runAfterDelay(12, () -> {
+                    test.assertTrue(!direct.occupied() && !direct.cycling() && direct.rounds() == 3,
+                            "Recall must stop the next shot even with a target still present");
+                    test.succeed();
+                });
+            });
+        });
     }
 
     static void supply(GameTestHelper test) {

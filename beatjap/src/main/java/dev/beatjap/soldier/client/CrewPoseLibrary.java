@@ -21,9 +21,9 @@ final class CrewPoseLibrary extends SimplePreparableReloadListener<CrewPoseLibra
     private static final List<String> PARTS = List.of("head", "body", "rightArm", "leftArm", "rightLeg", "leftLeg");
 
     record Clip(float[][][] frames) {}
-    record Prop(String id, List<Integer> visibleFrames, String mount, float[] offset, float[] rotationDeg,
+    record Prop(List<Integer> visibleFrames, String mount, float[] offset, float[] rotationDeg,
                 float[] anchorUV, float unitsPerTexel) {}
-    record Clips(Clip guard, Clip bow, Clip offer, Prop prop, HumanoidArm mount, Identifier icon) {}
+    record Clips(Clip guard, Clip bow, Clip offer, Prop prop, HumanoidArm mount) {}
     private Clips clips;
 
     @Override
@@ -40,7 +40,7 @@ final class CrewPoseLibrary extends SimplePreparableReloadListener<CrewPoseLibra
             if (prop.offset().length != 3 || prop.rotationDeg().length != 3 || prop.anchorUV().length != 2)
                 throw new IllegalArgumentException("Invalid crew item transform");
             return new Clips(read(data.getAsJsonObject("guard")), read(data.getAsJsonObject("bow")),
-                    read(offer), prop, mount, Identifier.parse(prop.id()));
+                    read(offer), prop, mount);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }

@@ -4,7 +4,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import dev.beatjap.Beatjap;
 import dev.beatjap.soldier.FactionSoldier;
 import java.util.List;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -78,11 +77,8 @@ public final class FactionSoldierRenderer extends MobRenderer<FactionSoldier, Fa
             state.leftHandItemStack = state.rightHandItemStack = ItemStack.EMPTY;
             state.leftHandItemState.clear();
             state.rightHandItemState.clear();
-            if (state.crew.showIcon()) {
-                var client = Minecraft.getInstance();
-                client.getModelManager().getItemModel(CrewPoseLibrary.clips().icon()).update(state.rightHandItemState,
-                        ItemStack.EMPTY, itemModelResolver, ItemDisplayContext.NONE, client.level, soldier, soldier.getId());
-            }
+            if (state.crew.showIcon())
+                itemModelResolver.updateForLiving(state.rightHandItemState, state.crew.icon(), ItemDisplayContext.NONE, soldier);
         }
         var unit = soldier.getUnit();
         state.texture = unit == null ? FALLBACK_TEXTURE : unit.texture();
