@@ -28,10 +28,15 @@ final class MeleeDrops {
         if (mob.typeHolder().is(SOLDIER)) {
             var output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
             mob.saveWithoutId(output);
-            String unit = output.buildResult().getStringOr("unit", "");
-            if (!unit.equals("beatjap:ri_company") && !unit.equals("beatjap:ri_division")) return;
+            OfficerSword.Tassel tassel;
+            switch (output.buildResult().getStringOr("unit", "")) {
+                case "beatjap:ri_company" -> tassel = OfficerSword.Tassel.COMPANY;
+                case "beatjap:ri_division" -> tassel = OfficerSword.Tassel.GENERAL;
+                default -> { return; }
+            }
             if (mob.getRandom().nextDouble() >= MeleeConfig.OFFICER_CHANCE.get()) return;
             stack = MeleeItems.OFFICER_SWORD.toStack();
+            stack.set(OfficerSword.TASSEL.get(), tassel);
         } else if (mob.typeHolder().is(POLICE)) {
             if (mob.getRandom().nextDouble() >= MeleeConfig.POLICE_CHANCE.get()) return;
             stack = MeleeItems.POLICE_BATON.toStack();

@@ -25,6 +25,13 @@ RESOURCES = ASSETS.parents[1]
 put = ARMORY["put"]
 CLIENT_JAR = Path.home() / ".gradle/caches/neoformruntime/artifacts/minecraft_26.3_client.jar"
 PAGE = "officer_sword_materials"
+VARIANTS = "officer_sword_variants"
+TASSEL_TILES = ("cord", "knot", "fusa")
+METAL_TILES = ("brass", "brass_dark", "tsuba_face", "habaki", "saya_metal", "menuki", "ring")
+LAYERS = {
+    "tassel": ("sword_tassel", ("company", "general")),
+    "metal": ("material_tier", ("gold", "diamond", "netherite", "star")),
+}
 TILES = ("jigane", "hamon", "mune", "kissaki",
          "brass", "brass_dark", "tsuba_face", "habaki",
          "tsuka", "saya", "saya_metal", "menuki",
@@ -315,9 +322,11 @@ def cube(start, end, tile, *, angle=0, origin=None, omit=(), faces=None, mirror=
         spec = faces.get(side, tile)
         if isinstance(spec, str):
             spec = {"tile": spec}
+        key = spec["tile"]
+        layer = "tassel" if key in TASSEL_TILES else "metal" if key in METAL_TILES else "sword"
         out[side] = {"uv": uv(spec["tile"], spec.get("cols", (0, 16)), spec.get("rows", (0, 16)),
                               mirror and side == "north"),
-                     "texture": "#sword"}
+                     "texture": "#" + layer}
     element = {"from": [round(v, 4) for v in start], "to": [round(v, 4) for v in end], "faces": out}
     if angle:
         element["rotation"] = {"origin": [round(v, 4) for v in origin], "axis": "z", "angle": round(angle, 3)}
@@ -502,31 +511,74 @@ def sprite_image(name):
     return image
 
 
-def write_assets():
-    folder = ASSETS / "textures/item"
-    folder.mkdir(parents=True, exist_ok=True)
-    material_page().save(folder / f"{PAGE}.png")
+def write_layer(name, state, layer, elements):
+    folder = ASSETS / "models/item" / VARIANTS
+    parent = f"{layer}_{state}"
+    put(folder / f"{parent}.json", {"parent": f"beatjapgun:item/{name}", "elements": elements})
+    component, values = LAYERS[layer]
+    held, icons = [], []
+    for value in values:
+        patch = f"{layer}_{value}"
+        model = f"{patch}_{state}"
+        put(folder / f"{model}.json", {
+            "parent": f"beatjapgun:item/{VARIANTS}/{parent}",
+            "textures": {layer: f"beatjapgun:item/{VARIANTS}/{patch}"},
+        })
+        held.append({"when": value, "model": ARMORY["item_model"](f"{VARIANTS}/{model}")})
+        # The two transparent sprites sit in front of the original 16px icon.
+        sprite = patch if layer == "tassel" else model
+        put(folder / f"icon_{model}.json", {
+            "parent": "minecraft:item/generated",
+            "textures": {"particle": f"beatjapgun:item/{name}", "layer0": f"beatjapgun:item/{VARIANTS}/icon_{sprite}"},
+            "display": {"gui": {"translation": [0, 0, 1 if layer == "tassel" else 2]}},
+        })
+        icons.append({"when": value, "model": ARMORY["item_model"](f"{VARIANTS}/icon_{model}")})
+    select = {"type": "minecraft:select", "property": "minecraft:component", "component": f"beatjapgun:{component}"}
+    return ({**select, "cases": held, "fallback": ARMORY["item_model"](f"{VARIANTS}/{parent}")},
+            {**select, "cases": icons, "fallback": ARMORY["EMPTY_MODEL"]})
+
+
+def write_models():
     for build in BUILDS:
         name = build.__name__
+        state = "sheathed" if name.endswith("_sheathed") else "drawn"
         elements = build()
+        parts = {key: [] for key in ("sword", *LAYERS)}
         for element in elements:
             for corner in (element["from"], element["to"]):
                 assert all(-16 <= v <= 32 for v in corner), (name, corner)
+            # Keep each cuboid in exactly one layer, with the full sword's transforms.
+            slot, = {face["texture"][1:] for face in element["faces"].values()}
+            parts[slot].append(element)
         put(ASSETS / f"models/item/{name}.json", {
-            "textures": {"particle": "#sword", "sword": f"beatjapgun:item/{PAGE}"},
+            "textures": {"particle": "#sword", "sword": f"beatjapgun:item/{PAGE}", "tassel": "#sword", "metal": "#sword"},
             "display": PROPS["display"](elements, True),
-            "elements": elements,
+            "elements": parts["sword"],
         })
-        sprite_image(name).save(folder / f"{name}.png")
         put(ASSETS / f"models/item/{name}_icon.json",
             {"parent": "minecraft:item/generated", "textures": {"layer0": f"beatjapgun:item/{name}"}})
+        held = [ARMORY["item_model"](name)]
+        icons = [ARMORY["item_model"](name + "_icon")]
+        for layer in LAYERS:
+            part, icon = write_layer(name, state, layer, parts[layer])
+            held.append(part)
+            icons.append(icon)
         put(ASSETS / f"items/{name}.json", {"model": {
             "type": "minecraft:select",
             "property": "minecraft:display_context",
             "cases": [{"when": ["gui"],
-                       "model": {"type": "minecraft:model", "model": f"beatjapgun:item/{name}_icon"}}],
-            "fallback": {"type": "minecraft:model", "model": f"beatjapgun:item/{name}"},
+                       "model": {"type": "minecraft:composite", "models": icons}}],
+            "fallback": {"type": "minecraft:composite", "models": held},
         }})
+
+
+def write_assets():
+    write_models()
+    folder = ASSETS / "textures/item"
+    folder.mkdir(parents=True, exist_ok=True)
+    material_page().save(folder / f"{PAGE}.png")
+    for name in NAMES:
+        sprite_image(name).save(folder / f"{name}.png")
     path = WORKTREE / "_lang_fragment.json"
     lang = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
     for index, language in enumerate(("zh_cn", "en_us")):
@@ -606,7 +658,12 @@ def model_faces(model):
 
 
 def read_item_model(name, namespace="beatjapgun"):
-    return json.loads((RESOURCES / f"assets/{namespace}/models/item/{name}.json").read_text(encoding="utf-8"))
+    model = json.loads((RESOURCES / f"assets/{namespace}/models/item/{name}.json").read_text(encoding="utf-8"))
+    if name in NAMES:
+        state = "sheathed" if name.endswith("_sheathed") else "drawn"
+        for layer in LAYERS:
+            model["elements"].extend(read_item_model(f"{VARIANTS}/{layer}_{state}")["elements"])
+    return model
 
 
 def rot_x(deg):

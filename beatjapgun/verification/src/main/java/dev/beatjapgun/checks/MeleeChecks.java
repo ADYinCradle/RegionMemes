@@ -13,6 +13,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -42,6 +43,7 @@ final class MeleeChecks {
         player.setNoGravity(true);
         player.setPos(test.absoluteVec(new Vec3(.5, 3, .5)));
         var sword = MeleeItems.OFFICER_SWORD.toStack();
+        sword.set(OfficerSword.TASSEL.get(), OfficerSword.Tassel.COMPANY);
         player.setItemInHand(HAND, sword);
         player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.SHIELD));
         for (int i = 0; i < 15; i++) player.tick();
@@ -72,9 +74,12 @@ final class MeleeChecks {
             var input = new SmithingRecipeInput(new ItemStack(template), upgraded, new ItemStack(addition));
             upgraded = level.recipeAccess().getRecipeFor(RecipeType.SMITHING, input, level).orElseThrow().value().assemble(input);
         }
+        var ops = level.registryAccess().createSerializationContext(NbtOps.INSTANCE);
+        upgraded = ItemStack.CODEC.parse(ops, ItemStack.CODEC.encodeStart(ops, upgraded).getOrThrow()).getOrThrow();
         test.assertTrue(OfficerSword.sheathed(upgraded) && upgraded.is(sword.getItem()) && upgraded.getDamageValue() == sword.getDamageValue()
+                && upgraded.get(OfficerSword.TASSEL.get()) == OfficerSword.Tassel.COMPANY && MaterialTier.of(upgraded) == MaterialTier.STAR
                 && upgraded.getHoverName().equals(sword.getHoverName()) && upgraded.getEnchantments().equals(sword.getEnchantments()),
-                "Sheathing and smithing preserve the captured sword");
+                "Sheathing, smithing and reloading preserve the captured sword and its tassel");
         player.setItemInHand(HAND, upgraded);
         player.tick();
         float damage = (float) player.getAttributeValue(Attributes.ATTACK_DAMAGE);
@@ -125,13 +130,19 @@ final class MeleeChecks {
     }
 
     private static void drops(GameTestHelper test) {
-        for (var unit : List.of("ri_private", "ri_company")) {
+        for (var unit : List.of("ri_private", "ri_company", "ri_division")) {
             var mob = ArmorPlateChecks.soldier(test, unit);
             mob.getRandom().setSeed(4109);
             var drops = new ArrayList<ItemEntity>();
             NeoForge.EVENT_BUS.post(new LivingDropsEvent(mob, test.getLevel().damageSources().generic(), drops, true));
-            long count = drops.stream().map(ItemEntity::getItem).filter(stack -> stack.is(MeleeItems.OFFICER_SWORD.get())).count();
-            test.assertTrue(count == (unit.equals("ri_company") ? 1 : 0), "Officer-only capture for " + unit);
+            var tassels = drops.stream().map(ItemEntity::getItem).filter(stack -> stack.is(MeleeItems.OFFICER_SWORD.get()))
+                    .map(stack -> stack.get(OfficerSword.TASSEL.get())).toList();
+            var expected = switch (unit) {
+                case "ri_company" -> List.of(OfficerSword.Tassel.COMPANY);
+                case "ri_division" -> List.of(OfficerSword.Tassel.GENERAL);
+                default -> List.of();
+            };
+            test.assertTrue(tassels.equals(expected), "Officer-only capture for " + unit + ": " + tassels);
             mob.discard();
         }
     }
