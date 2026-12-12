@@ -1,0 +1,29 @@
+{
+  "minecraft": {
+    "version": "26.3",
+    "modLoaders": [
+      {
+        "id": "neoforge-26.3.0.118",
+        "primary": true
+      }
+    ]
+  },
+  "manifestType": "minecraftModpack",
+  "manifestVersion": 1,
+  "name": "RegionMemes",
+  "version": "26.3-r2",
+  "author": "RegionMemes",
+  "files": [
+    {
+      "projectID": 422301,
+      "fileID": 10220481,
+      "required": true
+    },
+    {
+      "projectID": 618298,
+      "fileID": 10196765,
+      "required": true
+    }
+  ],
+  "overrides": "overrides"
+}
