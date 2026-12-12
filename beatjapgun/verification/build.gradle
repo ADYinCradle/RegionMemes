@@ -85,6 +85,7 @@ tasks.named('runGameTestServer') {
         required.addAll('lathe_power', 'ammo_press_power')
         required.addAll('processor_power', 'processor_batches')
         required.addAll('emplacement_occupancy', 'emplacement_packing')
+        required.addAll('emplacement_fire', 'emplacement_blast')
         if (withWorld) required.add('arsenal_settlements')
         required.each {
             if (!passed.contains("beatjapgun_checks:" + it)) throw new GradleException("Missing successful test " + it)

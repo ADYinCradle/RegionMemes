@@ -1,11 +1,15 @@
 package dev.beatjapgun.checks;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import dev.beatjapgun.armory.Armory;
 import dev.beatjapgun.emplaced.EmplacementBlockEntity;
 import dev.beatjapgun.emplaced.EmplacementItem;
+import dev.beatjapgun.emplaced.EmplacementSeat;
 import dev.beatjapgun.emplaced.client.EmplacementClient;
 import java.util.List;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.commands.arguments.EntityAnchorArgument.Anchor;
 import net.minecraft.client.renderer.item.MissingItemModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -17,21 +21,29 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.event.ComputeFovModifierEvent;
+import net.neoforged.neoforge.client.settings.KeyModifier;
+import net.neoforged.neoforge.common.NeoForge;
 
 final class EmplacementClientChecks {
     private static BlockPos center;
+    private static int fov;
+    private static InputConstants.Key use, shift;
+    private static KeyModifier useModifier, shiftModifier;
+    private static final List<String> MODELS = List.of("maxim_type24", "type92_hmg", "mortar_82");
 
     static void arrange(Minecraft client) {
         var models = client.getModelManager();
         var states = models.getBlockStateModelSet();
-        for (var name : List.of("maxim_type24", "type92_hmg", "mortar_82")) {
+        for (var name : MODELS) {
             var id = Armory.id(name);
             if (models.getItemModel(id) instanceof MissingItemModel) throw new AssertionError("Missing " + id);
             var block = BuiltInRegistries.BLOCK.getValue(id);
             for (var state : block.getStateDefinition().getPossibleStates())
                 if (states.get(state) == states.missingModel()) throw new AssertionError("Missing " + state);
         }
-        for (var key : List.of("place", "blocked", "deploying", "enter", "occupied", "leave", "no_room"))
+        for (var key : List.of("place", "blocked", "deploying", "enter", "occupied", "leave", "no_room",
+                "status", "distance", "ready", "range", "unloaded", "reload", "loading", "assist", "supplied"))
             if (!Language.getInstance().has("emplaced.beatjapgun." + key)) throw new AssertionError("Missing prompt " + key);
 
         var server = client.getSingleplayerServer();
@@ -75,10 +87,85 @@ final class EmplacementClientChecks {
         return true;
     }
 
-    static void clear(Minecraft client) {
+    static void narrow(Minecraft client) {
+        var options = client.options;
+        use = options.keyUse.getKey();
+        shift = options.keyShift.getKey();
+        useModifier = options.keyUse.getKeyModifier();
+        shiftModifier = options.keyShift.getKeyModifier();
+        options.keyUse.setKeyModifierAndCode(KeyModifier.CONTROL, InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_PRINTSCREEN));
+        options.keyShift.setKeyModifierAndCode(KeyModifier.ALT, InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_SCROLLLOCK));
+        client.getWindow().setWindowed(656, 500);
+    }
+
+    static void checkWrap(Minecraft client) {
+        int width = client.getWindow().getGuiScaledWidth();
+        var prompt = EmplacementClient.prompt(client, (EmplacementBlockEntity) client.level.getBlockEntity(center));
+        var lines = EmplacementClient.lines(client, prompt, width);
+        if (lines.size() < 2 || lines.stream().anyMatch(line -> client.font.width(line) > width - 24))
+            throw new AssertionError("Long bindings must wrap inside the narrow window: " + prompt.getString());
+    }
+
+    static void restore(Minecraft client) {
+        client.options.keyUse.setKeyModifierAndCode(useModifier, use);
+        client.options.keyShift.setKeyModifierAndCode(shiftModifier, shift);
+        KeyMapping.resetMapping();
+        client.getWindow().setWindowed(1280, 720);
+        client.gui.hud.toggle();
+        fov = client.options.fov().get();
+        client.options.fov().set(36);
+    }
+
+    static String focus(Minecraft client, int index) {
+        var pos = List.of(center, center.west(2), center.east(2)).get(index);
+        client.player.lookAt(Anchor.EYES, Vec3.atCenterOf(pos));
+        return "emplacement-" + MODELS.get(index) + ".png";
+    }
+
+    static void enter(Minecraft client) {
+        client.gui.hud.toggle();
+        client.options.fov().set(fov);
+        client.player.setYRot(180);
+        client.player.setXRot(18);
         var server = client.getSingleplayerServer();
+        var id = client.player.getUUID();
         server.execute(() -> {
-            for (var pos : List.of(center, center.east(2), center.west(2))) server.overworld().removeBlock(pos, false);
+            var player = server.getPlayerList().getPlayer(id);
+            player.getInventory().setItem(12, Armory.RIFLE_AMMO.toStack(3));
+            player.level().setBlockAndUpdate(center.south(12).above(), Blocks.TARGET.defaultBlockState());
         });
+    }
+
+    static boolean loaded(Minecraft client) {
+        if (!(client.player.getVehicle() instanceof EmplacementSeat)) return false;
+        var station = (EmplacementBlockEntity) client.level.getBlockEntity(center);
+        if (station.rounds() != 3) return false;
+        client.player.lookAt(Anchor.EYES, Vec3.atCenterOf(center.south(12).above()));
+        client.options.keyUse.setDown(true);
+        if (Math.abs(NeoForge.EVENT_BUS.post(new ComputeFovModifierEvent(client.player, 1, 1)).getNewFovModifier() - .5F) > .001)
+            throw new AssertionError("Missing emplacement zoom");
+        return true;
+    }
+
+    static boolean fired(Minecraft client) {
+        var station = (EmplacementBlockEntity) client.level.getBlockEntity(center);
+        return station.rounds() == 0 && station.lastShot() > 0;
+    }
+
+    static void clear(Minecraft client) {
+        client.options.keyAttack.setDown(false);
+        client.options.keyUse.setDown(false);
+        var server = client.getSingleplayerServer();
+        var id = client.player.getUUID();
+        server.execute(() -> {
+            server.overworld().removeBlock(center.south(12).above(), false);
+            for (var pos : List.of(center, center.east(2), center.west(2))) server.overworld().removeBlock(pos, false);
+            var start = Vec3.atBottomCenterOf(center.south(3));
+            server.getPlayerList().getPlayer(id).teleportTo(start.x, start.y, start.z);
+        });
+    }
+
+    static boolean backAtStart(Minecraft client) {
+        return !client.player.isPassenger() && client.player.blockPosition().equals(center.south(3));
     }
 }

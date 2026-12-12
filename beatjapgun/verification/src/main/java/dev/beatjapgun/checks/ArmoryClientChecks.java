@@ -82,13 +82,15 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 @EventBusSubscriber(modid = "beatjapgun_checks", value = Dist.CLIENT)
 public final class ArmoryClientChecks {
-    private enum Stage { TITLE, WORLD, POWER, EMPLACEMENT_PREVIEW, EMPLACEMENT, GENERATOR_FUEL, GENERATOR_AMBIENT, PROCESSOR, FURNACE, PRESS_OPEN, PRESS_SELECTED, PRESS_OUTPUT, LATHE, LATHE_SELECTED,
+    private enum Stage { TITLE, WORLD, POWER, EMPLACEMENT_PREVIEW, EMPLACEMENT, NARROW, CLOSEUP, ENTER, SEATED, ZOOM, BURST, DISMOUNT,
+        GENERATOR_FUEL, GENERATOR_AMBIENT, PROCESSOR, FURNACE, PRESS_OPEN, PRESS_SELECTED, PRESS_OUTPUT, LATHE, LATHE_SELECTED,
         OPEN, PREVIEW, BARE, SINGLE, FIT, BENCH_PICTURE, SCALED, TAKE, RETURN, LOAD, AIM, HOLD,
         HAND_PICTURE, INVENTORY_PICTURE, IRON_SIGHTS, PISTOL, SHIELD, SHIELD_FIRE, SAVING }
     private static Stage stage = Stage.TITLE;
     private static Path report;
     private static final List<WeaponBody> PREVIEWS = List.of(WeaponBody.C96, WeaponBody.BAYI_CARBINE, WeaponBody.HANYANG_88);
     private static int ticks, frames, preview, previousScale, testScale;
+    private static int closeup;
     private static BlockPos wireStart, wireEnd;
     private static byte[] fittedPixels, barePixels;
     private static int partPreview;
@@ -286,11 +288,64 @@ public final class ArmoryClientChecks {
                 if (!EmplacementClientChecks.placed(client) || ++frames < 6) return;
                 stage = Stage.SAVING;
                 picture(client, "emplacement-placed.png", () -> {
-                    pass("emplacement models, placement preview and controls.");
-                    EmplacementClientChecks.clear(client);
-                    stage = Stage.GENERATOR_FUEL;
-                    GeneratorClientChecks.openFuel(client);
+                    EmplacementClientChecks.narrow(client);
+                    frames = 0;
+                    stage = Stage.NARROW;
                 });
+            }
+            case NARROW -> {
+                if (client.getWindow().getWidth() != 656 || ++frames < 8) return;
+                EmplacementClientChecks.checkWrap(client);
+                stage = Stage.SAVING;
+                picture(client, "emplacement-narrow.png", () -> {
+                    EmplacementClientChecks.restore(client);
+                    frames = 0;
+                    stage = Stage.CLOSEUP;
+                });
+            }
+            case CLOSEUP -> {
+                var name = EmplacementClientChecks.focus(client, closeup);
+                if (client.getWindow().getWidth() != 1280 || ++frames < 8) return;
+                stage = Stage.SAVING;
+                picture(client, name, () -> {
+                    frames = 0;
+                    if (++closeup < 3) stage = Stage.CLOSEUP;
+                    else {
+                        EmplacementClientChecks.enter(client);
+                        stage = Stage.ENTER;
+                    }
+                });
+            }
+            case ENTER -> {
+                if (++frames < 6) return;
+                KeyMapping.click(client.options.keyUse.getKey());
+                stage = Stage.SEATED;
+            }
+            case SEATED -> {
+                if (!player.isPassenger()) return;
+                // Queue between ticks, after the handheld listener drains this tick's input.
+                client.schedule(() -> KeyMapping.click(KeyMapping.get(Armory.RELOAD_KEY).getKey()));
+                frames = 0;
+                stage = Stage.ZOOM;
+            }
+            case ZOOM -> {
+                if (!EmplacementClientChecks.loaded(client) || ++frames < 10) return;
+                stage = Stage.SAVING;
+                picture(client, "emplacement-seated.png", () -> {
+                    client.options.keyAttack.setDown(true);
+                    stage = Stage.BURST;
+                });
+            }
+            case BURST -> {
+                if (!EmplacementClientChecks.fired(client)) return;
+                pass("emplacement models, placement preview and controls. Long bindings at 656x500, reload, zoom and automatic fire.");
+                EmplacementClientChecks.clear(client);
+                stage = Stage.DISMOUNT;
+            }
+            case DISMOUNT -> {
+                if (!EmplacementClientChecks.backAtStart(client)) return;
+                stage = Stage.GENERATOR_FUEL;
+                GeneratorClientChecks.openFuel(client);
             }
             case GENERATOR_FUEL -> {
                 if (!GeneratorClientChecks.fuelReady(client)) return;
