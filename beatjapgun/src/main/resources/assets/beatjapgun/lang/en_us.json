@@ -386,5 +386,19 @@
   "ammo_press.beatjapgun.motor": "Motor",
   "ammo_press.beatjapgun.requires_power": "Power required. Manual and redstone triggers are disabled.",
   "ammo_press.beatjapgun.switch": "Switching batches resets progress.",
-  "ammo_press.beatjapgun.unused": "Unused for this batch"
+  "ammo_press.beatjapgun.unused": "Unused for this batch",
+  "emplaced.beatjapgun.crew.selected": "Within 10s, stop sneaking and use the station empty-handed. Sneak-use the soldier again to cancel.",
+  "emplaced.beatjapgun.crew.cancelled": "Selection cancelled. Soldier following.",
+  "emplaced.beatjapgun.crew.assign": "Press %s to send your soldier to this station",
+  "emplaced.beatjapgun.crew.assist": "Press %s to send your soldier to stand by an ally",
+  "emplaced.beatjapgun.crew.unavailable": "Move closer to your guard and the station to give orders.",
+  "emplaced.beatjapgun.crew.busy": "No friendly position available here.",
+  "emplaced.beatjapgun.crew.blocked": "No room to stand beside the station.",
+  "emplaced.beatjapgun.crew.going": "Soldier moving to the station.",
+  "emplaced.beatjapgun.crew.helping": "Assistant moving into position.",
+  "emplaced.beatjapgun.crew.arrived": "Soldier on duty. Sneak-use with both hands empty to recall.",
+  "emplaced.beatjapgun.crew.waiting": "Assistant standing by. Sneak-use with both hands empty to recall.",
+  "emplaced.beatjapgun.crew.guarded": "Soldier on duty",
+  "emplaced.beatjapgun.crew.full": "Station occupied with an assistant",
+  "emplaced.beatjapgun.crew.recalled": "Soldier off duty and following."
 }

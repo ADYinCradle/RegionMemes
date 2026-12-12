@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import dev.beatjapgun.armory.Armory;
 import dev.beatjapgun.emplaced.EmplacementBlockEntity;
 import dev.beatjapgun.emplaced.EmplacementConfig.Kind;
+import dev.beatjapgun.emplaced.EmplacementCrew;
 import dev.beatjapgun.emplaced.EmplacementItem;
 import dev.beatjapgun.emplaced.EmplacementPart;
 import dev.beatjapgun.emplaced.EmplacementSeat;
@@ -16,15 +17,22 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.commands.arguments.EntityAnchorArgument.Anchor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.locale.Language;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.ComputeFovModifierEvent;
@@ -269,5 +277,48 @@ final class EmplacementClientChecks {
 
     static boolean backAtStart(Minecraft client) {
         return !client.player.isPassenger() && client.player.blockPosition().equals(center.south(3));
+    }
+
+    static void selectGuard(Minecraft client) {
+        client.player.lookAt(Anchor.EYES, Vec3.atCenterOf(center));
+        var server = client.getSingleplayerServer();
+        var id = client.player.getUUID();
+        server.execute(() -> {
+            var player = server.getPlayerList().getPlayer(id);
+            var level = player.level();
+            level.setBlockAndUpdate(center, BuiltInRegistries.BLOCK.getValue(Armory.id("maxim_type24"))
+                    .defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.EAST));
+            var type = BuiltInRegistries.ENTITY_TYPE.getOptional(Identifier.parse("beatjap:nationalist_soldier")).orElseThrow();
+            var guard = type.create(level, EntitySpawnReason.LOAD);
+            var tag = new CompoundTag();
+            tag.putString("unit", "beatjap:guo_private");
+            tag.store("owner", UUIDUtil.CODEC, id);
+            guard.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), tag));
+            guard.snapTo(Vec3.atBottomCenterOf(center).add(-1.8, 0, .8), -30, 0);
+            level.addFreshEntity(guard);
+            player.setShiftKeyDown(true);
+            player.interactOn(guard, InteractionHand.MAIN_HAND, Vec3.ZERO);
+            player.setShiftKeyDown(false);
+        });
+    }
+
+    static boolean guardReady(Minecraft client, boolean arrived) {
+        if (!(client.hitResult instanceof BlockHitResult hit) || !hit.getBlockPos().equals(center)
+                || !(client.level.getBlockEntity(center) instanceof EmplacementBlockEntity station)
+                || (arrived ? !station.guarded() : !EmplacementCrew.selecting(client.player))) return false;
+        var prompt = EmplacementClient.prompt(client, station).getString();
+        if (client.player.isPassenger() || !prompt.contains(arrived ? "士兵驻守中" : "派士兵驻守阵位"))
+            throw new AssertionError("Expected Chinese recruit prompt, got " + prompt);
+        return true;
+    }
+
+    static void clearGuard(Minecraft client) {
+        var server = client.getSingleplayerServer();
+        server.execute(() -> {
+            var level = server.overworld();
+            var station = (EmplacementBlockEntity) level.getBlockEntity(center);
+            station.crew(EmplacementCrew.Role.OPERATOR).soldier().discard();
+            level.removeBlock(center, false);
+        });
     }
 }

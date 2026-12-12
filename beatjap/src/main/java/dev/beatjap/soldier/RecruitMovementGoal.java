@@ -35,6 +35,7 @@ final class RecruitMovementGoal extends Goal {
         }
         BlockPos post = soldier.getGuardPost();
         if (post != null) {
+            if (soldier.onCrew()) return !post.equals(soldier.blockPosition());
             return !post.closerToCenterThan(soldier.position(), GUARD_RADIUS)
                     || soldier.getTarget() == null && !post.closerToCenterThan(soldier.position(), 1.5);
         }
@@ -61,7 +62,7 @@ final class RecruitMovementGoal extends Goal {
         pathDelay = adjustedTickDelay(10);
         BlockPos post = soldier.getGuardPost();
         if (post != null) {
-            soldier.getNavigation().moveTo(post.getX() + 0.5, post.getY(), post.getZ() + 0.5, 1.0);
+            soldier.getNavigation().moveTo(post.getX() + 0.5, post.getY(), post.getZ() + 0.5, soldier.onCrew() ? 0 : 1, 1.0);
             return;
         }
         var owner = soldier.getNearbyOwner();

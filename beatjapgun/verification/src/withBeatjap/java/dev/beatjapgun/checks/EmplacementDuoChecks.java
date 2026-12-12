@@ -50,6 +50,8 @@ public final class EmplacementDuoChecks {
                 () -> EmplacementDuoChecks::run);
         event.register(Registries.TEST_FUNCTION, Identifier.parse("beatjapgun_checks:emplacement_capture"),
                 () -> EmplacementDuoChecks::capture);
+        event.register(Registries.TEST_FUNCTION, Identifier.parse("beatjapgun_checks:emplacement_crew"),
+                () -> EmplacementCrewChecks::run);
     }
 
     private static void capture(GameTestHelper test) {
@@ -76,7 +78,7 @@ public final class EmplacementDuoChecks {
     }
 
     // Vanilla's in-level helper gives every player the same scoreboard name and creative game mode.
-    private static ServerPlayer join(GameTestHelper test, String name, Vec3 position) {
+    static ServerPlayer join(GameTestHelper test, String name, Vec3 position) {
         var level = test.getLevel();
         var cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), name), false);
         var player = new ServerPlayer(level.getServer(), level, cookie.gameProfile(), cookie.clientInformation());

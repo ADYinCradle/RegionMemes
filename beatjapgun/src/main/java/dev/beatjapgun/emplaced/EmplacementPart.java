@@ -102,6 +102,7 @@ public final class EmplacementPart extends Block {
     }
 
     public static @Nullable EmplacementBlockEntity stationAt(Level level, BlockPos pos) {
+        if (!loaded(level, pos)) return null;
         var state = level.getBlockState(pos);
         if (state.is(Armory.EMPLACEMENT_PART.get())) return owner(state, level, pos);
         return level.getBlockEntity(pos) instanceof EmplacementBlockEntity station ? station : null;
@@ -125,6 +126,7 @@ public final class EmplacementPart extends Block {
     }
 
     @Override protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (!player.isWithinBlockInteractionRange(pos, 0)) return InteractionResult.FAIL;
         var station = owner(state, level, pos);
         return station == null ? InteractionResult.FAIL : station.getBlockState().useWithoutItem(level, player,
                 hit.withPosition(station.getBlockPos()));

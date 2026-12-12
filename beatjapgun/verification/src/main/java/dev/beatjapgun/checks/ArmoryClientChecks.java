@@ -88,7 +88,7 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
 @EventBusSubscriber(modid = "beatjapgun_checks", value = Dist.CLIENT)
 public final class ArmoryClientChecks {
     private enum Stage { TITLE, WORLD, POWER, EMPLACEMENT_PREVIEW, EMPLACEMENT, NARROW, CLOSEUP, ENTER, SEATED, ZOOM, BURST,
-        AIM_VIEWS, MORTAR, IMPACT, DISMOUNT,
+        AIM_VIEWS, MORTAR, IMPACT, DISMOUNT, SELECT_GUARD, GUARD,
         GENERATOR_FUEL, GENERATOR_AMBIENT, PROCESSOR, BATTERY, BATTERY_DAMAGED, FURNACE,
         PRESS_OPEN, PRESS_SELECTED, PRESS_OUTPUT, PRESS_MOTOR, LATHE, LATHE_SELECTED,
         OPEN, KITS, BLANKS, PREVIEW, BARE, SINGLE, FIT, BENCH_PICTURE, SCALED, TAKE, RETURN, LOAD, AIM, HOLD,
@@ -391,8 +391,29 @@ public final class ArmoryClientChecks {
                 pass("aim layers, HUD visibility, long binding, both single-shot direct views and arc states.");
                 previousLanguage = client.getLanguageManager().getSelected();
                 IndustryClientChecks.language(client, "zh_cn");
-                stage = Stage.GENERATOR_FUEL;
-                GeneratorClientChecks.openFuel(client);
+                if (ModList.get().isLoaded("beatjap")) {
+                    frames = 0;
+                    stage = Stage.SELECT_GUARD;
+                    EmplacementClientChecks.selectGuard(client);
+                } else openFuel(client);
+            }
+            case SELECT_GUARD -> {
+                if (!EmplacementClientChecks.guardReady(client, false) || ++frames < 6) return;
+                stage = Stage.SAVING;
+                picture(client, "crew-select.png", () -> {
+                    KeyMapping.click(client.options.keyUse.getKey());
+                    frames = 0;
+                    stage = Stage.GUARD;
+                });
+            }
+            case GUARD -> {
+                if (!EmplacementClientChecks.guardReady(client, true) || ++frames < 8) return;
+                pass("Chinese guard order and occupied station after the recruit arrives.");
+                stage = Stage.SAVING;
+                picture(client, "code-crew-guard.png", () -> {
+                    EmplacementClientChecks.clearGuard(client);
+                    openFuel(client);
+                });
             }
             case GENERATOR_FUEL -> {
                 if (!GeneratorClientChecks.fuelReady(client)) return;
@@ -811,6 +832,11 @@ public final class ArmoryClientChecks {
             }
             default -> {}
         }
+    }
+
+    private static void openFuel(Minecraft client) {
+        stage = Stage.GENERATOR_FUEL;
+        GeneratorClientChecks.openFuel(client);
     }
 
     private static void pass(String result) {

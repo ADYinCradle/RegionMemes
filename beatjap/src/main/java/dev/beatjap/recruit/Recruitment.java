@@ -18,6 +18,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -31,6 +32,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
@@ -41,6 +43,8 @@ import net.minecraft.world.item.Items;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.config.ModConfig;
+import net.neoforged.neoforge.capabilities.EntityCapability;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
@@ -55,6 +59,10 @@ public final class Recruitment {
     private static final SimpleCommandExceptionType INVALID_FACTION = new SimpleCommandExceptionType(text("invalid_faction"));
     private static final TagKey<VillagerProfession> NOT_RECRUITABLE = TagKey.create(Registries.VILLAGER_PROFESSION,
             Identifier.fromNamespaceAndPath(Beatjap.MOD_ID, "not_recruitable"));
+    private static final EntityCapability<Runnable, Mob> SELECT =
+            EntityCapability.create(Identifier.parse("beatjapgun:select_guard"), Runnable.class, Mob.class);
+    private static final EntityCapability<Runnable, Mob> RECALL =
+            EntityCapability.create(Identifier.parse("beatjapgun:recall_guard"), Runnable.class, Mob.class);
 
     private Recruitment() {}
 
@@ -62,12 +70,19 @@ public final class Recruitment {
         container.registerConfig(ModConfig.Type.SYNCED, RecruitConfig.SPEC, "beatjap-recruit-server.toml");
         PlayerRecruitData.register(bus);
         bus.addListener(RecruitPackets::register);
+        bus.addListener(Recruitment::crewOrders);
         CombatRecord.register();
         NeoForge.EVENT_BUS.addListener(Recruitment::interact);
         NeoForge.EVENT_BUS.addListener(Recruitment::loadSoldier);
         NeoForge.EVENT_BUS.addListener(Recruitment::removeSoldier);
         NeoForge.EVENT_BUS.addListener(Recruitment::preventFriendlyDamage);
         NeoForge.EVENT_BUS.addListener(Recruitment::registerCommands);
+    }
+
+    private static void crewOrders(RegisterCapabilitiesEvent event) {
+        var order = EntityCapability.create(Identifier.parse("beatjap:crew_post"), Runnable.class, BlockPos.class);
+        for (var faction : SoldierFaction.values())
+            event.registerEntity(order, faction.soldierType(), FactionSoldier::crewOrder);
     }
 
     public static int followTeleportDistance() {
@@ -97,8 +112,9 @@ public final class Recruitment {
             if (player instanceof ServerPlayer serverPlayer && soldier.isAlive()) {
                 if (coins) {
                     promote(serverPlayer, soldier, held);
-                } else {
-                    soldier.toggleGuardPost();
+                } else if (soldier.level() == serverPlayer.level() && serverPlayer.isWithinEntityInteractionRange(soldier, 0)) {
+                    var action = player.getCapability(soldier.toggleGuardPost() ? SELECT : RECALL, soldier);
+                    if (action != null) action.run();
                 }
             }
         } else {
