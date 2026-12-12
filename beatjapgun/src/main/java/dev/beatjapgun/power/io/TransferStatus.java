@@ -159,6 +159,7 @@ public enum TransferStatus {
 
     private static TransferStatus storage(ResourceHandler<ItemResource> port, @Nullable BlockEntity entity,
             Direction face, ItemStack stack, BlockState state) {
+        if (entity instanceof ConveyorBeltEntity belt) return belt.full() ? FULL : IN;
         if (state.is(Blocks.COMPOSTER)) {
             if (face != Direction.UP) return NO_MATCH;
             if (state.getValue(ComposterBlock.LEVEL) >= ComposterBlock.MAX_LEVEL) return FULL;

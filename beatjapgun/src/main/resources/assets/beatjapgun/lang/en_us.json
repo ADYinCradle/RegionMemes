@@ -509,5 +509,6 @@
   "gui.beatjapgun.industrial_io.status.out": "Output ready",
   "gui.beatjapgun.industrial_io.hint.out": "A product is ready and the destination has room.",
   "gui.beatjapgun.industrial_io.status.both": "Both ready",
-  "gui.beatjapgun.industrial_io.hint.both": "Both sides have items and room to receive them."
+  "gui.beatjapgun.industrial_io.hint.both": "Both sides have items and room to receive them.",
+  "block.beatjapgun.conveyor_belt": "Conveyor Belt"
 }

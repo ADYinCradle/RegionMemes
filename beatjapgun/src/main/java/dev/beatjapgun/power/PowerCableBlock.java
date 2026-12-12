@@ -1,6 +1,7 @@
 package dev.beatjapgun.power;
 
 import dev.beatjapgun.BeatjapGun;
+import dev.beatjapgun.power.io.ConveyorBeltBlock;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -80,7 +81,7 @@ public final class PowerCableBlock extends Block {
         for (var connection : CONNECTIONS.entrySet()) {
             var other = pos.relative(connection.getKey());
             state = state.setValue(connection.getValue(), level.hasChunkAt(other)
-                    && PowerGrid.kindOf(level.getBlockState(other).getBlock()) != null);
+                    && connects(level.getBlockState(other)));
         }
         return state;
     }
@@ -89,7 +90,11 @@ public final class PowerCableBlock extends Block {
             BlockPos pos, Direction side, BlockPos neighborPos, BlockState neighbor, RandomSource random) {
         if (side == Direction.DOWN && !state.canSurvive(level, pos)) return Blocks.AIR.defaultBlockState();
         var property = CONNECTIONS.get(side);
-        return property == null ? state : state.setValue(property, PowerGrid.kindOf(neighbor.getBlock()) != null);
+        return property == null ? state : state.setValue(property, connects(neighbor));
+    }
+
+    private static boolean connects(BlockState state) {
+        return state.getBlock() instanceof ConveyorBeltBlock || PowerGrid.kindOf(state.getBlock()) != null;
     }
 
     @Override protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {

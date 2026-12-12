@@ -97,7 +97,7 @@ final class DirectTransfer {
         }
     }
 
-    private static @Nullable ResourceHandler<ItemResource> handler(
+    static @Nullable ResourceHandler<ItemResource> handler(
             BlockCapabilityCache<ResourceHandler<ItemResource>, Direction> neighbor, boolean pulling) {
         var level = neighbor.level();
         var pos = neighbor.pos();
@@ -123,12 +123,13 @@ final class DirectTransfer {
         return new Neighbor(state, other);
     }
 
-    private static @Nullable LevelChunk loadedChunk(ServerLevel level, BlockPos pos) {
+    static @Nullable LevelChunk loadedChunk(ServerLevel level, BlockPos pos) {
         return level.getChunkSource().getChunkNow(SectionPos.blockToSectionCoord(pos.getX()),
                 SectionPos.blockToSectionCoord(pos.getZ()));
     }
 
     static boolean allows(BlockState state, Direction face, boolean pulling) {
+        if (state.getBlock() instanceof ConveyorBeltBlock) return !pulling;
         if (state.getBlock() instanceof HopperBlock) return !pulling && state.getValue(HopperBlock.FACING) != face;
         return !pulling || !(state.getBlock() instanceof AbstractFurnaceBlock || state.is(Blocks.BREWING_STAND)
                 || state.is(Blocks.CRAFTER) || state.is(Blocks.COMPOSTER));

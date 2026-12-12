@@ -509,5 +509,6 @@
   "gui.beatjapgun.industrial_io.status.out": "可出料",
   "gui.beatjapgun.industrial_io.hint.out": "本机有成品，对方有空位可以接收。",
   "gui.beatjapgun.industrial_io.status.both": "可双向传输",
-  "gui.beatjapgun.industrial_io.hint.both": "双方都有可传的物品，也都有接收余量。"
+  "gui.beatjapgun.industrial_io.hint.both": "双方都有可传的物品，也都有接收余量。",
+  "block.beatjapgun.conveyor_belt": "输送带"
 }
