@@ -10,6 +10,8 @@ import dev.beatjap.skill.SkillExperience;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.chat.Component;
@@ -28,6 +30,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -48,8 +51,14 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.capabilities.EntityCapability;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import org.jspecify.annotations.Nullable;
 
+@EventBusSubscriber(modid = Beatjap.MOD_ID)
 public class FactionSoldier extends PathfinderMob {
     private static final EntityDataAccessor<String> UNIT =
             SynchedEntityData.defineId(FactionSoldier.class, EntityDataSerializers.STRING);
@@ -57,6 +66,9 @@ public class FactionSoldier extends PathfinderMob {
             SynchedEntityData.defineId(FactionSoldier.class, EntityDataSerializers.OPTIONAL_LIVING_ENTITY_REFERENCE);
     private static final EntityDataAccessor<Optional<Component>> ORDER_NOTICE =
             SynchedEntityData.defineId(FactionSoldier.class, EntityDataSerializers.OPTIONAL_COMPONENT);
+    private static final EntityDataAccessor<Byte> SUPPRESSION =
+            SynchedEntityData.defineId(FactionSoldier.class, EntityDataSerializers.BYTE);
+    private static final byte CLEAR = 0, LIGHT = 1, HEAVY = 2;
     private static final Codec<List<UUID>> SQUAD_ROSTER = UUIDUtil.CODEC.listOf();
     private static final Codec<EntitySpawnReason> SPAWN_REASON = Codec.STRING.comapFlatMap(name -> {
         try {
@@ -73,6 +85,9 @@ public class FactionSoldier extends PathfinderMob {
     private @Nullable BlockPos guardPost;
     private boolean crew;
     private int noticeExpires;
+    private SoldierSuppressionGoal suppressionGoal;
+    private long suppressionUntil;
+    private boolean suppressionCrouch;
     private @Nullable EntitySpawnReason creationReason;
     private boolean recruited;
     private float playerDamage;
@@ -97,6 +112,54 @@ public class FactionSoldier extends PathfinderMob {
         builder.define(UNIT, "");
         builder.define(OWNER, Optional.empty());
         builder.define(ORDER_NOTICE, Optional.empty());
+        builder.define(SUPPRESSION, CLEAR);
+    }
+
+    @SubscribeEvent
+    public static void registerSuppression(RegisterCapabilitiesEvent event) {
+        var response = EntityCapability.create(Identifier.parse("beatjap:soldier_suppression"), Consumer.class, BooleanSupplier.class);
+        for (var faction : SoldierFaction.values())
+            event.registerEntity(response, faction.soldierType(), (soldier, onDuty) ->
+                    (Consumer<@Nullable Vec3>) source -> soldier.suppress(source, onDuty));
+    }
+
+    public boolean isHeadDown() { return entityData.get(SUPPRESSION) != CLEAR; }
+    public boolean isAttackPaused() { return entityData.get(SUPPRESSION) == HEAVY; }
+    public int rangedAttackIntervalMultiplier() { return entityData.get(SUPPRESSION) == LIGHT ? 2 : 1; }
+
+    // Only heavy responses need a cover source. Duty can change while the order is active.
+    private void suppress(@Nullable Vec3 source, BooleanSupplier onDuty) {
+        if (source == null && isAttackPaused()) return;
+        suppressionUntil = level().getGameTime() + 40;
+        if (source == null) {
+            entityData.set(SUPPRESSION, LIGHT);
+            if (getPose() == Pose.STANDING) {
+                setPose(Pose.CROUCHING);
+                suppressionCrouch = true;
+            }
+        } else {
+            endCrouch();
+            suppressionGoal.takeCover(source, onDuty);
+            entityData.set(SUPPRESSION, HEAVY);
+        }
+    }
+
+    private void endCrouch() {
+        if (suppressionCrouch && isCrouching()) setPose(Pose.STANDING);
+        suppressionCrouch = false;
+    }
+
+    private void clearSuppression() {
+        if (isAttackPaused()) getNavigation().stop();
+        endCrouch();
+        entityData.set(SUPPRESSION, CLEAR);
+        suppressionUntil = 0;
+    }
+
+    @Override
+    public void onRemovedFromLevel() {
+        if (suppressionUntil != 0) clearSuppression();
+        super.onRemovedFromLevel();
     }
 
     public @Nullable SoldierUnit getUnit() {
@@ -334,6 +397,8 @@ public class FactionSoldier extends PathfinderMob {
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
+        suppressionGoal = new SoldierSuppressionGoal(this);
+        this.goalSelector.addGoal(0, suppressionGoal);
         this.goalSelector.addGoal(1, new RecruitMovementGoal(this));
         this.goalSelector.addGoal(1, new BattleSapperGoal(this));
         this.registerAttackGoals();
@@ -481,6 +546,8 @@ public class FactionSoldier extends PathfinderMob {
             }
         }
         super.tick();
+        // Suppression is resolved after the level tick, so include the last affected AI tick.
+        if (suppressionUntil != 0 && level().getGameTime() >= suppressionUntil) clearSuppression();
     }
 
     @Override
