@@ -46,15 +46,16 @@ public final class RopewayBlock extends HorizontalDirectionalBlock implements En
     private static final DeferredRegister<BlockEntityType<?>> ENTITIES =
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, BeatjapGun.MOD_ID);
 
-    private static final VoxelShape SADDLE = Shapes.or(box(4, 14, 6, 6, 16, 10), box(10, 14, 6, 12, 16, 10));
     public static final DeferredBlock<RopewayBlock> STATION = register("ropeway_station", Shapes.or(
             box(0, 0, 0, 16, 3, 16), box(0, 3, 1, 3, 13, 15), box(13, 3, 1, 16, 13, 15),
             box(3, 5, 2, 13, 12, 9), box(3, 3, 9, 13, 13, 13), box(3, 10, 13, 13, 13, 15),
-            box(3, 3, 13, 13, 5, 16), box(3, 13, 6, 13, 14, 14), SADDLE));
+            box(3, 3, 13, 13, 5, 16), box(3, 13, 6, 13, 14, 14),
+            box(4, 14, 6, 6, 16, 10), box(10, 14, 6, 12, 16, 10)));
     public static final DeferredBlock<RopewayBlock> TOWER = register("ropeway_tower", Shapes.or(
-            box(3, 0, 6, 13, 1, 10), box(0, 0, 5, 3, 2, 11), box(13, 0, 5, 16, 2, 11),
-            box(0, 2, 6, 2, 11, 10), box(14, 2, 6, 16, 11, 10),
-            box(0, 11, 5, 6, 14, 11), box(10, 11, 5, 16, 14, 11), SADDLE));
+            box(2, 0, 12, 14, 1, 15), box(0, 0, 12, 2, 2, 16), box(14, 0, 12, 16, 2, 16),
+            box(0, 2, 13, 2, 11, 16), box(14, 2, 13, 16, 11, 16),
+            box(0, 11, 9, 3, 14, 16), box(13, 11, 9, 16, 14, 16),
+            box(1, 14, 8, 3, 16, 11), box(13, 14, 8, 15, 16, 11)));
     public static final DeferredItem<SteelRopeItem> ROPE = ITEMS.registerItem("steel_rope", SteelRopeItem::new);
     private static final DeferredHolder<BlockEntityType<?>, BlockEntityType<Node>> NODE =
             ENTITIES.register("ropeway_node", () -> new BlockEntityType<>(Node::new, Set.of(STATION.get(), TOWER.get())));

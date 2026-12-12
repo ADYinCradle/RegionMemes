@@ -75,7 +75,7 @@ final class RopewayChecks {
     private static void click(ServerPlayer player, BlockPos... positions) {
         for (var pos : positions) {
             player.snapTo(Vec3.atBottomCenterOf(pos.west()));
-            var hit = new BlockHitResult(Vec3.atCenterOf(pos).add(-.5, 0, 0), Direction.WEST, pos, false);
+            var hit = new BlockHitResult(Vec3.atCenterOf(pos).add(-.5, 0, 6.0 / 16), Direction.WEST, pos, false);
             player.gameMode.useItemOn(player, player.level(), player.getMainHandItem(), InteractionHand.MAIN_HAND, hit);
         }
     }

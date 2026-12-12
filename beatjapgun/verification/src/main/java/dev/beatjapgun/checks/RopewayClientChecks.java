@@ -64,7 +64,7 @@ final class RopewayClientChecks {
         if (++ticks == 1) {
             client.options.fov().set(view.fov());
             var target = Vec3.atCenterOf(view.pos());
-            if (client.level.getBlockState(view.pos()).is(RopewayBlock.TOWER.get())) target = target.add(0, .27, .24);
+            if (client.level.getBlockState(view.pos()).is(RopewayBlock.TOWER.get())) target = target.add(6.0 / 16, 0, 7.0 / 16);
             player.lookAt(Anchor.EYES, target);
         }
         if (ticks == 5) {
