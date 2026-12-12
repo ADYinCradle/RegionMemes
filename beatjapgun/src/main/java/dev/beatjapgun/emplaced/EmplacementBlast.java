@@ -29,6 +29,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.level.ExplosionEvent;
+import org.jspecify.annotations.Nullable;
 
 final class EmplacementBlast extends DamageSource {
     private static final Set<String> FIELD_BLOCKS = Set.of("sandbag", "sandbag_slab", "barbed_wire", "cheval_de_frise");
@@ -40,15 +41,16 @@ final class EmplacementBlast extends DamageSource {
     private final EmplacementImpactEvent shot;
     private final ItemStack kit;
     private final float damage;
-    private final boolean terrain;
+    private final @Nullable Player builder;
 
     private EmplacementBlast(ServerLevel level, EmplacementImpactEvent shot, ItemStack kit, float damage) {
-        super(level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(DamageTypes.PLAYER_EXPLOSION),
+        super(level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(
+                        shot.operator instanceof Player ? DamageTypes.PLAYER_EXPLOSION : DamageTypes.EXPLOSION),
                 null, shot.operator);
         this.shot = shot;
         this.kit = kit;
         this.damage = damage;
-        terrain = EmplacementConfig.TERRAIN.get() && shot.operator.mayBuild();
+        builder = shot.operator instanceof Player player && player.mayBuild() && EmplacementConfig.TERRAIN.get() ? player : null;
     }
 
     @Override public ItemStack getWeaponItem() { return kit; }
@@ -57,7 +59,7 @@ final class EmplacementBlast extends DamageSource {
     static void explode(ServerLevel level, EmplacementImpactEvent shot, ItemStack kit, float damage) {
         var source = new EmplacementBlast(level, shot, kit, damage);
         level.explode(shot.operator, source, null, source.getSourcePosition(), (float) shot.kind.power(),
-                false, source.terrain ? Level.ExplosionInteraction.TNT : Level.ExplosionInteraction.NONE);
+                false, source.builder != null ? Level.ExplosionInteraction.TNT : Level.ExplosionInteraction.NONE);
     }
 
     // Expand the candidate lists before protection listeners filter them. Block power and damage radius are independent.
@@ -77,7 +79,7 @@ final class EmplacementBlast extends DamageSource {
             entities.add(blast.shot.operator);
 
         var blocks = event.getAffectedBlocks();
-        if (!blast.terrain) {
+        if (blast.builder == null) {
             blocks.clear();
             return;
         }
@@ -117,13 +119,14 @@ final class EmplacementBlast extends DamageSource {
         for (var target : new HashSet<>(entities)) blast.hurt(explosion, target);
         // Leave only terrain for the vanilla pass, after sampling cover.
         entities.clear();
-        if (blast.terrain) event.getAffectedBlocks().removeIf(pos -> !blast.breakable(explosion, pos));
+        if (blast.builder != null) event.getAffectedBlocks().removeIf(pos -> !blast.breakable(explosion, pos));
         else event.getAffectedBlocks().clear();
     }
 
     private void hurt(ServerExplosion explosion, Entity target) {
         if (target.isSpectator() || target.ignoreExplosion(explosion)
-                || target instanceof Player other && other != shot.operator && !shot.operator.canHarmPlayer(other)) return;
+                || shot.operator instanceof Player player && target instanceof Player other
+                && other != player && !player.canHarmPlayer(other)) return;
         var center = explosion.center();
         var level = explosion.level();
         float amount = damage;
@@ -145,13 +148,13 @@ final class EmplacementBlast extends DamageSource {
 
     private boolean breakable(ServerExplosion explosion, BlockPos pos) {
         var level = explosion.level();
-        if (!level.isLoaded(pos) || !level.mayInteract(shot.operator, pos)
-                || !shot.operator.mayInteract(level, pos)) return false;
+        if (!level.isLoaded(pos) || !level.mayInteract(builder, pos)
+                || !builder.mayInteract(level, pos)) return false;
         var state = level.getBlockState(pos);
         if (state.isAir() || state.getDestroySpeed(level, pos) < 0 || state.getExplosionResistance(level, pos, explosion) >= 1200
                 || state.is(Tags.BlockItems.CHESTS.block()) || state.is(Tags.BlockItems.BARRELS.block()) || state.is(BlockTags.SHULKER_BOXES)
                 || state.getBlock().builtInRegistryHolder().key().identifier().equals(AMMO_CRATE)
-                || !EventHooks.onEntityDestroyBlock(shot.operator, pos, state)) return false;
+                || !EventHooks.onEntityDestroyBlock(builder, pos, state)) return false;
         if (!cracks(state)) return true;
         var cracked = BlockStateProperties.CRACKED;
         if (!state.hasProperty(cracked)) return false;

@@ -1,5 +1,6 @@
 package dev.beatjap.soldier;
 
+import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import dev.beatjap.Beatjap;
@@ -51,6 +52,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -118,9 +120,12 @@ public class FactionSoldier extends PathfinderMob {
     @SubscribeEvent
     public static void registerSuppression(RegisterCapabilitiesEvent event) {
         var response = EntityCapability.create(Identifier.parse("beatjap:soldier_suppression"), Consumer.class, BooleanSupplier.class);
-        for (var faction : SoldierFaction.values())
+        var target = EntityCapability.create(Identifier.parse("beatjap:crew_target"), Pair.class, TargetingConditions.Selector.class);
+        for (var faction : SoldierFaction.values()) {
             event.registerEntity(response, faction.soldierType(), (soldier, onDuty) ->
                     (Consumer<@Nullable Vec3>) source -> soldier.suppress(source, onDuty));
+            event.registerEntity(target, faction.soldierType(), FactionSoldier::crewTarget);
+        }
     }
 
     public boolean isHeadDown() { return entityData.get(SUPPRESSION) != CLEAR; }
@@ -456,7 +461,27 @@ public class FactionSoldier extends PathfinderMob {
 
     @Override
     public boolean canAttack(LivingEntity target) {
-        if (crew) return false;
+        return !crew && validTarget(target);
+    }
+
+    // Keep the ordinary attack goals idle while the station reads the guard's targets.
+    private @Nullable Pair<LivingEntity, Integer> crewTarget(TargetingConditions.Selector hostile) {
+        if (!crew || isAttackPaused() || !(level() instanceof ServerLevel level)) return null;
+        var sight = TargetingConditions.forNonCombat().range(getAttributeValue(Attributes.FOLLOW_RANGE))
+                .selector((target, world) -> validTarget(target) && hostile.test(target, world));
+        var owner = getNearbyOwner();
+        var defense = owner == null ? null : owner.getLastHurtByMob();
+        var assist = owner == null ? null : owner.getLastHurtMob();
+        for (var target : new LivingEntity[]{defense, getLastHurtByMob(), assist}) {
+            if (target != null && target.level() == level && sight.test(level, this, target))
+                return Pair.of(target, rangedAttackIntervalMultiplier());
+        }
+        var nearest = level.getNearestEntity(FactionSoldier.class, sight, this, getX(), getEyeY(), getZ(),
+                new AABB(guardPost).inflate(RecruitMovementGoal.GUARD_RADIUS));
+        return nearest == null ? null : Pair.of(nearest, rangedAttackIntervalMultiplier());
+    }
+
+    private boolean validTarget(LivingEntity target) {
         boolean owned = getOwnerId() != null;
         return (!owned || !isAlliedTo(target) && (guardPost == null
                         || guardPost.closerToCenterThan(target.position(), RecruitMovementGoal.GUARD_RADIUS)))

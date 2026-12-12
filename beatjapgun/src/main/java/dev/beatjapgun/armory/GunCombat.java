@@ -58,7 +58,7 @@ public final class GunCombat {
         final boolean fastBossHit, headshot;
         final int piercing;
 
-        Gunshot(Holder<DamageType> type, Player shooter, ItemStack gun, double distance, HelmetImpact helmet,
+        Gunshot(Holder<DamageType> type, LivingEntity shooter, ItemStack gun, double distance, HelmetImpact helmet,
                 boolean fastBossHit, boolean headshot, int piercing) {
             super(type, shooter, shooter);
             this.gun = gun;
@@ -160,7 +160,7 @@ public final class GunCombat {
         hit(level, shooter, gun, hit, distance, range, torsoDamage, piercing, body.interval, body.type.oneHanded);
     }
 
-    public static void mountedHit(ServerLevel level, Player shooter, ItemStack kit, EntityHitResult hit,
+    public static void mountedHit(ServerLevel level, LivingEntity shooter, ItemStack kit, EntityHitResult hit,
             double distance, double range, float torsoDamage, int interval) {
         var piercing = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT)
                 .getOrThrow(GunEnchantment.ARMOR_PIERCING.key);
@@ -168,10 +168,10 @@ public final class GunCombat {
         hit(level, shooter, kit, hit, distance, range, torsoDamage, rank, interval, false);
     }
 
-    private static void hit(ServerLevel level, Player shooter, ItemStack gun, EntityHitResult hit,
+    private static void hit(ServerLevel level, LivingEntity shooter, ItemStack gun, EntityHitResult hit,
             double distance, double range, float torsoDamage, int piercing, int interval, boolean oneHanded) {
         var target = hit.getEntity();
-        if (target instanceof Player other && !shooter.canHarmPlayer(other)) return;
+        if (target instanceof Player other && shooter instanceof Player player && !player.canHarmPlayer(other)) return;
         var living = target instanceof LivingEntity entity ? entity : null;
         boolean boss = living != null && target.typeHolder().is(BOSSES);
         boolean fastBossHit = boss && interval <= 4;
