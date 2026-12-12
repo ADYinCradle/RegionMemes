@@ -15,7 +15,19 @@ final class SuppressionConfig {
     static final IntValue HEAVY_NAUSEA = BUILDER.defineInRange("effects.heavy_nausea_ticks", 140, 1, 72000);
     static final IntValue BLINDNESS = BUILDER.defineInRange("effects.blindness_ticks", 26, 1, 72000);
     static final IntValue COOLDOWN = BUILDER.defineInRange("effects.nausea_cooldown_ticks", 200, 0, 72000);
+    static final ModConfigSpec.BooleanValue TINNITUS = BUILDER.define("tinnitus.enabled", true);
+    static final Ring LIGHT_RING = ring("light", 40, .08, .55);
+    static final Ring HEAVY_RING = ring("heavy", 80, .14, .94);
     static final ModConfigSpec SPEC = BUILDER.build();
+
+    record Ring(IntValue ticks, DoubleValue volume, DoubleValue reduction) {}
+
+    private static Ring ring(String grade, int ticks, double volume, double reduction) {
+        String key = "tinnitus." + grade + "_";
+        return new Ring(BUILDER.defineInRange(key + "ticks", ticks, 4, 200),
+                BUILDER.defineInRange(key + "volume", volume, 0, .25),
+                BUILDER.defineInRange(key + "reduction", reduction, 0, .98));
+    }
 
     private SuppressionConfig() {}
 }
