@@ -110,7 +110,8 @@ public final class ConveyorRenderer implements BlockEntityRenderer<ConveyorBeltE
                     return new BeltMotion(motion.id(), next, motion.stack(), progress - 10, motion.step(), route);
                 }
             }
-            return new BeltMotion(motion.id(), pos, motion.stack(), 10, 0, route);
+            // Hold the last interpolated step until the server hands off or removes this parcel.
+            return new BeltMotion(motion.id(), pos, motion.stack(), progress, 0, route);
         }
         return new BeltMotion(motion.id(), pos, motion.stack(), progress, motion.step(), route);
     }
@@ -182,7 +183,7 @@ public final class ConveyorRenderer implements BlockEntityRenderer<ConveyorBeltE
             if (queued) {
                 var front = loads.getFirst().progress() >= loads.getLast().progress() ? loads.getFirst() : loads.getLast();
                 t = motion == front ? .75 : .25;
-            } else if (motion.step() == 0) t = Math.clamp(t, .2, .8);
+            } else if (motion.step() == 0 && t < 1) t = Math.clamp(t, .2, .8);
             state.loads.add(new Load(model, position(belt, motion.route(), t)));
         }
     }
