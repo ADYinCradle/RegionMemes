@@ -1,5 +1,6 @@
 package dev.beatjapgun.power.io;
 
+import dev.beatjapgun.power.CargoDisplay;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -91,6 +92,6 @@ public final class BeltLoaderBlockEntity extends BlockEntity {
     }
 
     @Override public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-        return saveWithoutMetadata(registries);
+        return CargoDisplay.sampleTag(registries, sample);
     }
 }
