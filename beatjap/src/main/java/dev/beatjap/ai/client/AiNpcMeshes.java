@@ -37,18 +37,26 @@ final class AiNpcMeshes implements ResourceManagerReloadListener {
     }
 
     enum Part {
-        BODY, HEAD, RIGHT_ARM, LEFT_ARM, RIGHT_LEG, LEFT_LEG, WING_LEFT, WING_RIGHT, TAIL;
+        BODY, HEAD, HAIR, SKIRT, SKIRT_FRONT, SKIRT_BACK, RIGHT_ARM, LEFT_ARM, RIGHT_FOREARM, LEFT_FOREARM,
+        RIGHT_LEG, LEFT_LEG, WING_LEFT, WING_RIGHT, TAIL, TAIL_TIP;
 
         static Part parse(String label) {
             return switch (label) {
                 case "head" -> HEAD;
+                case "hair" -> HAIR;
+                case "skirt" -> SKIRT;
+                case "skirt_front" -> SKIRT_FRONT;
+                case "skirt_back" -> SKIRT_BACK;
                 case "right_arm" -> RIGHT_ARM;
                 case "left_arm" -> LEFT_ARM;
+                case "right_forearm" -> RIGHT_FOREARM;
+                case "left_forearm" -> LEFT_FOREARM;
                 case "right_leg" -> RIGHT_LEG;
                 case "left_leg" -> LEFT_LEG;
                 case "wing_l" -> WING_LEFT;
                 case "wing_r" -> WING_RIGHT;
                 case "tail" -> TAIL;
+                case "tail_tip" -> TAIL_TIP;
                 case "body" -> BODY;
                 default -> throw new IllegalArgumentException("Unknown NPC part: " + label);
             };

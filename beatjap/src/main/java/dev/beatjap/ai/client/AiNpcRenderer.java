@@ -47,10 +47,7 @@ public final class AiNpcRenderer extends EntityRenderer<AiNpc, AiNpcRenderer.Sta
 
     static final class State extends EntityRenderState {
         float bodyYaw;
-        float headTurn;
-        float headPitch;
-        float stride;
-        boolean animateAccessories;
+        final AiNpcPose pose = new AiNpcPose();
     }
 
     @Override
@@ -66,20 +63,9 @@ public final class AiNpcRenderer extends EntityRenderer<AiNpc, AiNpcRenderer.Sta
     @Override
     public void extractRenderState(AiNpc entity, State state, float partialTick) {
         super.extractRenderState(entity, state, partialTick);
-        state.animateAccessories = !entity.isNoAi() && entity.isAlive();
-        if (entity.isNoAi()) {
-            state.bodyYaw = entity.getYRot(partialTick);
-            state.headTurn = 0.0F;
-            state.headPitch = 0.0F;
-            state.stride = 0.0F;
-        } else {
-            state.bodyYaw = Mth.rotLerp(partialTick, entity.yBodyRotO, entity.yBodyRot);
-            float headYaw = Mth.rotLerp(partialTick, entity.yHeadRotO, entity.yHeadRot);
-            state.headTurn = Mth.clamp(Mth.wrapDegrees(headYaw - state.bodyYaw), -27.0F, 27.0F);
-            state.headPitch = Mth.clamp(entity.getXRot(partialTick), -13.0F, 13.0F);
-            state.stride = Mth.cos(entity.walkAnimation.position(partialTick) * 0.6662F)
-                    * entity.walkAnimation.speed(partialTick);
-        }
+        state.bodyYaw = entity.isNoAi() ? entity.getYRot(partialTick)
+                : Mth.rotLerp(partialTick, entity.yBodyRotO, entity.yBodyRot);
+        state.pose.prepare(role, entity, state.bodyYaw, partialTick);
     }
 
     @Override
@@ -91,72 +77,13 @@ public final class AiNpcRenderer extends EntityRenderer<AiNpc, AiNpcRenderer.Sta
             int light = state.lightCoords;
             AiNpcMeshes.INSTANCE.get(role).forEach((part, quads) -> {
                 poseStack.pushPose();
-                posePart(poseStack, part, state);
+                state.pose.apply(poseStack, part);
                 collector.submitCustomGeometry(poseStack, renderType, (pose, buffer) -> draw(quads, pose, buffer, light));
                 poseStack.popPose();
             });
             poseStack.popPose();
         }
         super.submit(state, poseStack, collector, camera);
-    }
-
-    private void posePart(PoseStack stack, AiNpcMeshes.Part part, State state) {
-        switch (part) {
-            case HEAD -> {
-                float pivot = 23.47F / 16.0F;
-                stack.translate(0, pivot, 0);
-                stack.rotateDegrees(Axis.YP, -state.headTurn);
-                stack.rotateDegrees(Axis.XP, state.headPitch);
-                stack.translate(0, -pivot, 0);
-            }
-            case RIGHT_ARM -> pitch(stack, 22.76F / 16.0F, -state.stride * (role == AiNpcMeshes.Role.CLAUDE ? 3.0F : 8.0F));
-            case LEFT_ARM -> pitch(stack, 22.76F / 16.0F, state.stride * 8.0F);
-            case RIGHT_LEG -> pitch(stack, 7.82F / 16.0F, state.stride * 22.0F);
-            case LEFT_LEG -> pitch(stack, 7.82F / 16.0F, -state.stride * 22.0F);
-            case WING_LEFT -> foldWing(stack, state, -1);
-            case WING_RIGHT -> foldWing(stack, state, 1);
-            case TAIL -> swayTail(stack, state);
-            case BODY -> { }
-        }
-    }
-
-    private static void foldWing(PoseStack stack, State state, int side) {
-        if (!state.animateAccessories) {
-            return;
-        }
-        // The model labels wings by X sign. Fold both tips toward negative Z.
-        float fold = (1.0F - Mth.cos(state.ageInTicks * 0.115F)) * 3.5F;
-        rotateAt(stack, 2.13F * side, 20.62F, -2.84F, fold * side, 0.0F);
-    }
-
-    private void swayTail(PoseStack stack, State state) {
-        if (!state.animateAccessories) {
-            return;
-        }
-        float phase = state.ageInTicks * 0.1F;
-        switch (role) {
-            // The whale tail joins at the back edge of the skirt hips.
-            case DEEPSEEK -> rotateAt(stack, 0, 14.22F, -2.84F,
-                    Mth.sin(phase) * 1.8F, Mth.sin(phase + 0.6F) * 3.2F);
-            // The dragon tail hangs from the upper skirt, below the hip rim.
-            case CHATGPT -> rotateAt(stack, 0, 14.22F, -2.84F,
-                    Mth.sin(phase) * 4.0F, Mth.sin(phase + 0.6F) * 1.8F);
-            case CLAUDE -> { }
-        }
-    }
-
-    private static void rotateAt(PoseStack stack, float x, float y, float z, float yaw, float pitch) {
-        // The hinges above are in the same sixteenths of a block as the meshes.
-        stack.translate(x / 16.0F, y / 16.0F, z / 16.0F);
-        stack.rotateDegrees(Axis.YP, yaw);
-        stack.rotateDegrees(Axis.XP, pitch);
-        stack.translate(-x / 16.0F, -y / 16.0F, -z / 16.0F);
-    }
-
-    private static void pitch(PoseStack stack, float pivot, float angle) {
-        stack.translate(0, pivot, 0);
-        stack.rotateDegrees(Axis.XP, angle);
-        stack.translate(0, -pivot, 0);
     }
 
     private static void draw(List<AiNpcMeshes.Quad> quads, PoseStack.Pose pose, VertexConsumer buffer, int light) {

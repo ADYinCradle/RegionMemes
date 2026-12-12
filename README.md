@@ -5,7 +5,7 @@
 | 模组 | 内容 | 工程目录 |
 | --- | --- | --- |
 | [RegionMeme](region-meme/) | 知了猴、桌饺、熏干架、东北臭鱼和腊肉 | `region-meme/` |
-| [Beatjap](beatjap/README.md) | 日军步兵及其刷怪蛋，可用命令召唤的 DeepSeek、Claude 和 ChatGPT 三位 NPC | `beatjap/` |
+| [Beatjap](beatjap/README.md) | 日军步兵、DeepSeek、Claude 和 ChatGPT 三位 NPC 及对应刷怪蛋 | `beatjap/` |
 | [BeatjapMusic](beatjap-music/README.md) | 播音唱片和可选的抗战背景音乐 | `beatjap-music/` |
 | [BeatjapGun](beatjapgun/README.md) | 中日两方的枪身毛坯、五种配件和加工工坊 | `beatjapgun/` |
 

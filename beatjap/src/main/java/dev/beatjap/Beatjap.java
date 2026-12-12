@@ -38,6 +38,10 @@ public final class Beatjap {
     public static final DeferredHolder<EntityType<?>, EntityType<AiNpc>> CHATGPT = registerNpc("chatgpt");
     private static final List<DeferredHolder<EntityType<?>, EntityType<AiNpc>>> AI_NPCS =
             List.of(DEEPSEEK, CLAUDE, CHATGPT);
+    private static final List<DeferredItem<SpawnEggItem>> AI_SPAWN_EGGS = AI_NPCS.stream()
+            .map(npc -> ITEMS.registerItem(npc.getId().getPath() + "_spawn_egg",
+                    SpawnEggItem::new, properties -> properties.spawnEgg(npc.get())))
+            .toList();
 
     private static DeferredHolder<EntityType<?>, EntityType<AiNpc>> registerNpc(String name) {
         return ENTITIES.registerEntityType(name, AiNpc::new, MobCategory.CREATURE,
@@ -72,6 +76,9 @@ public final class Beatjap {
     private static void addToCreativeTab(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey().equals(CreativeModeTabs.SPAWN_EGGS)) {
             event.accept(JAPANESE_SOLDIER_SPAWN_EGG);
+            for (var egg : AI_SPAWN_EGGS) {
+                event.accept(egg);
+            }
         }
     }
 }
