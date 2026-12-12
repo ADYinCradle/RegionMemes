@@ -111,6 +111,7 @@ public final class RopewayClient {
 
     private static final class Carrier {
         double departure;
+        double shownTravel;
         ItemStack stack;
 
         Carrier(double departure, ItemStack stack) {
@@ -127,7 +128,12 @@ public final class RopewayClient {
 
         View(RopewayPath path, List<Load> loads, long tick, boolean running) {
             this.path = path;
-            for (var load : loads) queue.add(new Carrier(tick - load.travel(), load.stack()));
+            for (var load : loads) {
+                var carrier = new Carrier(tick - load.travel(), load.stack());
+                // A parked bucket in the first snapshot has no incoming step to interpolate.
+                if (load.travel() == limit(queue.size())) carrier.shownTravel = load.travel();
+                queue.add(carrier);
+            }
             anchor(tick, running);
         }
 
@@ -167,8 +173,10 @@ public final class RopewayClient {
                 double travel = now - carrier.departure;
                 double current = Math.min(travel, limit(i));
                 double previous = running ? Math.clamp(travel - 1, 0, current) : current;
-                double distance = (previous + (current - previous) * partial) * RopewayCargo.SPEED;
-                buckets.add(new RopewayRenderer.Bucket(distance, carrier.stack));
+                // A clock correction can replay a step with a smaller partial tick.
+                double travelAtFrame = previous + (current - previous) * partial;
+                carrier.shownTravel = Math.max(carrier.shownTravel, travelAtFrame);
+                buckets.add(new RopewayRenderer.Bucket(carrier.shownTravel * RopewayCargo.SPEED, carrier.stack));
             }
             return buckets;
         }

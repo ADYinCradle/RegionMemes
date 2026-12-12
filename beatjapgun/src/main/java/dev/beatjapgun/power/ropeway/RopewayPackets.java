@@ -1,10 +1,9 @@
 package dev.beatjapgun.power.ropeway;
 
 import dev.beatjapgun.BeatjapGun;
+import dev.beatjapgun.power.CargoDisplay;
 import java.util.List;
-import java.util.Optional;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -13,7 +12,6 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -61,25 +59,7 @@ public final class RopewayPackets {
         @Override public Type<Forget> type() { return TYPE; }
     }
 
-    // Never put arbitrary contents, text, or mod data from the inventory on the wire.
     static ItemStack display(RopewayCargo.Bucket bucket) {
-        var original = bucket.stack();
-        var stack = new ItemStack(original.getItem(), bucket.count());
-        stack.copyFrom(DataComponents.MAX_STACK_SIZE, original);
-        stack.copyFrom(DataComponents.MAX_DAMAGE, original);
-        stack.copyFrom(DataComponents.DAMAGE, original);
-        stack.copyFrom(DataComponents.DYED_COLOR, original);
-        stack.copyFrom(DataComponents.BASE_COLOR, original);
-        var potion = original.get(DataComponents.POTION_CONTENTS);
-        if (potion != null) stack.set(DataComponents.POTION_CONTENTS, new PotionContents(
-                Optional.empty(), Optional.of(potion.getColor()), List.of(), Optional.empty()));
-        var model = original.get(DataComponents.ITEM_MODEL);
-        if (model != null && model.toString().length() <= 256) stack.set(DataComponents.ITEM_MODEL, model);
-        var data = original.get(DataComponents.CUSTOM_MODEL_DATA);
-        if (data != null && data.floats().size() <= 64 && data.flags().size() <= 64 && data.colors().size() <= 64
-                && data.strings().size() <= 16 && data.strings().stream().allMatch(s -> s.length() <= 128))
-            stack.set(DataComponents.CUSTOM_MODEL_DATA, data);
-        if (original.hasFoil() != stack.hasFoil()) stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, original.hasFoil());
-        return stack;
+        return CargoDisplay.stack(bucket.stack());
     }
 }

@@ -4,6 +4,7 @@ import static dev.beatjapgun.power.io.ConveyorBeltBlock.*;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import dev.beatjapgun.power.CargoDisplay;
 import dev.beatjapgun.power.PowerGrid;
 import dev.beatjapgun.power.io.SortingBeltBlock.Route;
 import java.util.ArrayList;
@@ -168,7 +169,7 @@ public class ConveyorBeltEntity extends BlockEntity {
     }
 
     private BeltMotion motion(Parcel parcel) {
-        return new BeltMotion(parcel.id, worldPosition, parcel.stack, parcel.progress,
+        return new BeltMotion(parcel.id, worldPosition, CargoDisplay.stack(parcel.stack), parcel.progress,
                 parcel.blocked ? 0 : step(PowerGrid.belts((ServerLevel) level).config),
                 this instanceof SortingBeltEntity && parcel != cargo.getFirst() ? Route.PENDING : route());
     }

@@ -2,6 +2,7 @@ package dev.beatjapgun.power.io;
 
 import static dev.beatjapgun.power.io.SortingBeltBlock.TURN;
 
+import dev.beatjapgun.power.CargoDisplay;
 import dev.beatjapgun.power.io.SortingBeltBlock.Route;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -9,13 +10,11 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
@@ -95,8 +94,6 @@ public final class SortingBeltEntity extends ConveyorBeltEntity {
     }
 
     @Override public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-        var output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
-        output.store("sample", ItemStack.OPTIONAL_CODEC, sample);
-        return output.buildResult();
+        return CargoDisplay.sampleTag(registries, sample);
     }
 }
