@@ -432,5 +432,12 @@
   "gui.beatjapgun.steel_furnace.steel": "Smelt iron with coal or charcoal for steel.",
   "gui.beatjapgun.panel.check": "Check",
   "gui.beatjapgun.panel.percent": "%s%%",
-  "gui.beatjapgun.panel.plate_mode": "Press or recycle"
+  "gui.beatjapgun.panel.plate_mode": "Press or recycle",
+  "armory.beatjapgun.blank_plan": "Blank plans",
+  "armory.beatjapgun.blank_preview": "Blank Preview",
+  "armory.beatjapgun.waiting": "Awaiting parts",
+  "armory.beatjapgun.workshop_hint": "Add parts for the selected plan, or insert a blank or a finished gun to change fittings",
+  "armory.beatjapgun.holding": "Item held",
+  "armory.beatjapgun.wrong_material": "Wrong material",
+  "armory.beatjapgun.wrong_receiver": "Wrong receiver"
 }

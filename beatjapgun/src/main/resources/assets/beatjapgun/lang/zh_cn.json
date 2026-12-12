@@ -432,5 +432,12 @@
   "gui.beatjapgun.steel_furnace.steel": "铁锭配煤炭或木炭可炼钢",
   "gui.beatjapgun.panel.check": "检查槽位",
   "gui.beatjapgun.panel.percent": "%s%%",
-  "gui.beatjapgun.panel.plate_mode": "压制/回收"
+  "gui.beatjapgun.panel.plate_mode": "压制/回收",
+  "armory.beatjapgun.blank_plan": "毛坯图纸",
+  "armory.beatjapgun.blank_preview": "毛坯预览",
+  "armory.beatjapgun.waiting": "等待投料",
+  "armory.beatjapgun.workshop_hint": "按图纸放入零件制作毛坯，也可直接放入毛坯或成品调整配件",
+  "armory.beatjapgun.holding": "手持物品",
+  "armory.beatjapgun.wrong_material": "镀料不符",
+  "armory.beatjapgun.wrong_receiver": "机匣不符"
 }
