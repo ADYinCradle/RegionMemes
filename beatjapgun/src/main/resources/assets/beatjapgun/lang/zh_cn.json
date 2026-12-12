@@ -237,5 +237,9 @@
   "block.beatjapgun.wind_turbine": "木叶风力发电机",
   "container.beatjapgun.generator.efficiency": "效率 %s%%",
   "container.beatjapgun.generator.fuel": "剩余燃料可用 %s 秒",
-  "container.beatjapgun.generator.water": "水量 %s / %s mB（手持水桶右键加水）"
+  "container.beatjapgun.generator.water": "水量 %s / %s mB（手持水桶右键加水）",
+  "gui.beatjapgun.machine.damaged": "已损毁",
+  "gui.beatjapgun.lathe.electric": "电动 %s FE",
+  "gui.beatjapgun.ammo_press.auto": "自动 %s FE",
+  "gui.beatjapgun.ammo_press.manual": "手压／脉冲"
 }

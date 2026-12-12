@@ -1,34 +1,90 @@
 {
-  "variants": {
-    "facing=north,pressed=false": {
-      "model": "beatjapgun:block/ammo_press"
+  "multipart": [
+    {
+      "when": {
+        "facing": "north",
+        "pressed": "false"
+      },
+      "apply": {
+        "model": "beatjapgun:block/ammo_press"
+      }
     },
-    "facing=east,pressed=false": {
-      "model": "beatjapgun:block/ammo_press",
-      "y": 90
+    {
+      "when": {
+        "facing": "east",
+        "pressed": "false"
+      },
+      "apply": {
+        "model": "beatjapgun:block/ammo_press",
+        "y": 90
+      }
     },
-    "facing=south,pressed=false": {
-      "model": "beatjapgun:block/ammo_press",
-      "y": 180
+    {
+      "when": {
+        "facing": "south",
+        "pressed": "false"
+      },
+      "apply": {
+        "model": "beatjapgun:block/ammo_press",
+        "y": 180
+      }
     },
-    "facing=west,pressed=false": {
-      "model": "beatjapgun:block/ammo_press",
-      "y": 270
+    {
+      "when": {
+        "facing": "west",
+        "pressed": "false"
+      },
+      "apply": {
+        "model": "beatjapgun:block/ammo_press",
+        "y": 270
+      }
     },
-    "facing=north,pressed=true": {
-      "model": "beatjapgun:block/ammo_press_pressed"
+    {
+      "when": {
+        "facing": "north",
+        "pressed": "true"
+      },
+      "apply": {
+        "model": "beatjapgun:block/ammo_press_pressed"
+      }
     },
-    "facing=east,pressed=true": {
-      "model": "beatjapgun:block/ammo_press_pressed",
-      "y": 90
+    {
+      "when": {
+        "facing": "east",
+        "pressed": "true"
+      },
+      "apply": {
+        "model": "beatjapgun:block/ammo_press_pressed",
+        "y": 90
+      }
     },
-    "facing=south,pressed=true": {
-      "model": "beatjapgun:block/ammo_press_pressed",
-      "y": 180
+    {
+      "when": {
+        "facing": "south",
+        "pressed": "true"
+      },
+      "apply": {
+        "model": "beatjapgun:block/ammo_press_pressed",
+        "y": 180
+      }
     },
-    "facing=west,pressed=true": {
-      "model": "beatjapgun:block/ammo_press_pressed",
-      "y": 270
+    {
+      "when": {
+        "facing": "west",
+        "pressed": "true"
+      },
+      "apply": {
+        "model": "beatjapgun:block/ammo_press_pressed",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "damaged": "true"
+      },
+      "apply": {
+        "model": "beatjapgun:block/damaged_overlay"
+      }
     }
-  }
+  ]
 }

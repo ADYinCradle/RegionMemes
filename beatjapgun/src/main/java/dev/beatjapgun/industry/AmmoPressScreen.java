@@ -23,6 +23,7 @@ public final class AmmoPressScreen extends AbstractContainerScreen<AmmoPressMenu
     private static final Identifier NORMAL = sprite("button"), HIGHLIGHTED = sprite("button_highlighted"),
             SELECTED = sprite("button_selected"), DISABLED = sprite("button_disabled");
     private static final Identifier[] GHOSTS = {sprite("case_slot"), sprite("powder_slot"), sprite("lead_slot")};
+    private final Button[] choices = new Button[Caliber.VALUES.length];
     private Button press;
 
     @SubscribeEvent public static void register(RegisterMenuScreensEvent event) {
@@ -40,11 +41,11 @@ public final class AmmoPressScreen extends AbstractContainerScreen<AmmoPressMenu
         for (var caliber : Caliber.VALUES) {
             int index = caliber.ordinal();
             var label = caliber.batch().getHoverName();
-            addButton(index, 44, 17 + 18 * index, CALIBER_WIDTH, label, label);
+            choices[index] = addButton(index, 44, 17 + 18 * index, CALIBER_WIDTH, label, label);
         }
         press = addButton(AmmoPressMenu.PRESS, 133, 53, 38, Component.translatable("container.beatjapgun.ammo_press.press"),
                 Component.translatable("ammo_press.beatjapgun.materials"));
-        press.active = menu.manualReady();
+        updateButtons();
     }
 
     private Button addButton(int index, int x, int y, int width, Component caption, Component tooltip) {
@@ -55,7 +56,25 @@ public final class AmmoPressScreen extends AbstractContainerScreen<AmmoPressMenu
 
     @Override protected void containerTick() {
         super.containerTick();
+        updateButtons();
+    }
+
+    private void updateButtons() {
+        for (var choice : choices) choice.active = !menu.damaged();
         press.active = menu.manualReady();
+    }
+
+    @Override protected void extractLabels(GuiGraphicsExtractor g, int mx, int my) {
+        super.extractLabels(g, mx, my);
+        boolean automatic = menu.energy() >= AmmoPressBlockEntity.FE_PER_TICK;
+        var status = menu.damaged() ? Component.translatable("gui.beatjapgun.machine.damaged")
+                : automatic ? Component.translatable("gui.beatjapgun.ammo_press.auto", menu.energy())
+                : Component.translatable("gui.beatjapgun.ammo_press.manual");
+        g.text(font, status, 44 + (CALIBER_WIDTH - font.width(status)) / 2, 57,
+                menu.damaged() ? 0xff842e26 : 0xff404040, false);
+        int filled = menu.progress() * 24 / AmmoPressBlockEntity.AUTO_TICKS;
+        g.fill(141, 47, 165, 50, 0xff717171);
+        if (filled > 0) g.fill(141, 47, 141 + filled, 50, automatic && !menu.damaged() ? 0xff507e53 : 0xffcca369);
     }
 
     @Override public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {

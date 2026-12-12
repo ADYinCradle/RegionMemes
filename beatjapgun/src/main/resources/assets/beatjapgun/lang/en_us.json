@@ -237,5 +237,9 @@
   "block.beatjapgun.wind_turbine": "Wooden-Bladed Wind Turbine",
   "container.beatjapgun.generator.efficiency": "Efficiency %s%%",
   "container.beatjapgun.generator.fuel": "%s s of fuel left",
-  "container.beatjapgun.generator.water": "Water %s / %s mB (use a water bucket to refill)"
+  "container.beatjapgun.generator.water": "Water %s / %s mB (use a water bucket to refill)",
+  "gui.beatjapgun.machine.damaged": "Damaged",
+  "gui.beatjapgun.lathe.electric": "Motor %s FE",
+  "gui.beatjapgun.ammo_press.auto": "Auto %s FE",
+  "gui.beatjapgun.ammo_press.manual": "Hand / Pulse"
 }

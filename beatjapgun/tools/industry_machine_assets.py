@@ -256,7 +256,8 @@ def furnace_model(lit):
 
 def lathe_model(active):
     parts = [
-        box((0, 0, 0), (16, 7, 16), "bed", face_tiles={"up": "ways", "down": "ways"},
+        box((0, 0, 0), (16, 7, 16), "bed",
+            face_tiles={"up": "ways", "down": "ways", "east": "motor_side", "west": "motor_side"},
             cull=("down", "north", "south", "east", "west")),
         box((9, 7, 4), (15, 14, 12), "housing", face_tiles={"north": "gauge"}),
         box((7, 8, 5), (9, 13, 10), "chuck"),
@@ -264,7 +265,7 @@ def lathe_model(active):
         box((3, 9, 7), (7, 11, 9), "spindle",
             uv={side: [0, 0, 4, 2] for side in ("north", "south", "up", "down")}),
     ]
-    data = model("machine_lathe", "bed", ("bed", "ways", "housing", "gauge", "chuck", "spindle"), parts)
+    data = model("machine_lathe", "bed", ("bed", "ways", "housing", "gauge", "chuck", "spindle", "motor_side"), parts)
     if active:
         data["textures"]["spindle"] = "beatjapgun:block/machine_lathe_spindle_active"
     return data
@@ -272,7 +273,7 @@ def lathe_model(active):
 
 def press_model(pressed):
     parts = [
-        box((2, 0, 2), (14, 4, 14), "base", cull=("down",)),
+        box((2, 0, 2), (14, 4, 14), "base", face_tiles={"east": "motor_side", "west": "motor_side"}, cull=("down",)),
         box((10, 4, 7), (13, 12, 12), "frame"),
         box((5, 12, 6), (13, 15, 12), "frame"),
         box((5, 4, 6), (9, 5, 10), "frame", face_tiles={"up": "ram"},
@@ -284,12 +285,13 @@ def press_model(pressed):
                 "down": [0, 2, 9, 4], "west": [6, 0, 9, 2], "east": [0, 0, 3, 2]},
             rotation={"origin": [10, 12.75, 5.25], "axis": "z", "angle": 45 if pressed else 22.5}),
     ]
-    return model("ammo_press", "frame", ("base", "frame", "ram", "handle"), parts)
+    return model("ammo_press", "frame", ("base", "frame", "ram", "handle", "motor_side"), parts)
 
 
-def write_block(name, tiles, make_model):
+def write_models(name, make_model):
     _, _, prop, suffix, _ = MACHINES[name]
     variants = {}
+    parts = []
     for powered, variant_suffix in ((False, ""), (True, "_" + suffix)):
         model_id = name + variant_suffix
         save_json(ASSETS / f"models/block/{model_id}.json", make_model(powered))
@@ -297,8 +299,18 @@ def write_block(name, tiles, make_model):
             value = {"model": f"beatjapgun:block/{model_id}"}
             if angle:
                 value["y"] = angle
-            variants[f"facing={direction},{prop}={str(powered).lower()}"] = value
-    save_json(ASSETS / f"blockstates/{name}.json", {"variants": variants})
+            flag = str(powered).lower()
+            if name == "steel_furnace":
+                variants[f"facing={direction},{prop}={flag}"] = value
+            else:
+                parts.append({"when": {"facing": direction, prop: flag}, "apply": value})
+    if parts:
+        parts.append({"when": {"damaged": "true"}, "apply": {"model": "beatjapgun:block/damaged_overlay"}})
+    save_json(ASSETS / f"blockstates/{name}.json", {"multipart": parts} if parts else {"variants": variants})
+
+
+def write_block(name, tiles, make_model):
+    write_models(name, make_model)
     save_json(ASSETS / f"items/{name}.json",
               {"model": {"type": "minecraft:model", "model": f"beatjapgun:block/{name}"}})
     for tile, image in tiles.items():
@@ -601,7 +613,12 @@ def main():
     parser.add_argument("--client-jar", type=Path, default=CLIENT_JAR,
                         help="Minecraft 26.3 client JAR for the vanilla comparison preview")
     parser.add_argument("--assets-only", action="store_true", help="generate game assets without a client JAR")
+    parser.add_argument("--retrofit-only", action="store_true", help="only write lathe and press models and blockstates")
     args = parser.parse_args()
+    if args.retrofit_only:
+        write_models("machine_lathe", lathe_model)
+        write_models("ammo_press", press_model)
+        return
     if not args.assets_only and not args.client_jar.is_file():
         parser.error("pass the Minecraft 26.3 --client-jar, or use --assets-only")
 
