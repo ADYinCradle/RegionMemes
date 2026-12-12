@@ -254,5 +254,9 @@
   "armory.beatjapgun.aim_stats": "Aimed damage %1$s · Spread and recoil −%2$s%%",
   "armory.beatjapgun.distance_stats": "Beyond %1$s blocks, %2$s damage before falloff",
   "armory.beatjapgun.save_chance": "%s%% chance to fire without consuming ammo",
-  "armory.beatjapgun.shot_volume": "Shot volume %s"
+  "armory.beatjapgun.shot_volume": "Shot volume %s",
+  "item.beatjapgun.type98_officer_sword.tooltip": "Sneak and use in the air to sheath or draw. Attacking draws the blade.",
+  "item.beatjapgun.qiongya_hook.tooltip": "Quickly clears vines and cobwebs.",
+  "item.beatjapgun.railway_crowbar.tooltip": "Quickly recovers one rail at a time.",
+  "module.beatjapgun.bayonet.shield": "Sprint strikes disable shields unless the bipod is deployed."
 }

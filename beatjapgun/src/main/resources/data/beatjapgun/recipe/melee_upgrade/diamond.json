@@ -1,0 +1,6 @@
+{
+  "type": "beatjapgun:melee_upgrade",
+  "template": "beatjapgun:ordnance_upgrade_template",
+  "base": "#beatjapgun:upgradeable_melee",
+  "addition": "#c:gems/diamond"
+}

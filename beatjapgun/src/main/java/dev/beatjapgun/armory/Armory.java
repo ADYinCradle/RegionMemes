@@ -6,6 +6,7 @@ import dev.beatjapgun.enchant.GunEnchantConfig;
 import dev.beatjapgun.enchant.GunEnchantment;
 import dev.beatjapgun.industry.GunTierEffects;
 import dev.beatjapgun.industry.MaterialTier;
+import dev.beatjapgun.melee.MeleeItems;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
@@ -32,7 +33,6 @@ import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -156,7 +156,7 @@ public final class Armory {
         RIFLE_AMMO = items.registerSimpleItem("rifle_ammo");
         PISTOL_AMMO = items.registerSimpleItem("pistol_ammo");
         WORKSHOP_ITEM = items.registerSimpleBlockItem(WORKSHOP);
-        registerEquipment(items);
+        registerEquipment(items, bus);
         registerIndustryItems(items);
         registerSaveAliases(items);
         BLOCKS.register(bus);
@@ -181,7 +181,7 @@ public final class Armory {
         if (HistoricGun.heldGunHand(event.getEntity()) != null) event.setCanceled(true);
     }
 
-    private static void registerEquipment(DeferredRegister.Items items) {
+    private static void registerEquipment(DeferredRegister.Items items, IEventBus bus) {
         for (String name : List.of("mukden_sealed_rifle", "skyward_rifle")) COMBAT_ITEMS.add(items.registerSimpleItem(name));
         for (String name : List.of("arisaka_5_round_clip", "mauser_5_round_clip", "thompson_50_round_drum", "zb26_magazine"))
             RELOAD_ITEMS.add(items.registerSimpleItem(name));
@@ -191,13 +191,7 @@ public final class Armory {
                 "shanxi_vinegar_molotov", "douzhi_gas_bomb", "type89_discharger")) {
             COMBAT_ITEMS.add(items.registerSimpleItem(name));
         }
-        for (String name : List.of("dadao", "type95_saber")) {
-            COMBAT_ITEMS.add(items.registerSimpleItem(name, p -> p.sword(ToolMaterial.IRON, 3.0F, -2.4F)));
-        }
-        COMBAT_ITEMS.add(items.registerSimpleItem("red_tassel_spear", p -> p.spear(ToolMaterial.IRON,
-                .95F, .95F, .6F, 2.5F, 11.0F, 6.75F, 5.1F, 11.25F, 4.6F)));
-        COMBAT_ITEMS.add(items.registerSimpleItem("bamboo_spear", p -> p.spear(ToolMaterial.WOOD,
-                .65F, .7F, .75F, 5.0F, 14.0F, 10.0F, 5.1F, 15.0F, 4.6F)));
+        MeleeItems.register(items, bus, COMBAT_ITEMS);
         COMBAT_ITEMS.add(items.registerSimpleBlockItem(MAXIM));
         COMBAT_ITEMS.add(items.registerSimpleBlockItem(TYPE_92));
         COMBAT_ITEMS.add(items.registerSimpleBlockItem(MORTAR));

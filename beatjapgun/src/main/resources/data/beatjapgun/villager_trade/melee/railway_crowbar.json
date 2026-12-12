@@ -1,0 +1,6 @@
+{
+  "wants": {"id": "minecraft:emerald", "count": 6},
+  "gives": {"id": "beatjapgun:railway_crowbar"},
+  "max_uses": 6,
+  "xp": 2
+}

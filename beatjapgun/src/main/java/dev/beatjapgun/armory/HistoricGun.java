@@ -5,6 +5,7 @@ import dev.beatjapgun.enchant.GunEnchantment;
 import dev.beatjapgun.industry.FittingStats;
 import dev.beatjapgun.industry.GunTierEffects;
 import dev.beatjapgun.industry.MaterialTier;
+import dev.beatjapgun.melee.BayonetStrike;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -43,7 +44,6 @@ import org.jspecify.annotations.Nullable;
 public final class HistoricGun extends Item {
     public static final int STEADY_TICKS = 6;
     private static final int RAISE_TICKS = 4, BRACE_TICKS = 10;
-    private static final FittingStats.Bayonet BUTTSTOCK = new FittingStats.Bayonet(3, 1, 0);
     public final WeaponBody body;
     // Reload progress belongs to the current player and hand, never to a saved or dropped item.
     private record Reload(InteractionHand hand, ItemStack stack, long finish) {}
@@ -54,7 +54,7 @@ public final class HistoricGun extends Item {
         final Map<WeaponBody, Long> nextShot = new EnumMap<>(WeaponBody.class);
         final RaiseDelay raise = new RaiseDelay();
         long lastShot = Long.MIN_VALUE;
-        long nextMelee;
+        double nextMelee;
         ItemStack lastGun = ItemStack.EMPTY;
         ItemStack resting = ItemStack.EMPTY;
         int burst, steadyTicks, braceTicks;
@@ -220,12 +220,17 @@ public final class HistoricGun extends Item {
     public static float recoilMultiplier(Player player, ItemStack stack) {
         var load = GunLoadout.of(stack);
         float scale = isAiming(player) ? load.scopeSwayMultiplier() * (float) GunEnchantConfig.steadyMultiplier(stack) : 1;
+        var bipod = deployedBipod(player, stack, load);
+        return bipod == null ? scale : scale * (float) bipod.recoil();
+    }
+
+    private static FittingStats.@Nullable Bipod deployedBipod(Player player, ItemStack stack, GunLoadout load) {
         var tier = load.highestTier(WorkshopModule.BIPOD);
-        if (tier == null || !canBrace(player)) return scale;
+        if (tier == null || !canBrace(player)) return null;
         var bipod = FittingStats.of(tier).bipod();
         var handling = HANDLING.get(player);
         int ticks = handling != null && handling.resting == stack ? handling.braceTicks : 0;
-        return ticks >= Math.round(BRACE_TICKS * bipod.setupTime()) ? scale * (float)bipod.recoil() : scale;
+        return ticks >= Math.round(BRACE_TICKS * bipod.setupTime()) ? bipod : null;
     }
 
     public static boolean canFire(Player player, WeaponBody body) {
@@ -284,19 +289,23 @@ public final class HistoricGun extends Item {
         var hand = heldGunHand(player);
         if (hand == null) return;
         var handling = HANDLING.computeIfAbsent(player, ignored -> new Handling());
-        if (level.getGameTime() < handling.nextMelee) return;
-        var tier = GunLoadout.of(player.getItemInHand(hand)).highestTier(WorkshopModule.BAYONET);
-        var melee = tier == null ? BUTTSTOCK : FittingStats.of(tier).bayonet();
-        handling.nextMelee = level.getGameTime() + Math.round(10 / melee.attackSpeed());
+        long now = level.getGameTime();
+        if (now < handling.nextMelee) return;
+        var stack = player.getItemInHand(hand);
+        var load = GunLoadout.of(stack);
+        var tier = load.highestTier(WorkshopModule.BAYONET);
+        var blade = tier == null ? null : FittingStats.of(tier).bayonet();
+        // Carry sub-tick time across consecutive strikes, never bank idle time.
+        double start = now - handling.nextMelee < 1 ? handling.nextMelee : now;
+        handling.nextMelee = start + (blade == null ? 10 : 20 / blade.attackSpeed());
         player.swing(hand, SwingAnimation.DEFAULT, true);
-        var hit = GunCombat.trace(player, player.getEyePosition(), player.getLookAngle(), player.entityInteractionRange());
+        var hit = GunCombat.trace(player, player.getEyePosition(), player.getLookAngle(),
+                blade == null ? player.entityInteractionRange() : blade.reach());
         if (hit instanceof EntityHitResult entityHit) {
             var target = entityHit.getEntity();
             if (!target.isAttackable() || (target instanceof Player other && !player.canHarmPlayer(other))) return;
-            var source = level.damageSources().playerAttack(player);
-            var motion = target.getDeltaMovement();
-            if (target.hurtServer(level, source, melee.damage()) && melee.bonusKnockback() > 0)
-                player.causeExtraKnockback(target, melee.bonusKnockback() * .5F, motion, source, melee.damage(), true);
+            if (blade == null) target.hurtServer(level, level.damageSources().playerAttack(player), 3);
+            else BayonetStrike.hit(level, player, target, blade, deployedBipod(player, stack, load) != null);
         }
     }
 
