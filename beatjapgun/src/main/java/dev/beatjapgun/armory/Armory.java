@@ -2,6 +2,8 @@ package dev.beatjapgun.armory;
 
 import com.mojang.serialization.Codec;
 import dev.beatjapgun.BeatjapGun;
+import dev.beatjapgun.emplaced.EmplacementItem;
+import dev.beatjapgun.emplaced.Emplacements;
 import dev.beatjapgun.industry.GunTierEffects;
 import dev.beatjapgun.industry.MaterialTier;
 import java.util.ArrayList;
@@ -158,6 +160,7 @@ public final class Armory {
         registerIndustryItems(items);
         registerSaveAliases(items);
         BLOCKS.register(bus);
+        Emplacements.register(bus, MAXIM, TYPE_92, MORTAR);
         COMPONENTS.register(bus);
         MENUS.register(bus);
         bus.addListener(Armory::addToTabs);
@@ -196,9 +199,9 @@ public final class Armory {
                 .95F, .95F, .6F, 2.5F, 11.0F, 6.75F, 5.1F, 11.25F, 4.6F)));
         COMBAT_ITEMS.add(items.registerSimpleItem("bamboo_spear", p -> p.spear(ToolMaterial.WOOD,
                 .65F, .7F, .75F, 5.0F, 14.0F, 10.0F, 5.1F, 15.0F, 4.6F)));
-        COMBAT_ITEMS.add(items.registerSimpleBlockItem(MAXIM));
-        COMBAT_ITEMS.add(items.registerSimpleBlockItem(TYPE_92));
-        COMBAT_ITEMS.add(items.registerSimpleBlockItem(MORTAR));
+        COMBAT_ITEMS.add(EmplacementItem.register(items, MAXIM));
+        COMBAT_ITEMS.add(EmplacementItem.register(items, TYPE_92));
+        COMBAT_ITEMS.add(EmplacementItem.register(items, MORTAR));
     }
 
     private static void registerIndustryItems(DeferredRegister.Items items) {

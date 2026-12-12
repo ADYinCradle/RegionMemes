@@ -241,5 +241,13 @@
   "gui.beatjapgun.machine.damaged": "Damaged",
   "gui.beatjapgun.lathe.electric": "Motor %s FE",
   "gui.beatjapgun.ammo_press.auto": "Auto %s FE",
-  "gui.beatjapgun.ammo_press.manual": "Hand / Pulse"
+  "gui.beatjapgun.ammo_press.manual": "Hand / Pulse",
+  "entity.beatjapgun.emplacement_seat": "Emplacement Seat",
+  "emplaced.beatjapgun.place": "%s to place (1.5 s setup)",
+  "emplaced.beatjapgun.blocked": "Needs one clear space on solid ground",
+  "emplaced.beatjapgun.deploying": "Setting up…",
+  "emplaced.beatjapgun.enter": "Empty hand + %1$s to sit | Hold %2$s + %1$s for 1 s to pack up",
+  "emplaced.beatjapgun.occupied": "Seat occupied",
+  "emplaced.beatjapgun.leave": "Press %s to leave",
+  "emplaced.beatjapgun.no_room": "No room behind the emplacement"
 }

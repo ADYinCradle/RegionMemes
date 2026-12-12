@@ -81,6 +81,7 @@ tasks.named('runGameTestServer') {
         required.addAll('power_cable_transfer', 'power_aerial_wire', 'power_battery_storage')
         required.addAll('generator_fuel', 'generator_ambient')
         required.addAll('lathe_power', 'ammo_press_power')
+        required.addAll('emplacement_occupancy', 'emplacement_packing')
         if (withWorld) required.add('arsenal_settlements')
         required.each {
             if (!passed.contains("beatjapgun_checks:" + it)) throw new GradleException("Missing successful test " + it)
@@ -94,7 +95,8 @@ tasks.named('runClientCheck') {
     doLast {
         def report = clientReport.get().asFile.getText('UTF-8')
         ['blank-driven workshop', 'steel furnace screen', 'ammo press screen', 'machine lathe screen',
-         'power grid models and aerial wire geometry', 'generator models, menus and rotating geometry'].each {
+         'power grid models and aerial wire geometry', 'generator models, menus and rotating geometry',
+         'emplacement models, placement preview and controls'].each {
             if (!report.contains('PASS: ' + it)) throw new GradleException('Missing successful client check: ' + it)
         }
     }

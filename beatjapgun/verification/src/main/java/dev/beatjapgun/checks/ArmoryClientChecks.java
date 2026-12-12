@@ -77,7 +77,7 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 @EventBusSubscriber(modid = "beatjapgun_checks", value = Dist.CLIENT)
 public final class ArmoryClientChecks {
-    private enum Stage { TITLE, WORLD, POWER, GENERATOR_FUEL, GENERATOR_AMBIENT, FURNACE, PRESS_OPEN, PRESS_SELECTED, PRESS_OUTPUT, LATHE, LATHE_SELECTED,
+    private enum Stage { TITLE, WORLD, POWER, EMPLACEMENT_PREVIEW, EMPLACEMENT, GENERATOR_FUEL, GENERATOR_AMBIENT, FURNACE, PRESS_OPEN, PRESS_SELECTED, PRESS_OUTPUT, LATHE, LATHE_SELECTED,
         OPEN, PREVIEW, BARE, SINGLE, FIT, BENCH_PICTURE, SCALED, TAKE, RETURN, LOAD, AIM, HOLD,
         HAND_PICTURE, INVENTORY_PICTURE, IRON_SIGHTS, PISTOL, SHIELD, SHIELD_FIRE, SAVING }
     private static Stage stage = Stage.TITLE;
@@ -264,8 +264,28 @@ public final class ArmoryClientChecks {
             case POWER -> {
                 if (!checkWire(client)) return;
                 pass("power grid models and aerial wire geometry.");
-                stage = Stage.GENERATOR_FUEL;
-                GeneratorClientChecks.openFuel(client);
+                stage = Stage.EMPLACEMENT_PREVIEW;
+                frames = 0;
+                EmplacementClientChecks.arrange(client);
+            }
+            case EMPLACEMENT_PREVIEW -> {
+                if (!EmplacementClientChecks.previewReady(client) || ++frames < 6) return;
+                stage = Stage.SAVING;
+                picture(client, "emplacement-preview.png", () -> {
+                    KeyMapping.click(client.options.keyUse.getKey());
+                    frames = 0;
+                    stage = Stage.EMPLACEMENT;
+                });
+            }
+            case EMPLACEMENT -> {
+                if (!EmplacementClientChecks.placed(client) || ++frames < 6) return;
+                stage = Stage.SAVING;
+                picture(client, "emplacement-placed.png", () -> {
+                    pass("emplacement models, placement preview and controls.");
+                    EmplacementClientChecks.clear(client);
+                    stage = Stage.GENERATOR_FUEL;
+                    GeneratorClientChecks.openFuel(client);
+                });
             }
             case GENERATOR_FUEL -> {
                 if (!GeneratorClientChecks.fuelReady(client)) return;
