@@ -756,6 +756,8 @@ def industry_recipes():
     recipe("oil_refinery",[" B ","SMS"," F "],{"B":bucket,"S":steel,"M":motor,"F":furnace},motor)
     recipe("conveyor_belt",["III","BBB","III"],{"I":iron,"B":"#beatjapgun:conveyor_materials"},iron,16)
     recipe("belt_loader",["IHI"," R "],{"I":iron,"H":"minecraft:hopper","R":redstone},"minecraft:hopper",2)
+    belt = "beatjapgun:conveyor_belt"
+    recipe("sorting_belt",["C","B"],{"C":"minecraft:comparator","B":belt},belt)
 
 
 def recipes():

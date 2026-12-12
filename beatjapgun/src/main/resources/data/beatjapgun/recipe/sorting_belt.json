@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "C",
+    "B"
+  ],
+  "key": {
+    "C": "minecraft:comparator",
+    "B": "beatjapgun:conveyor_belt"
+  },
+  "result": {
+    "id": "beatjapgun:sorting_belt",
+    "count": 1
+  }
+}

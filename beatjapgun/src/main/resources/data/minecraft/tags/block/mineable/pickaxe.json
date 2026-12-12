@@ -28,6 +28,7 @@
     "beatjapgun:sfh18",
     "beatjapgun:emplacement_part",
     "beatjapgun:conveyor_belt",
-    "beatjapgun:belt_loader"
+    "beatjapgun:belt_loader",
+    "beatjapgun:sorting_belt"
   ]
 }

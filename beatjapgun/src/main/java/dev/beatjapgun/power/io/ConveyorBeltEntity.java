@@ -5,8 +5,10 @@ import static dev.beatjapgun.power.io.ConveyorBeltBlock.*;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.beatjapgun.power.PowerGrid;
+import dev.beatjapgun.power.io.SortingBeltBlock.Route;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
@@ -30,7 +32,7 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import org.jspecify.annotations.Nullable;
 
-public final class ConveyorBeltEntity extends BlockEntity {
+public class ConveyorBeltEntity extends BlockEntity {
     private static final int LENGTH = 10, GAP = LENGTH / 2;
     private static final AtomicLong IDS = new AtomicLong();
 
@@ -51,8 +53,7 @@ public final class ConveyorBeltEntity extends BlockEntity {
 
     private final List<Parcel> cargo = new ArrayList<>(2);
     final Inlet inlet = new Inlet();
-    private @Nullable BlockCapabilityCache<ResourceHandler<ItemResource>, Direction> outlet;
-    @Nullable ConveyorBeltEntity next;
+    List<Exit> exits = List.of();
     boolean stopped;
     long visited = Long.MIN_VALUE;
 
@@ -96,11 +97,12 @@ public final class ConveyorBeltEntity extends BlockEntity {
 
     boolean empty() { return cargo.isEmpty(); }
     boolean full() { return cargo.size() == 2; }
-    BlockPos exit() { return ConveyorBeltBlock.exit(worldPosition, getBlockState()); }
+    Route route() { return Route.STRAIGHT; }
 
     void refresh(ServerLevel server) {
         var state = getBlockState();
         stopped = ConveyorBeltBlock.stopped(server, worldPosition);
+        if (!state.hasProperty(SHAPE)) return;
         var updated = state.setValue(SHAPE, shape(server, worldPosition, state));
         if (state != updated) {
             server.setBlock(worldPosition, updated, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
@@ -109,11 +111,46 @@ public final class ConveyorBeltEntity extends BlockEntity {
         }
     }
 
-    void link(@Nullable ConveyorBeltEntity neighbor) {
-        next = neighbor != null && input(neighbor.getBlockState()) == getBlockState().getValue(FACING).getOpposite()
-                ? neighbor : null;
-        outlet = null;
+    static final class Exit {
+        final BlockPos pos;
+        final Direction face;
+        final @Nullable ConveyorBeltEntity next;
+        private @Nullable BlockCapabilityCache<ResourceHandler<ItemResource>, Direction> outlet;
+
+        Exit(Map<BlockPos, ConveyorBeltEntity> loaded, BlockPos pos, Direction direction) {
+            this.pos = pos;
+            face = direction.getOpposite();
+            var neighbor = loaded.get(pos);
+            next = neighbor != null && input(neighbor.getBlockState()) == face ? neighbor : null;
+        }
+
+        @Nullable ResourceHandler<ItemResource> target(ServerLevel level) {
+            if (outlet == null) outlet = BlockCapabilityCache.create(Capabilities.Item.BLOCK, level, pos, face);
+            return DirectTransfer.handler(outlet, false);
+        }
     }
+
+    void link(Map<BlockPos, ConveyorBeltEntity> loaded) {
+        var state = getBlockState();
+        var facing = state.getValue(FACING);
+        var front = new Exit(loaded, exit(worldPosition, state), facing);
+        if (this instanceof SortingBeltEntity) {
+            var left = facing.getCounterClockWise();
+            var right = facing.getClockWise();
+            exits = List.of(front, new Exit(loaded, worldPosition.relative(left), left),
+                    new Exit(loaded, worldPosition.relative(right), right));
+        } else exits = List.of(front);
+    }
+
+    private Exit output() {
+        return switch (route()) {
+            case LEFT -> exits.get(1);
+            case RIGHT -> exits.get(2);
+            default -> exits.getFirst();
+        };
+    }
+
+    @Nullable ConveyorBeltEntity next() { return route() == Route.PENDING ? null : output().next; }
 
     void updateSpeed(ServerLevel server, boolean powered) {
         var state = getBlockState();
@@ -125,7 +162,8 @@ public final class ConveyorBeltEntity extends BlockEntity {
 
     private BeltMotion motion(Parcel parcel) {
         return new BeltMotion(parcel.id, worldPosition, parcel.stack, parcel.progress,
-                parcel.blocked ? 0 : getBlockState().getValue(SPEED).step);
+                parcel.blocked ? 0 : getBlockState().getValue(SPEED).step,
+                this instanceof SortingBeltEntity && parcel != cargo.getFirst() ? Route.PENDING : route());
     }
 
     void snapshot(Consumer<BeltMotion> receiver) {
@@ -138,7 +176,7 @@ public final class ConveyorBeltEntity extends BlockEntity {
     }
 
     private void forget(Parcel parcel) {
-        send(new BeltMotion(parcel.id, worldPosition, ItemStack.EMPTY, 0, 0));
+        send(new BeltMotion(parcel.id, worldPosition, ItemStack.EMPTY, 0, 0, Route.STRAIGHT));
     }
 
     private void changed() {
@@ -146,7 +184,7 @@ public final class ConveyorBeltEntity extends BlockEntity {
         PowerGrid.belts((ServerLevel) level).activityChanged(this);
     }
 
-    private int roomAhead() {
+    private int roomAhead(@Nullable ConveyorBeltEntity next) {
         if (next == null || next.empty()) return LENGTH;
         return Math.min(LENGTH, LENGTH + next.cargo.getLast().progress - GAP);
     }
@@ -157,7 +195,10 @@ public final class ConveyorBeltEntity extends BlockEntity {
             var parcel = cargo.get(i);
             if (parcel.moved == tick) break;
             int target = parcel.progress + step;
-            int limit = i == 0 ? roomAhead() : cargo.getFirst().progress - GAP;
+            boolean deciding = i == 0 && step > 0 && target >= GAP
+                    && this instanceof SortingBeltEntity sorter && sorter.choose(parcel.stack);
+            var next = i == 0 ? next() : null;
+            int limit = i == 0 ? roomAhead(next) : cargo.getFirst().progress - GAP;
             int distance = Math.max(parcel.progress, Math.min(target, limit));
             if (step > 0 && distance == LENGTH && i == 0) {
                 if (next != null) {
@@ -168,6 +209,7 @@ public final class ConveyorBeltEntity extends BlockEntity {
                         var moved = parcel.at(spare, false, tick);
                         cargo.removeFirst();
                         next.cargo.add(moved);
+                        if (this instanceof SortingBeltEntity sorter) sorter.shipped(server);
                         changed();
                         next.changed();
                         boolean crossed = ChunkPos.pack(worldPosition) != ChunkPos.pack(next.worldPosition);
@@ -175,37 +217,38 @@ public final class ConveyorBeltEntity extends BlockEntity {
                         if (crossed || parcel.blocked || spare != target - LENGTH) next.send(next.motion(moved));
                         continue;
                     }
-                } else if (deliver(server, parcel)) {
-                    if (cargo.isEmpty() || cargo.getFirst().id != parcel.id) continue;
-                    i++;
-                    continue;
+                } else {
+                    int sent = deliver(server, parcel);
+                    if (sent > 0) {
+                        if (sent < parcel.stack.getCount()) i++;
+                        else if (this instanceof SortingBeltEntity sorter) sorter.shipped(server);
+                        continue;
+                    }
                 }
             }
             boolean blocked = step == 0 || distance < target || distance == LENGTH;
-            if (distance != parcel.progress || blocked != parcel.blocked) {
+            if (deciding || distance != parcel.progress || blocked != parcel.blocked) {
                 var moved = parcel.at(distance, blocked, tick);
                 cargo.set(i, moved);
                 level.blockEntityChanged(worldPosition);
-                if (blocked != parcel.blocked || blocked && distance != parcel.progress) send(motion(moved));
+                if (deciding || blocked != parcel.blocked || blocked && distance != parcel.progress) send(motion(moved));
             }
             i++;
         }
     }
 
-    private boolean deliver(ServerLevel server, Parcel parcel) {
-        if (outlet == null) outlet = BlockCapabilityCache.create(Capabilities.Item.BLOCK, server, exit(),
-                getBlockState().getValue(FACING).getOpposite());
-        var target = DirectTransfer.handler(outlet, false);
-        if (target == null || target instanceof ConveyorBeltEntity.Inlet) return false;
+    private int deliver(ServerLevel server, Parcel parcel) {
+        var target = output().target(server);
+        if (target == null || target instanceof ConveyorBeltEntity.Inlet) return 0;
         var stack = parcel.stack;
         try (var transaction = Transaction.openRoot()) {
             int sent = ResourceHandlerUtil.insertStacking(target, ItemResource.of(stack), stack.getCount(), transaction);
-            if (sent == 0) return false;
+            if (sent == 0) return 0;
             inlet.updateSnapshots(transaction);
             if (sent == stack.getCount()) cargo.removeFirst();
             else cargo.set(0, new Parcel(parcel.id, stack.copyWithCount(stack.getCount() - sent), LENGTH, true, parcel.moved));
             transaction.commit();
-            return true;
+            return sent;
         }
     }
 
@@ -228,7 +271,12 @@ public final class ConveyorBeltEntity extends BlockEntity {
             if (index != cargo.size() || amount == 0 || isRemoved()) return 0;
             int count = Math.min(amount, getCapacityAsInt(index, item));
             updateSnapshots(transaction);
-            cargo.add(Parcel.create(item.toStack(count), 0, false));
+            // A loader may forward a belt delivery into another active line during this pass.
+            long moved = level instanceof ServerLevel server ? PowerGrid.belts(server).advancing : Long.MIN_VALUE;
+            // Keep the fraction of a step left when the previous parcel cleared the inlet.
+            int offset = empty() ? 0 : cargo.getLast().progress - GAP;
+            int start = offset > 0 && offset < getBlockState().getValue(SPEED).step ? offset : 0;
+            cargo.add(new Parcel(IDS.incrementAndGet(), item.toStack(count), start, false, moved));
             return count;
         }
 
