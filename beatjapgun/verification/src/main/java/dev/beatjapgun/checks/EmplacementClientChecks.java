@@ -7,11 +7,11 @@ import dev.beatjapgun.emplaced.EmplacementItem;
 import dev.beatjapgun.emplaced.EmplacementSeat;
 import dev.beatjapgun.emplaced.Emplacements;
 import dev.beatjapgun.emplaced.client.EmplacementClient;
+import dev.beatjapgun.emplaced.client.EmplacementModel;
 import java.util.List;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.commands.arguments.EntityAnchorArgument.Anchor;
-import net.minecraft.client.renderer.item.MissingItemModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -32,18 +32,16 @@ final class EmplacementClientChecks {
     private static int fov;
     private static InputConstants.Key use, shift;
     private static KeyModifier useModifier, shiftModifier;
-    private static final List<String> MODELS = List.of("maxim_type24", "type92_hmg", "mortar_82");
+    static final List<String> VIEWS = List.of("maxim_type24", "type92_hmg", "mortar_82", "skins", "payload", "ghosts");
 
     static void arrange(Minecraft client) {
-        var models = client.getModelManager();
-        var states = models.getBlockStateModelSet();
-        for (var name : MODELS) {
-            var id = Armory.id(name);
-            if (models.getItemModel(id) instanceof MissingItemModel) throw new AssertionError("Missing " + id);
-            var block = BuiltInRegistries.BLOCK.getValue(id);
+        var states = client.getModelManager().getBlockStateModelSet();
+        for (var name : VIEWS.subList(0, 3)) {
+            var block = BuiltInRegistries.BLOCK.getValue(Armory.id(name));
             for (var state : block.getStateDefinition().getPossibleStates())
                 if (states.get(state) == states.missingModel()) throw new AssertionError("Missing " + state);
         }
+        EmplacementModelChecks.verify(client);
         for (var key : List.of("place", "blocked", "deploying", "enter", "occupied", "leave", "no_room",
                 "status", "distance", "ready", "range", "unloaded", "reload", "loading", "assist", "supplied"))
             if (!Language.getInstance().has("emplaced.beatjapgun." + key)) throw new AssertionError("Missing prompt " + key);
@@ -73,11 +71,12 @@ final class EmplacementClientChecks {
         if (!(stack.getItem() instanceof EmplacementItem item)
                 || !(client.hitResult instanceof BlockHitResult hit) || !hit.getBlockPos().equals(center.below())
                 || !(client.level.getBlockEntity(center.east(2)) instanceof EmplacementBlockEntity)) return false;
-        var open = EmplacementClient.preview(client, item, new BlockPlaceContext(client.player, InteractionHand.MAIN_HAND, stack, hit));
+        var open = EmplacementClient.preview(item, new BlockPlaceContext(client.player, InteractionHand.MAIN_HAND, stack, hit));
         var occupied = center.east(2);
         var blocked = new BlockHitResult(Vec3.atBottomCenterOf(occupied), Direction.UP, occupied.below(), false);
-        if (!open.allowed() || !open.pos().equals(center) || open.parts().isEmpty()
-                || EmplacementClient.preview(client, item, new BlockPlaceContext(client.player, InteractionHand.MAIN_HAND, stack, blocked)).allowed())
+        var red = EmplacementClient.preview(item, new BlockPlaceContext(client.player, InteractionHand.MAIN_HAND, stack, blocked));
+        if (!open.allowed() || !open.pos().equals(center) || red.allowed() || !open.pose().equals(red.pose())
+                || !open.pose().equals(EmplacementModel.of("maxim_type24", null).rest(Direction.SOUTH, false)))
             throw new AssertionError("Expected a green preview on open ground and red in an occupied cell");
         return true;
     }
@@ -122,13 +121,25 @@ final class EmplacementClientChecks {
         client.options.fov().set(36);
     }
 
-    static String focus(Minecraft client, int index) {
-        var pos = List.of(center, center.west(2), center.east(2)).get(index);
-        client.player.lookAt(Anchor.EYES, Vec3.atCenterOf(pos));
-        return "emplacement-" + MODELS.get(index) + ".png";
+    static String focus(Minecraft client, int index, boolean first) {
+        var view = VIEWS.get(index);
+        if (index < 3) {
+            var pos = List.of(center, center.west(2), center.east(2)).get(index);
+            client.player.lookAt(Anchor.EYES, Vec3.atCenterOf(pos));
+        } else if (first) {
+            var origin = center.north(12);
+            EmplacementModelChecks.show(view, origin);
+            client.options.fov().set(30);
+            var focus = Vec3.atBottomCenterOf(origin);
+            if (view.equals("payload")) camera(client, focus.add(.5, 2.5, 6.1), focus.add(.5, 1, .5));
+            else camera(client, focus.add(.5, 1.8, 6.3), focus.add(.5, .55, 0));
+        }
+        return "emplacement-" + view + ".png";
     }
 
     static void enter(Minecraft client) {
+        EmplacementModelChecks.hide();
+        client.setCameraEntity(client.player);
         client.gui.hud.toggle();
         client.options.fov().set(fov);
         client.player.setYRot(180);

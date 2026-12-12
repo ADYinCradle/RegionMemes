@@ -1,7 +1,6 @@
 package dev.beatjapgun.emplaced.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.QuadInstance;
 import dev.beatjapgun.BeatjapGun;
 import dev.beatjapgun.armory.Armory;
 import dev.beatjapgun.emplaced.EmplacementAim;
@@ -10,26 +9,21 @@ import dev.beatjapgun.emplaced.EmplacementConfig;
 import dev.beatjapgun.emplaced.EmplacementItem;
 import dev.beatjapgun.emplaced.EmplacementSeat;
 import dev.beatjapgun.emplaced.Emplacements;
-import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.entity.NoopRenderer;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.LightCoordsUtil;
-import net.minecraft.util.RandomSource;
 import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -63,32 +57,23 @@ public final class EmplacementClient {
         event.registerBlockEntityRenderer(Emplacements.TYPE.get(), context -> new EmplacementRenderer());
     }
 
-    @SubscribeEvent public static void models(ModelEvent.RegisterStandalone event) { EmplacementRenderer.models(event); }
+    @SubscribeEvent public static void models(ModelEvent.RegisterStandalone event) { EmplacementModel.register(event); }
 
-    public record Preview(BlockPos pos, boolean allowed, List<BlockStateModelPart> parts) {
+    public record Preview(BlockPos pos, boolean allowed, EmplacementModel.Pose pose) {
         public void submit(PoseStack poses, SubmitNodeCollector submits, Vec3 camera) {
             poses.pushPose();
             poses.translate(pos.getX() - camera.x, pos.getY() - camera.y, pos.getZ() - camera.z);
-            submits.submitCustomGeometry(poses, RenderTypes.entityTranslucent(TextureAtlas.LOCATION_BLOCKS), (pose, vertices) -> {
-                var tint = new QuadInstance();
-                tint.setColor(allowed ? 0xAA54FF85 : 0xAAFF4940);
-                tint.setLightCoords(LightCoordsUtil.FULL_BRIGHT);
-                tint.setOverlayCoords(OverlayTexture.NO_OVERLAY);
-                for (var part : parts) {
-                    for (var quad : part.getQuads(null)) vertices.putBakedQuad(pose, quad, tint);
-                    for (var face : Direction.values())
-                        for (var quad : part.getQuads(face)) vertices.putBakedQuad(pose, quad, tint);
-                }
-            });
+            pose.submit(poses, submits, LightCoordsUtil.FULL_BRIGHT, allowed ? 0xAA54FF85 : 0xAAFF4940);
             poses.popPose();
         }
     }
 
-    public static Preview preview(Minecraft client, EmplacementItem item, BlockPlaceContext context) {
+    public static Preview preview(EmplacementItem item, BlockPlaceContext context) {
         var state = item.getBlock().getStateForPlacement(context);
-        var parts = new ArrayList<BlockStateModelPart>();
-        client.getModelManager().getBlockStateModelSet().get(state).collectParts(RandomSource.create(0), parts);
-        return new Preview(context.getClickedPos(), item.canDeploy(context, state), parts);
+        var stack = context.getItemInHand();
+        var model = EmplacementModel.of(EmplacementConfig.Kind.of(state).id(), stack.get(DataComponents.ITEM_MODEL));
+        var pose = model.rest(state.getValue(HorizontalDirectionalBlock.FACING), stack.getOrDefault(Emplacements.ROUNDS.get(), 0) > 0);
+        return new Preview(context.getClickedPos(), item.canDeploy(context, state), pose);
     }
 
     public static Component prompt(Minecraft client, EmplacementBlockEntity emplacement) {
@@ -162,7 +147,7 @@ public final class EmplacementClient {
                     client.level.addParticle(ParticleTypes.END_ROD, point.x, point.y, point.z, 0, 0, 0);
                 }
             }
-            if ((tapped || held && !station.kind.indirect()) && station.rounds() > 0
+            if ((tapped || held && station.kind.machineGun()) && station.rounds() > 0
                     && player.tickCount >= nextRequest && !client.options.keyShift.isDown()) {
                 ClientPacketDistributor.sendToServer(new Emplacements.Control(activeSeat, false));
                 nextRequest = player.tickCount + station.kind.interval();
@@ -173,7 +158,7 @@ public final class EmplacementClient {
         for (var hand : InteractionHand.values()) {
             var stack = player.getItemInHand(hand);
             if (stack.getItem() instanceof EmplacementItem item) {
-                preview = preview(client, item, new BlockPlaceContext(player, hand, stack, hit));
+                preview = preview(item, new BlockPlaceContext(player, hand, stack, hit));
                 hint = preview.allowed() ? Component.translatable("emplaced.beatjapgun.place", client.options.keyUse.getTranslatedKeyMessage())
                         : Component.translatable("emplaced.beatjapgun.blocked");
                 return;
