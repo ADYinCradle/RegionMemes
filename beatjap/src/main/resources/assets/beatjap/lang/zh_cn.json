@@ -798,5 +798,18 @@
   "skill.beatjap.question": "确认扣费返还 %1$s 点？",
   "skill.beatjap.missing": "材料不足，未扣除",
   "skill.beatjap.reset": "洗点",
-  "skill.beatjap.confirm": "确认洗点"
+  "skill.beatjap.confirm": "确认洗点",
+  "item.beatjap.blueprint_artillery_position": "炮兵阵地图纸",
+  "item.beatjap.blueprint_sandbag_machine_gun_shelter.tooltip": "对准平地中心右键搭建 5×5 掩体，中央留空 1 格。图纸可重复使用。",
+  "item.beatjap.blueprint_mortar_position.tooltip": "对准平地中心右键搭建 7×7 阵地，中央留空 1 格。图纸可重复使用。",
+  "item.beatjap.blueprint_artillery_position.tooltip": "对准平地中心右键搭建 9×9 阵地，中央留空 3×3 格。图纸可重复使用。",
+  "site.beatjap.ready": "可放置 · 右键搭建",
+  "site.beatjap.floor": "地面需平整、坚实，不能有积水或箱子",
+  "site.beatjap.blocked": "场地受阻 · 请移开标记处的方块或流体",
+  "site.beatjap.occupied": "场地受阻 · 有实体挡住了工事",
+  "site.beatjap.bounds": "工事超出建造范围",
+  "site.beatjap.unloaded": "场地所在区块尚未加载",
+  "site.beatjap.denied": "此处不允许搭建工事",
+  "site.beatjap.missing": "还缺 %s",
+  "site.beatjap.built": "工事已搭建 · 弹药箱为空"
 }

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "#minecraft:sand",
+    "#minecraft:sand",
+    "#minecraft:sand",
+    "#minecraft:sand",
+    "minecraft:string"
+  ],
+  "result": {
+    "id": "beatjap:sandbag",
+    "count": 4
+  }
+}

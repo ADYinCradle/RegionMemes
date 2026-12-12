@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "structure": "regionmemes_checks:site_plans_arena",
+  "function": "regionmemes_checks:site_plans",
+  "max_ticks": 20
+}
