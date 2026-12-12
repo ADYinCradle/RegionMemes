@@ -14,6 +14,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -40,6 +41,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.storage.TagValueInput;
@@ -47,6 +49,7 @@ import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.attachment.AttachmentHolder;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.level.BlockEvent;
 
@@ -191,6 +194,9 @@ final class JapaneseBattleCheck {
         test.assertTrue((boolean) wave.invoke(null, level, large), "Could not stage the next wave on loaded ground");
         var place = Class.forName("dev.beatjap.battle.BattleDeployment").getDeclaredMethod("place", ServerLevel.class, Battle.class);
         place.setAccessible(true);
+        // Keep the first post clear of both random formations and let its member walk the last step.
+        var guard = (FactionSoldier) level.getEntity(member);
+        guard.snapTo(test.absolutePos(new BlockPos(52, 1, 2)), Direction.NORTH.toYRot(), 0);
         place.invoke(null, level, large);
         var anchor = large.anchorFor(member);
         var other = large.anchorFor(large.posts().get(1).member().orElseThrow());
@@ -201,6 +207,7 @@ final class JapaneseBattleCheck {
                 "Retry failed to transfer real kits into separate complete stations");
         var station = level.getBlockEntity(anchor);
         var saved = station.saveWithFullMetadata(level.registryAccess());
+        checkStock(test, saved, 0, 90);
         level.removeBlockEntity(anchor);
         level.setBlockEntity(BlockEntity.loadStatic(anchor, level.getBlockState(anchor), saved, level.registryAccess()));
         var codec = battleCodec();
@@ -215,18 +222,55 @@ final class JapaneseBattleCheck {
         var state = level.getBlockState(anchor);
         test.assertFalse(state.onDestroyedByPlayer(level, anchor, player, ItemStack.EMPTY, true, state.getFluidState()),
                 "A player dismantled a living member's station");
-        level.getEntity(member).remove(Entity.RemovalReason.KILLED);
-        player.setShiftKeyDown(true);
-        for (int tick = 32; tick <= 52; tick += 4) test.runAfterDelay(tick, () -> test.useBlock(test.relativePos(anchor), player));
-        test.runAfterDelay(53, () -> {
+        // Isolate the one actor whose consumption and credit are being counted.
+        level.getEntitiesOfClass(FactionSoldier.class, new AABB(target).inflate(80),
+                mob -> mob != guard && large.id().equals(mob.getBattleId())).forEach(mob -> mob.setNoAi(true));
+        var post = anchor.relative(state.getValue(HorizontalDirectionalBlock.FACING).getOpposite());
+        var blocker = test.spawnWithNoFreeWill(EntityTypes.COW, test.relativePos(post));
+        test.runAfterDelay(4, () -> {
+            test.assertFalse(guard.onCrew(), "A blocked post took control of its member");
+            checkStock(test, level.getBlockEntity(anchor).saveWithoutMetadata(level.registryAccess()), 0, 90);
+            blocker.discard();
+        });
+        test.runAfterDelay(60, () -> {
+            var pending = level.getBlockEntity(anchor).getUpdateTag(level.registryAccess());
+            test.assertTrue(guard.onCrew() && post.equals(guard.blockPosition()) && pending.getBooleanOr("guard", false)
+                            && pending.getLongOr("reload_end", 0) > level.getGameTime(),
+                    "The assigned member did not walk to the post and start the transfer");
+            checkStock(test, pending, 0, 90);
+        });
+        test.runAfterDelay(92, () -> {
+            checkStock(test, level.getBlockEntity(anchor).saveWithoutMetadata(level.registryAccess()), 30, 60);
+            var enemy = test.spawnWithNoFreeWill(Beatjap.NATIONALIST_SOLDIER.get(), test.relativePos(post.east(3)));
+            test.assertFalse(guard.canAttack(enemy), "Ordinary combat was still active on duty");
+            test.runAfterDelay(2, () -> {
+                test.assertTrue(enemy.getLastHurtByMob() == guard, "The station did not act as its assigned member");
+                enemy.discard();
+                var spent = level.getBlockEntity(anchor).saveWithFullMetadata(level.registryAccess());
+                checkStock(test, spent, 29, 60);
+                level.removeBlockEntity(anchor);
+                test.assertFalse(guard.onCrew(), "An unloaded station kept its guard active");
+                level.setBlockEntity(BlockEntity.loadStatic(anchor, state, spent, level.registryAccess()));
+            });
+        });
+        test.runAfterDelay(97, () -> {
+            test.assertTrue(guard.onCrew(), "The guard did not resume its own saved post");
+            guard.remove(Entity.RemovalReason.KILLED);
+            player.setShiftKeyDown(true);
+            test.useBlock(test.relativePos(anchor), player);
+        });
+        for (int tick = 101; tick <= 117; tick += 4) test.runAfterDelay(tick, () -> test.useBlock(test.relativePos(anchor), player));
+        test.runAfterDelay(118, () -> {
             var inventory = player.getInventory();
             var body = level.getBlockState(gun).getBlock().asItem();
             var shells = BuiltInRegistries.ITEM.getValue(Identifier.parse("beatjapgun:shell_standard"));
+            var equipment = first.kit().copyOne().getItem();
             level.removeBlock(gun.east().below(), false);
             test.assertTrue(JapaneseBattles.stop(level, large) && level.isEmptyBlock(anchor) && level.isEmptyBlock(other)
                             && level.isEmptyBlock(gun) && level.isEmptyBlock(gun.east())
-                            && inventory.countItem(first.kit().copyOne().getItem()) == 1
-                            && inventory.countItem(BuiltInRegistries.ITEM.getValue(Identifier.parse("beatjapgun:rifle_ammo"))) == 90,
+                            && inventory.countItem(equipment) == 1
+                            && inventory.getNonEquipmentItems().stream().anyMatch(s -> s.is(equipment) && rounds(s) == 29)
+                            && inventory.countItem(BuiltInRegistries.ITEM.getValue(Identifier.parse("beatjapgun:rifle_ammo"))) == 60,
                     "Packing and withdrawal lost or duplicated equipment, reserves or side cells");
             var drops = level.getEntitiesOfClass(ItemEntity.class, new AABB(anchor).minmax(new AABB(gun))
                     .minmax(new AABB(other)).inflate(3)).stream().map(ItemEntity::getItem).toList();
@@ -235,6 +279,22 @@ final class JapaneseBattleCheck {
                     "Only the unsupported station should drop one body and its remaining reserve: " + drops);
             test.succeed();
         });
+    }
+
+    private static int rounds(ItemStack stack) {
+        var type = BuiltInRegistries.DATA_COMPONENT_TYPE.getValue(Identifier.parse("beatjapgun:emplaced_rounds"));
+        return stack.get(type) instanceof Integer count ? count : 0;
+    }
+
+    private static void checkStock(GameTestHelper test, CompoundTag data, int loaded, int remaining) {
+        var ops = test.getLevel().registryAccess().createSerializationContext(NbtOps.INSTANCE);
+        var equipment = data.read("equipment", ItemStack.CODEC, ops).orElseThrow();
+        var stock = data.getCompoundOrEmpty(AttachmentHolder.ATTACHMENTS_NBT_KEY).getCompoundOrEmpty("beatjapgun:battle_stock");
+        var reserve = stock.read("reserve", ItemContainerContents.CODEC, ops).orElseThrow();
+        var ammo = BuiltInRegistries.ITEM.getValue(Identifier.parse("beatjapgun:rifle_ammo"));
+        test.assertTrue(rounds(equipment) == loaded && reserve.itemCopies().allMatch(s -> s.is(ammo))
+                        && reserve.itemCopies().mapToInt(ItemStack::getCount).sum() == remaining,
+                "Expected " + loaded + " loaded and " + remaining + " in reserve: " + data);
     }
 
     private static Battle startRandom(GameTestHelper test, BlockPos target, int size) throws ReflectiveOperationException {

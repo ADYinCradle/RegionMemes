@@ -21,10 +21,12 @@ import net.minecraft.util.Prediction;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -87,9 +89,9 @@ public final class EmplacementBlockEntity extends BlockEntity {
         else assistant = order;
     }
 
-    void releaseCrew(EmplacementCrew.Role role) {
-        if (supply != null && supply.crew().role() == role) cancelReload();
-        if (role == EmplacementCrew.Role.OPERATOR) {
+    void releaseCrew(EmplacementCrew order) {
+        if (order.owner() == null || supply != null && supply.crew() == order) cancelReload();
+        if (order.role() == EmplacementCrew.Role.OPERATOR) {
             guard = null;
             if (assistant != null) {
                 assistant.release();
@@ -145,6 +147,24 @@ public final class EmplacementBlockEntity extends BlockEntity {
         reloadEnd = level.getGameTime() + ticks;
         level.playSound(null, worldPosition, SoundEvents.IRON_TRAPDOOR_OPEN, SoundSource.BLOCKS, .45F, 1.6F);
         sync();
+    }
+
+    void tickBattleSupply() {
+        if (!ready() || rounds() != 0) return;
+        var stock = BattleStock.of(this);
+        if (!reloading()) {
+            if (stock.reserve().size() > 0) startReload();
+            return;
+        }
+        if (level.getGameTime() < reloadEnd) return;
+        // Only the completed transfer changes the two parts of the anchor's inventory.
+        var source = new SimpleContainer(stock.reserve().itemCopies().toArray(ItemStack[]::new));
+        int added = take(source, kind.capacity());
+        if (added > 0) {
+            var reserve = ItemContainerContents.fromItems(source.removeAllItems());
+            setData(BattleStock.TYPE, new BattleStock(stock.claim(), reserve));
+        }
+        finishReload(added);
     }
 
     void tickSupply(EmplacementCrew supplier) {
