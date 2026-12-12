@@ -4,6 +4,7 @@ import dev.beatjap.Beatjap;
 import dev.beatjap.skill.Skill;
 import dev.beatjap.skill.SkillMenu;
 import dev.beatjap.skill.SkillProgress;
+import java.util.Arrays;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -24,6 +25,7 @@ public final class SkillScreen extends AbstractContainerScreen<SkillMenu> {
     private static final int RULE = 0xFFC4AA79;
     private static final Skill[] ORDER = { Skill.HEALTH, Skill.RESISTANCE, Skill.SPEED, Skill.MELEE_DAMAGE,
             Skill.GUN_DAMAGE, Skill.RELOAD, Skill.STEADINESS, Skill.SUPPRESSION };
+    private static final boolean HAS_INACTIVE_SKILLS = Arrays.stream(ORDER).anyMatch(skill -> !skill.active);
     private final Player player;
     private SkillProgress progress;
     private boolean confirming;
@@ -96,7 +98,7 @@ public final class SkillScreen extends AbstractContainerScreen<SkillMenu> {
         g.text(font, label("points", progress.earned(), progress.available()), 166, 11, GREEN, false);
         g.text(font, progress.earned() == SkillProgress.LIMIT ? label("max") : label("next", progress.toNext()),
                 166, 24, INK, false);
-        g.text(font, label("pending"), 16, 172, RED, false);
+        if (HAS_INACTIVE_SKILLS) g.text(font, label("pending"), 16, 172, RED, false);
         g.text(font, label("star"), 16, 190, INK, false);
         g.text(font, label("ingots"), 16, 202, INK, false);
         g.text(font, label(confirming ? "question" : "refund", progress.spent()), 166, 172, confirming ? RED : INK, false);
