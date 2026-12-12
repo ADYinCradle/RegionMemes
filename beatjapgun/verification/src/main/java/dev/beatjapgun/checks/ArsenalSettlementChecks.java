@@ -32,8 +32,16 @@ final class ArsenalSettlementChecks {
         var town = generate(level, "county_town", origin.offset(256, 0, 0), seed);
         var countyArsenal = piece(town, "arsenal/arsenal_county");
         helper.assertTrue(countyArsenal != null, "County town is missing its repair shop");
-        helper.assertValueEqual(town.getPieces().size(), 6, "county pieces");
+        helper.assertValueEqual(town.getPieces().size(), 17, "county pieces");
         place(level, town);
+        helper.assertTrue(piece(town, "county/teahouse") != null && piece(town, "county/pawnshop") != null,
+                "Both shops must fit alongside the repair shop");
+        assertBlock(helper, countyArsenal, 5, 7, Blocks.SPRUCE_DOOR);
+        for (int z = 8; z <= 11; z++) {
+            assertBlock(helper, countyArsenal, 5, z, Blocks.AIR);
+            assertBlock(helper, countyArsenal, new BlockPos(5, 2, z), Blocks.AIR);
+        }
+        assertBlock(helper, countyArsenal, new BlockPos(5, 0, 11), Blocks.POLISHED_ANDESITE);
         assertBlock(helper, countyArsenal, 2, 2, SteelFurnaceBlock.BLOCK.get());
         assertBlock(helper, countyArsenal, 8, 2, MachineLathe.BLOCK.get());
         assertBlock(helper, countyArsenal, 2, 5, AmmoPressBlock.BLOCK.get());

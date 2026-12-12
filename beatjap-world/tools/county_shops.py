@@ -22,7 +22,6 @@ PREVIEW = MODULE.parent / "_preview/art-county-shops"
 JAR = MODULE.parents[2] / "_gradle-astra/caches/neoformruntime/artifacts/minecraft_26.3_client.jar"
 SIZE = (11, 8, 11)
 ENTRY = (0, 1, 5)
-RECEIVER = "beatjap_world:county/house"
 
 
 def slab(b, x, y, z, material, half="bottom"):
@@ -33,17 +32,12 @@ def lamp(b, x, y, z):
     b.put(x, y, z, "lantern", hanging="true", waterlogged="false")
 
 
-def barrel(b, x, y, z):
-    b.put(x, y, z, "barrel", facing="west", open="false")
-
-
 def street_house(ridge, timber, plaster):
     """Structure extends structure_nbt.Template with inclusive boxes and stairs."""
     b = Structure(SIZE)
     b.box((0, 0, 0), (10, 0, 10), "stone_bricks")
     b.box((1, 0, 1), (9, 0, 9), "polished_andesite")
     b.box((0, 1, 0), (10, 7, 10), "air")
-    b.jigsaw(ENTRY, "west_up", name=RECEIVER)
     rear = 2 * ridge - 1
     for z in (1, 9):
         b.box((1, 1, z), (rear, 1, z), "tuff_bricks")
@@ -105,7 +99,7 @@ def teahouse():
             b.stair(x, 1, z, "oak_stairs", "west" if x == 3 else "east", half="top")
         b.put(3, 2, z, "flower_pot")
     b.put(4, 2, 7, "potted_bamboo")
-    barrel(b, 6, 1, 2)
+    b.put(6, 1, 2, "spruce_planks")
     b.put(6, 2, 2, "flower_pot")
     for z in (7, 8):
         b.put(5, 1, z, "spruce_planks")
@@ -162,9 +156,10 @@ def pawnshop():
         b.stair(x, 1, 2, "dark_oak_stairs", "north")
     b.put(2, 1, 8, "dark_oak_planks")
     b.put(2, 2, 8, "potted_azalea_bush")
+    # Storage without four extra fisherman job sites.
     for z in (2, 3):
-        for y in (1, 2):
-            barrel(b, 8, y, z)
+        b.put(8, 1, z, "dark_oak_planks")
+        b.put(8, 2, z, "bookshelf")
     b.put(8, 1, 5, "bookshelf")
     b.put(8, 2, 5, "flower_pot")
     for x in (7, 8):
@@ -214,9 +209,23 @@ def check_space(b, shop):
             if pos != ENTRY and b._blocks[pos][0][0] != "minecraft:air":
                 break
             clearance += 1
-        assert clearance >= 2, (x, z, clearance)
+        assert clearance >= (2 if (x, z) == shop["work"] else 3), (x, z, clearance)
         heights[x, z] = clearance
     return min(heights[p] for p in path)
+
+
+def furnish(b, key):
+    b.jigsaw(ENTRY, "west_up", name="beatjap_world:county/" + key)
+    x, z = SHOPS[key]["bed"]
+    for dz, part in enumerate(("foot", "head")):
+        b.put(x, 1, z + dz, "red_bed", facing="south", part=part, occupied="false")
+    x, z = SHOPS[key]["work"]
+    if key == "teahouse":
+        b.put(x, 1, z, "barrel", facing="west", open="false")
+    else:
+        b.put(x, 1, z, "lectern", facing="west", has_book="false", powered="false",
+              nbt={"id": "minecraft:lectern"})
+    b.entity((x - 1, 1, z), {"id": "minecraft:villager", "Age": 0})
 
 
 PAPER, PANEL, INK, MUTED = "#ece8dc", "#faf7ef", "#25332f", "#575f58"
@@ -323,7 +332,7 @@ def floor_plan(renderer, b, shop, headroom):
         label(draw, (910, y), text, 24)
     label(draw, (877, 484), "沿线净高", 23, MUTED)
     label(draw, (877, 526), f"≥ {headroom} 格", 29, shop["color"], True)
-    label(draw, (520, 755), "北向上    /    标色预留位为空气", 22, MUTED, anchor="mm")
+    label(draw, (520, 755), "北向上    /    标色为床和主工位", 22, MUTED, anchor="mm")
     return image
 
 
@@ -386,10 +395,10 @@ def write_notes(buildings, heights):
         "",
         "- 局部坐标按 (x,y,z)，从西北角地坪 (0,0,0) 起算。+X 向东进深，+Z 向南沿街，+Y 向上。范围含端点。",
         "- 每间面宽 11、进深 11，含挑檐与院墙。整块 11×8×11 空间独占，y=0 铺地，y=1…7 为建筑净空。相邻同侧地块中心距至少 11 格。",
-        "- 父件包围盒须容纳 y=0…7，普通县城当前高 5 格需增高，兵工厂县城当前高 8 格。两者均需重排宅地，避开十字街和修械所。",
-        f"- 唯一接收端 {ENTRY}，朝 west_up，name 为 `{RECEIVER}`，joint 为 aligned，target 和 pool 均为 minecraft:empty，落成为 minecraft:air。",
+        "- 两种城郭父件均高 8 格，实体墙高出地坪 4 格。",
+        f"- 唯一接收端 {ENTRY}，朝 west_up，name 分别为 `beatjap_world:county/teahouse`、`beatjap_world:county/pawnshop`，joint 为 aligned，落成为 minecraft:air。",
         "- 未旋转时父端在相对子件 (-1,1,5) 朝 east_up，target 对应接收端 name。街面与 y=0 齐平，沿入口至少留 1 格宽、3 格高的通路。",
-        "- 本批不接池、不放实体。床与工作方块均未放置。图中床脚在北、床头在南。以木楼梯表现座椅，未实现坐下交互。",
+        "- 每间一名无业成年村民，床脚在北、床头在南。茶馆木桶和后院炼药锅、当铺讲台可认领。木楼梯只作座椅装饰。",
         "",
     ]
     for key, b in buildings.items():
@@ -419,6 +428,7 @@ def main():
     buildings = {"teahouse": teahouse(), "pawnshop": pawnshop()}
     heights = {key: check_space(b, SHOPS[key]) for key, b in buildings.items()}
     for key, b in buildings.items():
+        furnish(b, key)
         b.write(COUNTY / f"{key}.nbt")
     if not args.preview:
         return
