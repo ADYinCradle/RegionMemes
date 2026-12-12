@@ -13,10 +13,12 @@ import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 public final class AmmoPressMenu extends AbstractContainerMenu {
+    enum ManualState { BLOCKED, READY, AUTOMATIC, AUTO_BLOCKED, REDSTONE, COOLDOWN, DAMAGED }
+    private static final ManualState[] STATES = ManualState.values();
     public static final int PRESS = Caliber.VALUES.length;
     private static final int INVENTORY_START = AmmoPressBlockEntity.OUTPUT + 1;
     private static final int HOTBAR_START = INVENTORY_START + 27;
-    private static final int SELECTION = 0, READY = 1, PROGRESS = 2, ENERGY = 3, DAMAGED = 4, DATA_COUNT = 5;
+    private static final int SELECTION = 0, MANUAL = 1, PROGRESS = 2, ENERGY = 3, DATA_COUNT = 4;
     private final @Nullable AmmoPressBlockEntity press;
     private final ContainerData data;
 
@@ -40,10 +42,9 @@ public final class AmmoPressMenu extends AbstractContainerMenu {
             @Override public int get(int index) {
                 return switch (index) {
                     case SELECTION -> press.caliber().ordinal();
-                    case READY -> press.canPressManually() ? 1 : 0;
+                    case MANUAL -> press.manualState().ordinal();
                     case PROGRESS -> press.progress();
                     case ENERGY -> press.energyStorage().getAmountAsInt();
-                    case DAMAGED -> press.isDamaged() ? 1 : 0;
                     default -> throw new IndexOutOfBoundsException(index);
                 };
             }
@@ -60,10 +61,10 @@ public final class AmmoPressMenu extends AbstractContainerMenu {
     }
 
     public int selection() { return data.get(SELECTION); }
-    boolean manualReady() { return data.get(READY) != 0; }
+    ManualState manualState() { return STATES[data.get(MANUAL)]; }
     public int progress() { return data.get(PROGRESS); }
     public int energy() { return data.get(ENERGY); }
-    public boolean damaged() { return data.get(DAMAGED) != 0; }
+    public boolean damaged() { return manualState() == ManualState.DAMAGED; }
 
     @Override public boolean stillValid(Player player) { return press == null || press.stillValid(player); }
 

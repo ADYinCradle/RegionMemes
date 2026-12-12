@@ -5,13 +5,13 @@ import dev.beatjapgun.BeatjapGun;
 import dev.beatjapgun.armory.Armory;
 import dev.beatjapgun.industry.LatheBlockEntity;
 import dev.beatjapgun.industry.LatheMenu;
+import dev.beatjapgun.industry.LatheRecipe;
 import dev.beatjapgun.industry.MachineLathe;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -29,9 +29,10 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+import org.jspecify.annotations.Nullable;
 
 @EventBusSubscriber(modid = BeatjapGun.MOD_ID, value = Dist.CLIENT)
-public final class LatheScreen extends AbstractContainerScreen<LatheMenu> {
+public final class LatheScreen extends MachineScreen<LatheMenu> {
     private static final int WIDTH = 176, HEIGHT = 166;
     private static final int LIST_X = 44, LIST_Y = 17, COLUMNS = 4, ROWS = 3, CELL_WIDTH = 16, CELL_HEIGHT = 18;
     private static final int SCROLL_X = 111, SCROLL_WIDTH = 12, THUMB_HEIGHT = 15, SCROLL_TRAVEL = 39;
@@ -47,10 +48,8 @@ public final class LatheScreen extends AbstractContainerScreen<LatheMenu> {
     private boolean draggingScroll;
 
     public LatheScreen(LatheMenu menu, Inventory inventory, Component title) {
-        super(menu, inventory, title, WIDTH, HEIGHT);
+        super(menu, inventory, title);
         previews = menu.recipes().stream().map(entry -> entry.recipe().result().create()).toList();
-        titleLabelY = 4;
-        inventoryLabelY = 71;
     }
 
     @SubscribeEvent public static void menus(RegisterMenuScreensEvent event) {
@@ -95,17 +94,28 @@ public final class LatheScreen extends AbstractContainerScreen<LatheMenu> {
     }
 
     private Component status() {
-        if (menu.damaged()) return Component.translatable("gui.beatjapgun.machine.damaged");
+        if (menu.damaged()) return machine("damaged");
         if (menu.paused()) return label("paused");
-        return menu.energy() >= LatheBlockEntity.FE_PER_TICK ? label("electric", menu.energy()) : label("fuel");
+        int index = menu.selectedRecipeIndex();
+        if (index < 0) return label("select");
+        var input = new LatheRecipe.Input(menu.getSlot(LatheBlockEntity.INPUT).getItem(),
+                menu.getSlot(LatheBlockEntity.BLUEPRINT).getItem(), menu.getSlot(LatheBlockEntity.TEMPLATE).getItem(),
+                menu.getSlot(LatheBlockEntity.COPY_BASE).getItem());
+        if (!menu.recipes().get(index).recipe().matches(input, minecraft.level)) return machine("check_inputs");
+        var output = menu.getSlot(LatheBlockEntity.OUTPUT).getItem();
+        var result = previews.get(index);
+        if (!output.isEmpty() && (!ItemStack.isSameItemSameComponents(output, result)
+                || output.getCount() + result.getCount() > result.getMaxStackSize())) return machine("clear_output");
+        if (menu.energy() < LatheBlockEntity.FE_PER_TICK && !menu.fueled() && !menu.getSlot(LatheBlockEntity.FUEL).hasItem())
+            return label("no_drive");
+        return machine("progress", menu.progress() * 100 / LatheBlockEntity.WORK_TICKS);
     }
 
     @Override protected void extractLabels(GuiGraphicsExtractor g, int mx, int my) {
-        super.extractLabels(g, mx, my);
-        var status = status();
-        int x = WIDTH - 8 - font.width(status);
-        if (x >= titleLabelX + font.width(title) + 4)
-            g.text(font, status, x, titleLabelY, menu.damaged() ? 0xff842e26 : 0xff404040, false);
+        labels(g, mx, my, status(), menu.damaged());
+        var drive = menu.energy() >= LatheBlockEntity.FE_PER_TICK
+                ? label("electric", LatheBlockEntity.ELECTRIC_WORK, menu.energy()) : label("fuel_drive", menu.energy());
+        g.text(font, drive, 126 - font.width(drive), inventoryLabelY, INK, false);
         int filled = menu.progress() * PROGRESS_WIDTH / LatheBlockEntity.WORK_TICKS;
         boolean stopped = menu.paused() || menu.damaged();
         g.fill(PROGRESS_X, PROGRESS_Y, PROGRESS_X + PROGRESS_WIDTH, PROGRESS_Y + PROGRESS_HEIGHT,
@@ -114,30 +124,31 @@ public final class LatheScreen extends AbstractContainerScreen<LatheMenu> {
                 stopped ? 0xffcca369 : 0xff507e53);
     }
 
+    @Override protected @Nullable Component slotHint(int index) {
+        return switch (index) {
+            case LatheBlockEntity.INPUT -> label("input");
+            case LatheBlockEntity.FUEL -> label("fuel");
+            case LatheBlockEntity.OUTPUT -> label("output");
+            case LatheBlockEntity.BLUEPRINT -> label("blueprint");
+            case LatheBlockEntity.TEMPLATE -> label("template");
+            case LatheBlockEntity.COPY_BASE -> label("copy_base");
+            default -> null;
+        };
+    }
+
     @Override protected void extractTooltip(GuiGraphicsExtractor g, int mx, int my) {
         super.extractTooltip(g, mx, my);
         if (!menu.getCarried().isEmpty()) return;
-        if (hoveredSlot != null && !hoveredSlot.hasItem()) {
-            var name = switch (hoveredSlot.index) {
-                case LatheBlockEntity.BLUEPRINT -> "blueprint";
-                case LatheBlockEntity.TEMPLATE -> "template";
-                case LatheBlockEntity.COPY_BASE -> "copy_base";
-                default -> null;
-            };
-            if (name != null) {
-                g.setTooltipForNextFrame(font, label(name), mx, my);
-                return;
-            }
-        }
-        if (mx >= leftPos + PROGRESS_X && mx < leftPos + PROGRESS_X + PROGRESS_WIDTH
-                && my >= topPos + PROGRESS_Y && my < topPos + PROGRESS_Y + PROGRESS_HEIGHT) {
-            g.setTooltipForNextFrame(font, status(), mx, my);
+        if (isHovering(PROGRESS_X, PROGRESS_Y, PROGRESS_WIDTH, PROGRESS_HEIGHT, mx, my)) {
+            g.setComponentTooltipForNextFrame(font, List.of(machine("progress", menu.progress() * 100 / LatheBlockEntity.WORK_TICKS),
+                    machine("consumption", LatheBlockEntity.FE_PER_TICK)), mx, my);
             return;
         }
         int index = recipeAt(mx, my);
         if (index < 0) return;
         var recipe = menu.recipes().get(index).recipe();
         var lines = new ArrayList<>(getTooltipFromContainerItem(previews.get(index)));
+        if (menu.damaged()) lines.add(machine("damaged"));
         lines.add(requirement(recipe.input()));
         recipe.blueprint().ifPresent(gun -> lines.add(label("needs_blueprint", gunName(gun)).withStyle(ChatFormatting.GRAY)));
         recipe.copyBase().ifPresent(base -> {
@@ -149,13 +160,11 @@ public final class LatheScreen extends AbstractContainerScreen<LatheMenu> {
 
     private static Component requirement(SizedIngredient sized) {
         var ingredient = sized.ingredient();
-        Component name;
+        Component name = ingredient.items().findFirst().map(holder -> holder.value().getDefaultInstance().getHoverName())
+                .orElseGet(() -> label("ingredient"));
         if (ingredient.display() instanceof SlotDisplay.TagSlotDisplay tag && tag.tag().unwrapKey().isPresent()) {
             var id = tag.tag().unwrapKey().get().location();
-            name = Component.translatableWithFallback(id.toLanguageKey("tag.item"), "#" + id);
-        } else {
-            name = ingredient.items().findFirst().map(holder -> holder.value().getDefaultInstance().getHoverName())
-                    .orElseGet(() -> label("ingredient"));
+            name = Component.translatableWithFallback(id.toLanguageKey("gui.beatjapgun.lathe.tag"), name.getString());
         }
         return label("needs_material", sized.count(), name).withStyle(ChatFormatting.GRAY);
     }

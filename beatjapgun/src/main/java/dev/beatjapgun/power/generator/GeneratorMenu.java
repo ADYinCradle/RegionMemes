@@ -13,7 +13,7 @@ import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 public final class GeneratorMenu extends AbstractContainerMenu {
-    private static final int ENERGY = 0, FUEL_TICKS = 1, WATER = 2, RATE = 1, GENERATED = 2, DATA_COUNT = 3;
+    private static final int ENERGY = 0, FUEL_TICKS = 1, RATE = 1, WATER = 2, GENERATED = 3, PAUSED = 4, DAMAGED = 5, DATA_COUNT = 6;
     private final @Nullable GeneratorBlockEntity machine;
     private final ContainerData data;
     public final GeneratorKind kind;
@@ -44,11 +44,16 @@ public final class GeneratorMenu extends AbstractContainerMenu {
         addStandardInventorySlots(inventory, 8, 84);
         data = machine == null ? new SimpleContainerData(DATA_COUNT) : new ContainerData() {
             @Override public int get(int index) {
-                if (index == ENERGY) return machine.energyStorage().getAmountAsInt();
-                if (machine instanceof FuelGeneratorBlockEntity fuel)
-                    return index == FUEL_TICKS ? fuel.fuelTicks() : fuel.water();
-                var ambient = (AmbientGeneratorBlockEntity) machine;
-                return index == RATE ? ambient.rate() : ambient.generated();
+                return switch (index) {
+                    case ENERGY -> machine.energyStorage().getAmountAsInt();
+                    case FUEL_TICKS -> machine instanceof FuelGeneratorBlockEntity fuel ? fuel.fuelTicks()
+                            : ((AmbientGeneratorBlockEntity) machine).rate();
+                    case WATER -> machine instanceof FuelGeneratorBlockEntity fuel ? fuel.water() : 0;
+                    case GENERATED -> machine.generated();
+                    case PAUSED -> machine.getLevel().hasNeighborSignal(machine.getBlockPos()) ? 1 : 0;
+                    case DAMAGED -> machine.isDamaged() ? 1 : 0;
+                    default -> throw new IndexOutOfBoundsException(index);
+                };
             }
 
             @Override public void set(int index, int value) {}
@@ -62,6 +67,8 @@ public final class GeneratorMenu extends AbstractContainerMenu {
     public int water() { return data.get(WATER); }
     public int efficiency() { return Math.round(100F * data.get(RATE) / kind.output); }
     public int generated() { return data.get(GENERATED); }
+    public boolean paused() { return data.get(PAUSED) != 0; }
+    public boolean damaged() { return data.get(DAMAGED) != 0; }
 
     @Override public boolean stillValid(Player player) {
         return machine == null || Container.stillValidBlockEntity(machine, player);

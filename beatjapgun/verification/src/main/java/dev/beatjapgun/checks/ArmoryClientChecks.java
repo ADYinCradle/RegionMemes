@@ -13,6 +13,7 @@ import dev.beatjapgun.enchant.GunEnchantment;
 import dev.beatjapgun.industry.AmmoPressBlock;
 import dev.beatjapgun.industry.AmmoPressBlockEntity;
 import dev.beatjapgun.industry.AmmoPressScreen;
+import dev.beatjapgun.industry.LatheBlockEntity;
 import dev.beatjapgun.industry.MachineLathe;
 import dev.beatjapgun.industry.SteelFurnaceBlock;
 import dev.beatjapgun.industry.SteelFurnaceBlockEntity;
@@ -25,6 +26,7 @@ import dev.beatjapgun.power.PowerCableBlock;
 import dev.beatjapgun.power.PowerGrid;
 import dev.beatjapgun.power.WirePostBlock;
 import dev.beatjapgun.power.WirePostBlockEntity;
+import dev.beatjapgun.power.client.BatteryBoxScreen;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -54,6 +56,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
@@ -70,6 +73,7 @@ import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -85,11 +89,13 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
 public final class ArmoryClientChecks {
     private enum Stage { TITLE, WORLD, POWER, EMPLACEMENT_PREVIEW, EMPLACEMENT, NARROW, CLOSEUP, ENTER, SEATED, ZOOM, BURST,
         MORTAR, IMPACT, DISMOUNT,
-        GENERATOR_FUEL, GENERATOR_AMBIENT, PROCESSOR, FURNACE, PRESS_OPEN, PRESS_SELECTED, PRESS_OUTPUT, LATHE, LATHE_SELECTED,
+        GENERATOR_FUEL, GENERATOR_AMBIENT, PROCESSOR, BATTERY, BATTERY_DAMAGED, FURNACE,
+        PRESS_OPEN, PRESS_SELECTED, PRESS_OUTPUT, LATHE, LATHE_SELECTED,
         OPEN, PREVIEW, BARE, SINGLE, FIT, BENCH_PICTURE, SCALED, TAKE, RETURN, LOAD, AIM, HOLD,
         HAND_PICTURE, INVENTORY_PICTURE, IRON_SIGHTS, PISTOL, SHIELD, SHIELD_FIRE, SWORDS, SAVING }
     private static Stage stage = Stage.TITLE;
     private static Path report;
+    private static String previousLanguage;
     private static final List<WeaponBody> PREVIEWS = List.of(WeaponBody.C96, WeaponBody.BAYI_CARBINE, WeaponBody.HANYANG_88);
     private static int ticks, frames, preview, previousScale, testScale;
     private static int closeup;
@@ -171,12 +177,16 @@ public final class ArmoryClientChecks {
         var id = client.player.getUUID();
         var server = client.getSingleplayerServer();
         stage = Stage.FURNACE;
+        client.getWindow().setWindowed(656, 500);
         server.execute(() -> {
             var player = server.getPlayerList().getPlayer(id);
             var pos = player.blockPosition().offset(-1, 0, 0);
             var level = player.level();
             level.setBlockAndUpdate(pos, SteelFurnaceBlock.BLOCK.get().defaultBlockState());
             var furnace = (SteelFurnaceBlockEntity) level.getBlockEntity(pos);
+            var data = furnace.saveWithoutMetadata(level.registryAccess());
+            data.putString("CustomName", "第三车间北区长名称试验用炼钢炉（甲字一号）");
+            furnace.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), data));
             furnace.setItem(SteelFurnaceBlockEntity.INPUT_LEFT, new ItemStack(Items.IRON_INGOT));
             furnace.setItem(SteelFurnaceBlockEntity.INPUT_RIGHT, new ItemStack(Items.COAL));
             furnace.setItem(SteelFurnaceBlockEntity.FUEL, new ItemStack(Items.CHARCOAL));
@@ -367,6 +377,8 @@ public final class ArmoryClientChecks {
             }
             case DISMOUNT -> {
                 if (!EmplacementClientChecks.backAtStart(client)) return;
+                previousLanguage = client.getLanguageManager().getSelected();
+                IndustryClientChecks.language(client, "zh_cn");
                 stage = Stage.GENERATOR_FUEL;
                 GeneratorClientChecks.openFuel(client);
             }
@@ -394,19 +406,44 @@ public final class ArmoryClientChecks {
                     if (ProcessorClientChecks.advance(client)) stage = Stage.PROCESSOR;
                     else {
                         pass("processor models, menus, gauges and batch results.");
-                        openSteelFurnace(client);
+                        frames = 0;
+                        stage = Stage.BATTERY;
+                        IndustryClientChecks.openBattery(client);
                     }
                 });
             }
+            case BATTERY -> {
+                if (!(client.gui.screen() instanceof BatteryBoxScreen screen) || ++frames < 6) return;
+                IndustryClientChecks.checkBattery(screen, false);
+                IndustryClientChecks.checkChinese(screen);
+                stage = Stage.SAVING;
+                picture(client, "battery-full.png", () -> {
+                    IndustryClientChecks.changeBattery(client);
+                    frames = 0;
+                    stage = Stage.BATTERY_DAMAGED;
+                });
+            }
+            case BATTERY_DAMAGED -> {
+                if (!(client.gui.screen() instanceof BatteryBoxScreen screen) || !screen.getMenu().damaged() || ++frames < 4) return;
+                IndustryClientChecks.checkBattery(screen, true);
+                pass("Chinese industrial menus, battery charge, redstone and damage sync.");
+                stage = Stage.SAVING;
+                picture(client, "battery-damaged.png", () -> openSteelFurnace(client));
+            }
             case FURNACE -> {
-                if (!(client.gui.screen() instanceof SteelFurnaceScreen screen)) return;
+                if (!(client.gui.screen() instanceof SteelFurnaceScreen screen) || client.getWindow().getWidth() != 656) return;
                 var menu = screen.getMenu();
-                if (menu.heat() <= 0 || menu.progress() <= 0) return;
+                if (menu.heat() <= 0 || menu.progress() < .2F) return;
                 if (menu.getSlot(SteelFurnaceBlockEntity.OUTPUT).mayPlace(new ItemStack(Items.IRON_INGOT))
                         || client.getModelManager().getItemModel(SteelFurnaceBlock.ITEM.getId()) instanceof MissingItemModel)
                     throw new AssertionError("Steel furnace output slot or item model is invalid");
                 pass("steel furnace screen, synced heat and progress.");
-                openAmmoPress(client);
+                stage = Stage.SAVING;
+                picture(client, "steel-furnace-narrow.png", () -> {
+                    client.getWindow().setWindowed(1280, 720);
+                    frames = 0;
+                    openAmmoPress(client);
+                });
             }
             case PRESS_OPEN -> {
                 if (!(client.gui.screen() instanceof AmmoPressScreen screen)) return;
@@ -421,9 +458,12 @@ public final class ArmoryClientChecks {
                     return;
                 var action = find(screen, Component.translatable("container.beatjapgun.ammo_press.press"));
                 if (action == null) throw new AssertionError("Missing ammo press action");
-                if (!action.active) return;
-                click(screen, 152, 61);
-                stage = Stage.PRESS_OUTPUT;
+                if (!action.active || client.getWindow().getWidth() != 1280 || ++frames < 5) return;
+                stage = Stage.SAVING;
+                picture(client, "ammo-press.png", () -> {
+                    click(screen, 152, 61);
+                    stage = Stage.PRESS_OUTPUT;
+                });
             }
             case PRESS_OUTPUT -> {
                 if (!(client.gui.screen() instanceof AmmoPressScreen screen)) return;
@@ -440,14 +480,23 @@ public final class ArmoryClientChecks {
                 if (menu.recipes().size() <= LATHE_RECIPE || menu.selectedRecipeIndex() >= 0)
                     throw new AssertionError("The lathe must open with its recipes and no selection");
                 click(screen, 68, 44);
+                frames = 0;
                 stage = Stage.LATHE_SELECTED;
             }
             case LATHE_SELECTED -> {
                 if (!(client.gui.screen() instanceof LatheScreen screen)
                         || screen.getMenu().selectedRecipeIndex() != LATHE_RECIPE) return;
                 if (screen.getMenu().energy() != 40) throw new AssertionError("Missing lathe FE sync");
+                var slot = screen.getMenu().getSlot(LatheBlockEntity.BLUEPRINT);
+                IndustryClientChecks.hover(client, screen, slot.x + 8, slot.y + 8);
+                if (++frames < 5 || screen.getHoveredSlot() != slot) return;
                 pass("machine lathe screen, synced FE, recipes and server-confirmed selection.");
-                openWorkshop(client);
+                stage = Stage.SAVING;
+                picture(client, "lathe-slot.png", () -> {
+                    IndustryClientChecks.hover(client, screen, -8, -8);
+                    frames = 0;
+                    openWorkshop(client);
+                });
             }
             case OPEN -> {
                 if (!(client.gui.screen() instanceof WorkshopScreen) || ++frames<6) return;
@@ -552,6 +601,7 @@ public final class ArmoryClientChecks {
                     throw new AssertionError("The retrieved gun must contain the chosen fittings and leave the bench clear");
                 client.gameMode.handleContainerInput(menu.containerId,WorkshopMenu.HOTBAR_START,0,ContainerInput.PICKUP,player);
                 player.closeContainer();
+                IndustryClientChecks.language(client, previousLanguage);
                 stage=Stage.RETURN;
             }
             case RETURN -> {

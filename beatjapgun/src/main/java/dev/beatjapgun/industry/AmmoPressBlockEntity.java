@@ -139,9 +139,14 @@ public final class AmmoPressBlockEntity extends PoweredContainerBlockEntity {
         return !isDamaged() && !hasMotorPower() && server.getGameTime() >= readyAt;
     }
 
-    boolean canPressManually() {
-        return level instanceof ServerLevel server && canTrigger(server)
-                && canPress(caliber.batch()) && !isRedstoneControlled(server);
+    AmmoPressMenu.ManualState manualState() {
+        var server = (ServerLevel) level;
+        if (isDamaged()) return AmmoPressMenu.ManualState.DAMAGED;
+        if (hasMotorPower()) return canPress(caliber.batch()) ? AmmoPressMenu.ManualState.AUTOMATIC
+                : AmmoPressMenu.ManualState.AUTO_BLOCKED;
+        if (server.getGameTime() < readyAt) return AmmoPressMenu.ManualState.COOLDOWN;
+        if (!canPress(caliber.batch())) return AmmoPressMenu.ManualState.BLOCKED;
+        return isRedstoneControlled(server) ? AmmoPressMenu.ManualState.REDSTONE : AmmoPressMenu.ManualState.READY;
     }
 
     boolean tryPressManually() {
