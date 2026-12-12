@@ -3,6 +3,7 @@ package dev.beatjap.content;
 import static net.minecraft.world.level.block.Block.box;
 
 import dev.beatjap.Beatjap;
+import dev.beatjap.fortification.SiteBlueprintItem;
 import dev.beatjap.telephone.TelephoneBlock;
 import dev.beatjap.telephone.TelephoneBlockEntity;
 import java.util.List;
@@ -74,6 +75,9 @@ public final class BeatjapContent {
             block("sandbag", properties -> new FacingPropBlock(properties, Shapes.block()), BeatjapContent::sandbag),
             block("sandbag_slab", SlabBlock::new, BeatjapContent::sandbag));
 
+    private static final List<DeferredItem<SiteBlueprintItem>> BLUEPRINTS = List.of(
+            blueprint("sandbag_machine_gun_shelter"), blueprint("mortar_position"), blueprint("artillery_position"));
+
     private static final List<DeferredItem<BlockItem>> FUNCTIONAL_BLOCKS = List.of(
             block("barbed_wire", properties -> new ShapedPropBlock(properties, Shapes.or(
                             box(1, 0, 1, 5, 16, 5), box(11, 0, 1, 15, 16, 5),
@@ -132,6 +136,11 @@ public final class BeatjapContent {
         return properties.mapColor(MapColor.SAND).strength(0.8F).sound(SoundType.WOOL);
     }
 
+    private static DeferredItem<SiteBlueprintItem> blueprint(String site) {
+        return ITEMS.registerItem("blueprint_" + site, properties -> new SiteBlueprintItem(properties, site),
+                properties -> properties.stacksTo(1));
+    }
+
     private static Properties wood(Properties properties) {
         return properties.mapColor(MapColor.WOOD).strength(2.0F, 3.0F).sound(SoundType.WOOD);
     }
@@ -162,6 +171,7 @@ public final class BeatjapContent {
             BUILDING_BLOCKS.forEach(event::accept);
         } else if (tab.equals(CreativeModeTabs.FUNCTIONAL_BLOCKS)) {
             FUNCTIONAL_BLOCKS.forEach(event::accept);
+            BLUEPRINTS.forEach(event::accept);
         } else if (tab.equals(CreativeModeTabs.COMBAT)) {
             COMBAT_ITEMS.forEach(event::accept);
         } else if (tab.equals(CreativeModeTabs.INGREDIENTS)) {

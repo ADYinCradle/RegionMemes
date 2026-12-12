@@ -64,6 +64,7 @@ tasks.named('runGameTestServer') {
         }.collect { it.@name.text() }
         def required = ['rack_cycle', 'ingredients_and_drops', 'creative_and_recipe', 'infantry_combat', 'soldier_unit_persistence', 'field_telephone', 'japanese_squad', 'japanese_battle', 'shandong_head_table', 'fake_pass', 'recruitment', 'skill_points', 'humor_core', 'humor_feud', 'humor_trade', 'humor_talk', 'ransom_chest', 'humor_world']
         required.add('ammo_crate')
+        required.add('site_plans')
         if (withBeatjapgun) required.addAll(['industrial_sabotage', 'arsenal_recruitment', 'japanese_capture_normal', 'japanese_capture_officer'])
         else required.add('japanese_capture_without_guns')
         required.each {

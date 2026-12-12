@@ -798,5 +798,18 @@
   "skill.beatjap.question": "Pay to refund %1$s pts?",
   "skill.beatjap.missing": "Missing materials",
   "skill.beatjap.reset": "Reset",
-  "skill.beatjap.confirm": "Confirm"
+  "skill.beatjap.confirm": "Confirm",
+  "item.beatjap.blueprint_artillery_position": "Artillery Position Blueprint",
+  "item.beatjap.blueprint_sandbag_machine_gun_shelter.tooltip": "Right-click level ground to center a 5×5 shelter with one space left clear. Reusable.",
+  "item.beatjap.blueprint_mortar_position.tooltip": "Right-click level ground to center a 7×7 position with one space left clear. Reusable.",
+  "item.beatjap.blueprint_artillery_position.tooltip": "Right-click level ground to center a 9×9 position with a clear 3×3 area. Reusable.",
+  "site.beatjap.ready": "Ready · Right-click to build",
+  "site.beatjap.floor": "Requires flat, solid ground without fluids or containers",
+  "site.beatjap.blocked": "Site blocked · Clear the highlighted block or fluid",
+  "site.beatjap.occupied": "Site blocked · An entity is in the way",
+  "site.beatjap.bounds": "Site outside building limits",
+  "site.beatjap.unloaded": "Site chunks have not loaded yet",
+  "site.beatjap.denied": "Building is not allowed here",
+  "site.beatjap.missing": "Missing %s",
+  "site.beatjap.built": "Site built · The ammo crate is empty"
 }

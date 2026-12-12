@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["SSS"],
+  "key": {
+    "S": "beatjap:sandbag"
+  },
+  "result": {
+    "id": "beatjap:sandbag_slab",
+    "count": 6
+  }
+}
