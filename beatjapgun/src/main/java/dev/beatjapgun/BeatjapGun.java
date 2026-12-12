@@ -12,6 +12,7 @@ import dev.beatjapgun.industry.SteelFurnaceBlock;
 import dev.beatjapgun.industry.AmmoPressBlock;
 import dev.beatjapgun.industry.MachineLathe;
 import dev.beatjapgun.industry.FittingItems;
+import dev.beatjapgun.melee.MeleeConfig;
 import dev.beatjapgun.power.BatteryBoxBlock;
 import dev.beatjapgun.power.PowerCableBlock;
 import dev.beatjapgun.power.WirePostBlock;
@@ -32,6 +33,7 @@ public final class BeatjapGun {
         RedesignItems.register(items, bus);
         ArmorPlates.register(bus);
         GunTierConfig.register(container);
+        MeleeConfig.register(container);
         GunTierEffects.register(bus);
         GunTierUpgradeRecipe.register(bus);
         CompressedGold.register();

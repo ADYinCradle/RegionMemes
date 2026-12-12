@@ -8,6 +8,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
@@ -68,11 +69,13 @@ final class ArsenalWorkerChecks {
         var blueprints = offers.stream().map(offer -> offer.getResult())
                 .filter(stack -> stack.is(Armory.GUN_BLUEPRINT.get()))
                 .map(stack -> stack.get(Armory.BLUEPRINT_GUN.get())).collect(Collectors.toSet());
-        test.assertTrue(offers.size() == 6 && blueprints.equals(Set.of("bergmann_mp18", "czech_zb26"))
+        var sword = BuiltInRegistries.ITEM.getValue(Armory.id("huangpu_sword"));
+        test.assertTrue(offers.size() == 7 && blueprints.equals(Set.of("bergmann_mp18", "czech_zb26"))
+                        && offers.stream().anyMatch(offer -> offer.getResult().is(sword))
                         && offers.stream().anyMatch(offer -> offer.getBaseCostA().is(Items.IRON_INGOT))
                         && offers.stream().anyMatch(offer -> offer.getBaseCostA().is(Items.COAL))
                         && offers.stream().anyMatch(offer -> offer.getResult().is(Armory.STEEL_INGOT.get()))
                         && offers.stream().anyMatch(offer -> offer.getResult().is(Armory.ORDNANCE_UPGRADE_TEMPLATE.get())),
-                "The worker loads both working blueprints and the other four trades from data");
+                "Outside a base the arsenal worker adds only the Huangpu sword to the six existing trades");
     }
 }

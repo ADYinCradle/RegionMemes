@@ -1,0 +1,10 @@
+{
+  "wants": {"id": "minecraft:emerald", "count": 14},
+  "gives": {"id": "beatjapgun:xuefeng_saber"},
+  "merchant_predicate": {
+    "type": "minecraft:location_check",
+    "predicate": {"structures":"#beatjapgun:base_areas"}
+  },
+  "max_uses": 6,
+  "xp": 2
+}

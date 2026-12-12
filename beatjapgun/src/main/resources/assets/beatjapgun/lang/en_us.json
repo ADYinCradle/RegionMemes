@@ -241,5 +241,9 @@
   "gui.beatjapgun.machine.damaged": "Damaged",
   "gui.beatjapgun.lathe.electric": "Motor %s FE",
   "gui.beatjapgun.ammo_press.auto": "Auto %s FE",
-  "gui.beatjapgun.ammo_press.manual": "Hand / Pulse"
+  "gui.beatjapgun.ammo_press.manual": "Hand / Pulse",
+  "item.beatjapgun.type98_officer_sword.tooltip": "Sneak and use in the air to sheath or draw. Attacking draws the blade.",
+  "item.beatjapgun.qiongya_hook.tooltip": "Quickly clears vines and cobwebs.",
+  "item.beatjapgun.railway_crowbar.tooltip": "Quickly recovers one rail at a time.",
+  "module.beatjapgun.bayonet.shield": "Sprint strikes disable shields unless the bipod is deployed."
 }

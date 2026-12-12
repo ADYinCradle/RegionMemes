@@ -241,5 +241,9 @@
   "gui.beatjapgun.machine.damaged": "已损毁",
   "gui.beatjapgun.lathe.electric": "电动 %s FE",
   "gui.beatjapgun.ammo_press.auto": "自动 %s FE",
-  "gui.beatjapgun.ammo_press.manual": "手压／脉冲"
+  "gui.beatjapgun.ammo_press.manual": "手压／脉冲",
+  "item.beatjapgun.type98_officer_sword.tooltip": "潜行时对空右键收鞘或拔刀，攻击时自动拔刀。",
+  "item.beatjapgun.qiongya_hook.tooltip": "快速清理藤蔓和蜘蛛网。",
+  "item.beatjapgun.railway_crowbar.tooltip": "快速回收单格铁轨。",
+  "module.beatjapgun.bayonet.shield": "疾跑刺击可破盾，架起两脚架时无效。"
 }

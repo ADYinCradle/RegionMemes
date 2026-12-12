@@ -159,7 +159,7 @@ final class ArmorPlateChecks {
         officer.discard();
     }
 
-    private static Mob soldier(GameTestHelper test, String unit) {
+    static Mob soldier(GameTestHelper test, String unit) {
         ServerLevel level = test.getLevel();
         var type = BuiltInRegistries.ENTITY_TYPE.getOptional(Identifier.fromNamespaceAndPath("beatjap", "japanese_soldier")).orElseThrow();
         var mob = (Mob) type.create(level, EntitySpawnReason.EVENT);

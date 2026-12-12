@@ -1,0 +1,6 @@
+{
+  "wants": {"id": "minecraft:emerald", "count": 3},
+  "gives": {"id": "beatjapgun:carrying_pole"},
+  "max_uses": 6,
+  "xp": 2
+}

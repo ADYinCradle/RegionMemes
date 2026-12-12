@@ -1,0 +1,6 @@
+{
+  "type": "beatjapgun:melee_upgrade",
+  "template": "minecraft:netherite_upgrade_smithing_template",
+  "base": "#beatjapgun:upgradeable_melee",
+  "addition": "#c:ingots/netherite"
+}

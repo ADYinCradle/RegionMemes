@@ -78,6 +78,7 @@ tasks.named('runGameTestServer') {
         required.add('redesign_registry')
         required.add('compressed_gold')
         required.add('armor_plates')
+        required.add('melee')
         required.addAll('power_cable_transfer', 'power_aerial_wire', 'power_battery_storage')
         required.addAll('generator_fuel', 'generator_ambient')
         required.addAll('lathe_power', 'ammo_press_power')
@@ -93,7 +94,7 @@ tasks.named('runClientCheck') {
     doFirst { java.nio.file.Files.deleteIfExists(clientReport.get().asFile.toPath()) }
     doLast {
         def report = clientReport.get().asFile.getText('UTF-8')
-        ['blank-driven workshop', 'steel furnace screen', 'ammo press screen', 'machine lathe screen',
+        ['blank-driven workshop', 'officer sword display contexts, drawn and sheathed.', 'steel furnace screen', 'ammo press screen', 'machine lathe screen',
          'power grid models and aerial wire geometry', 'generator models, menus and rotating geometry'].each {
             if (!report.contains('PASS: ' + it)) throw new GradleException('Missing successful client check: ' + it)
         }

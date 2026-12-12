@@ -587,10 +587,13 @@ final class ArmoryChecks {
             GunLoadout.of(gun).changeModule(gun, body, 2, WorkshopModule.BAYONET, MaterialTier.STAR);
             test.assertTrue(shoot(player), "Updating components in the selected slot does not restart raising");
             var target = test.spawnWithNoFreeWill(EntityTypes.COW, new Vec3(.5,12,2.5));
+            target.getAttribute(Attributes.MAX_HEALTH).setBaseValue(40);
+            target.setHealth(40);
+            GunTierEffects.apply(gun, MaterialTier.STAR, test.getLevel().registryAccess());
             player.lookAt(EntityAnchorArgument.Anchor.EYES, target.getBoundingBox().getCenter());
             float health = target.getHealth();
             HistoricGun.melee(player);
-            test.assertTrue(target.getHealth() == health - 9.5F, "Star bayonet retains fractional damage");
+            test.assertTrue(target.getHealth() == health - 19.5F, "Star bayonet ignores gun tier");
             target.discard();
             player.setShiftKeyDown(true);
         });

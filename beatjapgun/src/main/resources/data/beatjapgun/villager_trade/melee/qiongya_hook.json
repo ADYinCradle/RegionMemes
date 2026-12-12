@@ -1,0 +1,10 @@
+{
+  "wants": {"id": "minecraft:emerald", "count": 8},
+  "gives": {"id": "beatjapgun:qiongya_hook"},
+  "merchant_predicate": {
+    "type": "minecraft:location_check",
+    "predicate": {"biomes":"#minecraft:is_forest"}
+  },
+  "max_uses": 6,
+  "xp": 2
+}

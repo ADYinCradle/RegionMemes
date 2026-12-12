@@ -17,6 +17,8 @@ import dev.beatjapgun.industry.SteelFurnaceBlock;
 import dev.beatjapgun.industry.SteelFurnaceBlockEntity;
 import dev.beatjapgun.industry.client.LatheScreen;
 import dev.beatjapgun.industry.client.SteelFurnaceScreen;
+import dev.beatjapgun.melee.MeleeItems;
+import dev.beatjapgun.melee.OfficerSword;
 import dev.beatjapgun.power.BatteryBoxBlock;
 import dev.beatjapgun.power.PowerCableBlock;
 import dev.beatjapgun.power.PowerGrid;
@@ -29,6 +31,7 @@ import java.nio.file.StandardOpenOption;
 import java.util.Arrays;
 import java.util.List;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.UUID;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -609,10 +612,12 @@ public final class ArmoryClientChecks {
         }
         for (var part : PARTS)
             verifyMaterialModel(client, new ItemStack(Armory.module(part)), Armory.id(part.getSerializedName()));
-        for (String name : List.of("type98_officer_sword", "type98_officer_sword_sheathed")) {
-            var sample = new ItemStack(Items.IRON_SWORD);
-            sample.set(DataComponents.ITEM_MODEL, Armory.id(name));
-            verifyModel(client, sample, Armory.id(name), Armory.id("item/" + name), Armory.id("item/officer_sword_materials"));
+        var sample = MeleeItems.OFFICER_SWORD.toStack();
+        for (String name : List.of("type98_officer_sword_sheathed", "type98_officer_sword")) {
+            var id = sample.get(DataComponents.ITEM_MODEL);
+            if (!Armory.id(name).equals(id)) throw new AssertionError("Unexpected officer sword model " + id);
+            verifyModel(client, sample, id, Armory.id("item/" + name), Armory.id("item/officer_sword_materials"));
+            OfficerSword.toggle(sample);
         }
         pass("officer sword display contexts, drawn and sheathed.");
     }
@@ -624,7 +629,9 @@ public final class ArmoryClientChecks {
 
     private static void verifyModel(Minecraft client, ItemStack stack, Identifier id, Identifier icon, Identifier held) {
         if (client.getModelManager().getItemModel(id) instanceof MissingItemModel) throw new AssertionError("Missing "+id);
-        for (var context:List.of(ItemDisplayContext.GUI,ItemDisplayContext.FIRST_PERSON_RIGHT_HAND,ItemDisplayContext.THIRD_PERSON_RIGHT_HAND)) {
+        var contexts = EnumSet.of(ItemDisplayContext.GUI,ItemDisplayContext.FIRST_PERSON_RIGHT_HAND,ItemDisplayContext.THIRD_PERSON_RIGHT_HAND);
+        if (stack.is(MeleeItems.OFFICER_SWORD.get())) contexts.add(ItemDisplayContext.FIXED);
+        for (var context:contexts) {
             var state=new TrackingItemStackRenderState();
             client.getItemModelResolver().updateForLiving(state,stack,context,client.player);
             var material=state.pickParticleMaterial(RandomSource.create(0));
