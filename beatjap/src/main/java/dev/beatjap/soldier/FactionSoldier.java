@@ -570,15 +570,13 @@ public class FactionSoldier extends PathfinderMob {
     @Override
     protected boolean considersEntityAsAlly(Entity entity) {
         UUID owner = getOwnerId();
-        if (owner != null) {
-            if (owner.equals(entity.getUUID())) {
-                return true;
-            }
-            var side = getCombatFaction();
-            if (entity instanceof Player player && PlayerRecruitData.faction(player) == side
-                    || entity instanceof FactionSoldier soldier && !side.isEnemyOf(soldier.getCombatFaction())) {
-                return true;
-            }
+        if (owner != null && (owner.equals(entity.getUUID())
+                || entity instanceof Player player && PlayerRecruitData.faction(player) == getCombatFaction())) {
+            return true;
+        }
+        if (entity instanceof FactionSoldier soldier && (owner != null || crew && battleId != null)
+                && !getCombatFaction().isEnemyOf(soldier.getCombatFaction())) {
+            return true;
         }
         return super.considersEntityAsAlly(entity);
     }

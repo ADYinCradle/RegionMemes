@@ -199,7 +199,8 @@ final class JapaneseBattleCheck {
         guard.snapTo(test.absolutePos(new BlockPos(52, 1, 2)), Direction.NORTH.toYRot(), 0);
         place.invoke(null, level, large);
         var anchor = large.anchorFor(member);
-        var other = large.anchorFor(large.posts().get(1).member().orElseThrow());
+        var ally = large.posts().get(1).member().orElseThrow();
+        var other = large.anchorFor(ally);
         var gun = large.anchorFor(large.posts().get(2).member().orElseThrow());
         test.assertTrue(anchor != null && other != null && gun != null && !large.postFor(member).hasKit()
                         && !BattleDemolition.isMachine(level, gun)
@@ -242,6 +243,8 @@ final class JapaneseBattleCheck {
         test.runAfterDelay(92, () -> {
             checkStock(test, level.getBlockEntity(anchor).saveWithoutMetadata(level.registryAccess()), 30, 60);
             var enemy = test.spawnWithNoFreeWill(Beatjap.NATIONALIST_SOLDIER.get(), test.relativePos(post.east(3)));
+            test.assertTrue(guard.isAlliedTo(level.getEntity(ally)) && !guard.isAlliedTo(enemy),
+                    "An unowned guard must distinguish a fellow battle member from the opposing faction");
             test.assertFalse(guard.canAttack(enemy), "Ordinary combat was still active on duty");
             test.runAfterDelay(2, () -> {
                 test.assertTrue(enemy.getLastHurtByMob() == guard, "The station did not act as its assigned member");
