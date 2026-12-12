@@ -1,19 +1,37 @@
 package dev.beatjapgun.armory;
 
+import dev.beatjapgun.emplaced.EmplacementBlockEntity;
+import java.util.List;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jspecify.annotations.Nullable;
 
-final class HeavyWeaponBlock extends HorizontalDirectionalBlock {
+final class HeavyWeaponBlock extends HorizontalDirectionalBlock implements EntityBlock {
     private final Map<Direction, VoxelShape> shapes;
 
     HeavyWeaponBlock(Properties properties, VoxelShape northShape) {
@@ -35,5 +53,43 @@ final class HeavyWeaponBlock extends HorizontalDirectionalBlock {
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return shapes.get(state.getValue(FACING));
+    }
+
+    @Override public EmplacementBlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new EmplacementBlockEntity(pos, state);
+    }
+
+    @Override protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
+        var below = pos.below();
+        return level.getBlockState(below).isFaceSturdy(level, below, Direction.UP);
+    }
+
+    @Override protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks,
+            BlockPos pos, Direction side, BlockPos neighborPos, BlockState neighbor, RandomSource random) {
+        return side == Direction.DOWN && !state.canSurvive(level, pos) ? Blocks.AIR.defaultBlockState() : state;
+    }
+
+    @Override public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
+        if (level instanceof ServerLevel) ((EmplacementBlockEntity) level.getBlockEntity(pos)).deploy(stack);
+    }
+
+    @Override protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (!player.getMainHandItem().isEmpty() || player.isPassenger()) return InteractionResult.PASS;
+        if (level instanceof ServerLevel) ((EmplacementBlockEntity) level.getBlockEntity(pos)).interact(player);
+        return InteractionResult.SUCCESS;
+    }
+
+    @Override public boolean onDestroyedByPlayer(BlockState state, Level level, BlockPos pos, Player player,
+            ItemStack tool, boolean willHarvest, FluidState fluid) {
+        return !((EmplacementBlockEntity) level.getBlockEntity(pos)).occupied()
+                && super.onDestroyedByPlayer(state, level, pos, player, tool, willHarvest, fluid);
+    }
+
+    @Override protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+        var drops = super.getDrops(state, params);
+        if (params.getOptionalParameter(LootContextParams.BLOCK_ENTITY) instanceof EmplacementBlockEntity emplacement) {
+            for (var drop : drops) if (drop.is(asItem())) drop.applyComponents(emplacement.equipment().getComponentsPatch());
+        }
+        return drops;
     }
 }

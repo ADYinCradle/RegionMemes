@@ -13,9 +13,11 @@ public final class GunReleaseChecks {
         tests.register("armory_fittings", () -> ArmoryChecks::fittings);
         tests.register("armory_cycle", () -> ArmoryChecks::cycle);
         tests.register("armory_handling", () -> ArmoryChecks::handling);
+        tests.register("melee", () -> MeleeChecks::melee);
         tests.register("scoped_fittings", () -> ArmoryChecks::scopedFittings);
         tests.register("legacy_saves", () -> ArmoryChecks::legacySaves);
         tests.register("shot_damage", () -> ArmoryChecks::shotDamage);
+        tests.register("gun_enchantments", () -> GunEnchantChecks::shots);
         tests.register("armor_plates", () -> ArmorPlateChecks::plates);
         tests.register("industry_materials", () -> IndustryChecks::materials);
         tests.register("gun_tiers", () -> GunTierChecks::tiers);
@@ -46,6 +48,10 @@ public final class GunReleaseChecks {
         tests.register("power_battery_storage", () -> PowerGridChecks::batteryStorage);
         tests.register("generator_fuel", () -> GeneratorChecks::fuel);
         tests.register("generator_ambient", () -> GeneratorChecks::ambient);
+        tests.register("processor_power", () -> ProcessorChecks::power);
+        tests.register("processor_batches", () -> ProcessorChecks::batches);
+        tests.register("emplacement_occupancy", () -> EmplacementChecks::occupancy);
+        tests.register("emplacement_packing", () -> EmplacementChecks::packing);
         tests.register(bus);
     }
 }

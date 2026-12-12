@@ -71,9 +71,11 @@ public final class ClientChecks {
     public static void onTick(ClientTickEvent.Post event) throws Exception {
         var client = Minecraft.getInstance();
         if (!client.isGameLoadFinished()) return;
-        if (++ticks > 2400) throw new AssertionError("Timed out waiting for both in-world soldier models");
+        if (++ticks > 2400) throw new AssertionError("Timed out waiting for soldier models or the skill book");
         if (renderFailure != null) throw new AssertionError(renderFailure);
-        if (!opening && client.gui.overlay() == null) {
+        if (capturing) {
+            SkillClientCheck.tick(client);
+        } else if (!opening && client.gui.overlay() == null) {
             opening = true;
             verifyAssets(client);
             client.options.pauseOnLostFocus = false;
@@ -93,21 +95,25 @@ public final class ClientChecks {
                 spawnSoldier(level, "regionmemes_checks:test_parts", at.add(side), yaw + 55);
                 spawnSoldier(level, "beatjap:ri_miku", at.subtract(side), yaw + 175);
             });
-        } else if (rendered && slimRendered && !capturing && client.gui.screen() == null) {
+        } else if (rendered && slimRendered && client.gui.screen() == null) {
             capturing = true;
             Path report = Path.of(System.getProperty("regionmemes.checkReport"));
             Screenshot.takeScreenshot(client.gameRenderer.mainRenderTarget(), image -> {
                 try (image) {
                     image.writeToFile(report.resolveSibling("soldier-in-game.png"));
-                    Files.writeString(report, "PASS: test_parts used wide arms and ri_miku used slim arms in-world. " +
-                            "Chinese names, item models, both food sprites and all five rack states loaded.\n");
-                } catch (Exception problem) {
+                    client.execute(() -> SkillClientCheck.open(client, report));
+                } catch (java.io.IOException problem) {
                     throw new IllegalStateException(problem);
-                } finally {
-                    client.execute(client::stop);
                 }
             });
         }
+    }
+
+    static void finish(Path report) throws java.io.IOException {
+        Files.writeString(report, "PASS: test_parts used wide arms and ri_miku used slim arms in-world. " +
+                "Chinese names, item models, both food sprites and all five rack states loaded.\n" +
+                "Field backpack model loaded from the built-in pack with its Chinese name.\n" +
+                "Skill book opened at GUI scales 1 and 2, with allocation and reset confirmation synced.\n");
     }
 
     private static void spawnSoldier(ServerLevel level, String unit, Vec3 at, float yaw) {
@@ -125,6 +131,12 @@ public final class ClientChecks {
 
     private static void verifyAssets(Minecraft client) throws Exception {
         var zh = ClientLanguage.loadFrom(client.getResourceManager(), List.of("en_us", "zh_cn"), false);
+        var packModel = Identifier.parse("sophisticatedbackpacks:models/block/backpack_base.json");
+        var pack = client.getResourceManager().getResourceOrThrow(packModel).sourcePackId();
+        if (!"mod/beatjap:resourcepacks/field_backpacks".equals(pack)
+                || !"铁行军背包".equals(zh.getOrDefault("item.sophisticatedbackpacks.iron_backpack", ""))) {
+            throw new AssertionError("Field backpack model or translation missing from " + pack);
+        }
         var models = client.getModelManager();
         for (String[] entry : new String[][]{
                 {"drying_rack", "block", "熏干架"}, {"stinky_fish", "item", "东北臭鱼"}, {"cured_meat", "item", "腊肉"}}) {

@@ -44,8 +44,9 @@ public enum WorkshopModule implements StringRepresentable {
             case BAYONET -> {
                 var blade = stats.bayonet();
                 lines.add(Component.translatable(key, Component.keybind(Armory.MELEE_KEY), Armory.displayNumber(blade.damage())));
-                if (blade.attackSpeed() > 1) lines.add(Component.translatable(key + ".speed", Math.round(100 * (blade.attackSpeed() - 1))));
+                if (blade.speedMultiplier() > 1) lines.add(Component.translatable(key + ".speed", Math.round(100 * (blade.speedMultiplier() - 1))));
                 if (blade.bonusKnockback() > 0) lines.add(Component.translatable(key + ".knockback", blade.bonusKnockback()));
+                if (blade.star()) lines.add(Component.translatable(key + ".shield"));
             }
             case BIPOD -> {
                 lines.add(Component.translatable(key, Math.round(100 * (1 - stats.bipod().recoil()))));

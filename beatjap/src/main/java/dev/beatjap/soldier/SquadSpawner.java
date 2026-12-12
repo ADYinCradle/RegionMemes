@@ -32,16 +32,16 @@ public final class SquadSpawner {
 
     public static List<FactionSoldier> spawn(ServerLevel level, BlockPos center, int size, SoldierFaction faction,
             Predicate<Vec3> allowedPosition) {
-        return spawn(level, center, Collections.nCopies(size, faction), allowedPosition);
+        return spawn(level, center, Collections.nCopies(size, faction), allowedPosition, EntitySpawnReason.EVENT);
     }
 
     /** Spawns the ordered faction roster near the center's surface. The first member leads; failure returns an empty list. */
     public static List<FactionSoldier> spawn(ServerLevel level, BlockPos center, List<SoldierFaction> roster) {
-        return spawn(level, center, roster, pos -> true);
+        return spawn(level, center, roster, pos -> true, EntitySpawnReason.EVENT);
     }
 
     static List<FactionSoldier> spawn(ServerLevel level, BlockPos center, List<SoldierFaction> roster,
-            Predicate<Vec3> allowedPosition) {
+            Predicate<Vec3> allowedPosition, EntitySpawnReason reason) {
         if (roster.isEmpty() || roster.size() > SquadConfig.MAX_MEMBERS || level.getDifficulty() == Difficulty.PEACEFUL) {
             return List.of();
         }
@@ -60,7 +60,7 @@ public final class SquadSpawner {
                     || !allowedPosition.test(Vec3.atBottomCenterOf(pos))) {
                 continue;
             }
-            FactionSoldier soldier = type.create(level, EntitySpawnReason.EVENT);
+            FactionSoldier soldier = type.create(level, reason);
             if (soldier == null) {
                 return List.of();
             }
@@ -79,7 +79,7 @@ public final class SquadSpawner {
             }
             members.add(soldier);
             if (members.size() == roster.size()) {
-                return addMembers(level, members);
+                return addMembers(level, members, reason);
             }
         }
         return List.of();
@@ -99,12 +99,12 @@ public final class SquadSpawner {
                 || level.getBlockState(pos.below()).is(BlockTags.LEAVES) ? null : pos;
     }
 
-    private static List<FactionSoldier> addMembers(ServerLevel level, List<FactionSoldier> members) {
+    private static List<FactionSoldier> addMembers(ServerLevel level, List<FactionSoldier> members, EntitySpawnReason reason) {
         var roster = members.stream().map(FactionSoldier::getUUID).toList();
         for (FactionSoldier member : members) {
             member.joinSquad(roster);
             EventHooks.finalizeMobSpawn(member, level, level.getCurrentDifficultyAt(member.blockPosition()),
-                    EntitySpawnReason.EVENT, null);
+                    reason, null);
         }
         for (int i = 0; i < members.size(); i++) {
             if (!level.addFreshEntity(members.get(i))) {

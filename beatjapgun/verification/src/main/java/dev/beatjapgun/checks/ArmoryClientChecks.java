@@ -9,6 +9,7 @@ import dev.beatjapgun.armor.ArmorPlates;
 import dev.beatjapgun.armor.PlateTier;
 import dev.beatjapgun.armory.*;
 import dev.beatjapgun.armory.client.WorkshopScreen;
+import dev.beatjapgun.enchant.GunEnchantment;
 import dev.beatjapgun.industry.AmmoPressBlock;
 import dev.beatjapgun.industry.AmmoPressBlockEntity;
 import dev.beatjapgun.industry.AmmoPressScreen;
@@ -17,6 +18,8 @@ import dev.beatjapgun.industry.SteelFurnaceBlock;
 import dev.beatjapgun.industry.SteelFurnaceBlockEntity;
 import dev.beatjapgun.industry.client.LatheScreen;
 import dev.beatjapgun.industry.client.SteelFurnaceScreen;
+import dev.beatjapgun.melee.MeleeItems;
+import dev.beatjapgun.melee.OfficerSword;
 import dev.beatjapgun.power.BatteryBoxBlock;
 import dev.beatjapgun.power.PowerCableBlock;
 import dev.beatjapgun.power.PowerGrid;
@@ -29,6 +32,7 @@ import java.nio.file.StandardOpenOption;
 import java.util.Arrays;
 import java.util.List;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.UUID;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -47,6 +51,7 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
@@ -77,7 +82,7 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 @EventBusSubscriber(modid = "beatjapgun_checks", value = Dist.CLIENT)
 public final class ArmoryClientChecks {
-    private enum Stage { TITLE, WORLD, POWER, GENERATOR_FUEL, GENERATOR_AMBIENT, FURNACE, PRESS_OPEN, PRESS_SELECTED, PRESS_OUTPUT, LATHE, LATHE_SELECTED,
+    private enum Stage { TITLE, WORLD, POWER, EMPLACEMENT_PREVIEW, EMPLACEMENT, GENERATOR_FUEL, GENERATOR_AMBIENT, PROCESSOR, FURNACE, PRESS_OPEN, PRESS_SELECTED, PRESS_OUTPUT, LATHE, LATHE_SELECTED,
         OPEN, PREVIEW, BARE, SINGLE, FIT, BENCH_PICTURE, SCALED, TAKE, RETURN, LOAD, AIM, HOLD,
         HAND_PICTURE, INVENTORY_PICTURE, IRON_SIGHTS, PISTOL, SHIELD, SHIELD_FIRE, SAVING }
     private static Stage stage = Stage.TITLE;
@@ -264,8 +269,28 @@ public final class ArmoryClientChecks {
             case POWER -> {
                 if (!checkWire(client)) return;
                 pass("power grid models and aerial wire geometry.");
-                stage = Stage.GENERATOR_FUEL;
-                GeneratorClientChecks.openFuel(client);
+                stage = Stage.EMPLACEMENT_PREVIEW;
+                frames = 0;
+                EmplacementClientChecks.arrange(client);
+            }
+            case EMPLACEMENT_PREVIEW -> {
+                if (!EmplacementClientChecks.previewReady(client) || ++frames < 6) return;
+                stage = Stage.SAVING;
+                picture(client, "emplacement-preview.png", () -> {
+                    KeyMapping.click(client.options.keyUse.getKey());
+                    frames = 0;
+                    stage = Stage.EMPLACEMENT;
+                });
+            }
+            case EMPLACEMENT -> {
+                if (!EmplacementClientChecks.placed(client) || ++frames < 6) return;
+                stage = Stage.SAVING;
+                picture(client, "emplacement-placed.png", () -> {
+                    pass("emplacement models, placement preview and controls.");
+                    EmplacementClientChecks.clear(client);
+                    stage = Stage.GENERATOR_FUEL;
+                    GeneratorClientChecks.openFuel(client);
+                });
             }
             case GENERATOR_FUEL -> {
                 if (!GeneratorClientChecks.fuelReady(client)) return;
@@ -279,7 +304,21 @@ public final class ArmoryClientChecks {
                 if (!GeneratorClientChecks.ambientReady(client)) return;
                 pass("generator models, menus and rotating geometry. Wind 15/28/35 FE/t, water wheel 15 FE/t.");
                 stage = Stage.SAVING;
-                picture(client, "generator-ambient.png", () -> openSteelFurnace(client));
+                picture(client, "generator-ambient.png", () -> {
+                    stage = Stage.PROCESSOR;
+                    ProcessorClientChecks.open(client);
+                });
+            }
+            case PROCESSOR -> {
+                if (!ProcessorClientChecks.ready(client)) return;
+                stage = Stage.SAVING;
+                picture(client, ProcessorClientChecks.pictureName(), () -> {
+                    if (ProcessorClientChecks.advance(client)) stage = Stage.PROCESSOR;
+                    else {
+                        pass("processor models, menus, gauges and batch results.");
+                        openSteelFurnace(client);
+                    }
+                });
             }
             case FURNACE -> {
                 if (!(client.gui.screen() instanceof SteelFurnaceScreen screen)) return;
@@ -594,6 +633,19 @@ public final class ArmoryClientChecks {
         button.onPress(new KeyEvent(InputConstants.KEY_SPACE,0,0));
     }
     private static void verifyModels(Minecraft client) {
+        var enchants = client.level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+        var rifle = new ItemStack(Armory.gun(WeaponBody.ZHONGZHENG_RIFLE));
+        rifle.enchant(enchants.getOrThrow(GunEnchantment.EXTENDED_FEED.key), 2);
+        rifle.enchant(enchants.getOrThrow(GunEnchantment.QUICK_HANDS.key), 3);
+        rifle.enchant(enchants.getOrThrow(GunEnchantment.LONG_SHOT.key), 2);
+        var tooltip = rifle.getTooltipLines(Item.TooltipContext.of(client.level), client.player, TooltipFlag.NORMAL)
+                .stream().map(Component::getString).toList();
+        if (!tooltip.contains(Component.translatable("armory.beatjapgun.ammo_count", 0, 8).getString())
+                || !tooltip.contains(Component.translatable("armory.beatjapgun.reload_ticks", 20).getString())
+                || !tooltip.contains(Component.translatable("armory.beatjapgun.stats", "18", 16, "62.4").getString())
+                || !tooltip.contains(Component.translatable("armory.beatjapgun.distance_stats", "30", "20.88").getString()))
+            throw new AssertionError("Enchanted rifle tooltip " + tooltip);
+        pass("enchanted rifle capacity, reload, range and conditional damage.");
         for (var body:WeaponBody.values()) {
             var id=Armory.id(body.id());
             var gun = new ItemStack(Armory.gun(body));
@@ -609,10 +661,12 @@ public final class ArmoryClientChecks {
         }
         for (var part : PARTS)
             verifyMaterialModel(client, new ItemStack(Armory.module(part)), Armory.id(part.getSerializedName()));
-        for (String name : List.of("type98_officer_sword", "type98_officer_sword_sheathed")) {
-            var sample = new ItemStack(Items.IRON_SWORD);
-            sample.set(DataComponents.ITEM_MODEL, Armory.id(name));
-            verifyModel(client, sample, Armory.id(name), Armory.id("item/" + name), Armory.id("item/officer_sword_materials"));
+        var sample = MeleeItems.OFFICER_SWORD.toStack();
+        for (String name : List.of("type98_officer_sword_sheathed", "type98_officer_sword")) {
+            var id = sample.get(DataComponents.ITEM_MODEL);
+            if (!Armory.id(name).equals(id)) throw new AssertionError("Unexpected officer sword model " + id);
+            verifyModel(client, sample, id, Armory.id("item/" + name), Armory.id("item/officer_sword_materials"));
+            OfficerSword.toggle(sample);
         }
         pass("officer sword display contexts, drawn and sheathed.");
     }
@@ -624,7 +678,9 @@ public final class ArmoryClientChecks {
 
     private static void verifyModel(Minecraft client, ItemStack stack, Identifier id, Identifier icon, Identifier held) {
         if (client.getModelManager().getItemModel(id) instanceof MissingItemModel) throw new AssertionError("Missing "+id);
-        for (var context:List.of(ItemDisplayContext.GUI,ItemDisplayContext.FIRST_PERSON_RIGHT_HAND,ItemDisplayContext.THIRD_PERSON_RIGHT_HAND)) {
+        var contexts = EnumSet.of(ItemDisplayContext.GUI,ItemDisplayContext.FIRST_PERSON_RIGHT_HAND,ItemDisplayContext.THIRD_PERSON_RIGHT_HAND);
+        if (stack.is(MeleeItems.OFFICER_SWORD.get())) contexts.add(ItemDisplayContext.FIXED);
+        for (var context:contexts) {
             var state=new TrackingItemStackRenderState();
             client.getItemModelResolver().updateForLiving(state,stack,context,client.player);
             var material=state.pickParticleMaterial(RandomSource.create(0));

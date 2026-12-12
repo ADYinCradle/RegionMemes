@@ -4,6 +4,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
 import dev.beatjapgun.armory.*;
+import dev.beatjapgun.enchant.GunEnchantment;
 import dev.beatjapgun.industry.GunTierEffects;
 import dev.beatjapgun.industry.MaterialTier;
 import java.util.ArrayList;
@@ -251,12 +252,20 @@ final class ArmoryChecks {
         test.assertTrue(GunLoadout.of(bayi).rounds()==5 && player.getInventory().countItem(Armory.RIFLE_AMMO.get())==reserve+1,
                 "Bayi capacity migration refunds exactly one existing round");
         var thompson = new ItemStack(Armory.gun(WeaponBody.THOMPSON_M1928));
+        thompson.enchant(level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(GunEnchantment.EXTENDED_FEED.key), 2);
         for (int slot = 0; slot < WeaponBody.THOMPSON_M1928.slotCount; slot++)
             GunLoadout.of(thompson).changeModule(thompson, WeaponBody.THOMPSON_M1928, slot, WorkshopModule.EXTENDED_MAGAZINE);
         var expanded = GunLoadout.of(thompson);
-        expanded.setRounds(thompson, expanded.capacity(WeaponBody.THOMPSON_M1928));
+        expanded.setRounds(thompson, expanded.capacity(WeaponBody.THOMPSON_M1928, thompson));
         var savedThompson = ItemStack.CODEC.parse(saveOps, ItemStack.CODEC.encodeStart(saveOps, thompson).getOrThrow()).getOrThrow();
-        test.assertTrue(GunLoadout.of(savedThompson).rounds()==125, "Expanded 50-round magazines survive saving");
+        test.assertTrue(GunLoadout.of(savedThompson).rounds()==150, "Three magazines and extended feed survive saving");
+        savedThompson.remove(DataComponents.ENCHANTMENTS);
+        int pistolReserve = player.getInventory().countItem(Armory.PISTOL_AMMO.get());
+        savedThompson.getItem().inventoryTick(savedThompson, level, player, null);
+        savedThompson.getItem().inventoryTick(savedThompson, level, player, null);
+        test.assertTrue(GunLoadout.of(savedThompson).rounds()==125
+                && player.getInventory().countItem(Armory.PISTOL_AMMO.get())==pistolReserve+25,
+                "Losing extended feed refunds only the excess, once");
         for (String namespace : List.of("beatjap", "beatjapgun")) {
             var retired = new JsonObject();
             retired.addProperty("id", namespace + ":venom_rune");
@@ -309,15 +318,16 @@ final class ArmoryChecks {
         test.assertTrue(menu.clickMenuButton(player,WorkshopMenu.ASSEMBLE), "Retrieve the refitted Japanese gun");
         var gun = menu.getCarried();
         test.assertTrue(GunLoadout.of(gun).capacity(body)==60 && inv.countItem(extension)==0, "Both expansions applied");
-        GunLoadout.of(gun).setRounds(gun,52);
+        gun.enchant(test.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(GunEnchantment.EXTENDED_FEED.key), 2);
+        GunLoadout.of(gun).setRounds(gun,67);
         gun.setDamageValue(9);
         menu.clicked(0,0,ContainerInput.PICKUP,player);
         gun = menu.workpiece();
         menu.clicked(second,0,ContainerInput.QUICK_MOVE,player);
         menu.clicked(second,0,ContainerInput.QUICK_MOVE,player);
-        test.assertTrue(inv.countItem(extension)==1 && GunLoadout.of(gun).rounds()==45 &&
+        test.assertTrue(inv.countItem(extension)==1 && GunLoadout.of(gun).rounds()==60 &&
                 inv.countItem(Armory.PISTOL_AMMO.get())==7 && menu.fitting(1)==null && menu.fitting(3)==WorkshopModule.SCOPE,
-                "Removing from the middle preserves its gap and refunds excess once");
+                "Removing a magazine preserves extended feed and refunds only the seven excess rounds");
         menu.clicked(hotbar+4,0,ContainerInput.PICKUP,player);
         menu.clicked(third,0,ContainerInput.PICKUP,player);
         test.assertTrue(menu.getCarried().is(Armory.module(WorkshopModule.BUDDY_PORTRAIT)) &&
@@ -374,27 +384,34 @@ final class ArmoryChecks {
 
         inventory.clearContent();
         var rifle = new ItemStack(Armory.gun(WeaponBody.TYPE_38));
+        var enchants = test.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+        rifle.enchant(enchants.getOrThrow(GunEnchantment.QUICK_HANDS.key), 2);
+        rifle.enchant(enchants.getOrThrow(GunEnchantment.EXTENDED_FEED.key), 2);
         player.setItemInHand(HAND, rifle);
         inventory.add(Armory.PISTOL_AMMO.toStack(8));
         var clip = BuiltInRegistries.ITEM.getOptional(Armory.id("arisaka_5_round_clip")).orElseThrow();
         inventory.setItem(12, new ItemStack(clip, 2));
         test.assertFalse(HistoricGun.startReload(player, HAND), "A rifle cannot reload with pistol ammo or a tagged clip");
-        inventory.add(Armory.RIFLE_AMMO.toStack(5));
+        inventory.add(Armory.RIFLE_AMMO.toStack(8));
         inventory.add(Armory.LEGACY_ROUND.toStack(2));
-        test.assertTrue(HistoricGun.startReload(player, HAND), "Rifle reload starts");
-        test.runAfterDelay(18, () -> test.assertTrue(GunLoadout.of(rifle).rounds() == 0,
-                "Two carried clips do not stack their reload bonus"));
-        test.runAfterDelay(21, () -> {
-            test.assertTrue(GunLoadout.of(rifle).rounds() == 5 && inventory.countItem(Armory.RIFLE_AMMO.get()) == 2
+        test.assertTrue(GunLoadout.of(rifle).reloadTicks(WeaponBody.TYPE_38, rifle, player) == 15
+                && HistoricGun.startReload(player, HAND), "Round 30 x .65 x .76 only once");
+        test.runAfterDelay(13, () -> test.assertTrue(GunLoadout.of(rifle).rounds() == 0,
+                "Carrying two clips cannot stack the reload bonus"));
+        test.runAfterDelay(16, () -> {
+            test.assertTrue(GunLoadout.of(rifle).rounds() == 8 && inventory.countItem(Armory.RIFLE_AMMO.get()) == 2
                     && inventory.countItem(Armory.LEGACY_ROUND.get()) == 0 && inventory.countItem(Armory.PISTOL_AMMO.get()) == 8
                     && inventory.countItem(clip) == 2, "Faster rifle reload takes legacy rounds first and keeps clips and pistol ammo");
+            var fitted = GunLoadout.of(rifle).changeModule(rifle, WeaponBody.TYPE_38, 0, WorkshopModule.QUICK_RELEASE, MaterialTier.STAR);
+            test.assertTrue(fitted.reloadTicks(WeaponBody.TYPE_38, rifle, player) == 12,
+                    "Quick hands, carried clips and quick release share the 40% floor");
             inventory.clearContent();
             player.setItemInHand(HAND, new ItemStack(Armory.gun(WeaponBody.C96)));
             inventory.setItem(1, new ItemStack(clip));
             inventory.add(Armory.LEGACY_ROUND.toStack(2));
             test.assertTrue(HistoricGun.startReload(player, HAND), "Pistol reloads with only legacy rounds");
         });
-        test.runAfterDelay(42, () -> test.assertTrue(GunLoadout.of(player.getMainHandItem()).rounds() == 0,
+        test.runAfterDelay(37, () -> test.assertTrue(GunLoadout.of(player.getMainHandItem()).rounds() == 0,
                 "A rifle clip cannot speed up a pistol reload"));
         test.runAfterDelay(60, () -> {
             test.assertTrue(GunLoadout.of(player.getMainHandItem()).rounds() == 2 && inventory.countItem(Armory.LEGACY_ROUND.get()) == 0,
@@ -520,12 +537,12 @@ final class ArmoryChecks {
                     "Calibration reaches the distant target with falloff");
             test.assertTrue(player.isUsingItem() && !shoot(player),"Empty aimed gun cannot fire");
             var portrait = GunLoadout.of(gun).changeModule(gun,body,0,WorkshopModule.BUDDY_PORTRAIT);
-            test.assertTrue(portrait.damage(body,player,gun,target)==body.damage, "Neutral mob receives ordinary damage");
+            test.assertTrue(portrait.damage(body,player,gun,target,24)==body.damage, "Neutral mob receives ordinary damage");
             var soldierType = BuiltInRegistries.ENTITY_TYPE.getOptional(Identifier.fromNamespaceAndPath("beatjap","japanese_soldier"));
             test.assertTrue(soldierType.isPresent()==ModList.get().isLoaded("beatjap"), "Optional faction integration");
             soldierType.ifPresent(type -> {
                 var soldier = type.create(level, EntitySpawnReason.COMMAND);
-                test.assertTrue(soldier != null && portrait.damage(body,player,gun,soldier)==body.damage*1.25F,
+                test.assertTrue(soldier != null && portrait.damage(body,player,gun,soldier,24)==body.damage*1.25F,
                         "Portrait boosts damage on the Beatjap faction");
             });
             var quick = GunLoadout.of(gun).changeModule(gun, body, 0, WorkshopModule.QUICK_RELEASE);
@@ -587,10 +604,13 @@ final class ArmoryChecks {
             GunLoadout.of(gun).changeModule(gun, body, 2, WorkshopModule.BAYONET, MaterialTier.STAR);
             test.assertTrue(shoot(player), "Updating components in the selected slot does not restart raising");
             var target = test.spawnWithNoFreeWill(EntityTypes.COW, new Vec3(.5,12,2.5));
+            target.getAttribute(Attributes.MAX_HEALTH).setBaseValue(40);
+            target.setHealth(40);
+            GunTierEffects.apply(gun, MaterialTier.STAR, test.getLevel().registryAccess());
             player.lookAt(EntityAnchorArgument.Anchor.EYES, target.getBoundingBox().getCenter());
             float health = target.getHealth();
             HistoricGun.melee(player);
-            test.assertTrue(target.getHealth() == health - 9.5F, "Star bayonet retains fractional damage");
+            test.assertTrue(target.getHealth() == health - 19.5F, "Star bayonet ignores gun tier");
             target.discard();
             player.setShiftKeyDown(true);
         });

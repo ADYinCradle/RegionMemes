@@ -1,0 +1,6 @@
+{
+  "wants": {"id": "minecraft:emerald", "count": 12},
+  "gives": {"id": "beatjapgun:huangpu_sword"},
+  "max_uses": 6,
+  "xp": 2
+}

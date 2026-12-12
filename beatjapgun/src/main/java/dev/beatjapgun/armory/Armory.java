@@ -2,8 +2,13 @@ package dev.beatjapgun.armory;
 
 import com.mojang.serialization.Codec;
 import dev.beatjapgun.BeatjapGun;
+import dev.beatjapgun.emplaced.EmplacementItem;
+import dev.beatjapgun.emplaced.Emplacements;
+import dev.beatjapgun.enchant.GunEnchantConfig;
+import dev.beatjapgun.enchant.GunEnchantment;
 import dev.beatjapgun.industry.GunTierEffects;
 import dev.beatjapgun.industry.MaterialTier;
+import dev.beatjapgun.melee.MeleeItems;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
@@ -30,7 +35,6 @@ import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -154,10 +158,11 @@ public final class Armory {
         RIFLE_AMMO = items.registerSimpleItem("rifle_ammo");
         PISTOL_AMMO = items.registerSimpleItem("pistol_ammo");
         WORKSHOP_ITEM = items.registerSimpleBlockItem(WORKSHOP);
-        registerEquipment(items);
+        registerEquipment(items, bus);
         registerIndustryItems(items);
         registerSaveAliases(items);
         BLOCKS.register(bus);
+        Emplacements.register(bus, MAXIM, TYPE_92, MORTAR);
         COMPONENTS.register(bus);
         MENUS.register(bus);
         bus.addListener(Armory::addToTabs);
@@ -179,7 +184,7 @@ public final class Armory {
         if (HistoricGun.heldGunHand(event.getEntity()) != null) event.setCanceled(true);
     }
 
-    private static void registerEquipment(DeferredRegister.Items items) {
+    private static void registerEquipment(DeferredRegister.Items items, IEventBus bus) {
         for (String name : List.of("mukden_sealed_rifle", "skyward_rifle")) COMBAT_ITEMS.add(items.registerSimpleItem(name));
         for (String name : List.of("arisaka_5_round_clip", "mauser_5_round_clip", "thompson_50_round_drum", "zb26_magazine"))
             RELOAD_ITEMS.add(items.registerSimpleItem(name));
@@ -189,16 +194,10 @@ public final class Armory {
                 "shanxi_vinegar_molotov", "douzhi_gas_bomb", "type89_discharger")) {
             COMBAT_ITEMS.add(items.registerSimpleItem(name));
         }
-        for (String name : List.of("dadao", "type95_saber")) {
-            COMBAT_ITEMS.add(items.registerSimpleItem(name, p -> p.sword(ToolMaterial.IRON, 3.0F, -2.4F)));
-        }
-        COMBAT_ITEMS.add(items.registerSimpleItem("red_tassel_spear", p -> p.spear(ToolMaterial.IRON,
-                .95F, .95F, .6F, 2.5F, 11.0F, 6.75F, 5.1F, 11.25F, 4.6F)));
-        COMBAT_ITEMS.add(items.registerSimpleItem("bamboo_spear", p -> p.spear(ToolMaterial.WOOD,
-                .65F, .7F, .75F, 5.0F, 14.0F, 10.0F, 5.1F, 15.0F, 4.6F)));
-        COMBAT_ITEMS.add(items.registerSimpleBlockItem(MAXIM));
-        COMBAT_ITEMS.add(items.registerSimpleBlockItem(TYPE_92));
-        COMBAT_ITEMS.add(items.registerSimpleBlockItem(MORTAR));
+        MeleeItems.register(items, bus, COMBAT_ITEMS);
+        COMBAT_ITEMS.add(EmplacementItem.register(items, MAXIM));
+        COMBAT_ITEMS.add(EmplacementItem.register(items, TYPE_92));
+        COMBAT_ITEMS.add(EmplacementItem.register(items, MORTAR));
     }
 
     private static void registerIndustryItems(DeferredRegister.Items items) {
@@ -284,7 +283,7 @@ public final class Armory {
             var state = GunLoadout.of(stack);
             var text = e.getToolTip();
             text.add(Component.translatable("faction.beatjapgun." + gun.body.faction).withStyle(ChatFormatting.GOLD));
-            text.add(Component.translatable("armory.beatjapgun.ammo_count", state.rounds(), state.capacity(gun.body)).withStyle(ChatFormatting.AQUA));
+            text.add(Component.translatable("armory.beatjapgun.ammo_count", state.rounds(), state.capacity(gun.body, stack)).withStyle(ChatFormatting.AQUA));
             text.add(Component.translatable("armory.beatjapgun.ammo_type", ammoFor(stack).getDefaultInstance().getHoverName())
                     .withStyle(ChatFormatting.GRAY));
             text.add(Component.translatable("armory.beatjapgun.controls", Component.keybind("key.attack"),
@@ -292,7 +291,24 @@ public final class Armory {
             var tier = MaterialTier.of(stack);
             text.add(Component.translatable("armory.beatjapgun.stats",
                     displayNumber(GunTierEffects.bodyDamage(gun.body, tier, 0)), gun.body.interval,
-                    displayNumber(state.range(gun.body, tier))).withStyle(ChatFormatting.GRAY));
+                    stat(state.range(gun.body, stack))).withStyle(ChatFormatting.GRAY));
+            text.add(Component.translatable("armory.beatjapgun.reload_ticks", state.reloadTicks(gun.body, stack, e.getEntity()))
+                    .withStyle(ChatFormatting.GRAY));
+            double steady = GunEnchantConfig.steadyDamage(stack);
+            double handling = GunEnchantConfig.steadyMultiplier(stack);
+            if (steady > 0 || handling < 1)
+                text.add(Component.translatable("armory.beatjapgun.aim_stats", stat(GunTierEffects.bodyDamage(gun.body, tier, steady)),
+                        stat(100 * (1 - handling))).withStyle(ChatFormatting.GRAY));
+            double distant = GunEnchantConfig.longShotDamage(stack);
+            if (distant > 0)
+                text.add(Component.translatable("armory.beatjapgun.distance_stats", stat(GunEnchantConfig.longShotDistance()),
+                        stat(GunTierEffects.bodyDamage(gun.body, tier, distant))).withStyle(ChatFormatting.GRAY));
+            double chance = GunEnchantConfig.saveChance(stack);
+            if (chance > 0)
+                text.add(Component.translatable("armory.beatjapgun.save_chance", stat(chance * 100)).withStyle(ChatFormatting.GRAY));
+            if (GunEnchantment.SUPPRESSED.level(stack) > 0)
+                text.add(Component.translatable("armory.beatjapgun.shot_volume", stat(GunEnchantConfig.suppressedVolume()))
+                        .withStyle(ChatFormatting.GRAY));
             for (int slot = 0; slot < gun.body.slotCount; slot++) {
                 var mod = state.installed(slot);
                 text.add(Component.translatable("armory.beatjapgun.socket_row", slot + 1,
@@ -310,6 +326,8 @@ public final class Armory {
             if (Language.getInstance().has(key)) e.getToolTip().add(Component.translatable(key).withStyle(ChatFormatting.GRAY));
         }
     }
+
+    private static String stat(double value) { return displayNumber(Math.round(value * 1000) / 1000.0); }
 
     static String displayNumber(double value) {
         return java.math.BigDecimal.valueOf(value).stripTrailingZeros().toPlainString();

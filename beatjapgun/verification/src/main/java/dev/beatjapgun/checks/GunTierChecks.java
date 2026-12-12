@@ -5,6 +5,7 @@ import dev.beatjapgun.armory.GunLoadout;
 import dev.beatjapgun.armory.HistoricGun;
 import dev.beatjapgun.armory.WeaponBody;
 import dev.beatjapgun.armory.WorkshopModule;
+import dev.beatjapgun.enchant.GunEnchantment;
 import dev.beatjapgun.industry.GunTierConfig;
 import dev.beatjapgun.industry.GunTierEffects;
 import dev.beatjapgun.industry.MaterialTier;
@@ -91,6 +92,9 @@ final class GunTierChecks {
             rifleTick += rifle.interval + 1;
         }
         GunTierEffects.apply(scoped, MaterialTier.STAR, level.registryAccess());
+        scoped.enchant(level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(GunEnchantment.STEADY_AIM.key), 3);
+        test.runAfterDelay(rifleTick, () -> assertShotDamage(test, player, scoped.copy(), target, 35.4F));
+        rifleTick += rifle.interval + 1;
         test.runAfterDelay(rifleTick, () -> {
             double previous = GunTierConfig.BODY_DAMAGE_CAP.get();
             try {
@@ -117,8 +121,10 @@ final class GunTierChecks {
         test.assertTrue(registry.getOrThrow(Enchantments.UNBREAKING).value().isPrimaryItem(pistol)
                         && mending.value().isSupportedItem(pistol) && !mending.is(EnchantmentTags.IN_ENCHANTING_TABLE)
                         && registry.getOrThrow(Enchantments.VANISHING_CURSE).value().isSupportedItem(pistol)
-                        && !registry.getOrThrow(Enchantments.KNOCKBACK).value().isSupportedItem(pistol),
-                "Guns accept durability books and vanishing without inheriting melee enchantments");
+                        && pistol.supportsEnchantment(registry.getOrThrow(Enchantments.LOOTING))
+                        && !pistol.supportsEnchantment(registry.getOrThrow(Enchantments.KNOCKBACK))
+                        && !pistol.supportsEnchantment(registry.getOrThrow(Enchantments.SWEEPING_EDGE)),
+                "Guns accept durability books, vanishing and looting without other melee enchantments");
 
         Function<String, Holder<Enchantment>> get = id -> registry.getOrThrow(ResourceKey.create(Registries.ENCHANTMENT, Armory.id(id)));
         var rifle = new ItemStack(Armory.gun(WeaponBody.ZHONGZHENG_RIFLE));

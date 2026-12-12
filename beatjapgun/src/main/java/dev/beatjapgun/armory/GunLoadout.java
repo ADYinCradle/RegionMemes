@@ -4,6 +4,7 @@ import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import dev.beatjapgun.enchant.GunEnchantConfig;
 import dev.beatjapgun.industry.FittingStats;
 import dev.beatjapgun.industry.GunTierEffects;
 import dev.beatjapgun.industry.MaterialTier;
@@ -30,8 +31,9 @@ public record GunLoadout(int rounds, List<Fitting> fittings) {
     private static final WorkshopModule[] MODEL_PARTS = WorkshopModule.values();
     public static final GunLoadout EMPTY = new GunLoadout(0, List.of());
     static final CustomModelData FACTORY_MODEL = EMPTY.modelData(MaterialTier.FACTORY, CustomModelData.EMPTY, false, false);
+    // Keep saves readable after a config change, including two levels at +100% each.
     private static final int MAX_ROUNDS = java.util.Arrays.stream(WeaponBody.values())
-            .mapToInt(body -> body.capacity + body.slotCount * magazineBonus(body)).max().orElseThrow();
+            .mapToInt(body -> 3 * body.capacity + body.slotCount * magazineBonus(body)).max().orElseThrow();
     private static final Codec<GunLoadout> CURRENT = RecordCodecBuilder.<GunLoadout>create(i -> i.group(
             Codec.intRange(0, MAX_ROUNDS).fieldOf("rounds").forGetter(GunLoadout::rounds),
             Fitting.CODEC.listOf(0, WorkshopMenu.MAX_SLOTS).fieldOf("slots").forGetter(GunLoadout::fittings)
@@ -83,6 +85,12 @@ public record GunLoadout(int rounds, List<Fitting> fittings) {
     public int capacity(WeaponBody body) {
         return body.capacity + count(WorkshopModule.EXTENDED_MAGAZINE) * magazineBonus(body);
     }
+    public int capacity(WeaponBody body, ItemStack gun) {
+        return capacity(body) + GunEnchantConfig.extraRounds(gun, body.capacity);
+    }
+    public double range(WeaponBody body, ItemStack gun) {
+        return range(body, MaterialTier.of(gun)) * GunEnchantConfig.rangeMultiplier(gun);
+    }
     public double range(WeaponBody body) { return range(body, MaterialTier.FACTORY); }
     public double range(WeaponBody body, MaterialTier bodyTier) {
         double bonus = 0;
@@ -93,6 +101,10 @@ public record GunLoadout(int rounds, List<Fitting> fittings) {
         return body.range * (1 + bonus) * GunTierEffects.rangeMultiplier(bodyTier);
     }
     public int reloadTicks(WeaponBody body) { return reloadTicks(body, MaterialTier.FACTORY); }
+    public int reloadTicks(WeaponBody body, ItemStack gun, @Nullable Player player) {
+        double carried = player == null ? 1 : Armory.carriedReloadMultiplier(player, gun);
+        return reloadTicks(body, MaterialTier.of(gun), carried * GunEnchantConfig.reloadMultiplier(gun));
+    }
     public int reloadTicks(WeaponBody body, MaterialTier bodyTier) {
         return reloadTicks(body, bodyTier, 1);
     }
@@ -105,8 +117,9 @@ public record GunLoadout(int rounds, List<Fitting> fittings) {
                 default -> {}
             }
         }
-        // Apply the equipment floor before rounding to whole ticks.
-        return (int)Math.ceil(body.reloadTicks * Math.max(.40, multiplier));
+        double equipmentTime = body.reloadTicks * Math.max(.40, multiplier);
+        // Apply future personal modifiers here, before the single rounding step.
+        return (int)Math.ceil(equipmentTime);
     }
     public double aimTimeMultiplier(MaterialTier bodyTier) {
         var scope = highestTier(WorkshopModule.SCOPE);
@@ -123,20 +136,21 @@ public record GunLoadout(int rounds, List<Fitting> fittings) {
         var scope = highestTier(WorkshopModule.SCOPE);
         return scope == null ? 1 : FittingStats.of(scope).scope().sway();
     }
-    public float damage(WeaponBody body, Player shooter, ItemStack gun, Entity target) {
-        double damage = GunTierEffects.bodyDamage(body, MaterialTier.of(gun), conditionalDamageBonus(shooter, gun, target));
+    public float damage(WeaponBody body, Player shooter, ItemStack gun, Entity target, double distance) {
+        double bonus = HistoricGun.isAiming(shooter) && shooter.getUseItem() == gun ? GunEnchantConfig.steadyDamage(gun) : 0;
+        if (distance > GunEnchantConfig.longShotDistance()) bonus = Math.max(bonus, GunEnchantConfig.longShotDamage(gun));
+        double damage = GunTierEffects.bodyDamage(body, MaterialTier.of(gun), bonus);
         if (target.typeHolder().is(Armory.JAPANESE_FACTION)) {
-            double bonus = 0;
+            double portrait = 0;
             for (var fitting : fittings) {
                 if (fitting.part == WorkshopModule.BUDDY_PORTRAIT)
-                    bonus += FittingStats.of(fitting.tier).portrait().damageBonus();
+                    portrait += FittingStats.of(fitting.tier).portrait().damageBonus();
             }
-            damage *= 1 + bonus;
+            damage *= 1 + portrait;
         }
         return (float) damage;
     }
 
-    public static double conditionalDamageBonus(Player shooter, ItemStack gun, Entity target) { return 0; }
     public void setRounds(ItemStack stack, int amount) {
         stack.set(Armory.LOADOUT.get(), new GunLoadout(amount, fittings));
     }
@@ -149,7 +163,7 @@ public record GunLoadout(int rounds, List<Fitting> fittings) {
         changed.removeIf(f -> f.slot == slot);
         if (next != null) changed.add(new Fitting(slot, next, tier));
         var state = new GunLoadout(rounds, changed);
-        var result = new GunLoadout(Math.min(rounds, state.capacity(body)), changed);
+        var result = new GunLoadout(Math.min(rounds, state.capacity(body, stack)), changed);
         stack.set(Armory.LOADOUT.get(), result);
         syncModelData(stack);
         return result;

@@ -12,6 +12,9 @@ config="beatjap.mixins.json"
 [[mixins]]
 config="beatjap.recruit.mixins.json"
 
+[[mixins]]
+config="beatjap.skill.mixins.json"
+
 [[dependencies.${mod_id}]]
 modId="neoforge"
 type="required"

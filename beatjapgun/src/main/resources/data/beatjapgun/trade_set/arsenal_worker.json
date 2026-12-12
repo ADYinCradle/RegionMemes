@@ -1,11 +1,13 @@
 {
-  "amount": 6,
+  "amount": 8,
   "trades": [
     "beatjapgun:arsenal_worker/coal",
     "beatjapgun:arsenal_worker/iron_ingot",
     "beatjapgun:arsenal_worker/steel_ingot",
     "beatjapgun:arsenal_worker/bergmann_mp18_blueprint",
     "beatjapgun:arsenal_worker/czech_zb26_blueprint",
-    "beatjapgun:arsenal_worker/ordnance_upgrade_template"
+    "beatjapgun:arsenal_worker/ordnance_upgrade_template",
+    "beatjapgun:melee/huangpu_sword",
+    "beatjapgun:melee/xuefeng_saber"
   ]
 }

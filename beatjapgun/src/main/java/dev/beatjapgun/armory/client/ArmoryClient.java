@@ -130,7 +130,7 @@ public final class ArmoryClient {
         outOfRange = 0;
         var stack = player.getUseItem();
         if (!HistoricGun.isAiming(player) || !(stack.getItem() instanceof HistoricGun gun)) return;
-        double range = GunLoadout.of(stack).range(gun.body, MaterialTier.of(stack));
+        double range = GunLoadout.of(stack).range(gun.body, stack);
         var eye = player.getEyePosition();
         var hit = GunCombat.trace(player, eye, player.getLookAngle(), Math.max(range, client.options.getEffectiveRenderDistance() * 16.0));
         if (hit instanceof EntityHitResult) {

@@ -3,6 +3,9 @@ package dev.beatjapgun;
 import dev.beatjapgun.armor.ArmorPlates;
 import dev.beatjapgun.armory.Armory;
 import dev.beatjapgun.armory.RedesignItems;
+import dev.beatjapgun.enchant.FlakLining;
+import dev.beatjapgun.enchant.GunEnchantConfig;
+import dev.beatjapgun.enchant.GunLoot;
 import dev.beatjapgun.industry.ArsenalWorker;
 import dev.beatjapgun.industry.CompressedGold;
 import dev.beatjapgun.industry.GunTierConfig;
@@ -12,10 +15,12 @@ import dev.beatjapgun.industry.SteelFurnaceBlock;
 import dev.beatjapgun.industry.AmmoPressBlock;
 import dev.beatjapgun.industry.MachineLathe;
 import dev.beatjapgun.industry.FittingItems;
+import dev.beatjapgun.melee.MeleeConfig;
 import dev.beatjapgun.power.BatteryBoxBlock;
 import dev.beatjapgun.power.PowerCableBlock;
 import dev.beatjapgun.power.WirePostBlock;
 import dev.beatjapgun.power.generator.GeneratorBlock;
+import dev.beatjapgun.power.processor.ProcessorBlock;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -32,6 +37,10 @@ public final class BeatjapGun {
         RedesignItems.register(items, bus);
         ArmorPlates.register(bus);
         GunTierConfig.register(container);
+        GunEnchantConfig.register(container);
+        FlakLining.register();
+        GunLoot.register();
+        MeleeConfig.register(container);
         GunTierEffects.register(bus);
         GunTierUpgradeRecipe.register(bus);
         CompressedGold.register();
@@ -44,6 +53,7 @@ public final class BeatjapGun {
         PowerCableBlock.register(bus);
         BatteryBoxBlock.register(bus);
         GeneratorBlock.register(bus);
+        ProcessorBlock.register(bus);
         bus.addListener(FittingItems::setDefaults);
     }
 }
