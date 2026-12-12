@@ -44,6 +44,12 @@ public final class AmmoPressScreen extends PanelScreen<AmmoPressMenu> {
         }
         press = addRenderableWidget(new PressButton(AmmoPressMenu.PRESS, 130, 81, ItemStack.EMPTY));
         updateButtons();
+        ioChanged();
+    }
+
+    @Override protected void ioChanged() {
+        for (var choice : choices) choice.visible = !ioOpen();
+        press.visible = !ioOpen();
     }
 
     private static MutableComponent label(String key, Object... args) {

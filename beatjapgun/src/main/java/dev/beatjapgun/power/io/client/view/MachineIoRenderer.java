@@ -41,7 +41,6 @@ import org.jspecify.annotations.Nullable;
 @EventBusSubscriber(modid = BeatjapGun.MOD_ID, value = Dist.CLIENT)
 public final class MachineIoRenderer extends PictureInPictureRenderer<MachineIoRenderer.State> {
     private static final BlockDisplayContext DISPLAY = BlockDisplayContext.create();
-    private static final float DISTANCE = 1.3F;
     private record Face(Direction side, FaceMode mode, TextureAtlasSprite icon, boolean selected) {}
     private record Adjacent(Vector3f normal, BlockModelRenderState model, Flow flow) {}
 
@@ -95,7 +94,7 @@ public final class MachineIoRenderer extends PictureInPictureRenderer<MachineIoR
             var n = neighbor.normal;
             poses.pushPose();
             // Keep the selectable cube in front even when looking straight along a connection.
-            poses.translate(n.x * DISTANCE, n.y * DISTANCE, n.z * DISTANCE - 3);
+            poses.translate(n.x * MachineIoView.DISTANCE, n.y * MachineIoView.DISTANCE, n.z * MachineIoView.DISTANCE - 3);
             poses.rotate(state.rotation);
             poses.scale(.45F, .45F, .45F);
             block(poses, submits, neighbor.model);
@@ -154,9 +153,9 @@ public final class MachineIoRenderer extends PictureInPictureRenderer<MachineIoR
         var n = neighbor.normal;
         float length = (float) Math.hypot(n.x, n.y);
         // End-on connections project inside the machine. Don't stamp a marker over its face icon.
-        if (neighbor.flow == Flow.NONE || length < .55F) return;
+        if (neighbor.flow == Flow.NONE || length < MachineIoView.MIN_PROJECTION) return;
         poses.pushPose();
-        float distance = .9F + .45F * (1 - length);
+        float distance = MachineIoView.markerDistance(length);
         poses.translate(n.x * distance, n.y * distance, 1);
         boolean blocked = neighbor.flow == Flow.BLOCKED;
         if (blocked) poses.rotateDegrees(Axis.ZP, 45);

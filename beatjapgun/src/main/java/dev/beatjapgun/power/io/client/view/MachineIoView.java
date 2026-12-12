@@ -17,6 +17,7 @@ import org.jspecify.annotations.Nullable;
 /** One camera per panel. All sides and flows are relative to the machine in world space. */
 public final class MachineIoView {
     public static final int SIZE = 74;
+    static final float DISTANCE = 1.3F, MIN_PROJECTION = .55F;
     private static final List<AABB> CUBE = List.of(new AABB(-.5, -.5, -.5, .5, .5, .5));
     private float yaw, pitch = 30;
     private boolean showNeighbors = true;
@@ -42,6 +43,30 @@ public final class MachineIoView {
 
     // Fit the diagonal of the central cube or the outer corners of the 45% neighbors.
     private float scale() { return showNeighbors ? 23 : 40; }
+
+    static float markerDistance(float length) { return .9F + .45F * (1 - length); }
+
+    /** Hover only. A marker must never turn a click into a face edit. */
+    public @Nullable Direction neighborAt(double x, double y, Map<Direction, Neighbor> neighbors) {
+        var rotation = rotation();
+        Direction nearest = null;
+        double best = 6, u = x - SIZE / 2, v = SIZE / 2 - y;
+        for (var entry : neighbors.entrySet()) {
+            var normal = rotation.transform(entry.getKey().step());
+            float length = (float) Math.hypot(normal.x, normal.y);
+            float offset = scale() * DISTANCE;
+            double distance = Math.hypot(u - normal.x * offset, v - normal.y * offset);
+            if (length >= MIN_PROJECTION && entry.getValue().flow != Flow.NONE) {
+                offset = scale() * markerDistance(length);
+                distance = Math.min(distance, Math.hypot(u - normal.x * offset, v - normal.y * offset));
+            }
+            if (distance < best) {
+                best = distance;
+                nearest = entry.getKey();
+            }
+        }
+        return nearest;
+    }
 
     /** Coordinates are local to the viewport, with (0,0) at its top left. */
     public @Nullable Direction pick(double x, double y) {

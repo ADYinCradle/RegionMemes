@@ -281,6 +281,15 @@ def flat(kind):
             *under, foot(0), foot(12)]
 
 
+def crest_plate(x, side):
+    # After rescaling the edges run (side,-1,0) and (-side,-1,1).
+    # Fold the plate inward to meet both Z=0 and Y+Z=24 under the deck.
+    lo, hi = sorted((x, x+2*side))
+    plate = box([lo, 23, 0], [hi, 24, 0], north=("frame", [5, 0, 7, 1]))
+    plate["rotation"] = {"origin": [x, 24, 0], "x": -35.26439, "z": -45*side, "rescale": True}
+    return plate
+
+
 def ramp():
     # Rescaled 45°: y' = y + 8 - z, z' = z + y - 16. Trim the underside
     # near the crest to keep every vertex inside the block footprint.
@@ -291,6 +300,7 @@ def ramp():
             north=lip, south=lip, down="base"),
         box([0, 15, 1], [16, 16, 3], slope=True, west=("frame", [0, 0, 2, 2]),
             east=("frame", [0, 0, 2, 2]), north=lip, down="base"),
+        crest_plate(1, 1), crest_plate(15, -1),
         foot(12),
         box([.25, 2, 12], [15.75, 8, 16], ("frame", [0, 0, 4, 6]),
             north=("roller", [0, 0, 16, 4]),
