@@ -66,7 +66,8 @@ public final class ConveyorRenderer implements BlockEntityRenderer<ConveyorBeltE
         });
     }
 
-    @SubscribeEvent public static void unloaded(ChunkEvent.Unload event) {
+    // A fresh chunk precedes its cargo snapshot, even when we leave and return in one tick.
+    @SubscribeEvent public static void loaded(ChunkEvent.Load event) {
         if (event.getLevel().isClientSide()) {
             long chunk = event.getChunk().getPos().pack();
             tracked.values().removeIf(m -> ChunkPos.pack(m.pos()) == chunk);
@@ -118,10 +119,19 @@ public final class ConveyorRenderer implements BlockEntityRenderer<ConveyorBeltE
         var level = event.getLevel();
         if (!level.isClientSide() || !level.tickRateManager().runsNormally()) return;
         visible.clear();
-        tracked.replaceAll((id, motion) -> {
-            visible.computeIfAbsent(motion.pos(), key -> new ArrayList<>(2)).add(motion);
-            return advance(level, motion);
-        });
+        var chunks = level.getChunkSource();
+        for (var it = tracked.entrySet().iterator(); it.hasNext(); ) {
+            var entry = it.next();
+            var motion = entry.getValue();
+            var pos = motion.pos();
+            // Teleports can move the cache center past a chunk without firing Unload.
+            if (!chunks.hasChunk(pos.getX() >> 4, pos.getZ() >> 4)) {
+                it.remove();
+                continue;
+            }
+            visible.computeIfAbsent(pos, key -> new ArrayList<>(2)).add(motion);
+            entry.setValue(advance(level, motion));
+        }
     }
 
     @Override public State createRenderState() { return new State(); }
