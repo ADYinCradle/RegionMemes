@@ -48,8 +48,9 @@ public record EmplacementAim(Vec3 origin, HitResult hit, List<Vec3> arc, @Nullab
 
         var start = Vec3.atBottomCenterOf(pos).add(0, .9, 0);
         var end = target.getLocation();
-        double lift = Math.max(2, start.distanceTo(end) * .3);
-        int steps = (int) Math.ceil(start.distanceTo(end) + 2 * lift);
+        double distance = start.distanceTo(end);
+        double lift = Math.max(2, distance * .3);
+        int steps = (int) Math.ceil(distance + 2 * lift);
         var points = new ArrayList<Vec3>(steps);
         var from = start;
         for (int i = 1; i <= steps; i++) {

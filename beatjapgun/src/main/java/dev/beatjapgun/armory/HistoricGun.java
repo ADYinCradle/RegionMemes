@@ -1,6 +1,7 @@
 package dev.beatjapgun.armory;
 
 import dev.beatjapgun.compat.SkillLink;
+import dev.beatjapgun.emplaced.EmplacementSeat;
 import dev.beatjapgun.enchant.GunEnchantConfig;
 import dev.beatjapgun.enchant.GunEnchantment;
 import dev.beatjapgun.industry.FittingStats;
@@ -192,6 +193,7 @@ public final class HistoricGun extends Item {
     }
 
     public static @Nullable InteractionHand heldGunHand(Player player) {
+        if (player.getVehicle() instanceof EmplacementSeat) return null;
         if (player.isUsingItem() && player.getUseItem().getItem() instanceof HistoricGun) return player.getUsedItemHand();
         if (player.getMainHandItem().getItem() instanceof HistoricGun) return InteractionHand.MAIN_HAND;
         return player.getOffhandItem().getItem() instanceof HistoricGun ? InteractionHand.OFF_HAND : null;

@@ -4,7 +4,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.QuadInstance;
 import dev.beatjapgun.BeatjapGun;
 import dev.beatjapgun.armory.Armory;
-import dev.beatjapgun.armory.HistoricGun;
 import dev.beatjapgun.emplaced.EmplacementAim;
 import dev.beatjapgun.emplaced.EmplacementBlockEntity;
 import dev.beatjapgun.emplaced.EmplacementConfig;
@@ -56,7 +55,7 @@ public final class EmplacementClient {
     private static final ContextKey<Preview> PREVIEW = new ContextKey<>(Armory.id("emplacement_preview"));
     private static @Nullable Preview preview;
     private static @Nullable Component hint;
-    private static boolean tapped, restoreAttack;
+    private static boolean tapped;
     private static int activeSeat = -1, nextRequest;
 
     @SubscribeEvent public static void register(EntityRenderersEvent.RegisterRenderers event) {
@@ -152,10 +151,7 @@ public final class EmplacementClient {
                 activeSeat = seat.getId();
                 nextRequest = 0;
             }
-            // Keep a held attack from also reaching the handheld automatic control this tick.
             boolean held = client.options.keyAttack.isDown();
-            restoreAttack = held && HistoricGun.heldGunHand(player) != null;
-            if (restoreAttack) client.options.keyAttack.setDown(client.options.toggleAttack().get());
             if (!(client.level.getBlockEntity(seat.blockPosition()) instanceof EmplacementBlockEntity station)) return;
             var aim = EmplacementAim.trace(player, station);
             hint = status(station, aim);
@@ -187,14 +183,6 @@ public final class EmplacementClient {
             if (player.getMainHandItem().isEmpty()) hint = prompt(client, emplacement);
             else if (emplacement.occupied() && player.getMainHandItem().is(emplacement.kind.ammo()))
                 hint = Component.translatable("emplaced.beatjapgun.assist", client.options.keyUse.getTranslatedKeyMessage());
-        }
-    }
-
-    @SubscribeEvent(priority = EventPriority.LOWEST)
-    public static void release(ClientTickEvent.Post event) {
-        if (restoreAttack) {
-            Minecraft.getInstance().options.keyAttack.setDown(true);
-            restoreAttack = false;
         }
     }
 

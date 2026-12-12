@@ -305,8 +305,7 @@ public final class PowerGrid extends SavedData {
             // A saved network may be split by unloaded chunks. Visit each live component once.
             for (var start : network) {
                 if (!remaining.contains(start)) continue;
-                var path = routes.get(start);
-                if (path == null) path = findRoutes(level, start);
+                var path = routes.computeIfAbsent(start, pos -> findRoutes(level, pos));
                 int size = 0;
                 for (var pos : path.keySet()) if (remaining.remove(pos)) size++;
                 if (size > 1) connected += size;

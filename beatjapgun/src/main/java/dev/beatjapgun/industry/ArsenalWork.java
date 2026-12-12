@@ -35,7 +35,6 @@ final class ArsenalWork {
 
     static void run(ServerLevel level, BlockPos pos) {
         var entity = level.getBlockEntity(pos);
-        if (entity instanceof PoweredContainerBlockEntity machine && machine.isDamaged()) return;
         var chests = adjacentChests(level, pos);
         if (chests.isEmpty()) return;
 

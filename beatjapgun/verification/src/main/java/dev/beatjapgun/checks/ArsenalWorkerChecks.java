@@ -9,6 +9,7 @@ import dev.beatjapgun.industry.SteelFurnaceBlockEntity;
 import dev.beatjapgun.power.BatteryBoxBlock;
 import dev.beatjapgun.power.BatteryBoxBlockEntity;
 import dev.beatjapgun.power.IndustryMetrics;
+import dev.beatjapgun.power.PoweredMachineBlock;
 import dev.beatjapgun.power.processor.ProcessorBlock;
 import dev.beatjapgun.power.processor.ProcessorBlockEntity;
 import dev.beatjapgun.power.processor.ProcessorKind;
@@ -58,14 +59,26 @@ final class ArsenalWorkerChecks {
         var villager = setup(test, SteelFurnaceBlock.BLOCK.get());
         var furnace = test.getBlockEntity(SITE, SteelFurnaceBlockEntity.class);
         var chest = test.getBlockEntity(SITE.east(), ChestBlockEntity.class);
-        chest.setItem(0, new ItemStack(Items.IRON_INGOT));
-        chest.setItem(1, new ItemStack(Items.COAL));
-        chest.setItem(2, new ItemStack(Items.OAK_PLANKS));
 
         claim(test, villager)
                 .thenExecute(() -> checkOffers(test, villager))
-                .thenWaitUntil(() -> test.assertTrue(IndustryMetrics.snapshot(test.getLevel()).activeArsenalWorkers() == 1,
-                        "The worker counts when on duty at the claimed furnace"))
+                .thenWaitUntil(() -> test.assertTrue(ArsenalWorker.activeSite(test.getLevel(), villager) != null,
+                        "The worker is on duty at the claimed furnace"))
+                .thenExecute(() -> {
+                    var level = test.getLevel();
+                    int onDuty = IndustryMetrics.snapshot(level).activeArsenalWorkers();
+                    PoweredMachineBlock.setDamaged(level, furnace.getBlockPos(), true);
+                    chest.setItem(0, new ItemStack(Items.IRON_INGOT));
+                    chest.setItem(1, new ItemStack(Items.COAL));
+                    chest.setItem(2, new ItemStack(Items.OAK_PLANKS));
+                    test.assertTrue(IndustryMetrics.snapshot(level).activeArsenalWorkers() == onDuty - 1,
+                            "A damaged furnace takes its worker off duty");
+                })
+                .thenExecuteAfter(45, () -> {
+                    test.assertTrue(furnace.isEmpty() && chest.countItem(Items.IRON_INGOT) == 1,
+                            "No material moves while the furnace is damaged");
+                    PoweredMachineBlock.setDamaged(test.getLevel(), furnace.getBlockPos(), false);
+                })
                 .thenWaitUntil(() -> test.assertTrue(chest.countItem(Armory.STEEL_INGOT.get()) == 1,
                         "The worker fuels the furnace and returns the steel to the chest"))
                 .thenExecute(() -> {

@@ -59,7 +59,7 @@ public final class EmplacementSeat extends Entity {
     public static void control(Player player, Emplacements.Control input) {
         if (!(player.getVehicle() instanceof EmplacementSeat seat) || seat.getId() != input.seatId()
                 || seat.emplacement.operator() != player || !seat.valid(player) || player.isShiftKeyDown()
-                || player.containerMenu != player.inventoryMenu || !seat.emplacement.ready()) return;
+                || player.containerMenu != player.inventoryMenu) return;
         if (input.reload()) seat.emplacement.reload(player, null);
         else seat.emplacement.fire((ServerLevel) player.level(), player);
     }

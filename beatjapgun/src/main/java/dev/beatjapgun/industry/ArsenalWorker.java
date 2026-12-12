@@ -3,8 +3,10 @@ package dev.beatjapgun.industry;
 import com.google.common.collect.ImmutableSet;
 import dev.beatjapgun.BeatjapGun;
 import dev.beatjapgun.armory.Armory;
+import dev.beatjapgun.power.PoweredMachineBlock;
 import dev.beatjapgun.power.processor.ProcessorBlock;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMaps;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -20,6 +22,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import org.jspecify.annotations.Nullable;
 
 public final class ArsenalWorker {
     private static final String ID = "arsenal_worker";
@@ -52,15 +55,20 @@ public final class ArsenalWorker {
 
     private static void tick(EntityTickEvent.Post event) {
         if (!(event.getEntity() instanceof Villager villager) || villager.tickCount % WORK_INTERVAL != 0
-                || !(villager.level() instanceof ServerLevel level) || !villager.isAlive() || villager.isNoAi()
-                || villager.isTrading() || !villager.getVillagerData().profession().is(PROFESSION)) return;
-        var brain = villager.getBrain();
-        if (!brain.isActive(Activity.WORK)) return;
+                || !(villager.level() instanceof ServerLevel level)) return;
+        var pos = activeSite(level, villager);
+        if (pos != null) ArsenalWork.run(level, pos);
+    }
 
-        var site = brain.getMemory(MemoryModuleType.JOB_SITE).orElse(null);
-        if (site == null || !site.dimension().equals(level.dimension())) return;
+    public static @Nullable BlockPos activeSite(ServerLevel level, Villager villager) {
+        if (!villager.isAlive() || villager.isNoAi() || villager.isTrading()
+                || !villager.getVillagerData().profession().is(PROFESSION)
+                || !villager.getBrain().isActive(Activity.WORK)) return null;
+        var site = villager.getBrain().getMemory(MemoryModuleType.JOB_SITE).orElse(null);
+        if (site == null || !site.dimension().equals(level.dimension())) return null;
         var pos = site.pos();
-        if (pos.closerToCenterThan(villager.position(), 1.73) && level.isLoaded(pos)
-                && level.getPoiManager().existsAtPosition(JOB_SITE, pos)) ArsenalWork.run(level, pos);
+        return pos.closerToCenterThan(villager.position(), 1.73) && level.isLoaded(pos)
+                && level.getPoiManager().existsAtPosition(JOB_SITE, pos)
+                && !level.getBlockState(pos).getValue(PoweredMachineBlock.DAMAGED) ? pos : null;
     }
 }

@@ -106,7 +106,8 @@ final class EmplacementBlast extends DamageSource {
         for (var target : new HashSet<>(entities)) blast.hurt(explosion, target);
         // Leave only terrain for the vanilla pass, after sampling cover.
         entities.clear();
-        event.getAffectedBlocks().removeIf(pos -> !blast.breakable(explosion, pos));
+        if (blast.terrain) event.getAffectedBlocks().removeIf(pos -> !blast.breakable(explosion, pos));
+        else event.getAffectedBlocks().clear();
     }
 
     private void hurt(ServerExplosion explosion, Entity target) {
@@ -133,7 +134,7 @@ final class EmplacementBlast extends DamageSource {
 
     private boolean breakable(ServerExplosion explosion, BlockPos pos) {
         var level = explosion.level();
-        if (!terrain || !level.isLoaded(pos) || !level.mayInteract(shot.operator, pos)
+        if (!level.isLoaded(pos) || !level.mayInteract(shot.operator, pos)
                 || !shot.operator.mayInteract(level, pos)) return false;
         var state = level.getBlockState(pos);
         if (state.isAir() || state.getDestroySpeed(level, pos) < 0 || state.getExplosionResistance(level, pos, explosion) >= 1200

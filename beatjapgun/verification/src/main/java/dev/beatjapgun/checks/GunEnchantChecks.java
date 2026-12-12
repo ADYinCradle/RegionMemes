@@ -36,7 +36,7 @@ final class GunEnchantChecks {
         var enchants = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
         var player = test.makeMockServerPlayerInLevel();
         GameType.SURVIVAL.updatePlayerAbilities(player.getAbilities());
-        player.setPos(test.absoluteVec(new Vec3(.5, 28, .5)));
+        player.setPos(test.absoluteVec(new Vec3(2.5, 1, 2.5)));
         var line = List.of(target(test, 3), target(test, 6), target(test, 9), target(test, 12));
         var through = scoped(WeaponBody.LIAO13_RIFLE);
         through.enchant(enchants.getOrThrow(GunEnchantment.OVERPENETRATION.key), 2);
@@ -93,7 +93,7 @@ final class GunEnchantChecks {
     private static boolean close(double actual, double expected) { return Math.abs(actual - expected) < .0001; }
 
     private static LivingEntity target(GameTestHelper test, int distance) {
-        var target = test.spawnWithNoFreeWill(EntityTypes.COW, new Vec3(.5, 29, .5 + distance));
+        var target = test.spawnWithNoFreeWill(EntityTypes.COW, new Vec3(2.5, 2, 2.5 + distance));
         target.getAttribute(Attributes.MAX_HEALTH).setBaseValue(64);
         target.setHealth(64);
         return target;
