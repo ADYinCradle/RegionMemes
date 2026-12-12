@@ -91,7 +91,7 @@ public final class ArmoryClientChecks {
         MORTAR, IMPACT, DISMOUNT,
         GENERATOR_FUEL, GENERATOR_AMBIENT, PROCESSOR, BATTERY, BATTERY_DAMAGED, FURNACE,
         PRESS_OPEN, PRESS_SELECTED, PRESS_OUTPUT, LATHE, LATHE_SELECTED,
-        OPEN, PREVIEW, BARE, SINGLE, FIT, BENCH_PICTURE, SCALED, TAKE, RETURN, LOAD, AIM, HOLD,
+        OPEN, KITS, BLANKS, PREVIEW, BARE, SINGLE, FIT, BENCH_PICTURE, SCALED, TAKE, RETURN, LOAD, AIM, HOLD,
         HAND_PICTURE, INVENTORY_PICTURE, IRON_SIGHTS, PISTOL, SHIELD, SHIELD_FIRE, SWORDS, SAVING }
     private static Stage stage = Stage.TITLE;
     private static Path report;
@@ -511,10 +511,30 @@ public final class ArmoryClientChecks {
                 verifyModels(client);
                 stage=Stage.SAVING;
                 picture(client,"armory-workshop-empty.png",() -> {
-                    move(client,PREVIEW_BLANKS,0);
+                    press((WorkshopScreen)client.gui.screen(), Component.translatable("armory.beatjapgun.show_kits"));
+                    WorkshopEmplacementClientChecks.arrange(client);
                     frames=0;
-                    stage=Stage.PREVIEW;
+                    stage=Stage.KITS;
                 });
+            }
+            case KITS -> {
+                var screen = (WorkshopScreen)client.gui.screen();
+                if (!screen.getMenu().showingKits() || client.getWindow().getWidth() != 656 || ++frames < 6) return;
+                WorkshopEmplacementClientChecks.check(screen);
+                stage = Stage.SAVING;
+                picture(client, "code-emplaced-workshop.png", () -> {
+                    press(screen, Component.translatable("armory.beatjapgun.show_blanks"));
+                    WorkshopEmplacementClientChecks.restore(client);
+                    stage = Stage.BLANKS;
+                });
+            }
+            case BLANKS -> {
+                var menu = (WorkshopMenu)player.containerMenu;
+                if (!menu.showingBlanks() || client.getWindow().getWidth() != 1280 || !menu.getSlot(PREVIEW_BLANKS).hasItem()) return;
+                pass("Chinese workshop kits at 656x500 and return to blanks.");
+                move(client,PREVIEW_BLANKS,0);
+                frames=0;
+                stage=Stage.PREVIEW;
             }
             case PREVIEW -> {
                 var menu=(WorkshopMenu)player.containerMenu;

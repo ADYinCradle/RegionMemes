@@ -364,5 +364,18 @@
   "block.beatjapgun.mortar_82.tooltip": "Quartermaster price 80 silver dollars (8 emerald blocks + 8 emeralds)",
   "block.beatjapgun.bofors_75mm_mountain_gun.tooltip": "Quartermaster price 120 silver dollars (13 emerald blocks + 3 emeralds)",
   "block.beatjapgun.pak36.tooltip": "Quartermaster price 100 silver dollars (11 emerald blocks + 1 emerald)",
-  "block.beatjapgun.sfh18.tooltip": "Quartermaster price 200 silver dollars (22 emerald blocks + 2 emeralds)"
+  "block.beatjapgun.sfh18.tooltip": "Quartermaster price 200 silver dollars (22 emerald blocks + 2 emeralds)",
+  "armory.beatjapgun.show_kits": "Kits",
+  "armory.beatjapgun.show_blanks": "Blanks",
+  "armory.beatjapgun.make_kit": "Make 1",
+  "armory.beatjapgun.kit_preview": "Kit Preview",
+  "armory.beatjapgun.kit_inputs": "From bag",
+  "armory.beatjapgun.kit_output": "To bag",
+  "armory.beatjapgun.kit_info": "One empty kit, no power needed",
+  "armory.beatjapgun.kit_full": "No room in inventory",
+  "armory.beatjapgun.kit_steel": "Steel",
+  "armory.beatjapgun.kit_iron": "Iron",
+  "armory.beatjapgun.kit_redstone": "Redstone",
+  "armory.beatjapgun.kit_ready": "Ready",
+  "armory.beatjapgun.kit_missing": "Need %s"
 }

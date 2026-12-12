@@ -24,6 +24,8 @@ public final class WorkshopMenu extends AbstractContainerMenu {
     public static final int PLATE = 1, STRIP_GUN = 2, STRIP_FITTING = 3;
     public static final int PREVIOUS_BLANK = 4, NEXT_BLANK = 5;
     private static final int MAKE_BLANK_START = NEXT_BLANK + 1;
+    public static final int SHOW_KITS = MAKE_BLANK_START + WeaponBody.values().length, SHOW_BLANKS = SHOW_KITS + 1;
+    private static final int MAKE_KIT_START = SHOW_BLANKS + 1;
     public static final int MAX_SLOTS = 4;
     public static final int PLATING_FITTING = 1 + MAX_SLOTS, PLATING_MATERIAL = PLATING_FITTING + 1;
     public static final int BARREL = PLATING_MATERIAL + 1, RECEIVER = BARREL + 1, STOCK = RECEIVER + 1;
@@ -36,7 +38,7 @@ public final class WorkshopMenu extends AbstractContainerMenu {
     private final SimpleContainer loose = new SimpleContainer(MAX_SLOTS);
     private final SimpleContainer plating = new SimpleContainer(2);
     private final SimpleContainer parts = new SimpleContainer(3);
-    private final DataSlot blankSelection;
+    private final DataSlot blankSelection, kitPage;
     private final ContainerLevelAccess access;
     private final Player owner;
 
@@ -64,6 +66,7 @@ public final class WorkshopMenu extends AbstractContainerMenu {
         addSlot(new PartSlot(RECEIVER, Armory.GUN_RECEIVER.get(), 175, 66));
         addSlot(new PartSlot(STOCK, Armory.GUN_STOCK.get(), 229, 66));
         blankSelection = addDataSlot(DataSlot.standalone());
+        kitPage = addDataSlot(DataSlot.standalone());
         addStandardInventorySlots(inventory, 72, 155);
     }
 
@@ -80,6 +83,18 @@ public final class WorkshopMenu extends AbstractContainerMenu {
     }
     public boolean canStripFitting() { return hasPlatingFitting() && MaterialTier.of(platingFitting()) != MaterialTier.FACTORY; }
 
+    public record KitPlan(int[] costs, int[] missing, int output) {
+        public boolean ready() {
+            if (output < 0) return false;
+            for (int count : missing) if (count > 0) return false;
+            return true;
+        }
+    }
+
+    public boolean showingKits() { return workpiece().isEmpty() && kitPage.get() == 1; }
+    public boolean showingBlanks() { return workpiece().isEmpty() && kitPage.get() == 0; }
+    public static int makeKitButton(int index) { return MAKE_KIT_START + index; }
+    public KitPlan kitPlan(WorkshopEmplacement recipe) { return WorkshopInventory.plan(owner.getInventory(), recipe); }
     public WeaponBody blankBody() { return PARTS_BLANKS.get(blankSelection.get()); }
     public static int makeBlankButton(WeaponBody body) { return MAKE_BLANK_START + body.ordinal(); }
     public boolean blankNeedsStock() { return blankBody().type != WeaponBody.GunType.PISTOL; }
@@ -91,7 +106,7 @@ public final class WorkshopMenu extends AbstractContainerMenu {
         var barrel = getSlot(BARREL).getItem();
         var receiver = getSlot(RECEIVER).getItem();
         var blueprint = blankNeedsBlueprint() ? blankBody().id() : null;
-        return workpiece().isEmpty() && barrel.is(Armory.GUN_BARREL.get()) && receiver.is(Armory.GUN_RECEIVER.get())
+        return showingBlanks() && barrel.is(Armory.GUN_BARREL.get()) && receiver.is(Armory.GUN_RECEIVER.get())
                 && Objects.equals(blueprint, receiver.get(Armory.BLUEPRINT_GUN.get()))
                 && (!blankNeedsStock() || getSlot(STOCK).getItem().is(Armory.GUN_STOCK.get()));
     }
@@ -131,7 +146,7 @@ public final class WorkshopMenu extends AbstractContainerMenu {
             this.item = item;
         }
 
-        @Override public boolean isActive() { return workpiece().isEmpty(); }
+        @Override public boolean isActive() { return showingBlanks(); }
         @Override public boolean mayPickup(Player player) { return isActive(); }
         @Override public boolean mayPlace(ItemStack stack) { return isActive() && stack.is(item); }
     }
@@ -255,9 +270,23 @@ public final class WorkshopMenu extends AbstractContainerMenu {
         return original;
     }
 
+    private boolean clickKitButton(Player player, int button) {
+        if (player.containerMenu != this || !workpiece().isEmpty()) return false;
+        if (button == SHOW_KITS || button == SHOW_BLANKS) {
+            kitPage.set(button == SHOW_KITS ? 1 : 0);
+            return true;
+        }
+        int index = button - MAKE_KIT_START;
+        var recipes = WorkshopEmplacement.RECIPES;
+        return kitPage.get() == 1 && index < recipes.size()
+                && WorkshopInventory.makeKit(player.getInventory(), recipes.get(index));
+    }
+
     @Override public boolean clickMenuButton(Player player, int button) {
         if (!(player.level() instanceof ServerLevel level) || !stillValid(player) || !getCarried().isEmpty()) return false;
-        switch (button) {
+        if (button >= SHOW_KITS) {
+            if (!clickKitButton(player, button)) return false;
+        } else switch (button) {
             case ASSEMBLE -> {
                 var body = body();
                 if (body == null) return false;
@@ -285,7 +314,7 @@ public final class WorkshopMenu extends AbstractContainerMenu {
                 plating.setChanged();
             }
             case PREVIOUS_BLANK, NEXT_BLANK -> {
-                if (!workpiece().isEmpty()) return false;
+                if (!showingBlanks()) return false;
                 int step = button == PREVIOUS_BLANK ? -1 : 1;
                 blankSelection.set(Math.floorMod(blankSelection.get() + step, PARTS_BLANKS.size()));
             }

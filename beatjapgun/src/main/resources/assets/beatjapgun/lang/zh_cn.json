@@ -364,5 +364,18 @@
   "block.beatjapgun.mortar_82.tooltip": "国军军需商售价 80 银元（绿宝石块 ×8 ＋ 绿宝石 ×8）",
   "block.beatjapgun.bofors_75mm_mountain_gun.tooltip": "国军军需商售价 120 银元（绿宝石块 ×13 ＋ 绿宝石 ×3）",
   "block.beatjapgun.pak36.tooltip": "国军军需商售价 100 银元（绿宝石块 ×11 ＋ 绿宝石 ×1）",
-  "block.beatjapgun.sfh18.tooltip": "国军军需商售价 200 银元（绿宝石块 ×22 ＋ 绿宝石 ×2）"
+  "block.beatjapgun.sfh18.tooltip": "国军军需商售价 200 银元（绿宝石块 ×22 ＋ 绿宝石 ×2）",
+  "armory.beatjapgun.show_kits": "阵位制作",
+  "armory.beatjapgun.show_blanks": "返回毛坯",
+  "armory.beatjapgun.make_kit": "制作 1 件",
+  "armory.beatjapgun.kit_preview": "阵位预览",
+  "armory.beatjapgun.kit_inputs": "背包取材",
+  "armory.beatjapgun.kit_output": "成品入包",
+  "armory.beatjapgun.kit_info": "每次制作一个空阵位，无需供电",
+  "armory.beatjapgun.kit_full": "背包空间不足",
+  "armory.beatjapgun.kit_steel": "钢锭",
+  "armory.beatjapgun.kit_iron": "铁锭",
+  "armory.beatjapgun.kit_redstone": "红石",
+  "armory.beatjapgun.kit_ready": "齐备",
+  "armory.beatjapgun.kit_missing": "缺 %s"
 }

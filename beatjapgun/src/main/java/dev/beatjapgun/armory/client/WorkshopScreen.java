@@ -27,7 +27,10 @@ public final class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> 
     private static final int FRAME = 0xff41677b, WELL = 0xff0b2032, INK = 0xffe8f4f1, MUTED = 0xffb2d2dc;
     private static final int MINT = 0xff83cb93, GOLD = 0xffe8d69e, VANILLA_TEXT = 0xff404040;
     private Button assemble, plate, stripGun, stripFitting;
-    private Button previousBlank, nextBlank, makeBlank;
+    private Button previousBlank, nextBlank, makeBlank, switchPage;
+    private final List<ItemStack> kits = WorkshopEmplacement.RECIPES.stream().map(r -> r.result().getDefaultInstance()).toList();
+    private final Button[] makeKit = new Button[kits.size()];
+    private List<WorkshopMenu.KitPlan> plans = List.of();
 
     public WorkshopScreen(WorkshopMenu menu, Inventory inv, Component title) {
         super(menu, inv, title, WIDTH, HEIGHT);
@@ -45,6 +48,10 @@ public final class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> 
         previousBlank = action("previous", WorkshopMenu.PREVIOUS_BLANK, 77, 28, 38);
         nextBlank = action("next", WorkshopMenu.NEXT_BLANK, 251, 28, 38);
         makeBlank = action(label("make_blank"), () -> WorkshopMenu.makeBlankButton(menu.blankBody()), 135, 108, 96);
+        switchPage = action(label("show_kits"), () -> menu.showingKits() ? WorkshopMenu.SHOW_BLANKS : WorkshopMenu.SHOW_KITS,
+                12, 105, 54);
+        for (int i = 0; i < kits.size(); i++)
+            makeKit[i] = action("make_kit", WorkshopMenu.makeKitButton(i), 247, 34 + i * 36, 44);
         refreshAction();
     }
 
@@ -65,7 +72,19 @@ public final class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> 
         plate.active = free && menu.canPlate();
         stripGun.active = free && menu.canStripGun();
         stripFitting.active = free && menu.canStripFitting();
-        boolean parts = menu.workpiece().isEmpty();
+        boolean parts = menu.showingBlanks(), showKits = menu.showingKits();
+        switchPage.visible = parts || showKits;
+        switchPage.active = free;
+        switchPage.setMessage(label(showKits ? "show_blanks" : "show_kits"));
+        hint(switchPage, free ? null : "clear_cursor");
+        assemble.visible = stripGun.visible = !showKits;
+        plans = showKits ? WorkshopEmplacement.RECIPES.stream().map(menu::kitPlan).toList() : List.of();
+        for (int i = 0; i < kits.size(); i++) {
+            var button = makeKit[i];
+            button.visible = showKits;
+            button.active = showKits && free && plans.get(i).ready();
+            if (showKits) hint(button, !free ? "clear_cursor" : plans.get(i).output() < 0 ? "kit_full" : null);
+        }
         previousBlank.visible = nextBlank.visible = makeBlank.visible = parts;
         previousBlank.active = nextBlank.active = parts && free;
         makeBlank.active = parts && free && menu.canMakeBlank();
@@ -151,7 +170,10 @@ public final class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> 
             g.fill(38, 46, 40, 54, FRAME);
             g.fill(35, 49, 43, 51, FRAME);
         }
-        if (body == null) {
+        int kitPreview = 0;
+        if (!plans.isEmpty()) {
+            kitPreview = extractKits(g, mx, my);
+        } else if (body == null) {
             extractParts(g, mx, my);
         } else {
             centered(g, label("fittings"), 39, 68, MUTED);
@@ -169,19 +191,49 @@ public final class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> 
             }
             WorkshopDrawing.draw(g, body, menu.fittings(), 81, 47, 192, 58);
         }
-        var preview = label("gun_preview");
+        var preview = label(plans.isEmpty() ? "gun_preview" : "kit_preview");
         g.text(font, preview, 37 - font.width(preview) / 2, 141, VANILLA_TEXT, false);
         g.fill(8, 154, 66, 216, WELL);
         g.outline(8, 154, 58, 62, FRAME);
-        if (body != null) {
+        if (body != null || !plans.isEmpty()) {
             g.pose().pushMatrix();
             g.pose().translate(13, 161);
             g.pose().scale(3);
-            g.item(menu.previewGun(), 0, 0);
+            g.item(plans.isEmpty() ? menu.previewGun() : kits.get(kitPreview), 0, 0);
             g.pose().popMatrix();
         }
         socketFrame(g, menu.getSlot(WorkshopMenu.PLATING_FITTING), true);
         socketFrame(g, menu.getSlot(WorkshopMenu.PLATING_MATERIAL), true);
+    }
+
+    private int extractKits(GuiGraphicsExtractor g, int mx, int my) {
+        centered(g, label("kit_inputs"), 39, 74, MUTED);
+        centered(g, label("kit_output"), 39, 87, GOLD);
+        boolean full = plans.stream().allMatch(p -> p.output() < 0);
+        var info = label(full ? "kit_full" : "kit_info");
+        g.text(font, info, 296 - font.width(info), 141, full ? 0xff932b21 : VANILLA_TEXT, false);
+        int preview = 0;
+        for (int i = 0; i < kits.size(); i++) {
+            int y = 22 + 36 * i;
+            boolean hover = isHovering(72, y, 222, 35, mx, my);
+            if (hover) preview = i;
+            g.fill(72, y, 245, y + 35, hover ? GRID : PAPER);
+            if (i > 0) g.fill(74, y - 1, 292, y, FRAME);
+            g.outline(75, y + 8, 20, 20, hover ? GOLD : FRAME);
+            g.fakeItem(kits.get(i), 77, y + 10);
+            g.text(font, kits.get(i).getHoverName(), 98, y + 2, INK, false);
+            var materials = WorkshopEmplacement.RECIPES.get(i).materials();
+            for (int j = 0; j < materials.size(); j++) {
+                var material = materials.get(j);
+                int x = 98 + 45 * j;
+                int missing = plans.get(i).missing()[j];
+                var cost = label(material.label()).copy().append("×" + material.count());
+                var status = missing == 0 ? label("kit_ready") : Component.translatable("armory.beatjapgun.kit_missing", missing);
+                g.text(font, cost, x, y + 14, MUTED, false);
+                g.text(font, status, x, y + 25, missing == 0 ? MINT : 0xffffa08c, false);
+            }
+        }
+        return preview;
     }
 
     private void extractParts(GuiGraphicsExtractor g, int mx, int my) {
