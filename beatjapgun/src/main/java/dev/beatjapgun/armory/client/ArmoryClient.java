@@ -6,9 +6,8 @@ import dev.beatjapgun.industry.MaterialTier;
 import java.util.ArrayDeque;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -28,7 +27,6 @@ import com.mojang.blaze3d.platform.InputConstants;
 public final class ArmoryClient {
     private static final KeyMapping RELOAD = new KeyMapping(Armory.RELOAD_KEY, InputConstants.KEY_R, KeyMapping.Category.GAMEPLAY);
     private static final KeyMapping MELEE = new KeyMapping(Armory.MELEE_KEY, InputConstants.KEY_V, KeyMapping.Category.GAMEPLAY);
-    private static final Identifier LENS = Identifier.withDefaultNamespace("textures/misc/spyglass_scope.png");
     private static final int RECOIL_RECOVERY_TICKS = 6;
     private record Recovery(float pitch, float yaw, int ticks) {}
     private static final ArrayDeque<Recovery> RECOIL = new ArrayDeque<>();
@@ -36,7 +34,7 @@ public final class ArmoryClient {
     private static HistoricGun.RaiseDelay raise;
     private static WeaponBody lastGun;
     private static boolean attackTapped, sprintBeforeInput;
-    private static int nextRequestTick, steadyTicks, outOfRange;
+    private static int nextRequestTick, steadyTicks, outOfRange, ammoTicks;
 
     @SubscribeEvent public static void keys(RegisterKeyMappingsEvent e) { e.register(RELOAD); e.register(MELEE); }
     @SubscribeEvent public static void menus(RegisterMenuScreensEvent e) { e.register(Armory.MENU.get(), WorkshopScreen::new); }
@@ -64,7 +62,9 @@ public final class ArmoryClient {
             RECOIL.clear();
             steadyTicks = 0;
             outOfRange = 0;
+            ammoTicks = 0;
         }
+        if (ammoTicks > 0) ammoTicks--;
         attackTapped = false;
         sprintBeforeInput = false;
         if (!controlsActive(client)) return;
@@ -103,9 +103,8 @@ public final class ArmoryClient {
         }
         updateAim(client);
         var hand = HistoricGun.heldGunHand(player);
-        if (hand == null) return;
         var stack = player.getItemInHand(hand);
-        if (!(stack.getItem() instanceof HistoricGun gun)) return;
+        var gun = (HistoricGun) stack.getItem();
         var load = GunLoadout.of(stack);
         boolean canContinue = load.rounds() > 0 || (load.has(WorkshopModule.QUICK_RELEASE)
                 && Armory.hasReserve(player, stack));
@@ -129,7 +128,8 @@ public final class ArmoryClient {
             player.playSound(SoundEvents.PLAYER_BREATH, .25F, .85F);
         outOfRange = 0;
         var stack = player.getUseItem();
-        if (!HistoricGun.isAiming(player) || !(stack.getItem() instanceof HistoricGun gun)) return;
+        if (!HistoricGun.isAiming(player)) return;
+        var gun = (HistoricGun) stack.getItem();
         double range = GunLoadout.of(stack).range(gun.body, stack);
         var eye = player.getEyePosition();
         var hit = GunCombat.trace(player, eye, player.getLookAngle(), Math.max(range, client.options.getEffectiveRenderDistance() * 16.0));
@@ -158,10 +158,6 @@ public final class ArmoryClient {
         }
     }
 
-    private static boolean scoped(Player player) {
-        return player != null && HistoricGun.isAiming(player) && GunLoadout.of(player.getUseItem()).has(WorkshopModule.SCOPE);
-    }
-
     @SubscribeEvent public static void zoom(ComputeFovModifierEvent e) {
         var player = e.getPlayer();
         if (!HistoricGun.isAiming(player)) return;
@@ -178,33 +174,40 @@ public final class ArmoryClient {
         e.setNewFovModifier(target);
     }
     @SubscribeEvent public static void scopedHands(RenderHandEvent event) {
-        if (scoped(Minecraft.getInstance().player)) event.setCanceled(true);
+        var player = Minecraft.getInstance().player;
+        if (player != null && HistoricGun.isAiming(player) && GunLoadout.of(player.getUseItem()).has(WorkshopModule.SCOPE))
+            event.setCanceled(true);
     }
-    @SubscribeEvent public static void reticle(RenderGuiLayerEvent.Pre event) {
-        var client = Minecraft.getInstance();
-        if (!VanillaGuiLayers.CROSSHAIR.equals(event.getName()) || !client.options.getCameraType().isFirstPerson()
-                || client.player == null || !HistoricGun.isAiming(client.player)) return;
-        event.setCanceled(true);
-        var g = event.getGuiGraphics();
-        int w = g.guiWidth(), h = g.guiHeight(), size = Math.min(w, h);
-        int x = (w-size)/2, y = (h-size)/2, cx = w/2, cy = h/2;
-        boolean scoped = scoped(client.player);
-        if (scoped) {
-            g.fill(0, 0, x, h, 0xff000000);
-            g.fill(x+size, 0, w, h, 0xff000000);
-            g.fill(x, 0, x+size, y, 0xff000000);
-            g.fill(x, y+size, x+size, h, 0xff000000);
-            g.blit(RenderPipelines.GUI_TEXTURED, LENS, x, y, 0, 0, size, size, 256, 256, 256, 256);
+    // The vanilla action bar keeps the previous stack's count for three seconds after a switch.
+    @SubscribeEvent public static void ammoMessage(ClientChatReceivedEvent.System event) {
+        if (!event.isOverlay()) return;
+        ammoTicks = 0;
+        if (event.getMessage().getContents() instanceof TranslatableContents text
+                && text.getKey().equals("armory.beatjapgun.ammo_count")) {
+            Minecraft.getInstance().getNarrator().saySystemQueued(event.getMessage());
+            event.setMessage(Component.empty());
+            ammoTicks = 60;
         }
-        boolean steady = steadyTicks >= HistoricGun.STEADY_TICKS;
-        int gap = steady ? 1 : 3, reach = scoped ? size / 5 : (steady ? 6 : 8);
-        int ink = outOfRange > 0 ? 0xffa0a0a0 : steady ? 0xff66dd81 : scoped ? 0xcc17201e : 0xffeeeeee;
-        g.fill(cx-reach, cy, cx-gap, cy+1, ink);
-        g.fill(cx+gap+1, cy, cx+reach+1, cy+1, ink);
-        g.fill(cx, cy-reach, cx+1, cy-gap, ink);
-        g.fill(cx, cy+gap+1, cx+1, cy+reach+1, ink);
-        g.fill(cx, cy, cx+1, cy+1, scoped && outOfRange == 0 && !steady ? 0xffed5c50 : ink);
-        if (outOfRange > 0)
-            g.centeredText(client.font, Component.translatable("armory.beatjapgun.target_distance", outOfRange), cx, cy + 12, ink);
+    }
+
+    @SubscribeEvent public static void reticle(RenderGuiLayerEvent.Pre event) {
+        if (!VanillaGuiLayers.CROSSHAIR.equals(event.getName())) return;
+        var client = Minecraft.getInstance();
+        if (!AimOverlay.visible(client)) return;
+        var player = client.player;
+        boolean aiming = HistoricGun.isAiming(player);
+        if (!aiming && ammoTicks == 0) return;
+        var hand = HistoricGun.heldGunHand(player);
+        if (hand == null) return;
+        var stack = player.getItemInHand(hand);
+        var load = GunLoadout.of(stack);
+        var graphics = event.getGuiGraphics();
+        if (aiming) {
+            event.setCanceled(true);
+            AimOverlay.hand(graphics, load.has(WorkshopModule.SCOPE), steadyTicks >= HistoricGun.STEADY_TICKS, outOfRange);
+        }
+        var count = Component.translatable("armory.beatjapgun.ammo_count", load.rounds(),
+                load.capacity(((HistoricGun) stack.getItem()).body, stack));
+        AimOverlay.line(graphics, client.font, count.getVisualOrderText(), graphics.guiHeight() - 86, 0xFFFFFFFF);
     }
 }
