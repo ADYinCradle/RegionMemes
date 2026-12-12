@@ -1,6 +1,5 @@
 package dev.beatjapgun.industry;
 
-import dev.beatjapgun.industry.AmmoPressBlockEntity.Caliber;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -13,12 +12,12 @@ import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 public final class AmmoPressMenu extends AbstractContainerMenu {
-    enum ManualState { BLOCKED, READY, AUTOMATIC, AUTO_BLOCKED, REDSTONE, COOLDOWN, DAMAGED }
+    enum ManualState { BLOCKED, READY, AUTOMATIC, OUTPUT_FULL, REDSTONE, COOLDOWN, DAMAGED, NO_POWER }
     private static final ManualState[] STATES = ManualState.values();
-    public static final int PRESS = Caliber.VALUES.length;
+    public static final int PRESS = AmmoPressBatch.VALUES.length;
     private static final int INVENTORY_START = AmmoPressBlockEntity.OUTPUT + 1;
     private static final int HOTBAR_START = INVENTORY_START + 27;
-    private static final int SELECTION = 0, MANUAL = 1, PROGRESS = 2, ENERGY = 3, DATA_COUNT = 4;
+    private static final int SELECTION = 0, MANUAL = 1, PROGRESS = 2, ENERGY_LOW = 3, ENERGY_HIGH = 4, DATA_COUNT = 5;
     private final @Nullable AmmoPressBlockEntity press;
     private final ContainerData data;
 
@@ -41,10 +40,11 @@ public final class AmmoPressMenu extends AbstractContainerMenu {
         data = press == null ? new SimpleContainerData(DATA_COUNT) : new ContainerData() {
             @Override public int get(int index) {
                 return switch (index) {
-                    case SELECTION -> press.caliber().ordinal();
+                    case SELECTION -> press.batch().ordinal();
                     case MANUAL -> press.manualState().ordinal();
                     case PROGRESS -> press.progress();
-                    case ENERGY -> press.energyStorage().getAmountAsInt();
+                    case ENERGY_LOW -> press.energyStorage().getAmountAsInt() & 0x7fff;
+                    case ENERGY_HIGH -> press.energyStorage().getAmountAsInt() >>> 15;
                     default -> throw new IndexOutOfBoundsException(index);
                 };
             }
@@ -54,16 +54,17 @@ public final class AmmoPressMenu extends AbstractContainerMenu {
         addDataSlots(data);
     }
 
-    private static final class PressSlot extends Slot {
+    private final class PressSlot extends Slot {
         PressSlot(Container container, int slot, int x, int y) { super(container, slot, x, y); }
 
-        @Override public boolean mayPlace(ItemStack stack) { return AmmoPressBlockEntity.accepts(getContainerSlot(), stack); }
+        @Override public boolean mayPlace(ItemStack stack) { return batch().accepts(getContainerSlot(), stack); }
     }
 
     public int selection() { return data.get(SELECTION); }
+    AmmoPressBatch batch() { return AmmoPressBatch.VALUES[selection()]; }
     ManualState manualState() { return STATES[data.get(MANUAL)]; }
     public int progress() { return data.get(PROGRESS); }
-    public int energy() { return data.get(ENERGY); }
+    public int energy() { return data.get(ENERGY_HIGH) << 15 | data.get(ENERGY_LOW); }
     public boolean damaged() { return manualState() == ManualState.DAMAGED; }
 
     @Override public boolean stillValid(Player player) { return press == null || press.stillValid(player); }
@@ -71,8 +72,16 @@ public final class AmmoPressMenu extends AbstractContainerMenu {
     @Override public boolean clickMenuButton(Player player, int button) {
         if (press == null || !stillValid(player)) return false;
         if (button == PRESS) return press.tryPressManually();
-        if (button < 0 || button >= Caliber.VALUES.length) return false;
-        return press.select(Caliber.VALUES[button]);
+        if (button < 0 || button >= AmmoPressBatch.VALUES.length) return false;
+        return press.select(AmmoPressBatch.VALUES[button]);
+    }
+
+    private boolean moveToPress(ItemStack stack) {
+        // Vanilla can merge into an occupied slot without asking mayPlace after a batch switch.
+        for (int i = 0; i < AmmoPressBlockEntity.OUTPUT; i++) {
+            if (getSlot(i).mayPlace(stack)) return moveItemStackTo(stack, i, i + 1, false);
+        }
+        return false;
     }
 
     @Override public ItemStack quickMoveStack(Player player, int index) {
@@ -83,7 +92,7 @@ public final class AmmoPressMenu extends AbstractContainerMenu {
         var original = stack.copy();
         if (index < INVENTORY_START) {
             if (!moveItemStackTo(stack, INVENTORY_START, slots.size(), true)) return ItemStack.EMPTY;
-        } else if (!moveItemStackTo(stack, 0, AmmoPressBlockEntity.OUTPUT, false)) {
+        } else if (!moveToPress(stack)) {
             int start = index < HOTBAR_START ? HOTBAR_START : INVENTORY_START;
             int end = index < HOTBAR_START ? slots.size() : HOTBAR_START;
             if (!moveItemStackTo(stack, start, end, false)) return ItemStack.EMPTY;

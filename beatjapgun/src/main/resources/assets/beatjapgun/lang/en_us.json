@@ -358,5 +358,14 @@
   "block.beatjapgun.pak36": "3.7 cm PaK 36",
   "block.beatjapgun.type96_150mm_howitzer": "Type 96 15 cm Howitzer",
   "block.beatjapgun.sfh18": "15 cm sFH 18",
-  "block.beatjapgun.emplacement_part": "Emplacement Footprint"
+  "block.beatjapgun.emplacement_part": "Emplacement Footprint",
+  "ammo_press.beatjapgun.lead": "Lead Ingot",
+  "ammo_press.beatjapgun.wool": "Wool",
+  "ammo_press.beatjapgun.quantity": "%1$s × %2$s",
+  "ammo_press.beatjapgun.or": " or ",
+  "ammo_press.beatjapgun.power": "%1$s FE/t · %2$s ticks",
+  "ammo_press.beatjapgun.motor": "Motor",
+  "ammo_press.beatjapgun.requires_power": "Power required. Manual and redstone triggers are disabled.",
+  "ammo_press.beatjapgun.switch": "Switching batches resets progress.",
+  "ammo_press.beatjapgun.unused": "Unused for this batch"
 }

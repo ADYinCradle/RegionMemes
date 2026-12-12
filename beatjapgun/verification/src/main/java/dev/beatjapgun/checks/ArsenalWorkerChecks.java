@@ -143,7 +143,7 @@ final class ArsenalWorkerChecks {
                         && chest.countItem(Armory.RIFLE_AMMO.get()) == 16 && chest.countItem(Armory.CARTRIDGE_CASE.get()) == 16
                         && chest.countItem(Items.GUNPOWDER) == 3 && chest.countItem(Items.IRON_NUGGET) == 2,
                         "Without motor power the worker neither loads nor triggers the next batch"))
-                .thenSucceed();
+                .thenExecute(() -> AmmoPressChecks.batches(test, SITE, battery, chest));
     }
 
     private static void checkOffers(GameTestHelper test, Villager villager) {

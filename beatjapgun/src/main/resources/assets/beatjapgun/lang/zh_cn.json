@@ -358,5 +358,14 @@
   "block.beatjapgun.pak36": "三七战防炮",
   "block.beatjapgun.type96_150mm_howitzer": "九六式十五糎榴弹炮",
   "block.beatjapgun.sfh18": "sFH 18 十五榴",
-  "block.beatjapgun.emplacement_part": "阵位占用格"
+  "block.beatjapgun.emplacement_part": "阵位占用格",
+  "ammo_press.beatjapgun.lead": "铅锭",
+  "ammo_press.beatjapgun.wool": "羊毛",
+  "ammo_press.beatjapgun.quantity": "%1$s × %2$s",
+  "ammo_press.beatjapgun.or": " 或 ",
+  "ammo_press.beatjapgun.power": "%1$s FE/刻 · %2$s 刻",
+  "ammo_press.beatjapgun.motor": "仅电动",
+  "ammo_press.beatjapgun.requires_power": "需通电，手动和红石脉冲无效",
+  "ammo_press.beatjapgun.switch": "切换批次会清空当前进度",
+  "ammo_press.beatjapgun.unused": "本批次不用此槽"
 }

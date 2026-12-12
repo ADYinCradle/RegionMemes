@@ -102,12 +102,19 @@ final class ArsenalWork {
     }
 
     private void press(AmmoPressBlockEntity press) {
-        if (!drain(AmmoPressBlockEntity.OUTPUT) || !press.hasMotorPower() || !hasRoom(press.caliber().batch())) return;
+        var recipe = press.batch();
+        if (!drain(AmmoPressBlockEntity.OUTPUT) || !press.hasMotorPower() || !hasRoom(recipe.result())) return;
         try (var batch = Transaction.openRoot()) {
-            if (!stock(AmmoPressBlockEntity.CASES, AmmoPressBlockEntity.CASE_COST, stack -> AmmoPressBlockEntity.accepts(AmmoPressBlockEntity.CASES, stack), batch)
-                    || !stock(AmmoPressBlockEntity.POWDER, AmmoPressBlockEntity.POWDER_COST, stack -> AmmoPressBlockEntity.accepts(AmmoPressBlockEntity.POWDER, stack), batch)
-                    || !(stock(AmmoPressBlockEntity.METAL, 1, stack -> AmmoPressBlockEntity.metalCost(stack) == 1, batch)
-                        || stock(AmmoPressBlockEntity.METAL, 2, stack -> AmmoPressBlockEntity.metalCost(stack) == 2, batch))) return;
+            for (int slot = 0; slot < recipe.inputs.size(); slot++) {
+                boolean supplied = false;
+                for (var cost : recipe.inputs.get(slot).choices()) {
+                    if (stock(slot, cost.count(), cost.material().accepts, batch)) {
+                        supplied = true;
+                        break;
+                    }
+                }
+                if (!supplied) return;
+            }
             batch.commit();
         }
     }

@@ -24,6 +24,8 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
@@ -51,7 +53,9 @@ public final class AmmoPressBlock extends PoweredMachineBlock {
     public static final DeferredHolder<MenuType<?>, MenuType<AmmoPressMenu>> MENU =
             MENUS.register(NAME, () -> new MenuType<>(AmmoPressMenu::new, FeatureFlags.VANILLA_SET));
 
-    public static void register(IEventBus bus) {
+    public static void register(IEventBus bus, ModContainer container) {
+        container.registerConfig(ModConfig.Type.SYNCED, AmmoPressBatch.SPEC,
+                "beatjapgun-ammo-press-server.toml");
         BLOCKS.register(bus);
         ITEMS.register(bus);
         ENTITIES.register(bus);
