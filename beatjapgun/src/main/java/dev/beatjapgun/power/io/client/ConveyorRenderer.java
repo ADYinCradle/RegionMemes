@@ -187,7 +187,14 @@ public final class ConveyorRenderer implements BlockEntityRenderer<ConveyorBeltE
                 draw = motion;
                 entry.setValue(advance(level, motion));
             }
-            frame.computeIfAbsent(draw.pos(), key -> new ArrayList<>(2)).add(interpolate(draw));
+            var loads = frame.computeIfAbsent(draw.pos(), key -> new ArrayList<>(2));
+            loads.add(interpolate(draw));
+            // Keep the inlet pair's half-block gap in visible so interpolate holds it through restart.
+            if (loads.size() == 2 && draw.route() == Route.STRAIGHT && draw.progress() == 0 && draw.step() == 0) {
+                var front = loads.getFirst();
+                if (front.progress() == 0 && front.step() == 0)
+                    loads.set(0, new BeltMotion(front.id(), front.pos(), front.stack(), 5, 0, front.route()));
+            }
         }
         starts.clear();
         visible = frame;
