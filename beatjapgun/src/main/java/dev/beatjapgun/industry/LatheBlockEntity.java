@@ -33,7 +33,7 @@ public final class LatheBlockEntity extends PoweredContainerBlockEntity {
     static final int SLOT_COUNT = 6;
     public static final int WORK_TICKS = 100;
     public static final int FE_PER_TICK = 40;
-    private static final int ELECTRIC_WORK = 2;
+    public static final int ELECTRIC_WORK = 2;
     private static final int CAPACITY = 2 * WORK_TICKS / ELECTRIC_WORK * FE_PER_TICK;
     private static final int[] TOP_SLOTS = {INPUT, BLUEPRINT, TEMPLATE, COPY_BASE};
     private static final int[] SIDE_SLOTS = {FUEL};

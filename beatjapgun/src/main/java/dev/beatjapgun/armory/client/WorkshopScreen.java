@@ -9,6 +9,7 @@ import java.util.function.IntSupplier;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.ComponentRenderUtils;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -41,14 +42,9 @@ public final class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> 
         stripGun = action("strip_gun", WorkshopMenu.STRIP_GUN, 130, 134, 80);
         plate = action("plate", WorkshopMenu.PLATE, 233, 177, 64);
         stripFitting = action("strip_fitting", WorkshopMenu.STRIP_FITTING, 233, 198, 64);
-        previousBlank = action(Component.literal("<"), () -> WorkshopMenu.PREVIOUS_BLANK, 86, 28, 19);
-        nextBlank = action(Component.literal(">"), () -> WorkshopMenu.NEXT_BLANK, 261, 28, 19);
+        previousBlank = action("previous", WorkshopMenu.PREVIOUS_BLANK, 77, 28, 38);
+        nextBlank = action("next", WorkshopMenu.NEXT_BLANK, 251, 28, 38);
         makeBlank = action(label("make_blank"), () -> WorkshopMenu.makeBlankButton(menu.blankBody()), 135, 108, 96);
-        previousBlank.setTooltip(Tooltip.create(label("previous_blank")));
-        nextBlank.setTooltip(Tooltip.create(label("next_blank")));
-        plate.setTooltip(Tooltip.create(label("plating_path")));
-        stripGun.setTooltip(Tooltip.create(label("strip_hint")));
-        stripFitting.setTooltip(Tooltip.create(label("strip_hint")));
         refreshAction();
     }
 
@@ -73,6 +69,31 @@ public final class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> 
         previousBlank.visible = nextBlank.visible = makeBlank.visible = parts;
         previousBlank.active = nextBlank.active = parts && free;
         makeBlank.active = parts && free && menu.canMakeBlank();
+        if (!free) {
+            var clear = Tooltip.create(label("clear_cursor"));
+            for (var button : List.of(assemble, plate, stripGun, stripFitting, previousBlank, nextBlank, makeBlank))
+                button.setTooltip(clear);
+            return;
+        }
+        if (parts) {
+            hint(previousBlank, "previous_blank");
+            hint(nextBlank, "next_blank");
+            hint(makeBlank, makeBlank.active ? null : missingPart());
+        }
+        hint(assemble, assemble.active ? null : "need_workpiece");
+        hint(stripGun, stripGun.active ? "strip_hint" : "need_plated_gun");
+        hint(stripFitting, stripFitting.active ? "strip_hint" : "need_plated_fitting");
+        hint(plate, menu.platingFitting().isEmpty() ? "plating_fitting_hint" : "plating_path");
+    }
+
+    private static void hint(Button button, @Nullable String key) {
+        button.setTooltip(key == null ? null : Tooltip.create(label(key)));
+    }
+
+    private String missingPart() {
+        if (!menu.getSlot(WorkshopMenu.BARREL).hasItem()) return "need_barrel";
+        if (menu.blankNeedsStock() && !menu.getSlot(WorkshopMenu.STOCK).hasItem()) return "need_stock";
+        return menu.blankNeedsBlueprint() ? "parts_blueprint_receiver" : "parts_plain_receiver";
     }
 
     @Override protected void containerTick() {
@@ -113,7 +134,14 @@ public final class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> 
         if (body != null) {
             var faction = Component.translatable("faction.beatjapgun." + body.faction);
             int split = WIDTH - 16 - font.width(faction);
-            g.text(font, body.title(), split - 8 - font.width(body.title()), 6, VANILLA_TEXT, false);
+            int start = titleLabelX + font.width(title) + 6;
+            var name = body.title();
+            int available = split - 8 - start;
+            if (font.width(name) > available) {
+                g.text(font, ComponentRenderUtils.clipText(name, font, available), start, 6, VANILLA_TEXT, false);
+                if (isHovering(start, 6, available, font.lineHeight, mx, my))
+                    g.setTooltipForNextFrame(font, font.split(name, width / 2 - 18), mx, my);
+            } else g.text(font, name, split - 8 - font.width(name), 6, VANILLA_TEXT, false);
             g.fill(split - 4, 7, split - 3, 15, 0xff888888);
             g.text(font, faction, split + 2, 6, VANILLA_TEXT, false);
         }
@@ -124,7 +152,7 @@ public final class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> 
             g.fill(35, 49, 43, 51, FRAME);
         }
         if (body == null) {
-            extractParts(g);
+            extractParts(g, mx, my);
         } else {
             centered(g, label("fittings"), 39, 68, MUTED);
             for (int i = 0; i < body.slotCount; i++) {
@@ -156,8 +184,14 @@ public final class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> 
         socketFrame(g, menu.getSlot(WorkshopMenu.PLATING_MATERIAL), true);
     }
 
-    private void extractParts(GuiGraphicsExtractor g) {
-        centered(g, menu.blankBody().title(), 183, 34, INK);
+    private void extractParts(GuiGraphicsExtractor g, int mx, int my) {
+        var name = menu.blankBody().title();
+        if (font.width(name) > 124) {
+            g.fill(119, 33, 247, 34 + font.lineHeight + 1, PAPER);
+            g.text(font, ComponentRenderUtils.clipText(name, font, 124), 121, 34, INK, false);
+            if (isHovering(121, 34, 124, font.lineHeight, mx, my))
+                g.setTooltipForNextFrame(font, font.split(name, width / 2 - 18), mx, my);
+        } else centered(g, name, 183, 34, INK);
         var barrel = menu.getSlot(WorkshopMenu.BARREL);
         var receiver = menu.getSlot(WorkshopMenu.RECEIVER);
         var stock = menu.getSlot(WorkshopMenu.STOCK);
@@ -225,8 +259,12 @@ public final class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> 
             g.setTooltipForNextFrame(font, label("plating_fitting_hint"), mx, my);
         if (hoveredSlot.index == WorkshopMenu.PLATING_MATERIAL)
             g.setTooltipForNextFrame(font, label("plating_material_hint"), mx, my);
-        if (hoveredSlot.index == WorkshopMenu.STOCK && !menu.blankNeedsStock())
-            g.setTooltipForNextFrame(font, label("parts_no_stock"), mx, my);
+        if (hoveredSlot.index == WorkshopMenu.BARREL)
+            g.setTooltipForNextFrame(font, label("need_barrel"), mx, my);
+        if (hoveredSlot.index == WorkshopMenu.RECEIVER)
+            g.setTooltipForNextFrame(font, label(menu.blankNeedsBlueprint() ? "parts_blueprint_receiver" : "parts_plain_receiver"), mx, my);
+        if (hoveredSlot.index == WorkshopMenu.STOCK)
+            g.setTooltipForNextFrame(font, label(menu.blankNeedsStock() ? "need_stock" : "parts_no_stock"), mx, my);
     }
 
     @Override protected List<Component> getTooltipFromContainerItem(ItemStack stack) {

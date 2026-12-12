@@ -35,9 +35,14 @@ public final class SteelFurnaceBlockEntity extends BaseContainerBlockEntity impl
     private boolean working;
     private final ContainerData menuData = new ContainerData() {
         @Override public int get(int index) {
-            return index == SteelFurnaceMenu.HEAT
-                    ? scaled(burnTime, fuelDuration, SteelFurnaceMenu.SCALE)
-                    : scaled(progress, cookingTime, SteelFurnaceMenu.SCALE);
+            return switch (index) {
+                case SteelFurnaceMenu.HEAT -> scaled(burnTime, fuelDuration, SteelFurnaceMenu.SCALE);
+                case SteelFurnaceMenu.PROGRESS -> scaled(progress, cookingTime, SteelFurnaceMenu.SCALE);
+                case SteelFurnaceMenu.DAMAGED -> getBlockState().getValue(PoweredMachineBlock.DAMAGED) ? 1 : 0;
+                case SteelFurnaceMenu.RECIPE -> activeRecipe != null ? 1 : 0;
+                case SteelFurnaceMenu.WORKING -> isWorking() ? 1 : 0;
+                default -> throw new IndexOutOfBoundsException(index);
+            };
         }
 
         @Override public void set(int index, int value) {}

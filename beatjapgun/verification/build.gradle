@@ -105,6 +105,7 @@ tasks.named('runClientCheck') {
         ['blank-driven workshop', 'officer sword display contexts, drawn and sheathed.', 'steel furnace screen', 'ammo press screen', 'machine lathe screen',
          'power grid models and aerial wire geometry', 'generator models, menus and rotating geometry',
          'processor models, menus, gauges and batch results',
+         'Chinese industrial menus, battery charge, redstone and damage sync',
          'emplacement models, placement preview and controls'].each {
             if (!report.contains('PASS: ' + it)) throw new GradleException('Missing successful client check: ' + it)
         }
