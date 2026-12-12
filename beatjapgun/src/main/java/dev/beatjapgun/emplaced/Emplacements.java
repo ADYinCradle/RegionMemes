@@ -2,6 +2,7 @@ package dev.beatjapgun.emplaced;
 
 import com.mojang.serialization.Codec;
 import dev.beatjapgun.BeatjapGun;
+import dev.beatjapgun.emplaced.suppression.Tinnitus;
 import java.util.Arrays;
 import java.util.stream.Collectors;
 import net.minecraft.core.component.DataComponentType;
@@ -40,6 +41,7 @@ public final class Emplacements {
     }
 
     private static void packets(RegisterPayloadHandlersEvent event) {
+        event.registrar("1").optional().playToClient(Tinnitus.TYPE, Tinnitus.CODEC);
         event.registrar("1").playToServer(Control.TYPE, StreamCodec.composite(
                 ByteBufCodecs.VAR_INT, Control::seatId, ByteBufCodecs.BOOL, Control::reload, Control::new),
                 (packet, context) -> EmplacementSeat.control(context.player(), packet));

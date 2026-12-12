@@ -54,8 +54,13 @@ public final class SuppressionSkillChecks {
         player.snapTo(test.absoluteVec(new Vec3(11.5, 1, 3.5)));
         level.addNewPlayer(player);
         player.setData(PROGRESS, new SkillProgress(SkillProgress.required(4), Map.of(Skill.SUPPRESSION, 4)));
+        var protectedPlayer = new FakePlayer(level, new GameProfile(UUID.randomUUID(), "protected"));
+        protectedPlayer.snapTo(test.absoluteVec(new Vec3(9.5, 1, 3.5)));
+        level.addNewPlayer(protectedPlayer);
+        protectedPlayer.setData(PROGRESS, SkillProgress.get(player));
         var helmet = SuppressionChecks.cow(test, new Vec3(7.5, 1.25, 1.5));
         helmet.setItemSlot(EquipmentSlot.HEAD, new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse("beatjap:m35_helmet"))));
+        protectedPlayer.setItemSlot(EquipmentSlot.HEAD, helmet.getItemBySlot(EquipmentSlot.HEAD).copy());
         var ally = test.spawnWithNoFreeWill(Beatjap.NATIONALIST_SOLDIER.get(), new Vec3(13.5, 1, 1.5));
         ally.setNoGravity(true);
         test.runAfterDelay(31, () -> {
@@ -69,12 +74,14 @@ public final class SuppressionSkillChecks {
             try {
                 test.assertTrue(Skill.SUPPRESSION.active, "The skill page must show suppression as active");
                 SuppressionChecks.effects(test, player, 7, 2);
+                SuppressionChecks.effects(test, protectedPlayer, 0, 0);
                 SuppressionChecks.effects(test, helmet, 110, 0);
                 SuppressionChecks.effects(test, ally, 0, 0);
                 test.assertFalse(ally.isHeadDown(), "An operator's own soldier reacted to a friendly pass");
             } finally {
                 station.operator().stopRiding();
                 level.removePlayerImmediately(player, Entity.RemovalReason.DISCARDED);
+                level.removePlayerImmediately(protectedPlayer, Entity.RemovalReason.DISCARDED);
             }
             test.succeed();
         });

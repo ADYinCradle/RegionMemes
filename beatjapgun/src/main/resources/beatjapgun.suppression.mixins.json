@@ -5,5 +5,6 @@
   "injectors": {
     "defaultRequire": 1
   },
-  "mixins": ["MobMixin", "BrainMixin"]
+  "mixins": ["MobMixin", "BrainMixin"],
+  "client": ["SoundEngineMixin"]
 }

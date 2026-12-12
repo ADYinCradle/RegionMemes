@@ -400,5 +400,6 @@
   "emplaced.beatjapgun.crew.waiting": "助手已到岗，双手空时潜行右键助手可召回",
   "emplaced.beatjapgun.crew.guarded": "士兵驻守中",
   "emplaced.beatjapgun.crew.full": "阵位有人，助手已到岗",
-  "emplaced.beatjapgun.crew.recalled": "士兵已离岗，恢复跟随"
+  "emplaced.beatjapgun.crew.recalled": "士兵已离岗，恢复跟随",
+  "subtitles.beatjapgun.tinnitus": "耳中嗡鸣"
 }

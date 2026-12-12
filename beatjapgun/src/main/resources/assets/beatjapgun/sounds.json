@@ -1,0 +1,6 @@
+{
+  "tinnitus": {
+    "subtitle": "subtitles.beatjapgun.tinnitus",
+    "sounds": [{ "name": "beatjapgun:tinnitus", "preload": true }]
+  }
+}

@@ -400,5 +400,6 @@
   "emplaced.beatjapgun.crew.waiting": "Assistant standing by. Sneak-use with both hands empty to recall.",
   "emplaced.beatjapgun.crew.guarded": "Soldier on duty",
   "emplaced.beatjapgun.crew.full": "Station occupied with an assistant",
-  "emplaced.beatjapgun.crew.recalled": "Soldier off duty and following."
+  "emplaced.beatjapgun.crew.recalled": "Soldier off duty and following.",
+  "subtitles.beatjapgun.tinnitus": "Ears ring"
 }
