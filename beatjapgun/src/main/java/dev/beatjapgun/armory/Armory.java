@@ -3,7 +3,9 @@ package dev.beatjapgun.armory;
 import com.mojang.serialization.Codec;
 import dev.beatjapgun.BeatjapGun;
 import dev.beatjapgun.compat.SkillLink;
+import dev.beatjapgun.emplaced.EmplacementConfig.Kind;
 import dev.beatjapgun.emplaced.EmplacementItem;
+import dev.beatjapgun.emplaced.EmplacementPart;
 import dev.beatjapgun.emplaced.Emplacements;
 import dev.beatjapgun.enchant.GunEnchantConfig;
 import dev.beatjapgun.enchant.GunEnchantment;
@@ -11,6 +13,7 @@ import dev.beatjapgun.industry.GunTierEffects;
 import dev.beatjapgun.industry.MaterialTier;
 import dev.beatjapgun.melee.MeleeItems;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -38,8 +41,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.shapes.Shapes;
-import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
@@ -69,12 +72,11 @@ public final class Armory {
     private static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, BeatjapGun.MOD_ID);
     public static final DeferredBlock<WorkshopBlock> WORKSHOP = BLOCKS.registerBlock("workshop", WorkshopBlock::new,
             p -> p.strength(2.5F).sound(SoundType.WOOD).noOcclusion());
-    private static final DeferredBlock<HeavyWeaponBlock> MAXIM = heavyWeapon("maxim_type24", 4.0F, Shapes.or(
-            Block.box(1, 0, 0, 15, 11, 13), Block.box(5, 11, 0, 11, 19, 16)));
-    private static final DeferredBlock<HeavyWeaponBlock> TYPE_92 = heavyWeapon("type92_hmg", 4.0F, Shapes.or(
-            Block.box(1, 0, 0, 15, 11, 13), Block.box(5, 11, 0, 11, 18, 16)));
-    private static final DeferredBlock<HeavyWeaponBlock> MORTAR = heavyWeapon("mortar_82", 3.5F, Shapes.or(
-            Block.box(3, 0, 4, 13, 3, 16), Block.box(5, 3, 0, 11, 16, 14)));
+    private static final DeferredBlock<?>[] EMPLACEMENTS = Arrays.stream(Kind.values())
+            .map(Armory::heavyWeapon).toArray(DeferredBlock<?>[]::new);
+    public static final DeferredBlock<EmplacementPart> EMPLACEMENT_PART = BLOCKS.registerBlock("emplacement_part",
+            EmplacementPart::new, p -> p.strength(4.0F).sound(SoundType.METAL).noCollision().noLootTable().noTerrainParticles()
+                    .pushReaction(PushReaction.IMMOVEABLE));
     public static final DeferredHolder<MenuType<?>,MenuType<WorkshopMenu>> MENU = MENUS.register("workshop",
             () -> new MenuType<>(WorkshopMenu::new, FeatureFlags.VANILLA_SET));
     public static DeferredItem<BlockItem> WORKSHOP_ITEM;
@@ -130,9 +132,17 @@ public final class Armory {
         return stack.is(group) && RELOAD_ITEMS.stream().anyMatch(item -> stack.is(item.get()));
     }
 
-    private static DeferredBlock<HeavyWeaponBlock> heavyWeapon(String id, float hardness, VoxelShape shape) {
-        return BLOCKS.registerBlock(id, p -> new HeavyWeaponBlock(p, shape),
-                p -> p.strength(hardness).sound(SoundType.METAL).noOcclusion());
+    private static DeferredBlock<HeavyWeaponBlock> heavyWeapon(Kind kind) {
+        var shape = switch (kind) {
+            case MAXIM_TYPE24, TYPE92_HMG -> Shapes.or(Block.box(1, 0, 0, 15, 11, 13),
+                    Block.box(5, 11, 0, 11, kind == Kind.MAXIM_TYPE24 ? 19 : 18, 16));
+            case MORTAR_82 -> Shapes.or(Block.box(3, 0, 4, 13, 3, 16), Block.box(5, 3, 0, 11, 16, 14));
+            case TYPE89_DISCHARGER -> Block.box(4, 0, 3, 12, 13, 13);
+            case BARREL_PROJECTOR -> Block.box(5, 0, 5, 16, 16, 16);
+            default -> Block.box(0, 0, 0, 16, 14, 16);
+        };
+        return BLOCKS.registerBlock(kind.id(), p -> new HeavyWeaponBlock(p, kind, shape),
+                p -> p.strength(kind == Kind.MORTAR_82 ? 3.5F : 4.0F).sound(SoundType.METAL).noOcclusion());
     }
 
     public static WeaponBody bodyOf(ItemStack stack) {
@@ -163,7 +173,7 @@ public final class Armory {
         registerIndustryItems(items);
         registerSaveAliases(items);
         BLOCKS.register(bus);
-        Emplacements.register(bus, MAXIM, TYPE_92, MORTAR);
+        Emplacements.register(bus, EMPLACEMENTS);
         COMPONENTS.register(bus);
         MENUS.register(bus);
         bus.addListener(Armory::addToTabs);
@@ -192,13 +202,11 @@ public final class Armory {
         COMBAT_ITEMS.addAll(RELOAD_ITEMS);
         for (String name : List.of("mortar_shell_82mm", "type_89_discharger_round",
                 "gyokusai_rebate_tanto", "stick_grenade", "type97_grenade", "satchel_charge", "watermelon_mine", "stone_mine",
-                "shanxi_vinegar_molotov", "douzhi_gas_bomb", "type89_discharger")) {
+                "shanxi_vinegar_molotov", "douzhi_gas_bomb", "shell_37mm", "shell_standard", "shell_heavy")) {
             COMBAT_ITEMS.add(items.registerSimpleItem(name));
         }
         MeleeItems.register(items, bus, COMBAT_ITEMS);
-        COMBAT_ITEMS.add(EmplacementItem.register(items, MAXIM));
-        COMBAT_ITEMS.add(EmplacementItem.register(items, TYPE_92));
-        COMBAT_ITEMS.add(EmplacementItem.register(items, MORTAR));
+        for (var block : EMPLACEMENTS) COMBAT_ITEMS.add(EmplacementItem.register(items, block));
     }
 
     private static void registerIndustryItems(DeferredRegister.Items items) {

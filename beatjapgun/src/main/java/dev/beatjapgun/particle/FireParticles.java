@@ -1,7 +1,8 @@
 package dev.beatjapgun.particle;
 
+import dev.beatjapgun.emplaced.EmplacementAim;
 import dev.beatjapgun.emplaced.EmplacementBlockEntity;
-import dev.beatjapgun.emplaced.EmplacementConfig.Kind;
+import dev.beatjapgun.emplaced.EmplacementRig;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -29,20 +30,26 @@ public final class FireParticles {
         dust(level, hit, counts.dust().get(), false);
     }
 
-    public static void emplaced(ServerLevel level, Player player, EmplacementBlockEntity station, HitResult hit) {
-        // Match the model pivots and rotations in EmplacementRenderer, independent of the hit path.
-        boolean large = station.kind.indirect();
+    public static void emplaced(ServerLevel level, Player player, EmplacementBlockEntity station, EmplacementAim aim) {
+        boolean large = !station.kind.machineGun();
         var facing = station.getBlockState().getValue(HorizontalDirectionalBlock.FACING);
-        var pivot = Vec3.atBottomCenterOf(station.getBlockPos()).relative(facing, -(large ? 5.5 : 2.15) / 16)
-                .add(0, (large ? 2.48 : 14.5) / 16, 0);
-        var look = large ? Vec3.directionFromRotation(-45 - Math.clamp(player.getXRot() * .5F, -30, 40), player.getYRot())
-                : player.getLookAngle();
-        var pos = large ? pivot.add(look.scale(1.6))
-                : pivot.add(player.getUpVector(1).scale(.125)).add(look.scale(station.kind == Kind.MAXIM_TYPE24 ? 1.53 : 1.46));
+        var rig = EmplacementRig.of(station.kind);
+        var pivot = Vec3.atLowerCornerOf(station.getBlockPos()).add(rig.center() / 16, rig.y() / 16, rig.center() / 16)
+                .relative(facing, (rig.center() - rig.z()) / 16);
+        var pitch = EmplacementRig.pitch(station.kind, player.getXRot());
+        var offset = rig.tip().xRot((float) Math.toRadians(-pitch));
+        var look = Vec3.directionFromRotation(0, player.getYRot()).scale(-offset.z).add(0, offset.y, 0);
+        var pos = pivot.add(look.scale(1.0 / 16));
         var counts = large ? FireParticleConfig.MORTAR : FireParticleConfig.MOUNTED;
-        flash(level, pos, look, counts.flash().get(), large ? .14 : .05);
+        flash(level, pos, look.normalize(), counts.flash().get(), large ? .14 : .05);
         smoke(level, pos, Vec3.directionFromRotation(0, player.getYRot() + 90), counts.smoke().get(), large);
-        dust(level, hit, counts.dust().get(), large);
+        dust(level, aim.hit(), counts.dust().get(), large);
+        if (counts.smoke().get() > 0) {
+            for (int i = 0; i < aim.arc().size(); i += 3) {
+                var point = aim.arc().get(i);
+                level.sendParticles(ParticleTypes.SMOKE, point.x, point.y, point.z, 1, 0, 0, 0, .005);
+            }
+        }
     }
 
     private static void flash(ServerLevel level, Vec3 pos, Vec3 look, int count, double spread) {

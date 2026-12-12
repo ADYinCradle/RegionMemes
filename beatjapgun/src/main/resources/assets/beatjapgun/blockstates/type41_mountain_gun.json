@@ -1,0 +1,7 @@
+{
+  "multipart": [
+    { "apply": { "model": "beatjapgun:block/emplaced/type41_mountain_gun/base" } },
+    { "apply": { "model": "beatjapgun:block/emplaced/type41_mountain_gun/yaw" } },
+    { "apply": { "model": "beatjapgun:block/emplaced/type41_mountain_gun/pitch" } }
+  ]
+}

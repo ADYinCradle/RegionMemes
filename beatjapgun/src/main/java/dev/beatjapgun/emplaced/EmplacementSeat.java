@@ -31,8 +31,10 @@ public final class EmplacementSeat extends Entity {
         var center = Vec3.atBottomCenterOf(emplacement.getBlockPos());
         var facing = emplacement.getBlockState().getValue(HorizontalDirectionalBlock.FACING);
         var feet = center.relative(facing, -REAR_OFFSET);
-        if (!level.isLoaded(BlockPos.containing(feet))
-                || !level.noCollision(player, player.getDimensions(Pose.STANDING).makeBoundingBox(feet))) return null;
+        var bounds = player.getDimensions(Pose.STANDING).makeBoundingBox(feet);
+        if (!EmplacementPart.loaded(level, BlockPos.containing(bounds.minX, bounds.minY, bounds.minZ))
+                || !EmplacementPart.loaded(level, BlockPos.containing(bounds.maxX, bounds.maxY, bounds.maxZ))
+                || !level.noCollision(player, bounds)) return null;
         var seat = new EmplacementSeat(Emplacements.SEAT.get(), level);
         seat.emplacement = emplacement;
         seat.snapTo(center, facing.toYRot(), 0);
@@ -57,8 +59,7 @@ public final class EmplacementSeat extends Entity {
     }
 
     private boolean valid(Player player) {
-        return active(player) && level().isLoaded(blockPosition()) && level().getBlockEntity(blockPosition()) == emplacement
-                && emplacement.getBlockState().canSurvive(level(), blockPosition());
+        return active(player) && !emplacement.isRemoved() && emplacement.intact();
     }
 
     public static void control(Player player, Emplacements.Control input) {

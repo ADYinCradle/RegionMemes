@@ -5,7 +5,6 @@ import dev.beatjap.battle.Battle;
 import dev.beatjap.battle.JapaneseBattles;
 import dev.beatjap.soldier.FactionSoldier;
 import dev.beatjap.soldier.SoldierFaction;
-import java.util.ArrayList;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.Connection;
@@ -22,8 +21,8 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
-import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
@@ -34,35 +33,14 @@ final class JapaneseBattleCheck {
     private JapaneseBattleCheck() {}
 
     static void run(GameTestHelper test) {
-        var level = test.getLevel();
-        BlockPos target = test.absolutePos(new BlockPos(1, 1, 1));
-        var newlyForced = new ArrayList<ChunkPos>();
-        var spawnChunks = new ArrayList<ChunkPos>();
-        // The debug launch still requires entity-ticking chunks in the normal spawn ring.
-        ChunkPos min = ChunkPos.containing(target.offset(48, 0, -16));
-        ChunkPos max = ChunkPos.containing(target.offset(80, 0, 16));
-        for (int x = min.x(); x <= max.x(); x++) {
-            for (int z = min.z(); z <= max.z(); z++) {
-                var chunk = new ChunkPos(x, z);
-                spawnChunks.add(chunk);
-                if (level.setChunkForced(x, z, true)) {
-                    newlyForced.add(chunk);
-                }
-            }
+        // GameTest preloads the east sector before tick 0. Allow 18 blocks of drift at 76 blocks plus 3 for formation.
+        var target = test.absolutePos(new BlockPos(0, 1, 21));
+        for (var pos : BlockPos.betweenClosed(new BlockPos(48, 0, 0), new BlockPos(80, 0, 42))) {
+            test.setBlock(pos, Blocks.STONE);
         }
-        test.startSequence()
-                .thenWaitUntil(() -> test.assertTrue(spawnChunks.stream()
-                        .allMatch(chunk -> level.isPositionTickingWithEntitiesLoaded(chunk.pack())),
-                        "Attack ring fixture did not become entity-ticking"))
-                .thenExecute(() -> {
-                    try {
-                        checkAttacks(test, target);
-                        checkVanillaRaid(test, target);
-                    } finally {
-                        newlyForced.forEach(chunk -> level.setChunkForced(chunk.x(), chunk.z(), false));
-                    }
-                })
-                .thenSucceed();
+        checkAttacks(test, target);
+        checkVanillaRaid(test, target);
+        test.succeed();
     }
 
     private static void checkAttacks(GameTestHelper test, BlockPos target) {

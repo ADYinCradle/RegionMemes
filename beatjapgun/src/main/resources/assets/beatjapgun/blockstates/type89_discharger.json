@@ -1,0 +1,7 @@
+{
+  "multipart": [
+    { "apply": { "model": "beatjapgun:block/emplaced/type89_discharger/base" } },
+    { "apply": { "model": "beatjapgun:block/emplaced/type89_discharger/yaw" } },
+    { "apply": { "model": "beatjapgun:block/emplaced/type89_discharger/pitch" } }
+  ]
+}

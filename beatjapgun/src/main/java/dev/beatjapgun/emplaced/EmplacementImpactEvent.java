@@ -21,6 +21,6 @@ public final class EmplacementImpactEvent extends Event {
         kind = station.kind;
         origin = aim.origin();
         impact = aim.hit();
-        radius = kind.indirect() ? EmplacementConfig.RADIUS.get() : 0;
+        radius = kind.radius();
     }
 }

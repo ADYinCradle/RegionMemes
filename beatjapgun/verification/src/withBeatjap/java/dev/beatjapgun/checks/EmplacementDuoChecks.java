@@ -1,6 +1,8 @@
 package dev.beatjapgun.checks;
 
 import com.mojang.authlib.GameProfile;
+import dev.beatjap.recruit.PlayerRecruitData;
+import dev.beatjap.soldier.SoldierFaction;
 import dev.beatjapgun.armory.Armory;
 import dev.beatjapgun.emplaced.Emplacements;
 import dev.beatjapgun.industry.AmmoPressBlockEntity;
@@ -11,6 +13,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestInfo;
@@ -33,6 +36,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.network.registration.NetworkRegistry;
 import net.neoforged.neoforge.registries.RegisterEvent;
 
@@ -44,6 +48,31 @@ public final class EmplacementDuoChecks {
     public static void register(RegisterEvent event) {
         event.register(Registries.TEST_FUNCTION, Identifier.parse("beatjapgun_checks:emplacement_duo"),
                 () -> EmplacementDuoChecks::run);
+        event.register(Registries.TEST_FUNCTION, Identifier.parse("beatjapgun_checks:emplacement_capture"),
+                () -> EmplacementDuoChecks::capture);
+    }
+
+    private static void capture(GameTestHelper test) {
+        var at = new BlockPos(3, 1, 2);
+        var station = EmplacementChecks.deployLarge(test, at, "type92_infantry_gun");
+        var player = new FakePlayer(test.getLevel(), new GameProfile(UUID.randomUUID(), "collector"));
+        PlayerRecruitData.setFaction(player, SoldierFaction.GONG);
+        player.snapTo(Vec3.atBottomCenterOf(station.getBlockPos().west(2)));
+        player.setShiftKeyDown(true);
+        var expected = station.equipment();
+        test.assertTrue(Armory.id("type92_infantry_gun").equals(expected.get(DataComponents.ITEM_MODEL)),
+                "Ordinary kit uses its own model");
+        expected.set(DataComponents.ITEM_MODEL, Armory.id("type92_infantry_gun_balu"));
+        for (int tick = 60; tick <= 80; tick += 4) test.runAfterDelay(tick, () -> test.useBlock(at, player));
+        test.runAfterDelay(81, () -> {
+            test.assertTrue(ItemStack.matches(expected, player.getMainHandItem()), "Capture changes only the model");
+            test.assertTrue(EmplacementChecks.place(test, at, player, player.getMainHandItem()), "Redeploy the captured kit");
+            player.gameMode.destroyBlock(test.absolutePos(at.east()));
+            var drops = test.getEntities(EntityTypes.ITEM);
+            test.assertTrue(drops.size() == 1 && ItemStack.matches(expected, drops.getFirst().getItem()),
+                    "Mining a side cell returns only the captured kit");
+            test.succeed();
+        });
     }
 
     // Vanilla's in-level helper gives every player the same scoreboard name and creative game mode.

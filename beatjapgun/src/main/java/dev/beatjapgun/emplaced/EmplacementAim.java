@@ -1,6 +1,7 @@
 package dev.beatjapgun.emplaced;
 
 import dev.beatjapgun.armory.GunCombat;
+import dev.beatjapgun.emplaced.EmplacementConfig.Kind;
 import dev.beatjapgun.particle.FireParticles;
 import java.util.ArrayList;
 import java.util.List;
@@ -55,15 +56,17 @@ public record EmplacementAim(Vec3 origin, HitResult hit, List<Vec3> arc, @Nullab
         int range = station.kind.range();
         var sight = segment(player, pos, eye, eye.add(look.scale(range * 2)), !indirect);
         var target = sight.hit();
-        if (!indirect && sight.distance() > range && target.getType() == HitResult.Type.MISS) {
+        if (station.kind.machineGun() && sight.distance() > range && target.getType() == HitResult.Type.MISS) {
             var end = eye.add(look.scale(range));
             return new EmplacementAim(eye, miss(end), List.of(), null);
         }
-        if (sight.distance() > range || indirect && target.getType() == HitResult.Type.MISS && sight.valid())
+        if (sight.distance() > range || !station.kind.machineGun() && target.getType() == HitResult.Type.MISS && sight.valid())
             return new EmplacementAim(eye, target, List.of(), "range");
-        if (!indirect || !sight.valid()) return sight;
+        if (station.kind.machineGun() || !sight.valid()) return sight;
+        if (!indirect) return blast(player.level(), station.kind, eye, target, List.of());
 
         var start = Vec3.atBottomCenterOf(pos).add(0, .9, 0);
+        if (station.kind.size() == 2) start = start.add(.5, 0, .5);
         var end = target.getLocation();
         double distance = start.distanceTo(end);
         double lift = Math.max(2, distance * .3);
@@ -83,19 +86,18 @@ public record EmplacementAim(Vec3 origin, HitResult hit, List<Vec3> arc, @Nullab
             from = to;
         }
         points.add(target.getLocation());
-        return new EmplacementAim(start, target, points,
-                blastLoaded(player.level(), target.getLocation()) ? null : "unloaded");
+        return blast(player.level(), station.kind, start, target, points);
     }
 
     // Vanilla explosion rays also visit air. Reserve their full reach plus a neighbor update.
-    private static boolean blastLoaded(Level level, Vec3 center) {
-        int pad = 2 + (int) Math.ceil(Math.max(EmplacementConfig.POWER.get() * 2,
-                Math.max(EmplacementConfig.RADIUS.get(), EmplacementConfig.FORT_RADIUS.get())));
-        var block = BlockPos.containing(center);
+    private static EmplacementAim blast(Level level, Kind kind, Vec3 start, HitResult hit, List<Vec3> arc) {
+        int pad = 2 + (int) Math.ceil(Math.max(kind.power() * 2, Math.max(kind.radius(), kind.fortRadius())));
+        var block = BlockPos.containing(hit.getLocation());
         for (int x = (block.getX() - pad) >> 4; x <= (block.getX() + pad) >> 4; x++)
             for (int z = (block.getZ() - pad) >> 4; z <= (block.getZ() + pad) >> 4; z++)
-                if (level.getChunkSource().getChunkNow(x, z) == null) return false;
-        return true;
+                if (level.getChunkSource().getChunkNow(x, z) == null)
+                    return new EmplacementAim(start, hit, arc, "unloaded");
+        return new EmplacementAim(start, hit, arc, null);
     }
 
     private static BlockHitResult miss(Vec3 end) {
@@ -127,14 +129,10 @@ public record EmplacementAim(Vec3 origin, HitResult hit, List<Vec3> arc, @Nullab
         var kind = station.kind;
         var end = hit.getLocation();
         level.playSound(null, station.getBlockPos(), SoundEvents.FIREWORK_ROCKET_BLAST, SoundSource.BLOCKS,
-                2, kind.indirect() ? .55F : 1.1F);
+                2, kind.machineGun() ? 1.1F : .55F);
         player.gameEvent(GameEvent.PROJECTILE_SHOOT);
-        FireParticles.emplaced(level, player, station, hit);
-        if (kind.indirect()) {
-            for (int i = 0; i < arc.size(); i += 3) {
-                var point = arc.get(i);
-                level.sendParticles(ParticleTypes.SMOKE, point.x, point.y, point.z, 1, 0, 0, 0, .005);
-            }
+        FireParticles.emplaced(level, player, station, this);
+        if (!kind.machineGun()) {
             EmplacementBlast.explode(level, event, kit, kind.damage(kit));
         } else {
             NeoForge.EVENT_BUS.post(event);

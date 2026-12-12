@@ -89,9 +89,10 @@ tasks.named('runGameTestServer') {
         required.addAll('processor_power', 'processor_batches')
         required.add('arsenal_worker_power')
         required.addAll('emplacement_occupancy', 'emplacement_packing')
+        required.addAll('emplacement_footprint', 'emplacement_shells')
         required.addAll('emplacement_fire', 'emplacement_blast')
         required.add('emplacement_suppression')
-        if (withBeatjap) required.addAll('suppression_skill', 'emplacement_duo')
+        if (withBeatjap) required.addAll('suppression_skill', 'emplacement_duo', 'emplacement_capture')
         if (withWorld) required.add('arsenal_settlements')
         required.each {
             if (!passed.contains("beatjapgun_checks:" + it)) throw new GradleException("Missing successful test " + it)
@@ -108,6 +109,7 @@ tasks.named('runClientCheck') {
          'power grid models and aerial wire geometry', 'generator models, menus and rotating geometry',
          'processor models, menus, gauges and batch results',
          'Chinese industrial menus, battery charge, redstone and damage sync',
+         'emplacement layers and textures after resource reload', 'deployed 2x2 payload and 3x3 side cells',
          'emplacement models, placement preview and controls'].each {
             if (!report.contains('PASS: ' + it)) throw new GradleException('Missing successful client check: ' + it)
         }

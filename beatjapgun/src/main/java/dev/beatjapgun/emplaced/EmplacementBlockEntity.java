@@ -3,18 +3,22 @@ package dev.beatjapgun.emplaced;
 import dev.beatjapgun.armory.Armory;
 import dev.beatjapgun.armory.GunLoadout;
 import dev.beatjapgun.compat.SkillLink;
+import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Prediction;
+import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -24,10 +28,12 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import org.jspecify.annotations.Nullable;
 
 public final class EmplacementBlockEntity extends BlockEntity {
-    public static final int DEPLOY_TICKS = 30, PACK_TICKS = 20;
+    private static final Identifier FACTION = Identifier.parse("beatjap:player_faction");
+    public static final Identifier BALU_MODEL = Armory.id("type92_infantry_gun_balu");
     public final EmplacementConfig.Kind kind;
     private ItemStack equipment;
     private long readyAt;
@@ -49,15 +55,22 @@ public final class EmplacementBlockEntity extends BlockEntity {
         // Keep the complete item patch, including removals, in one place.
         setComponents(DataComponentMap.EMPTY);
         equipment = stack.copyWithCount(1);
-        readyAt = level.getGameTime() + DEPLOY_TICKS;
+        readyAt = level.getGameTime() + kind.deployTicks();
         setChanged();
         sync();
     }
 
     public ItemStack equipment() { return equipment.copy(); }
+    public @Nullable Identifier itemModel() { return equipment.get(DataComponents.ITEM_MODEL); }
     public int rounds() { return equipment.getOrDefault(Emplacements.ROUNDS.get(), 0); }
     public boolean ready() { return level.getGameTime() >= readyAt; }
     public boolean occupied() { return level.isClientSide() ? clientOperator != -1 : seat != null; }
+    public boolean canRemove(Player player) {
+        return !occupied() && intact() && EmplacementPart.mayRemove(level, worldPosition, kind, player);
+    }
+    boolean intact() {
+        return EmplacementPart.layout(level, worldPosition, kind) == EmplacementPart.Layout.INTACT;
+    }
     public @Nullable Player operator() {
         if (level.isClientSide()) return level.getEntity(clientOperator) instanceof Player player ? player : null;
         return seat == null ? null : (Player) seat.getFirstPassenger();
@@ -154,9 +167,9 @@ public final class EmplacementBlockEntity extends BlockEntity {
 
     public void interact(Player player) {
         if (!ready() || occupied() || !player.isAlive() || player.isSpectator()
-                || !player.isWithinBlockInteractionRange(worldPosition, 0)) return;
+                || !player.isWithinBlockInteractionRange(worldPosition, 0) || !intact()) return;
         if (player.isShiftKeyDown()) {
-            if (player.mayBuild() && level.mayInteract(player, worldPosition)) pack(player);
+            if (player.mayBuild() && EmplacementPart.mayRemove(level, worldPosition, kind, player)) pack(player);
             return;
         }
         packingPlayer = null;
@@ -173,8 +186,28 @@ public final class EmplacementBlockEntity extends BlockEntity {
             packStart = now;
         }
         lastUse = now;
-        if (now - packStart >= PACK_TICKS && level.removeBlock(worldPosition, false))
-            player.getInventory().placeItemBackInInventory(equipment(), Prediction.SERVER_ONLY);
+        if (now - packStart < EmplacementConfig.PACK.get() || !level.removeBlock(worldPosition, false)) return;
+        var packed = equipment();
+        if (kind == EmplacementConfig.Kind.TYPE92_INFANTRY_GUN && capturedByBalu(player))
+            packed.set(DataComponents.ITEM_MODEL, BALU_MODEL);
+        player.getInventory().placeItemBackInInventory(packed, Prediction.SERVER_ONLY);
+    }
+
+    private static boolean capturedByBalu(Player player) {
+        var type = NeoForgeRegistries.ATTACHMENT_TYPES.getValue(FACTION);
+        return type != null && player.getExistingDataOrNull(type) instanceof Optional<?> faction
+                && faction.orElse(null) instanceof StringRepresentable side && side.getSerializedName().equals("gong");
+    }
+
+    @Override public void onLoad() {
+        super.onLoad();
+        if (kind.size() > 1 && level instanceof ServerLevel server)
+            server.scheduleTick(worldPosition, getBlockState().getBlock(), 1);
+    }
+
+    @Override public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        if (level instanceof ServerLevel server) EmplacementPart.clear(server, pos, kind);
+        super.preRemoveSideEffects(pos, state);
     }
 
     void release() {
