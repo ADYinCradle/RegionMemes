@@ -6,6 +6,7 @@ import dev.beatjap.Beatjap;
 import dev.beatjap.battle.JapaneseBattles;
 import dev.beatjap.recruit.PlayerRecruitData;
 import dev.beatjap.recruit.Recruitment;
+import dev.beatjap.skill.SkillExperience;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -72,6 +73,8 @@ public class FactionSoldier extends PathfinderMob {
     private @Nullable BlockPos guardPost;
     private int noticeExpires;
     private @Nullable EntitySpawnReason creationReason;
+    private boolean recruited;
+    private float playerDamage;
 
     public FactionSoldier(EntityType<? extends FactionSoldier> type, Level level, SoldierFaction faction) {
         super(type, level);
@@ -115,6 +118,7 @@ public class FactionSoldier extends PathfinderMob {
     }
 
     public void setOwner(UUID owner) {
+        recruited = true;
         entityData.set(OWNER, Optional.of(EntityReference.of(owner)));
         setPersistenceRequired();
         setTarget(null);
@@ -268,6 +272,8 @@ public class FactionSoldier extends PathfinderMob {
         if (owner != null) {
             output.store("owner", UUIDUtil.CODEC, owner);
         }
+        if (recruited) output.putBoolean("recruited", true);
+        if (playerDamage > 0) output.putFloat("player_damage", playerDamage);
         if (guardPost != null) {
             output.store("guard_post", BlockPos.CODEC, guardPost);
         }
@@ -285,6 +291,8 @@ public class FactionSoldier extends PathfinderMob {
         battleTarget = input.read("battle_target", BlockPos.CODEC).orElse(null);
         battleCaptive = input.read("battle_captive", UUIDUtil.CODEC).orElse(null);
         entityData.set(OWNER, input.read("owner", UUIDUtil.CODEC).map(EntityReference::of));
+        recruited = getOwnerId() != null || input.getBooleanOr("recruited", false);
+        playerDamage = input.getFloatOr("player_damage", 0);
         guardPost = getOwnerId() == null ? null : input.read("guard_post", BlockPos.CODEC).orElse(null);
         if (creationReason == null) {
             creationReason = input.read("recruit_spawn_reason", SPAWN_REASON).orElse(null);
@@ -402,10 +410,15 @@ public class FactionSoldier extends PathfinderMob {
 
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        float before = getHealth();
         boolean hurt = super.hurtServer(level, source, amount);
-        UUID patrol = getPatrolId();
-        if (hurt && patrol != null && source.getEntity() instanceof ServerPlayer player) {
-            PatrolPasses.get(level).provoke(patrol, player);
+        if (hurt && source.getEntity() instanceof ServerPlayer player) {
+            float lost = before - getHealth();
+            if (!recruited && lost > 0) {
+                playerDamage = SkillExperience.recordHit(player, this, source, playerDamage, lost, dead);
+            }
+            UUID patrol = getPatrolId();
+            if (patrol != null) PatrolPasses.get(level).provoke(patrol, player);
         }
         return hurt;
     }

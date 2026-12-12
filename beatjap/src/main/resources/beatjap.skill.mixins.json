@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.beatjap.skill.mixin",
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "mixins": ["LivingEntityMixin"]
+}
