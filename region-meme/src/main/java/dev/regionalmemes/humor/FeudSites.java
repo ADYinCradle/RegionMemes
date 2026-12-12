@@ -222,8 +222,10 @@ final class FeudSites {
             for (var side : CARDINAL) {
                 var plot = path.relative(side, 3);
                 var base = surface(level, plot.getX(), plot.getZ());
-                if (base == null || !village.contains(base, 0) || !level.getBlockState(base).is(BlockTags.DIRT)
-                        || trees.stream().anyMatch(tree -> tree.distSqr(base) < 64)
+                if (base == null || !village.contains(base, 0)) continue;
+                var soil = level.getBlockState(base);
+                if (!soil.is(BlockTags.DIRT) && !soil.is(Blocks.GRASS_BLOCK)) continue;
+                if (trees.stream().anyMatch(tree -> tree.distSqr(base) < 64)
                         || !surfaceLot(level, box(base.offset(-2, 0, -2), 5, 6, 5), false)) continue;
                 plantTree(level, base, side, fruit);
                 trees.add(base);
