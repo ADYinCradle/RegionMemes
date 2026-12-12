@@ -1,7 +1,7 @@
 {
   "type": "minecraft:function",
   "environment": "minecraft:default",
-  "structure": "minecraft:empty",
+  "structure": "beatjapgun_checks:power_grid_empty",
   "function": "beatjapgun_checks:lathe_power",
   "max_ticks": 65
 }
