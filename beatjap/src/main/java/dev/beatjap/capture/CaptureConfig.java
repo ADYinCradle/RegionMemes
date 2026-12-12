@@ -8,7 +8,7 @@ final class CaptureConfig {
     static final ModConfigSpec SPEC;
     static final ModConfigSpec.BooleanValue ENABLED, PLAYER_KILLS_ONLY;
     static final ModConfigSpec.DoubleValue NORMAL_CHANCE, OFFICER_CHANCE, MIN_DURABILITY, MAX_DURABILITY,
-            LOOTING_BONUS, AMMO_CHANCE;
+            LOOTING_BONUS, AMMO_CHANCE, SQUAD_ENCHANT_CHANCE, OFFICER_ENCHANT_CHANCE;
     static final ModConfigSpec.ConfigValue<List<? extends String>> NORMAL_GUNS, OFFICER_GUNS, OFFICER_TIERS;
     static final ModConfigSpec.ConfigValue<String> AMMO_ITEM;
     static final ModConfigSpec.IntValue MIN_AMMO, MAX_AMMO;
@@ -36,6 +36,10 @@ final class CaptureConfig {
         AMMO_ITEM = builder.define("ammo_item", "beatjapgun:rifle_ammo", CaptureConfig::isItemId);
         MIN_AMMO = builder.defineInRange("min_ammo", 2, 1, 64);
         MAX_AMMO = builder.defineInRange("max_ammo", 6, 1, 64);
+        SQUAD_ENCHANT_CHANCE = builder.comment("Chance to enchant a captured squad leader gun outside officer_tiers.")
+                .defineInRange("squad_enchant_chance", 0.15, 0.0, 1.0);
+        OFFICER_ENCHANT_CHANCE = builder.comment("Chance to enchant a captured officer gun without existing enchantments.")
+                .defineInRange("officer_enchant_chance", 0.30, 0.0, 1.0);
         SPEC = builder.build();
     }
 
