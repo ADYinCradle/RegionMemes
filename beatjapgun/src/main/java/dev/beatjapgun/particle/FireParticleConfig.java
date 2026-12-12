@@ -27,6 +27,7 @@ public final class FireParticleConfig {
     }
 
     public static void register(ModContainer container) {
+        FireParticles.TYPES.register(container.getEventBus());
         container.registerConfig(ModConfig.Type.SYNCED, SPEC, "beatjapgun-particles-server.toml");
     }
 }
