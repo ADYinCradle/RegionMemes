@@ -2,6 +2,7 @@ package dev.beatjap.battle;
 
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.datafixers.util.Pair;
 import dev.beatjap.Beatjap;
 import dev.beatjap.soldier.FactionSoldier;
 import dev.beatjap.soldier.SoldierFaction;
@@ -9,6 +10,7 @@ import dev.beatjap.soldier.SquadSpawner;
 import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -22,6 +24,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.entity.npc.villager.Villager;
@@ -33,6 +36,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.config.ModConfig;
+import net.neoforged.neoforge.capabilities.BlockCapability;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
@@ -43,6 +47,8 @@ import org.jspecify.annotations.Nullable;
 
 public final class JapaneseBattles {
     private static final BattleDevelopment DEVELOPMENT = new LocalDevelopment();
+    private static final BlockCapability<Function, UUID> DUTY =
+            BlockCapability.create(Identifier.parse("beatjapgun:battle_duty"), Function.class, UUID.class);
     private static final String COMMAND = "commands.beatjap.battle.";
     private static final int TARGET_RADIUS = 64;
     private static final int AUDIENCE_RADIUS = 96;
@@ -317,6 +323,16 @@ public final class JapaneseBattles {
 
     public static @Nullable BattlePost postFor(ServerLevel level, FactionSoldier soldier) {
         return postFor(level, soldier.getBattleId(), soldier.getUUID());
+    }
+
+    @SuppressWarnings("unchecked")
+    public static @Nullable Pair<BlockPos, Runnable> dutyOrder(ServerLevel level, FactionSoldier soldier) {
+        var battle = memberBattle(level, soldier);
+        if (battle == null || !battle.deployKits || soldier.isBattleSapper() || soldier.getOwnerId() != null) return null;
+        var anchor = battle.anchorFor(soldier.getUUID());
+        if (anchor == null || level.getChunkSource().getChunkNow(anchor.getX() >> 4, anchor.getZ() >> 4) == null) return null;
+        Function<Mob, Pair<BlockPos, Runnable>> order = level.getCapability(DUTY, anchor, battle.id());
+        return order == null ? null : order.apply(soldier);
     }
 
     public static @Nullable BattlePost postFor(ServerLevel level, @Nullable UUID battleId, UUID member) {

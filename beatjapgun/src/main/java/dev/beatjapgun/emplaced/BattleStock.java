@@ -1,12 +1,15 @@
 package dev.beatjapgun.emplaced;
 
+import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
 import java.util.UUID;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -41,10 +44,19 @@ public record BattleStock(Optional<Claim> claim, ItemContainerContents reserve) 
         station.setData(TYPE, new BattleStock(Optional.of(new Claim(battle, member, true)), reserve));
     }
 
+    public static @Nullable Pair<BlockPos, Runnable> order(EmplacementBlockEntity station, UUID battle, Mob soldier) {
+        var claim = of(station).claim.orElse(null);
+        if (claim == null || !claim.occupied || !claim.battle.equals(battle) || !claim.member.equals(soldier.getUUID()))
+            return null;
+        return EmplacementCrew.battleOrder(station, soldier);
+    }
+
     public static void exit(EmplacementBlockEntity station, UUID battle, UUID member, boolean withdraw) {
         var stock = of(station);
         var claim = stock.claim.orElse(null);
         if (claim == null || !claim.battle.equals(battle) || !claim.member.equals(member)) return;
+        var guard = station.crew(EmplacementCrew.Role.OPERATOR);
+        if (guard != null) guard.release();
         if (withdraw) {
             var level = (ServerLevel) station.getLevel();
             var anchor = station.getBlockPos();

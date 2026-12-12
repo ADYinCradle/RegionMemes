@@ -6,6 +6,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -21,6 +22,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.capabilities.EntityCapability;
@@ -62,26 +64,26 @@ public final class EmplacementCrew {
 
     private final EmplacementBlockEntity station;
     private final Mob soldier;
-    private final Player owner;
+    private final @Nullable Player owner;
     private final Role role;
     private final BlockPos post;
     private final long deadline;
     private boolean onDuty;
 
-    private EmplacementCrew(EmplacementBlockEntity station, Mob soldier, Player owner, Role role, BlockPos post) {
+    private EmplacementCrew(EmplacementBlockEntity station, Mob soldier, @Nullable Player owner, Role role, BlockPos post) {
         this.station = station;
         this.soldier = soldier;
         this.owner = owner;
         this.role = role;
         this.post = post;
-        deadline = owner.level().getGameTime() + WALK_TICKS;
+        deadline = soldier.level().getGameTime() + WALK_TICKS;
     }
 
     public Role role() { return role; }
     public BlockPos anchor() { return station.getBlockPos(); }
     public BlockPos post() { return post; }
-    Player owner() { return owner; }
-    public UUID ownerId() { return owner.getUUID(); }
+    @Nullable Player owner() { return owner; }
+    public @Nullable UUID ownerId() { return owner == null ? null : owner.getUUID(); }
     public Mob soldier() { return soldier; }
     public boolean onDuty() { return onDuty; }
 
@@ -125,9 +127,9 @@ public final class EmplacementCrew {
         player.sendOverlayMessage(Component.translatable("emplaced.beatjapgun.crew." + key));
     }
 
-    private static boolean available(Mob mob, Player player) {
+    private static boolean available(Mob mob, @Nullable Player owner) {
         return mob.isAlive() && !mob.isPassenger() && !mob.isLeashed() && !mob.isNoAi()
-                && player.getUUID().equals(mob.getCapability(OWNER));
+                && Objects.equals(owner == null ? null : owner.getUUID(), mob.getCapability(OWNER));
     }
 
     private static boolean friendly(EmplacementBlockEntity station, Player owner) {
@@ -168,10 +170,22 @@ public final class EmplacementCrew {
         }
         var order = new EmplacementCrew(station, mob, player, role, post);
         player.removeData(SELECTED);
-        level.getData(ORDERS).put(mob, order);
-        station.reserve(order);
+        order.reserve();
         action.run();
         message(player, role == Role.OPERATOR ? "going" : "helping");
+    }
+
+    static @Nullable Pair<BlockPos, Runnable> battleOrder(EmplacementBlockEntity station, Mob soldier) {
+        // The occupied claim excludes players. Only its assigned member can take this post.
+        var facing = station.getBlockState().getValue(HorizontalDirectionalBlock.FACING);
+        var post = station.getBlockPos().relative(facing.getOpposite());
+        var order = new EmplacementCrew(station, soldier, null, Role.OPERATOR, post);
+        return order.valid((ServerLevel) soldier.level()) ? Pair.of(post, order::reserve) : null;
+    }
+
+    private void reserve() {
+        soldier.level().getData(ORDERS).put(soldier, this);
+        station.reserve(this);
     }
 
     private static boolean standable(Mob mob, BlockPos pos) {
@@ -199,27 +213,39 @@ public final class EmplacementCrew {
                 EmplacementActor.act(level, order, order.station);
     }
 
+    private @Nullable Mob supplier() {
+        return owner == null && station.reloading() ? soldier : station.supplyingSoldier();
+    }
+
     private void tickSupply(ServerLevel level) {
         // An arriving assistant does not take over a transfer already started by the operator.
-        var before = station.supplyingSoldier();
-        station.tickSupply(this);
-        var after = station.supplyingSoldier();
+        var before = supplier();
+        if (owner == null) station.tickBattleSupply();
+        else station.tickSupply(this);
+        var after = supplier();
         if (before == after) return;
         if (before != null) before.removeData(SUPPLY);
         if (after != null) after.setData(SUPPLY, Pair.of(station.kind.ammo(), level.getGameTime()));
     }
 
+    private boolean valid(ServerLevel level) {
+        if (!available(soldier, owner) || !station.intact() || !standable(soldier, post)) return false;
+        if (owner != null) return EmplacementSeat.active(owner) && owner.level() == level
+                && (role != Role.ASSISTANT || friendly(station, owner));
+        return level.isPositionEntityTicking(anchor()) && level.isPositionEntityTicking(post)
+                && level.isUnobstructed(soldier, Shapes.create(soldier.getDimensions(soldier.getPose())
+                        .makeBoundingBox(Vec3.atBottomCenterOf(post))));
+    }
+
     private void update(ServerLevel level) {
         boolean arrived = soldier.onGround() && post.equals(soldier.blockPosition());
-        if (!EmplacementSeat.active(owner) || owner.level() != level || !available(soldier, owner)
-                || !station.intact() || !standable(soldier, post) || role == Role.ASSISTANT && !friendly(station, owner)
-                || (onDuty ? !arrived : level.getGameTime() >= deadline)) {
+        if (!valid(level) || (onDuty ? !arrived : level.getGameTime() >= deadline)) {
             release();
         } else if (!onDuty && arrived) {
             onDuty = true;
             soldier.setData(DUTY, Pair.of(role == Role.OPERATOR, anchor()));
             station.sync();
-            message(owner, role == Role.OPERATOR ? "arrived" : "waiting");
+            if (owner != null) message(owner, role == Role.OPERATOR ? "arrived" : "waiting");
         }
     }
 
@@ -248,7 +274,7 @@ public final class EmplacementCrew {
         onDuty = false;
         var follow = soldier.getCapability(POST, null);
         if (follow != null) follow.run();
-        station.releaseCrew(role);
-        if (soldier.isAlive() && EmplacementSeat.active(owner)) message(owner, "recalled");
+        station.releaseCrew(this);
+        if (owner != null && soldier.isAlive() && EmplacementSeat.active(owner)) message(owner, "recalled");
     }
 }
