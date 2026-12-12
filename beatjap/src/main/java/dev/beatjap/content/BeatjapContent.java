@@ -65,6 +65,10 @@ public final class BeatjapContent {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TelephoneBlockEntity>> TELEPHONE_ENTITY =
             BLOCK_ENTITIES.register("field_telephone", () -> new BlockEntityType<>(TelephoneBlockEntity::new,
                     FIELD_TELEPHONE.get(), FIELD_TELEGRAPH_SET.get()));
+    public static final DeferredBlock<AmmoCrateBlock> AMMO_CRATE =
+            BLOCKS.registerBlock("ammo_crate", AmmoCrateBlock::new, BeatjapContent::wood);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AmmoCrateBlockEntity>> AMMO_CRATE_ENTITY =
+            BLOCK_ENTITIES.register("ammo_crate", () -> new BlockEntityType<>(AmmoCrateBlockEntity::new, AMMO_CRATE.get()));
 
     private static final List<DeferredItem<BlockItem>> BUILDING_BLOCKS = List.of(
             block("sandbag", properties -> new FacingPropBlock(properties, Shapes.block()), BeatjapContent::sandbag),
@@ -77,7 +81,7 @@ public final class BeatjapContent {
                             box(1, 0, 11, 5, 16, 15), box(11, 0, 11, 15, 16, 15))),
                     properties -> properties.mapColor(MapColor.METAL).strength(5.0F, 6.0F)
                             .sound(SoundType.CHAIN).noOcclusion()),
-            block("ammo_crate", Block::new, BeatjapContent::wood),
+            ITEMS.registerSimpleBlockItem(AMMO_CRATE),
             block("cheval_de_frise", properties -> new ShapedPropBlock(properties, Shapes.or(
                             box(0, 6.8, 6.7, 16, 9.2, 9.3), box(2.5, 1, 1, 5.5, 15.5, 15),
                             box(10.5, 1, 1, 13.5, 15.5, 15))),
