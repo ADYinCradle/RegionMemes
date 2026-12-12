@@ -3,8 +3,8 @@ package dev.beatjap.ai.client;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonParser;
 import com.mojang.logging.LogUtils;
-import dev.beatjap.Beatjap;
 import dev.beatjap.ai.AiNpc;
+import dev.beatjap.ai.AiNpcs;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
@@ -23,7 +23,7 @@ final class AiNpcMeshes implements ResourceManagerReloadListener {
     static final AiNpcMeshes INSTANCE = new AiNpcMeshes();
 
     enum Role {
-        DEEPSEEK(Beatjap.DEEPSEEK), CLAUDE(Beatjap.CLAUDE), CHATGPT(Beatjap.CHATGPT);
+        DEEPSEEK(AiNpcs.DEEPSEEK), CLAUDE(AiNpcs.CLAUDE), CHATGPT(AiNpcs.CHATGPT);
 
         final DeferredHolder<EntityType<?>, EntityType<AiNpc>> entity;
         final Identifier mesh;
