@@ -248,7 +248,7 @@ public final class LatheScreen extends PanelScreen<LatheMenu> {
     }
 
     private boolean inRecipeList(double x, double y) {
-        return x >= leftPos + LIST_X && x < leftPos + SCROLL_X + SCROLL_WIDTH
+        return !ioOpen() && x >= leftPos + LIST_X && x < leftPos + SCROLL_X + SCROLL_WIDTH
                 && y >= topPos + LIST_Y && y < topPos + LIST_Y + rows * CELL;
     }
 

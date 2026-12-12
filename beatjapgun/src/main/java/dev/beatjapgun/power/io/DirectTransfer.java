@@ -7,11 +7,14 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.AbstractFurnaceBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.HopperBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.ChestType;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.transfer.ResourceHandler;
@@ -98,20 +101,40 @@ final class DirectTransfer {
             BlockCapabilityCache<ResourceHandler<ItemResource>, Direction> neighbor, boolean pulling) {
         var level = neighbor.level();
         var pos = neighbor.pos();
-        var chunk = level.getChunkSource().getChunkNow(SectionPos.blockToSectionCoord(pos.getX()),
-                SectionPos.blockToSectionCoord(pos.getZ()));
-        if (chunk == null) return null;
-        var state = chunk.getBlockState(pos);
-        // The vanilla chest provider looks up the other half while constructing its wrapper.
-        if (state.getBlock() instanceof ChestBlock && state.getValue(ChestBlock.TYPE) != ChestType.SINGLE
-                && !level.isLoaded(ChestBlock.getConnectedBlockPos(pos, state))) return null;
-        if (state.getBlock() instanceof HopperBlock && (pulling || state.getValue(HopperBlock.FACING) == neighbor.context())) return null;
-        if (pulling && (state.getBlock() instanceof AbstractFurnaceBlock || state.is(Blocks.BREWING_STAND)
-                || state.is(Blocks.CRAFTER) || state.is(Blocks.COMPOSTER))) return null;
+        var target = loadedNeighbor(level, pos);
+        if (target == null || !allows(target.state, neighbor.context(), pulling)) return null;
+        // The cache only watches pos. A second chest chunk can unload and replace its half independently.
+        if (target.otherHalf != null && ChunkPos.pack(pos) != ChunkPos.pack(target.otherHalf))
+            return level.getCapability(Capabilities.Item.BLOCK, pos, target.state, null, neighbor.context());
         return neighbor.getCapability();
     }
 
-    private static int room(MachineIO machine, Direction side, ItemStack stack) {
+    record Neighbor(BlockState state, @Nullable BlockPos otherHalf) {}
+
+    static @Nullable Neighbor loadedNeighbor(ServerLevel level, BlockPos pos) {
+        var chunk = loadedChunk(level, pos);
+        if (chunk == null) return null;
+        var state = chunk.getBlockState(pos);
+        if (!(state.getBlock() instanceof ChestBlock) || state.getValue(ChestBlock.TYPE) == ChestType.SINGLE)
+            return new Neighbor(state, null);
+        var other = ChestBlock.getConnectedBlockPos(pos, state);
+        // A full ticket can precede the actual chunk. Do not let the chest provider load it synchronously.
+        if (!level.isLoaded(other) || loadedChunk(level, other) == null) return null;
+        return new Neighbor(state, other);
+    }
+
+    private static @Nullable LevelChunk loadedChunk(ServerLevel level, BlockPos pos) {
+        return level.getChunkSource().getChunkNow(SectionPos.blockToSectionCoord(pos.getX()),
+                SectionPos.blockToSectionCoord(pos.getZ()));
+    }
+
+    static boolean allows(BlockState state, Direction face, boolean pulling) {
+        if (state.getBlock() instanceof HopperBlock) return !pulling && state.getValue(HopperBlock.FACING) != face;
+        return !pulling || !(state.getBlock() instanceof AbstractFurnaceBlock || state.is(Blocks.BREWING_STAND)
+                || state.is(Blocks.CRAFTER) || state.is(Blocks.COMPOSTER));
+    }
+
+    static int room(MachineIO machine, Direction side, ItemStack stack) {
         int capacity = machine.getMaxStackSize(stack);
         int empty = 0;
         for (int slot : machine.getSlotsForFace(side)) {
