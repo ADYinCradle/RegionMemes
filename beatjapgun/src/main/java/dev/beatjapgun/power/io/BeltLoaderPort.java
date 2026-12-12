@@ -17,7 +17,6 @@ import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import org.jspecify.annotations.Nullable;
 
 final class BeltLoaderPort extends SnapshotJournal<Long> implements ResourceHandler<ItemResource> {
-    static final int INTERVAL = 10;
     private final BeltLoaderBlockEntity loader;
     private final BlockCapabilityCache<ResourceHandler<ItemResource>, Direction> back, front;
 
@@ -60,7 +59,7 @@ final class BeltLoaderPort extends SnapshotJournal<Long> implements ResourceHand
         try (var tx = Transaction.open(parent)) {
             // Reserve before forwarding. Rejection and outer rollback both release the interval.
             updateSnapshots(tx);
-            loader.nextTransfer = now + INTERVAL;
+            loader.nextTransfer = now + ConveyorConfig.current.loaderInterval();
             int moved = operation.applyAsInt(target, tx);
             if (moved > 0) tx.commit();
             return moved;

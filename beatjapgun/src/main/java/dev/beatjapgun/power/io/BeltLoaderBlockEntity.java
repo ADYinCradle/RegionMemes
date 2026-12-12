@@ -70,7 +70,7 @@ public final class BeltLoaderBlockEntity extends BlockEntity {
     }
 
     void tick(ServerLevel server) {
-        if ((server.getGameTime() - worldPosition.hashCode()) % BeltLoaderPort.INTERVAL == 0) port(server).pull();
+        if ((server.getGameTime() - worldPosition.hashCode()) % ConveyorConfig.current.loaderInterval() == 0) port(server).pull();
     }
 
     @Override protected void saveAdditional(ValueOutput output) {
