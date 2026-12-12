@@ -60,7 +60,7 @@ public final class EmplacementClient {
 
     @SubscribeEvent public static void models(ModelEvent.RegisterStandalone event) { EmplacementModel.register(event); }
 
-    public record Preview(BlockPos pos, boolean allowed, EmplacementModel.Pose pose) {
+    public record Preview(BlockPos pos, boolean allowed, EmplacementModel.Pose pose, int setupTicks) {
         public void submit(PoseStack poses, SubmitNodeCollector submits, Vec3 camera) {
             poses.pushPose();
             poses.translate(pos.getX() - camera.x, pos.getY() - camera.y, pos.getZ() - camera.z);
@@ -72,16 +72,21 @@ public final class EmplacementClient {
     public static Preview preview(EmplacementItem item, BlockPlaceContext context) {
         var state = item.getBlock().getStateForPlacement(context);
         var stack = context.getItemInHand();
-        var model = EmplacementModel.of(EmplacementConfig.Kind.of(state), stack.get(DataComponents.ITEM_MODEL));
+        var kind = EmplacementConfig.Kind.of(state);
+        var model = EmplacementModel.of(kind, stack.get(DataComponents.ITEM_MODEL));
         var pose = model.rest(state.getValue(HorizontalDirectionalBlock.FACING), stack.getOrDefault(Emplacements.ROUNDS.get(), 0) > 0);
-        return new Preview(context.getClickedPos(), item.canDeploy(context, state), pose);
+        return new Preview(context.getClickedPos(), item.canDeploy(context, state), pose, kind.deployTicks());
+    }
+
+    private static String seconds(int ticks) {
+        return ticks % 20 == 0 ? Integer.toString(ticks / 20) : Double.toString(ticks / 20.0);
     }
 
     public static Component prompt(Minecraft client, EmplacementBlockEntity emplacement) {
         if (!emplacement.ready()) return Component.translatable("emplaced.beatjapgun.deploying");
         if (emplacement.occupied()) return Component.translatable("emplaced.beatjapgun.occupied");
         return Component.translatable("emplaced.beatjapgun.enter", client.options.keyUse.getTranslatedKeyMessage(),
-                client.options.keyShift.getTranslatedKeyMessage());
+                client.options.keyShift.getTranslatedKeyMessage(), seconds(EmplacementConfig.PACK.get()));
     }
 
     private static boolean seated(Minecraft client) {
@@ -160,7 +165,8 @@ public final class EmplacementClient {
             var stack = player.getItemInHand(hand);
             if (stack.getItem() instanceof EmplacementItem item) {
                 preview = preview(item, new BlockPlaceContext(player, hand, stack, hit));
-                hint = preview.allowed() ? Component.translatable("emplaced.beatjapgun.place", client.options.keyUse.getTranslatedKeyMessage())
+                hint = preview.allowed() ? Component.translatable("emplaced.beatjapgun.place",
+                        client.options.keyUse.getTranslatedKeyMessage(), seconds(preview.setupTicks()))
                         : Component.translatable("emplaced.beatjapgun.blocked");
                 return;
             }

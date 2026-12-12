@@ -63,9 +63,13 @@ final class EmplacementClientChecks {
             var row = center.north(14);
             for (var pos : BlockPos.betweenClosed(row.offset(-5, -1, -1), row.offset(5, -1, 1)))
                 level.setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState());
+            float yaw = player.getYRot();
+            player.setYRot(-90);
             deploy(player, row.west(3), Kind.TYPE92_INFANTRY_GUN, false);
-            deploy(player, row, Kind.BARREL_PROJECTOR, false);
             deploy(player, row.east(4), Kind.TYPE92_INFANTRY_GUN, true);
+            player.setYRot(180);
+            deploy(player, row, Kind.BARREL_PROJECTOR, false);
+            player.setYRot(yaw);
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(BuiltInRegistries.ITEM.getValue(Armory.id("maxim_type24"))));
         });
     }
@@ -154,11 +158,12 @@ final class EmplacementClientChecks {
                 throw new AssertionError("Side cells did not resolve the deployed models and payload");
             var kit = captured.equipment();
             var preview = EmplacementClient.preview((EmplacementItem) kit.getItem(), placement(client.player, row, kit));
-            if (preview.allowed() || preview.pose().model() != EmplacementModel.of(captured.kind, captured.itemModel()))
-                throw new AssertionError("Occupied 3x3 preview lost the captured model");
+            if (preview.allowed() || preview.setupTicks() != 60
+                    || preview.pose().model() != EmplacementModel.of(captured.kind, captured.itemModel()))
+                throw new AssertionError("Occupied 3x3 preview lost the configured delay or captured model");
             var focus = Vec3.atBottomCenterOf(row).add(.5, .75, 0);
             client.options.fov().set(36);
-            camera(client, focus.add(2, 2, 10), focus);
+            camera(client, focus.add(-1.5, 3.5, 9.5), focus);
         }
         return "emplacement-" + view + ".png";
     }
