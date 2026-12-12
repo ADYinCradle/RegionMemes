@@ -64,8 +64,8 @@ final class ShanxiLandscape {
             if (!fits(level, bounds, pit) || touchesPiece(pieces, pit.inflatedBy(1, 0, 1))) continue;
             var danger = AABB.of(pit.inflatedBy(2, 4, 2));
             if (level.players().stream().anyMatch(player -> danger.intersects(player.getBoundingBox()))) continue;
-            if (!BlockPos.betweenClosedStream(pit).allMatch(pos -> natural(level, pos)
-                        || pos.getY() == pit.maxY() && barePavement(level, pos))
+            if (!BlockPos.betweenClosedStream(pit).allMatch(pos -> pos.getY() == pit.maxY()
+                        ? surfaceGround(level, pos, true) : natural(level, pos))
                     || !BlockPos.betweenClosedStream(pit.moved(0, 3, 0))
                             .allMatch(pos -> level.isEmptyBlock(pos) && !WorldHumor.protectedBlock(level, pos))) continue;
             BlockPos.betweenClosedStream(pit).forEach(pos -> level.setBlock(pos, Blocks.AIR.defaultBlockState(), UPDATE));
@@ -118,8 +118,7 @@ final class ShanxiLandscape {
             var footprint = volume(column.atY(bounds.minY()), width, 1, length);
             if (!fits(level, bounds, footprint) || touchesPiece(pieces, footprint.inflatedBy(1, 0, 1))) continue;
             var floors = BlockPos.betweenClosedStream(footprint).map(pos -> surface(level, pos)).toList();
-            if (floors.stream().anyMatch(pos -> !barePavement(level, pos)
-                    && (!natural(level, pos) || level.getBlockState(pos).is(Blocks.DIRT_PATH)))) continue;
+            if (!floors.stream().allMatch(pos -> surfaceGround(level, pos, false))) continue;
             int top = floors.stream().mapToInt(BlockPos::getY).max().orElseThrow();
             if (floors.stream().anyMatch(pos -> top - pos.getY() > 2)) continue;
             var origin = column.atY(top + 1);
@@ -179,8 +178,11 @@ final class ShanxiLandscape {
         return WorldHumor.terrain(level.getBlockState(pos)) && !WorldHumor.protectedBlock(level, pos);
     }
 
-    private static boolean barePavement(ServerLevel level, BlockPos pos) {
-        return WorldHumor.pavement(level.getBlockState(pos)) && !WorldHumor.protectedBlock(level, pos);
+    private static boolean surfaceGround(ServerLevel level, BlockPos pos, boolean allowPath) {
+        var state = level.getBlockState(pos);
+        return (allowPath || !state.is(Blocks.DIRT_PATH))
+                && (state.is(Blocks.GRASS_BLOCK) || WorldHumor.pavement(state) || WorldHumor.terrain(state))
+                && !WorldHumor.protectedBlock(level, pos);
     }
 
     private static boolean openSpace(ServerLevel level, BlockPos pos) {
