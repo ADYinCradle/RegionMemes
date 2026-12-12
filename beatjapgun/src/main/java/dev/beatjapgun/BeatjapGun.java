@@ -11,6 +11,7 @@ import dev.beatjapgun.industry.CompressedGold;
 import dev.beatjapgun.industry.GunTierConfig;
 import dev.beatjapgun.industry.GunTierEffects;
 import dev.beatjapgun.industry.GunTierUpgradeRecipe;
+import dev.beatjapgun.industry.Quartermaster;
 import dev.beatjapgun.industry.SteelFurnaceBlock;
 import dev.beatjapgun.industry.AmmoPressBlock;
 import dev.beatjapgun.industry.MachineLathe;
@@ -51,6 +52,7 @@ public final class BeatjapGun {
         items.register(bus);
         SteelFurnaceBlock.register(bus);
         ArsenalWorker.register(bus);
+        Quartermaster.register(bus);
         WirePostBlock.register(bus);
         PowerCableBlock.register(bus);
         BatteryBoxBlock.register(bus);

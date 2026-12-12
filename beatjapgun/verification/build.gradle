@@ -88,6 +88,7 @@ tasks.named('runGameTestServer') {
         required.addAll('lathe_power', 'ammo_press_power')
         required.addAll('processor_power', 'processor_batches')
         required.add('arsenal_worker_power')
+        required.add('quartermaster')
         required.addAll('emplacement_occupancy', 'emplacement_packing')
         required.addAll('emplacement_footprint', 'emplacement_shells')
         required.addAll('emplacement_fire', 'emplacement_blast')
