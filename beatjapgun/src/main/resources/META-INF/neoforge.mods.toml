@@ -9,6 +9,9 @@ description="Adds a historical equipment workshop with four collectible firearms
 [[mixins]]
 config="beatjapgun.mixins.json"
 
+[[mixins]]
+config="beatjapgun.enchant.mixins.json"
+
 [[dependencies.${mod_id}]]
 modId="neoforge"
 type="required"

@@ -9,6 +9,7 @@ import dev.beatjapgun.armor.ArmorPlates;
 import dev.beatjapgun.armor.PlateTier;
 import dev.beatjapgun.armory.*;
 import dev.beatjapgun.armory.client.WorkshopScreen;
+import dev.beatjapgun.enchant.GunEnchantment;
 import dev.beatjapgun.industry.AmmoPressBlock;
 import dev.beatjapgun.industry.AmmoPressBlockEntity;
 import dev.beatjapgun.industry.AmmoPressScreen;
@@ -47,6 +48,7 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
@@ -594,6 +596,19 @@ public final class ArmoryClientChecks {
         button.onPress(new KeyEvent(InputConstants.KEY_SPACE,0,0));
     }
     private static void verifyModels(Minecraft client) {
+        var enchants = client.level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+        var rifle = new ItemStack(Armory.gun(WeaponBody.ZHONGZHENG_RIFLE));
+        rifle.enchant(enchants.getOrThrow(GunEnchantment.EXTENDED_FEED.key), 2);
+        rifle.enchant(enchants.getOrThrow(GunEnchantment.QUICK_HANDS.key), 3);
+        rifle.enchant(enchants.getOrThrow(GunEnchantment.LONG_SHOT.key), 2);
+        var tooltip = rifle.getTooltipLines(Item.TooltipContext.of(client.level), client.player, TooltipFlag.NORMAL)
+                .stream().map(Component::getString).toList();
+        if (!tooltip.contains(Component.translatable("armory.beatjapgun.ammo_count", 0, 8).getString())
+                || !tooltip.contains(Component.translatable("armory.beatjapgun.reload_ticks", 20).getString())
+                || !tooltip.contains(Component.translatable("armory.beatjapgun.stats", "18", 16, "62.4").getString())
+                || !tooltip.contains(Component.translatable("armory.beatjapgun.distance_stats", "30", "20.88").getString()))
+            throw new AssertionError("Enchanted rifle tooltip " + tooltip);
+        pass("enchanted rifle capacity, reload, range and conditional damage.");
         for (var body:WeaponBody.values()) {
             var id=Armory.id(body.id());
             var gun = new ItemStack(Armory.gun(body));

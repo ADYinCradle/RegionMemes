@@ -78,6 +78,7 @@ tasks.named('runGameTestServer') {
         required.add('redesign_registry')
         required.add('compressed_gold')
         required.add('armor_plates')
+        required.add('gun_enchantments')
         required.addAll('power_cable_transfer', 'power_aerial_wire', 'power_battery_storage')
         required.addAll('generator_fuel', 'generator_ambient')
         required.addAll('lathe_power', 'ammo_press_power')

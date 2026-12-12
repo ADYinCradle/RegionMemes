@@ -241,5 +241,10 @@
   "gui.beatjapgun.machine.damaged": "Damaged",
   "gui.beatjapgun.lathe.electric": "Motor %s FE",
   "gui.beatjapgun.ammo_press.auto": "Auto %s FE",
-  "gui.beatjapgun.ammo_press.manual": "Hand / Pulse"
+  "gui.beatjapgun.ammo_press.manual": "Hand / Pulse",
+  "armory.beatjapgun.reload_ticks": "Reload in %s ticks",
+  "armory.beatjapgun.aim_stats": "Aimed damage %1$s · Spread and recoil −%2$s%%",
+  "armory.beatjapgun.distance_stats": "Beyond %1$s blocks, %2$s damage before falloff",
+  "armory.beatjapgun.save_chance": "%s%% chance to fire without consuming ammo",
+  "armory.beatjapgun.shot_volume": "Shot volume %s"
 }

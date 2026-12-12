@@ -2,6 +2,8 @@ package dev.beatjapgun.armory;
 
 import com.mojang.serialization.Codec;
 import dev.beatjapgun.BeatjapGun;
+import dev.beatjapgun.enchant.GunEnchantConfig;
+import dev.beatjapgun.enchant.GunEnchantment;
 import dev.beatjapgun.industry.GunTierEffects;
 import dev.beatjapgun.industry.MaterialTier;
 import java.util.ArrayList;
@@ -284,7 +286,7 @@ public final class Armory {
             var state = GunLoadout.of(stack);
             var text = e.getToolTip();
             text.add(Component.translatable("faction.beatjapgun." + gun.body.faction).withStyle(ChatFormatting.GOLD));
-            text.add(Component.translatable("armory.beatjapgun.ammo_count", state.rounds(), state.capacity(gun.body)).withStyle(ChatFormatting.AQUA));
+            text.add(Component.translatable("armory.beatjapgun.ammo_count", state.rounds(), state.capacity(gun.body, stack)).withStyle(ChatFormatting.AQUA));
             text.add(Component.translatable("armory.beatjapgun.ammo_type", ammoFor(stack).getDefaultInstance().getHoverName())
                     .withStyle(ChatFormatting.GRAY));
             text.add(Component.translatable("armory.beatjapgun.controls", Component.keybind("key.attack"),
@@ -292,7 +294,24 @@ public final class Armory {
             var tier = MaterialTier.of(stack);
             text.add(Component.translatable("armory.beatjapgun.stats",
                     displayNumber(GunTierEffects.bodyDamage(gun.body, tier, 0)), gun.body.interval,
-                    displayNumber(state.range(gun.body, tier))).withStyle(ChatFormatting.GRAY));
+                    stat(state.range(gun.body, stack))).withStyle(ChatFormatting.GRAY));
+            text.add(Component.translatable("armory.beatjapgun.reload_ticks", state.reloadTicks(gun.body, stack, e.getEntity()))
+                    .withStyle(ChatFormatting.GRAY));
+            double steady = GunEnchantConfig.steadyDamage(stack);
+            double handling = GunEnchantConfig.steadyMultiplier(stack);
+            if (steady > 0 || handling < 1)
+                text.add(Component.translatable("armory.beatjapgun.aim_stats", stat(GunTierEffects.bodyDamage(gun.body, tier, steady)),
+                        stat(100 * (1 - handling))).withStyle(ChatFormatting.GRAY));
+            double distant = GunEnchantConfig.longShotDamage(stack);
+            if (distant > 0)
+                text.add(Component.translatable("armory.beatjapgun.distance_stats", stat(GunEnchantConfig.longShotDistance()),
+                        stat(GunTierEffects.bodyDamage(gun.body, tier, distant))).withStyle(ChatFormatting.GRAY));
+            double chance = GunEnchantConfig.saveChance(stack);
+            if (chance > 0)
+                text.add(Component.translatable("armory.beatjapgun.save_chance", stat(chance * 100)).withStyle(ChatFormatting.GRAY));
+            if (GunEnchantment.SUPPRESSED.level(stack) > 0)
+                text.add(Component.translatable("armory.beatjapgun.shot_volume", stat(GunEnchantConfig.suppressedVolume()))
+                        .withStyle(ChatFormatting.GRAY));
             for (int slot = 0; slot < gun.body.slotCount; slot++) {
                 var mod = state.installed(slot);
                 text.add(Component.translatable("armory.beatjapgun.socket_row", slot + 1,
@@ -310,6 +329,8 @@ public final class Armory {
             if (Language.getInstance().has(key)) e.getToolTip().add(Component.translatable(key).withStyle(ChatFormatting.GRAY));
         }
     }
+
+    private static String stat(double value) { return displayNumber(Math.round(value * 1000) / 1000.0); }
 
     static String displayNumber(double value) {
         return java.math.BigDecimal.valueOf(value).stripTrailingZeros().toPlainString();

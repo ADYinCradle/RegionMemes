@@ -241,5 +241,10 @@
   "gui.beatjapgun.machine.damaged": "已损毁",
   "gui.beatjapgun.lathe.electric": "电动 %s FE",
   "gui.beatjapgun.ammo_press.auto": "自动 %s FE",
-  "gui.beatjapgun.ammo_press.manual": "手压／脉冲"
+  "gui.beatjapgun.ammo_press.manual": "手压／脉冲",
+  "armory.beatjapgun.reload_ticks": "换弹 %s 刻",
+  "armory.beatjapgun.aim_stats": "开镜伤害 %1$s · 散布和后坐 −%2$s%%",
+  "armory.beatjapgun.distance_stats": "超过 %1$s 格时，衰减前伤害 %2$s",
+  "armory.beatjapgun.save_chance": "开火时有 %s%% 概率不耗弹",
+  "armory.beatjapgun.shot_volume": "枪声音量 %s"
 }
