@@ -209,7 +209,7 @@ record Decoration(List<Identifier> regions, List<Region.Tier> tiers, boolean dai
             var floor = column.atY(ground - 1);
             var state = level.getBlockState(floor);
             if (!state.is(BlockTags.DIRT) && !state.is(Blocks.SAND) && !state.is(Blocks.GRAVEL) && !state.is(Blocks.STONE)
-                    && !state.is(Blocks.SNOW_BLOCK)) return null;
+                    && !state.is(Blocks.SNOW_BLOCK) && !state.is(Blocks.GRASS_BLOCK)) return null;
             for (int y = ground; y < surface; y++) {
                 var cover = level.getBlockState(column.atY(y));
                 if (!cover.is(Blocks.SHORT_GRASS) && !cover.is(Blocks.TALL_GRASS) && !cover.is(Blocks.FERN)
