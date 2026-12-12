@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "beatjapgun:block/ropeway_tower"
+    },
+    "facing=east": {
+      "model": "beatjapgun:block/ropeway_tower",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "beatjapgun:block/ropeway_tower",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "beatjapgun:block/ropeway_tower",
+      "y": 270
+    }
+  }
+}

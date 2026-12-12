@@ -518,5 +518,8 @@
   "block.beatjapgun.sorting_belt.left": "left",
   "block.beatjapgun.sorting_belt.right": "right",
   "block.beatjapgun.sorting_belt.empty": "Alternating, %1$s first. Right-click with a sample or use a wrench to switch sides.",
-  "block.beatjapgun.sorting_belt.filter": "%1$s goes %2$s, others go straight. Right-click empty-handed to retrieve the sample or use a wrench to switch sides."
+  "block.beatjapgun.sorting_belt.filter": "%1$s goes %2$s, others go straight. Right-click empty-handed to retrieve the sample or use a wrench to switch sides.",
+  "block.beatjapgun.ropeway_station": "Ropeway Station",
+  "block.beatjapgun.ropeway_tower": "Ropeway Relay Tower",
+  "item.beatjapgun.steel_rope": "Steel Wire Rope"
 }
