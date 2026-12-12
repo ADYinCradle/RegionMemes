@@ -5,6 +5,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.logging.LogUtils;
+import dev.beatjap.Beatjap;
 import java.io.IOException;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -34,6 +35,9 @@ final class SoldierPartModels extends SimplePreparableReloadListener<Map<Identif
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final FileToIdConverter GEOMETRY = new FileToIdConverter("geo/soldier_part", ".geo.json");
     private static final FileToIdConverter TEXTURES = new FileToIdConverter("textures/entity/soldier_part", ".png");
+    private static final Set<Identifier> HELMETS = Set.of(Identifier.fromNamespaceAndPath(Beatjap.MOD_ID, "m35_helmet"),
+            Identifier.fromNamespaceAndPath(Beatjap.MOD_ID, "type90_helmet"));
+    private static final Identifier DOULI = Identifier.fromNamespaceAndPath(Beatjap.MOD_ID, "douli_hat");
     private static final Vector3f ZERO = new Vector3f();
     private static final Direction[] FACES = Direction.values();
 
@@ -47,7 +51,7 @@ final class SoldierPartModels extends SimplePreparableReloadListener<Map<Identif
             Identifier id = GEOMETRY.fileToId(file);
             Identifier texture = TEXTURES.idToFile(id);
             try (var reader = resource.openAsReader()) {
-                Part part = parse(JsonParser.parseReader(reader).getAsJsonObject(), texture);
+                Part part = parse(JsonParser.parseReader(reader).getAsJsonObject(), texture, HELMETS.contains(id));
                 try (var input = resources.open(texture); var image = NativeImage.read(input)) {
                     loaded.put(id, part);
                 }
@@ -69,11 +73,15 @@ final class SoldierPartModels extends SimplePreparableReloadListener<Map<Identif
         return part;
     }
 
+    @Nullable Part headwear(Identifier asset) {
+        return HELMETS.contains(asset) || DOULI.equals(asset) ? get(asset) : null;
+    }
+
     private void warn(Identifier id, String reason) {
         if (warned.add(id)) LOGGER.warn("Skipping soldier part {}: {}", id, reason);
     }
 
-    private static Part parse(JsonObject file, Identifier texture) {
+    private static Part parse(JsonObject file, Identifier texture, boolean steelHelmet) {
         var geometries = file.getAsJsonArray("minecraft:geometry");
         if (!"1.12.0".equals(file.get("format_version").getAsString()) || geometries.size() != 1) {
             throw new IllegalArgumentException("Expected one Bedrock 1.12.0 geometry");
@@ -99,6 +107,7 @@ final class SoldierPartModels extends SimplePreparableReloadListener<Map<Identif
         }
 
         Map<Mount, List<Polygon>> quads = new EnumMap<>(Mount.class);
+        int shellFaces = 0;
         int visited = 0;
         while (!pending.isEmpty()) {
             var next = pending.removeFirst();
@@ -108,7 +117,10 @@ final class SoldierPartModels extends SimplePreparableReloadListener<Map<Identif
                 var faces = quads.computeIfAbsent(next.mount(), key -> new ArrayList<>());
                 float inflate = bone.has("inflate") ? number(bone.get("inflate")) : 0;
                 for (var cube : bone.getAsJsonArray("cubes")) {
+                    // soldier_parts.py puts the vanilla armor shell first only on steel helmets.
+                    boolean shell = steelHelmet && next.mount() == Mount.HEAD && faces.isEmpty();
                     bakeCube(faces, cube.getAsJsonObject(), transform, inflate, width, height);
+                    if (shell) shellFaces = faces.size();
                 }
             }
             for (var child : children.getOrDefault(bone.get("name").getAsString(), List.of())) {
@@ -122,7 +134,8 @@ final class SoldierPartModels extends SimplePreparableReloadListener<Map<Identif
             if (!faces.isEmpty()) attachments.add(new Attachment(mount, List.copyOf(faces)));
         });
         if (attachments.isEmpty()) throw new IllegalArgumentException("No textured cubes");
-        return new Part(texture, List.copyOf(attachments));
+        var head = quads.getOrDefault(Mount.HEAD, List.of());
+        return new Part(texture, List.copyOf(attachments), List.copyOf(head.subList(shellFaces, head.size())));
     }
 
     private static void bakeCube(List<Polygon> output, JsonObject cube, Matrix4f boneTransform, float boneInflate,
@@ -215,7 +228,7 @@ final class SoldierPartModels extends SimplePreparableReloadListener<Map<Identif
 
     enum Mount { HEAD, BODY, RIGHT_ARM, LEFT_ARM, RIGHT_LEG, LEFT_LEG }
 
-    record Part(Identifier texture, List<Attachment> attachments) {}
+    record Part(Identifier texture, List<Attachment> attachments, List<Polygon> playerHead) {}
 
     record Attachment(Mount mount, List<Polygon> quads) {}
 

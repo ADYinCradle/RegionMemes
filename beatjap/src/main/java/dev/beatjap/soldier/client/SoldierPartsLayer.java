@@ -1,10 +1,13 @@
 package dev.beatjap.soldier.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import java.util.List;
 import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 
 final class SoldierPartsLayer extends RenderLayer<FactionSoldierRenderer.State, HumanoidModel<FactionSoldierRenderer.State>> {
@@ -31,22 +34,27 @@ final class SoldierPartsLayer extends RenderLayer<FactionSoldierRenderer.State, 
                     case RIGHT_LEG -> model.rightLeg;
                     case LEFT_LEG -> model.leftLeg;
                 };
-                if (!mount.visible) continue;
-                poses.pushPose();
-                model.root().translateAndRotate(poses);
-                mount.translateAndRotate(poses);
-                // Capture the animated mount pose now. Vertices convert model units to blocks (1/16).
-                collector.submitCustomGeometry(poses, renderType, (pose, consumer) -> {
-                    for (var quad : attachment.quads()) {
-                        for (var vertex : quad.vertices()) {
-                            consumer.addVertex(pose, vertex.worldX(), vertex.worldY(), vertex.worldZ())
-                                    .setColor(-1).setUv(vertex.u(), vertex.v()).setOverlay(overlay).setLight(light)
-                                    .setNormal(pose, quad.normal());
-                        }
-                    }
-                });
-                poses.popPose();
+                submitMount(poses, collector, light, overlay, model, mount, renderType, attachment.quads());
             }
         }
+    }
+
+    static void submitMount(PoseStack poses, SubmitNodeCollector collector, int light, int overlay,
+            HumanoidModel<?> model, ModelPart mount, RenderType renderType, List<ModelPart.Polygon> quads) {
+        if (!mount.visible) return;
+        poses.pushPose();
+        model.root().translateAndRotate(poses);
+        mount.translateAndRotate(poses);
+        // Capture the animated mount pose now. Vertices convert model units to blocks (1/16).
+        collector.submitCustomGeometry(poses, renderType, (pose, consumer) -> {
+            for (var quad : quads) {
+                for (var vertex : quad.vertices()) {
+                    consumer.addVertex(pose, vertex.worldX(), vertex.worldY(), vertex.worldZ())
+                            .setColor(-1).setUv(vertex.u(), vertex.v()).setOverlay(overlay).setLight(light)
+                            .setNormal(pose, quad.normal());
+                }
+            }
+        });
+        poses.popPose();
     }
 }
