@@ -280,5 +280,8 @@
   "emplaced.beatjapgun.loading": "Loading",
   "emplaced.beatjapgun.assist": "%s to supply ammo",
   "emplaced.beatjapgun.supplying": "Supplying ammo…",
-  "emplaced.beatjapgun.supplied": "Supplied %s"
+  "emplaced.beatjapgun.supplied": "Supplied %s",
+  "block.beatjapgun.type89_discharger": "Type 89 Grenade Discharger",
+  "block.beatjapgun.barrel_projector": "Barrel Projector",
+  "item.beatjapgun.barrel_projector": "Barrel Projector"
 }

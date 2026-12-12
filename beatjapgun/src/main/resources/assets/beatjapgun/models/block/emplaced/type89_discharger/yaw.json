@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "skin": "beatjapgun:block/type89_discharger",
+    "particle": "#skin"
+  },
+  "ambientocclusion": false,
+  "elements": [
+    {"from":[6.56,0.64,9.61],"to":[9.44,1.27,11.79],"faces":{"north":{"uv":[12,14,16,16],"texture":"#skin"},"south":{"uv":[12,14,16,16],"texture":"#skin"},"east":{"uv":[12,14,16,16],"texture":"#skin"},"west":{"uv":[12,14,16,16],"texture":"#skin"},"up":{"uv":[12,14,16,16],"texture":"#skin"},"down":{"uv":[12,14,16,16],"texture":"#skin"}}},
+    {"from":[6.92,1.26,9.86],"to":[9.08,2.02,11.54],"faces":{"north":{"uv":[8,0,16,4],"texture":"#skin"},"south":{"uv":[8,0,16,4],"texture":"#skin"},"east":{"uv":[8,0,16,4],"texture":"#skin"},"west":{"uv":[8,0,16,4],"texture":"#skin"},"up":{"uv":[8,0,16,4],"texture":"#skin"},"down":{"uv":[8,0,16,4],"texture":"#skin"}}}
+  ]
+}

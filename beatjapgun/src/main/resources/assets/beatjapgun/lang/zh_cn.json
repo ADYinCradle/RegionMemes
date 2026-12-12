@@ -280,5 +280,8 @@
   "emplaced.beatjapgun.loading": "装填中",
   "emplaced.beatjapgun.assist": "%s 协助装填",
   "emplaced.beatjapgun.supplying": "正在协助装填…",
-  "emplaced.beatjapgun.supplied": "已装入 %s 发"
+  "emplaced.beatjapgun.supplied": "已装入 %s 发",
+  "block.beatjapgun.type89_discharger": "八九式掷弹筒",
+  "block.beatjapgun.barrel_projector": "没良心炮",
+  "item.beatjapgun.barrel_projector": "没良心炮"
 }
