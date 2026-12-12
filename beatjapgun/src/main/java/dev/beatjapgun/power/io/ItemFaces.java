@@ -13,6 +13,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import org.jspecify.annotations.Nullable;
 
 /** Directions are world-space normals pointing out of the machine. */
 public final class ItemFaces {
@@ -21,6 +22,7 @@ public final class ItemFaces {
     private final int[] input, output, fuel, both;
     private final Function<Direction, FaceMode> defaults;
     private final EnumMap<Direction, FaceMode> modes = new EnumMap<>(Direction.class);
+    private @Nullable DirectTransfer transfer;
 
     public ItemFaces(BlockEntity owner, int[] input, int[] output, int... fuel) {
         this(owner, side -> FaceMode.BOTH, input, output, fuel);
@@ -39,6 +41,11 @@ public final class ItemFaces {
     public FaceMode defaultMode(Direction side) { return defaults.apply(side); }
     public FaceMode mode(Direction side) { return modes.get(side); }
     public boolean hasFuel() { return fuel.length != 0; }
+
+    void tick(ServerLevel level, MachineIO machine) {
+        if (transfer == null) transfer = new DirectTransfer(level, owner.getBlockPos(), machine);
+        transfer.tick(level.getGameTime());
+    }
 
     public void cycle(Direction side, boolean reverse) {
         set(side, mode(side).next(reverse, hasFuel()));

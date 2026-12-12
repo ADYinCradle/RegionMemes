@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "structure": "beatjapgun_checks:power_grid_empty",
+  "function": "beatjapgun_checks:machine_io_chain",
+  "max_ticks": 110
+}

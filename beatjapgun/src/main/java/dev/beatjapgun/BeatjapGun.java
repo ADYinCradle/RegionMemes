@@ -22,6 +22,7 @@ import dev.beatjapgun.power.BatteryBoxBlock;
 import dev.beatjapgun.power.PowerCableBlock;
 import dev.beatjapgun.power.WirePostBlock;
 import dev.beatjapgun.power.generator.GeneratorBlock;
+import dev.beatjapgun.power.io.DirectTransferConfig;
 import dev.beatjapgun.power.processor.ProcessorBlock;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -44,6 +45,7 @@ public final class BeatjapGun {
         GunLoot.register();
         MeleeConfig.register(container);
         FireParticleConfig.register(container);
+        DirectTransferConfig.register(container);
         GunTierEffects.register(bus);
         GunTierUpgradeRecipe.register(bus);
         CompressedGold.register();

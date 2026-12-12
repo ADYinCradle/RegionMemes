@@ -1,18 +1,18 @@
 package dev.beatjapgun.power.generator;
 
+import dev.beatjapgun.power.io.menu.MachineIOMenu;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
-public final class GeneratorMenu extends AbstractContainerMenu {
+public final class GeneratorMenu extends MachineIOMenu {
     private static final int ENERGY = 0, FUEL_TICKS = 1, RATE = 1, WATER = 2, GENERATED = 3, PAUSED = 4, DAMAGED = 5, DATA_COUNT = 6;
     private final @Nullable GeneratorBlockEntity machine;
     private final ContainerData data;
@@ -27,7 +27,7 @@ public final class GeneratorMenu extends AbstractContainerMenu {
     }
 
     private GeneratorMenu(int id, Inventory inventory, GeneratorKind kind, @Nullable GeneratorBlockEntity machine) {
-        super(kind.ambient() ? GeneratorBlock.AMBIENT_MENU.get() : GeneratorBlock.FUEL_MENU.get(), id);
+        super(kind.ambient() ? GeneratorBlock.AMBIENT_MENU.get() : GeneratorBlock.FUEL_MENU.get(), id, machine);
         this.machine = machine;
         this.kind = kind;
         if (!kind.ambient()) {
@@ -60,6 +60,7 @@ public final class GeneratorMenu extends AbstractContainerMenu {
             @Override public int getCount() { return DATA_COUNT; }
         };
         addDataSlots(data);
+        if (!kind.ambient()) addFaceData();
     }
 
     public int energy() { return data.get(ENERGY); }

@@ -1,0 +1,94 @@
+{
+  "variants": {
+    "facing=north,turn=left,speed=stopped": {
+      "model": "beatjapgun:block/sorting_belt_left"
+    },
+    "facing=east,turn=left,speed=stopped": {
+      "model": "beatjapgun:block/sorting_belt_left",
+      "y": 90
+    },
+    "facing=south,turn=left,speed=stopped": {
+      "model": "beatjapgun:block/sorting_belt_left",
+      "y": 180
+    },
+    "facing=west,turn=left,speed=stopped": {
+      "model": "beatjapgun:block/sorting_belt_left",
+      "y": 270
+    },
+    "facing=north,turn=left,speed=normal": {
+      "model": "beatjapgun:block/sorting_belt_left_normal"
+    },
+    "facing=east,turn=left,speed=normal": {
+      "model": "beatjapgun:block/sorting_belt_left_normal",
+      "y": 90
+    },
+    "facing=south,turn=left,speed=normal": {
+      "model": "beatjapgun:block/sorting_belt_left_normal",
+      "y": 180
+    },
+    "facing=west,turn=left,speed=normal": {
+      "model": "beatjapgun:block/sorting_belt_left_normal",
+      "y": 270
+    },
+    "facing=north,turn=left,speed=fast": {
+      "model": "beatjapgun:block/sorting_belt_left_fast"
+    },
+    "facing=east,turn=left,speed=fast": {
+      "model": "beatjapgun:block/sorting_belt_left_fast",
+      "y": 90
+    },
+    "facing=south,turn=left,speed=fast": {
+      "model": "beatjapgun:block/sorting_belt_left_fast",
+      "y": 180
+    },
+    "facing=west,turn=left,speed=fast": {
+      "model": "beatjapgun:block/sorting_belt_left_fast",
+      "y": 270
+    },
+    "facing=north,turn=right,speed=stopped": {
+      "model": "beatjapgun:block/sorting_belt_right"
+    },
+    "facing=east,turn=right,speed=stopped": {
+      "model": "beatjapgun:block/sorting_belt_right",
+      "y": 90
+    },
+    "facing=south,turn=right,speed=stopped": {
+      "model": "beatjapgun:block/sorting_belt_right",
+      "y": 180
+    },
+    "facing=west,turn=right,speed=stopped": {
+      "model": "beatjapgun:block/sorting_belt_right",
+      "y": 270
+    },
+    "facing=north,turn=right,speed=normal": {
+      "model": "beatjapgun:block/sorting_belt_right_normal"
+    },
+    "facing=east,turn=right,speed=normal": {
+      "model": "beatjapgun:block/sorting_belt_right_normal",
+      "y": 90
+    },
+    "facing=south,turn=right,speed=normal": {
+      "model": "beatjapgun:block/sorting_belt_right_normal",
+      "y": 180
+    },
+    "facing=west,turn=right,speed=normal": {
+      "model": "beatjapgun:block/sorting_belt_right_normal",
+      "y": 270
+    },
+    "facing=north,turn=right,speed=fast": {
+      "model": "beatjapgun:block/sorting_belt_right_fast"
+    },
+    "facing=east,turn=right,speed=fast": {
+      "model": "beatjapgun:block/sorting_belt_right_fast",
+      "y": 90
+    },
+    "facing=south,turn=right,speed=fast": {
+      "model": "beatjapgun:block/sorting_belt_right_fast",
+      "y": 180
+    },
+    "facing=west,turn=right,speed=fast": {
+      "model": "beatjapgun:block/sorting_belt_right_fast",
+      "y": 270
+    }
+  }
+}

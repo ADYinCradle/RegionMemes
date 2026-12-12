@@ -1,19 +1,19 @@
 package dev.beatjapgun.power.processor;
 
 import dev.beatjapgun.power.PoweredMachineBlock;
+import dev.beatjapgun.power.io.menu.MachineIOMenu;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
-public final class ProcessorMenu extends AbstractContainerMenu {
+public final class ProcessorMenu extends MachineIOMenu {
     private static final int ENERGY = 0, PROGRESS = 1, OIL = 2, DAMAGED = 3, PAUSED = 4, ACTIVE = 5, DATA_COUNT = 6;
     public final ProcessorKind kind;
     private final Container container;
@@ -28,7 +28,7 @@ public final class ProcessorMenu extends AbstractContainerMenu {
     }
 
     private ProcessorMenu(int id, Inventory inventory, ProcessorKind kind, @Nullable ProcessorBlockEntity machine) {
-        super(ProcessorBlock.MENU.get(), id);
+        super(ProcessorBlock.MENU.get(), id, machine);
         this.kind = kind;
         container = machine == null ? new SimpleContainer(kind.output + 1) : machine;
         for (int slot = 0; slot < kind.output; slot++) {
@@ -58,6 +58,7 @@ public final class ProcessorMenu extends AbstractContainerMenu {
             @Override public int getCount() { return DATA_COUNT; }
         };
         addDataSlots(data);
+        addFaceData();
     }
 
     public int energy() { return data.get(ENERGY); }
