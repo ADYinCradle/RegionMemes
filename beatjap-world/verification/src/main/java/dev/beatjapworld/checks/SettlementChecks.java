@@ -8,10 +8,13 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
@@ -19,18 +22,29 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.pools.SinglePoolElement;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import net.minecraft.world.phys.AABB;
 
 final class SettlementChecks {
     static void generate(GameTestHelper helper) {
         var level = helper.getLevel();
         var origin = helper.absolutePos(BlockPos.ZERO);
         var rural = place(helper, "rural_village", origin.offset(64, 0, 0));
-        helper.assertValueEqual(rural.getPieces().size(), 3, "rural piece count");
-        assertMarker(helper, rural, "rural/plaza", new BlockPos(4, 0, 4), Blocks.POLISHED_ANDESITE);
-        assertMarker(helper, rural, "rural/house", new BlockPos(2, 3, 2), Blocks.BRICKS);
-        var road = markerPos(piece(rural, "rural/road"), new BlockPos(4, 0, 1));
-        int roadY = level.getHeight(Heightmap.Types.WORLD_SURFACE, road.getX(), road.getZ()) - 1;
-        assertBlock(helper, road.atY(roadY), Blocks.DIRT_PATH);
+        helper.assertValueEqual(rural.getPieces().size(), 7, "rural piece count");
+        assertMarker(helper, rural, "rural/plaza", new BlockPos(1, 2, 1), Blocks.BELL);
+        int farms = 0, weavers = 0;
+        for (var part : rural.getPieces()) {
+            var lot = (PoolElementStructurePiece) part;
+            var name = ((SinglePoolElement) lot.getElement()).getTemplateLocation();
+            if (id("rural/house").equals(name)) {
+                assertCourtyard(helper, lot, Blocks.COMPOSTER, 3, 9);
+                farms++;
+            } else if (id("rural/weaver").equals(name)) {
+                assertCourtyard(helper, lot, Blocks.LOOM, 3, 6, 9);
+                weavers++;
+            }
+        }
+        helper.assertValueEqual(farms, 2, "farm courtyards");
+        helper.assertValueEqual(weavers, 1, "weaver courtyards");
 
         var town = place(helper, "county_town", origin.offset(256, 0, 0));
         helper.assertValueEqual(town.getPieces().size(), 5, "county piece count");
@@ -58,6 +72,34 @@ final class SettlementChecks {
         LogUtils.getLogger().info("Settlement pieces: rural={} county={} city={}; raw county template 96x5x96, four corners placed",
                 rural.getPieces().size(), town.getPieces().size(), city.getPieces().size());
         helper.succeed();
+    }
+
+    private static void assertCourtyard(GameTestHelper helper, PoolElementStructurePiece lot, Block job, int... beds) {
+        var level = helper.getLevel();
+        // On the flat test world the path runs level from the door through the gate to the plaza edge.
+        for (int z = 7; z <= 19; z++) {
+            var path = markerPos(lot, new BlockPos(6, 2, z));
+            assertBlock(helper, path, Blocks.DIRT_PATH);
+            helper.assertTrue(level.isEmptyBlock(path.above()) && level.isEmptyBlock(path.above(2)), "Blocked path " + path);
+        }
+        var door = markerPos(lot, new BlockPos(6, 3, 6));
+        assertBlock(helper, door, Blocks.SPRUCE_DOOR);
+        assertBlock(helper, door.above(), Blocks.SPRUCE_DOOR);
+        assertBlock(helper, markerPos(lot, new BlockPos(9, 3, 9)), job);
+        for (int x : beds) {
+            var foot = markerPos(lot, new BlockPos(x, 3, 3));
+            var state = level.getBlockState(foot);
+            helper.assertTrue(state.getBlock() instanceof BedBlock && state.getValue(BedBlock.PART) == BedPart.FOOT,
+                    "Missing bed foot " + foot);
+            var head = foot.relative(state.getValue(BedBlock.FACING));
+            helper.assertTrue(level.getBlockState(head) == state.setValue(BedBlock.PART, BedPart.HEAD), "Broken bed " + head);
+        }
+        var residents = level.getEntitiesOfClass(Villager.class, AABB.of(lot.getBoundingBox()));
+        helper.assertValueEqual(residents.size(), 2, "courtyard residents");
+        for (var v : residents) {
+            helper.assertTrue(!v.isBaby() && v.getVillagerData().profession().is(VillagerProfession.NONE),
+                    "Expected an adult without a preset job");
+        }
     }
 
     private static StructureStart place(GameTestHelper helper, String name, BlockPos pos) {
