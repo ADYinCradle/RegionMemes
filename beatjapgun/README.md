@@ -2,41 +2,23 @@
 
 适用于 Minecraft Java 26.3、NeoForge 26.3.0.118 和 Java 25。
 
-## [需求 REQ-001] 调整配件在物品栏和工坊中的画风
+## 工坊与电网
 
-BeatjapGun 0.5.1 可单独安装，也可以和 Beatjap 一起使用。把枪身毛坯放入加工工坊左上角，毛坯下方会出现该型号的配件槽。每格都能放入五种配件中的任意一件。放入、取出或交换时，中央枪图会立即更新。悬停在已装配件上可看到虚线指向它在枪图上的位置。
+BeatjapGun 可单独安装。与 Beatjap 一起安装后，还可以使用[个人加点](../beatjap/README.md#个人加点)中的四项联动效果。
 
-物品栏与快捷栏里的五件配件采用与枪械共用材质的立体模型，大头照带有木框和褪色相纸。工坊上方的配件槽与中央枪图使用同一套 SVG 线稿，以枪身的青蓝和灰白勾边，用少量暗红、柔黄和灰绿表现细节。线宽以一个 Minecraft 界面像素为单位。
+### 接通第一台机器
 
-| 阵营 | 枪身 | 通用槽 | 基础弹量 |
-| --- | --- | --- | --- |
-| 中国 | 毛瑟 C96 | 2 | 8 |
-| 中国 | 八一式马步枪 | 3 | 6 |
-| 日本 | 三八式步枪 | 1 | 5 |
-| 日本 | 百式冲锋枪 | 4 | 16 |
+1. 在木炭煤气发电机中放入木炭，用电缆连到铅酸蓄电池组。右键打开蓄电池组，查看储能是否上升。每组最多存 200000 FE。
+2. 把机床接到同一条线路。供电充足时机床优先用电，断电时仍可使用燃料。电弧炉、插板压机、重型零件机和榨油精炼机需要供电。各机器的空槽提示会列出可放入的材料。
+3. 远距离输电时，手持铜线圈依次右键两根接线柱。每段最多跨 16 格，每段连线或每格电缆每刻最多传输 512 FE。线路经过的区块卸载时传输会中断，重新加载后会自动恢复。
 
-### 五种配件
+蓄电池组收到红石信号时只能充电。若界面显示「已损毁」，手持扳手对准机器长按使用键 2 秒即可修复。机器会保留库存和电量。
 
-| 名称 | 游戏效果 |
-| --- | --- |
-| 老兄弟大头照 | 对日本阵营生物的伤害增加 25%。联动 Beatjap 时适用于其日本步兵。数据包可通过实体类型标签 `beatjapgun:japanese_faction` 增添其他单位。 |
-| 扩充弹匣 | 增加基础容量的一半，向上取整。例如，三八式从 5 发增至 8 发。拆下时，工坊会退还超出容量的弹药。 |
-| 瞄准镜 | 按住使用键开镜，松开收镜。按攻击键射击，按住可连射，也可腰射。默认为右键开镜、左键射击。 |
-| 校准螺旋 | 射程增加基础射程的 25%。 |
-| 易拆卸 | 装弹耗时乘以 0.75，取最近的游戏刻。打空后继续按住使用键，会从背包自动装弹。配合瞄准镜时可按住右键保持开镜，同时按住左键，装好便继续射击。 |
+[工业配方](src/main/resources/data/beatjapgun/recipe/) · [机床加工](src/main/resources/data/beatjapgun/recipe/lathe/) · [电网实现](src/main/java/dev/beatjapgun/power/)
 
-可以安装同款配件。弹量、射程和对指定阵营的加成按件累加，装弹耗时逐件相乘。开镜操作只需一件瞄准镜。
+### [需求 REQ-001] 物品栏与工坊预览
 
-### 制作与改装
-
-1. 在工作台合成加工工坊并放置。三行配方依次是「铁锭、铜锭、铁锭」「木板、工作台、木板」「木板、空、木板」。四款枪身毛坯各有独立的占位配方，开局即可制作。[毛坯与配件的配方](src/main/resources/data/beatjapgun/recipe/)
-2. 打开工坊，将毛坯放在左上工件格。手动把配件放入下方的空槽，或按住 Shift 单击物品栏中的配件。留空也能完成装配。点「完成装配」并取走成品。更换毛坯或关闭界面会退还暂存的物品。
-3. 已有枪也能放入工件格。拆装立即写入原枪，保留磨损、余弹和各格位置。枪图以一个 Minecraft GUI 像素为单位绘制。每款枪有独立的配件落点，各件均可在原版容器外框内的深蓝网格上预览。[枪图与配件落点](src/main/resources/assets/beatjapgun/workshop/)
-4. 铁粒和红石粉横放可合成 12 发工坊弹药。按 **R** 装弹。基础枪按住使用键射击，装瞄准镜后改用攻击键射击。换走正在装弹的枪会中断装弹。
-
-### 创造模式试玩
-
-执行 `/give @s beatjapgun:workshop` 即可放置工坊。在创造物品栏的「原材料」中拿取毛坯和配件即可试装，也可以在「战斗用品」中找到四款成品。
+工坊支持八种配件。物品栏和快捷栏使用立体模型，工坊使用 [SVG 线稿](src/main/resources/assets/beatjapgun/workshop/)。放入、取出或交换配件时，中央预览会立即更新。工坊还提供「镀层」和「洗回原厂」操作。洗回原厂不会返还材料。
 
 ## 构建与安装
 
@@ -47,7 +29,7 @@ BeatjapGun 0.5.1 可单独安装，也可以和 Beatjap 一起使用。把枪身
 | 构建 | `.\gradlew.bat -p beatjapgun build` | `sh ./gradlew -p beatjapgun build` |
 | 试玩 | `.\gradlew.bat -p beatjapgun runClient` | `sh ./gradlew -p beatjapgun runClient` |
 
-将 `beatjapgun/build/libs/BeatjapGun-0.5.1.jar` 放入实例的 `mods`。联机时，客户端和服务端都安装相同版本。
+把 `beatjapgun/build/libs/` 中本次构建的 `BeatjapGun-<版本>.jar` 放入实例的 `mods/`。联机时，客户端和服务端都安装相同版本。
 
 旧版已装的瞄准镜、扩容弹匣、枪身磨损和余弹会随存档迁移。旧火焰弹符、毒性弹符和回声印记会从枪上移除。背包和箱子里散放的这三种旧配件分别转换为原数量的烈焰粉、蜘蛛眼和荧光墨囊。早期 `beatjap:` 保存的工坊、枪械和弹药继续兼容。0.2.0 原型手枪和步枪沿用原有的 C96、三八式转换，旧零件转回矿锭。
 
@@ -56,9 +38,9 @@ BeatjapGun 0.5.1 可单独安装，也可以和 Beatjap 一起使用。把枪身
 从仓库根目录运行以下命令，构建 BeatjapGun 并用生成的 JAR 验证服务端玩法和客户端操作。
 
 ```powershell
-.\dev.ps1 -p beatjapgun build
-.\dev.ps1 -p beatjapgun/verification runGameTestServer
-.\dev.ps1 -p beatjapgun/verification runClientCheck
+.\gradlew.bat -p beatjapgun build
+.\gradlew.bat -p beatjapgun/verification runGameTestServer
+.\gradlew.bat -p beatjapgun/verification runClientCheck
 ```
 
-单独安装的测试报告和截图在 `beatjapgun/verification/build/`。要验证与步兵模组一起安装，先运行 `.\dev.ps1 -p beatjap build`，再给上面两条测试命令加上 `-PwithBeatjap`。这组测试使用独立世界，结果在 `beatjapgun/verification/build/with-beatjap/`。
+单独安装的测试报告和截图在 `beatjapgun/verification/build/`。要验证与步兵模组一起安装，先运行 `.\gradlew.bat -p beatjap build`，再给上面两条测试命令加上 `-PwithBeatjap`。这组测试使用独立世界，结果在 `beatjapgun/verification/build/with-beatjap/`。

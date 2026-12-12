@@ -74,8 +74,9 @@ public final class Skills {
         if (event.getEntity() instanceof ServerPlayer player) {
             var data = SkillProgress.get(player);
             int capped = Math.min(data.experience(), SkillProgress.required(SkillProgress.LIMIT));
-            if (data.available() < 0 || capped != data.experience()) {
-                player.setData(PROGRESS, new SkillProgress(capped, data.available() < 0 ? Map.of() : data.allocation()));
+            boolean overspent = data.available() < 0;
+            if (overspent || capped != data.experience()) {
+                player.setData(PROGRESS, new SkillProgress(capped, overspent ? Map.of() : data.allocation()));
             }
             SkillAttributes.refresh(player);
         }
