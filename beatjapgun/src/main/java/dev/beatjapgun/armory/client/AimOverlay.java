@@ -88,7 +88,7 @@ public final class AimOverlay {
 
     public static void line(GuiGraphicsExtractor g, Font font, FormattedCharSequence text, int y, int color) {
         int width = font.width(text), x = (g.guiWidth() - width) / 2;
-        g.fill(x - 4, y - 1, x + width + 4, y + font.lineHeight + 1, 0xD010171B);
+        g.fill(x - 4, y - 1, x + width + 4, y + font.lineHeight + 1, 0xF010171B);
         g.text(font, text, x, y, color);
     }
 }

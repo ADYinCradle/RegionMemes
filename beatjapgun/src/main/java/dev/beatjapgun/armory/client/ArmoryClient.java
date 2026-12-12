@@ -182,10 +182,13 @@ public final class ArmoryClient {
     @SubscribeEvent public static void ammoMessage(ClientChatReceivedEvent.System event) {
         if (!event.isOverlay()) return;
         ammoTicks = 0;
-        if (event.getMessage().getContents() instanceof TranslatableContents text
+        var client = Minecraft.getInstance();
+        if (client.options.getCameraType().isFirstPerson()
+                && event.getMessage().getContents() instanceof TranslatableContents text
                 && text.getKey().equals("armory.beatjapgun.ammo_count")) {
-            Minecraft.getInstance().getNarrator().saySystemQueued(event.getMessage());
-            event.setMessage(Component.empty());
+            event.setCanceled(true);
+            client.gui.hud.setOverlayMessage(Component.empty(), false);
+            client.getNarrator().saySystemQueued(event.getMessage());
             ammoTicks = 60;
         }
     }

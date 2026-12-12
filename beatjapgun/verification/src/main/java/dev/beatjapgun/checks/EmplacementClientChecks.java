@@ -211,6 +211,9 @@ final class EmplacementClientChecks {
             var player = server.getPlayerList().getPlayer(id);
             var level = player.level();
             var pos = center.east(2);
+            // Clear the model comparison before the impact check can scatter its contents.
+            var row = center.north(14);
+            for (var at : List.of(row.west(3), row, row.east(4))) level.removeBlock(at, false);
             level.setBlockAndUpdate(pos.north(14).below(), Blocks.RED_SANDSTONE.defaultBlockState());
             player.stopRiding();
             var start = Vec3.atBottomCenterOf(pos.south());
@@ -256,8 +259,6 @@ final class EmplacementClientChecks {
         var server = client.getSingleplayerServer();
         var id = client.player.getUUID();
         server.execute(() -> {
-            var row = center.north(14);
-            for (var pos : List.of(row.west(3), row, row.east(4))) server.overworld().removeBlock(pos, false);
             AimOverlayChecks.clear(server.overworld(), center);
             server.overworld().removeBlock(center.south(12).above(), false);
             for (var pos : List.of(center, center.east(2), center.west(2))) server.overworld().removeBlock(pos, false);

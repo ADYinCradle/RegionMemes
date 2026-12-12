@@ -674,6 +674,7 @@ public final class ArmoryClientChecks {
                 if (Math.abs(NeoForge.EVENT_BUS.post(new ComputeFovModifierEvent(player,1,1)).getNewFovModifier()-1)>.001F)
                     throw new AssertionError("Unraised gun zoomed");
                 AimOverlayChecks.begin(client, 3);
+                client.gui.hud.getChat().clearMessages(false);
                 player.setXRot(3);
                 client.options.keyUse.setDown(true);
                 KeyMapping.click(client.options.keyUse.getKey());

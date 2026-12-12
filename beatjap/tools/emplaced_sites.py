@@ -74,7 +74,7 @@ def layouts():
             "artillery_position": site("炮兵阵地", 1,
                 [".wwwwwww.", "wwwwwwwww", "wwwwwwwww", "wwwooowww", "wwwooowww",
                  "wwwooowww", "wwwwwwwww", "wwwwwwwww", ".wwwwwww."],
-                [".LSSSSSL.", "E.......E", "E.......E", "E......CE", "L.......L",
+                [".LSSSSSL.", "E.......E", "E.......E", "E.....C.E", "L.......L",
                  "E.......E", "E.......E", "s.......s", ".Ss...sS."],
                 [".Tss.ssT.", ".........", "s.......s", ".........", ".........",
                  ".........", ".........", ".........", "........."]),
@@ -116,9 +116,10 @@ def check(plan, width, variants):
     pad = set(map(tuple, plan["reserved"]))
     span = range(-(width // 2), width // 2 + 1)
     assert pad == {(x, 0, z) for x in span for z in span}
+    assert pad.intersection(neighbors(crate))
+    assert len(blocks) == len(plan["blocks"])
+    assert [p for p, b in blocks.items() if b["id"] == CRATE] == [crate]
     for direction in DIRS:
-        assert len(blocks) == len(plan["blocks"])
-        assert [p for p, b in blocks.items() if b["id"] == CRATE] == [crate]
         floor = {(x, 0, z) for x, y, z in blocks if y == -1}
         assert pad <= floor and not any((x, 0, z) in pad for x, y, z in blocks if y >= 0)
         # 顶棚跨过空格，只需两端有支撑。
