@@ -26,6 +26,7 @@ import dev.beatjapgun.power.io.BeltLoaderBlock;
 import dev.beatjapgun.power.io.ConveyorBeltBlock;
 import dev.beatjapgun.power.io.DirectTransferConfig;
 import dev.beatjapgun.power.processor.ProcessorBlock;
+import dev.beatjapgun.power.ropeway.RopewayBlock;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -64,6 +65,7 @@ public final class BeatjapGun {
         GeneratorBlock.register(bus);
         ProcessorBlock.register(bus);
         BeltLoaderBlock.register(bus);
+        RopewayBlock.register(bus);
         bus.addListener(FittingItems::setDefaults);
         dev.beatjapgun.emplaced.EmplacementConfig.register(container);
         dev.beatjapgun.emplaced.suppression.Suppression.register(bus, container);

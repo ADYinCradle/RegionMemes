@@ -521,5 +521,17 @@
   "block.beatjapgun.sorting_belt.filter": "%1$s goes %2$s, others go straight. Right-click empty-handed to retrieve the sample or use a wrench to switch sides.",
   "block.beatjapgun.ropeway_station": "Ropeway Station",
   "block.beatjapgun.ropeway_tower": "Ropeway Relay Tower",
-  "item.beatjapgun.steel_rope": "Steel Wire Rope"
+  "item.beatjapgun.steel_rope": "Steel Wire Rope",
+  "ropeway.beatjapgun.start": "Departure → Select a tower or terminal within %s blocks. Select here again to cancel.",
+  "ropeway.beatjapgun.resume": "Extend → Select a tower or terminal within %s blocks. Select here again to cancel.",
+  "ropeway.beatjapgun.tower": "Tower connected (%s spans). Select this tower again to extend.",
+  "ropeway.beatjapgun.complete": "Ropeway built  Departure → Terminal here  (%s spans)",
+  "ropeway.beatjapgun.cancel": "Selection canceled. No rope used.",
+  "ropeway.beatjapgun.need_station": "Start at a station or extend from the last tower on an unfinished line.",
+  "ropeway.beatjapgun.occupied": "Already connected. Only the last tower on an unfinished line can be extended.",
+  "ropeway.beatjapgun.dimension": "Ropeways cannot cross dimensions. Select a new starting point.",
+  "ropeway.beatjapgun.changed": "Starting point changed or unloaded. Select again.",
+  "ropeway.beatjapgun.too_far": "Maximum span is %s blocks. Add a relay tower and select again.",
+  "ropeway.beatjapgun.unlinked": "No ropeway connected here.",
+  "ropeway.beatjapgun.cut": "Ropeway dismantled. Rope coils returned: %s"
 }

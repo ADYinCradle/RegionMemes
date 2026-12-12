@@ -29,6 +29,8 @@
     "beatjapgun:emplacement_part",
     "beatjapgun:conveyor_belt",
     "beatjapgun:belt_loader",
-    "beatjapgun:sorting_belt"
+    "beatjapgun:sorting_belt",
+    "beatjapgun:ropeway_station",
+    "beatjapgun:ropeway_tower"
   ]
 }

@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "structure": "beatjapgun_checks:enchantment_range",
+  "function": "beatjapgun_checks:ropeway_link",
+  "max_ticks": 20
+}

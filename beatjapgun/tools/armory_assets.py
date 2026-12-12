@@ -758,6 +758,10 @@ def industry_recipes():
     recipe("belt_loader",["IHI"," R "],{"I":iron,"H":"minecraft:hopper","R":redstone},"minecraft:hopper",2)
     belt = "beatjapgun:conveyor_belt"
     recipe("sorting_belt",["C","B"],{"C":"minecraft:comparator","B":belt},belt)
+    rope = "beatjapgun:steel_rope"
+    recipe("steel_rope",["SSS"],{"S":steel},steel,3)
+    recipe("ropeway_tower",["I I","L L"],{"I":iron,"L":"#minecraft:logs"},iron)
+    recipe("ropeway_station",[" R ","IBI","I I"],{"R":rope,"B":"minecraft:barrel","I":iron},rope)
 
 
 def recipes():
