@@ -1,78 +1,165 @@
 package dev.beatjapgun.power.ropeway;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.beatjapgun.BeatjapGun;
+import dev.beatjapgun.power.io.RopewayPorts;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import org.jspecify.annotations.Nullable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
+@EventBusSubscriber(modid = BeatjapGun.MOD_ID)
 public final class RopewayLines extends SavedData {
+    private static final Logger LOGGER = LoggerFactory.getLogger(RopewayLines.class);
+
     public record Line(List<BlockPos> nodes, boolean complete, RopewayPath path) {}
 
     private record SavedLine(List<BlockPos> nodes, boolean complete) {
-        private static final Codec<SavedLine> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+        private static final MapCodec<SavedLine> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                 BlockPos.CODEC.listOf().fieldOf("nodes").forGetter(SavedLine::nodes),
                 Codec.BOOL.fieldOf("complete").forGetter(SavedLine::complete)
         ).apply(instance, SavedLine::new));
+
+        private Optional<Line> build() {
+            return RopewayPath.create(nodes).map(path -> new Line(List.copyOf(nodes), complete, path));
+        }
+    }
+
+    private static final class Route {
+        private static final Codec<Route> CODEC = SavedLine.CODEC.<Line>flatXmap(
+                saved -> saved.build().map(DataResult::success)
+                        .orElseGet(() -> DataResult.error(() -> "Invalid ropeway path " + saved.nodes)),
+                line -> DataResult.success(new SavedLine(line.nodes, line.complete))
+        ).dispatch(route -> route.line, Route::contents);
+
+        final Line line;
+        final @Nullable RopewayCargo cargo;
+        private @Nullable Direction startFacing, endFacing;
+        private @Nullable RopewayPorts ports;
+
+        Route(Line line, @Nullable RopewayCargo cargo) {
+            this.line = line;
+            this.cargo = cargo;
+        }
+
+        private static MapCodec<Route> contents(Line line) {
+            var codec = RopewayCargo.codec(line.path);
+            // Decode each cargo with its own path and the original registry context. Reject partial stacks.
+            return MapCodec.of(codec.optionalFieldOf("cargo").comap(route -> Optional.ofNullable(route.cargo)),
+                    Codec.PASSTHROUGH.optionalFieldOf("cargo").map(raw -> {
+                        if (!line.complete) {
+                            if (raw.isPresent()) LOGGER.warn("Ignoring cargo on unfinished ropeway at {}", line.nodes.getFirst());
+                            return new Route(line, null);
+                        }
+                        var cargo = raw.flatMap(tag -> tag.read(codec).ifError(error ->
+                                LOGGER.warn("Ignoring invalid ropeway cargo at {}: {}", line.nodes.getFirst(), error.message()))
+                                .result());
+                        return new Route(line, cargo.orElseGet(() -> new RopewayCargo(line.path)));
+                    }));
+        }
+
+        private @Nullable RopewayPorts ports(ServerLevel level) {
+            var start = line.nodes.getFirst();
+            var end = line.nodes.getLast();
+            var from = facing(level, start);
+            if (from == null) return null;
+            var to = facing(level, end);
+            if (to == null) return null;
+            if (from != startFacing || to != endFacing) {
+                startFacing = from;
+                endFacing = to;
+                ports = new RopewayPorts(level, start, from, end, to);
+            }
+            return ports;
+        }
+
+        private static @Nullable Direction facing(ServerLevel level, BlockPos pos) {
+            if (!level.shouldTickBlocksAt(ChunkPos.pack(pos))) return null;
+            var chunk = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
+            if (chunk == null) return null;
+            var state = chunk.getBlockState(pos);
+            return state.is(RopewayBlock.STATION.get()) ? state.getValue(RopewayBlock.FACING) : null;
+        }
     }
 
     public static final SavedDataType<RopewayLines> TYPE = new SavedDataType<>(
             Identifier.fromNamespaceAndPath(BeatjapGun.MOD_ID, "ropeway_lines"), RopewayLines::new,
-            SavedLine.CODEC.listOf().fieldOf("lines").xmap(RopewayLines::new, RopewayLines::saveLines).codec(), null);
+            Route.CODEC.listOf().promotePartial(error -> LOGGER.warn("Invalid ropeway data: {}", error))
+                    .fieldOf("lines").xmap(RopewayLines::new, lines -> List.copyOf(lines.byStart.values())).codec(), null);
 
+    private final Map<BlockPos, Route> byStart = new LinkedHashMap<>();
     private final Map<BlockPos, Line> byNode = new HashMap<>();
 
     private RopewayLines() {}
 
-    private RopewayLines(List<SavedLine> lines) {
-        for (var line : lines) {
-            if (line.nodes().stream().noneMatch(byNode::containsKey)) index(line.nodes(), line.complete());
+    private RopewayLines(List<Route> routes) {
+        for (var route : routes) {
+            if (route.line.nodes.stream().noneMatch(byNode::containsKey)) index(route);
+            else LOGGER.warn("Skipping overlapping ropeway at {}", route.line.nodes.getFirst());
         }
     }
 
-    private List<SavedLine> saveLines() {
-        return byNode.entrySet().stream().filter(e -> e.getKey().equals(e.getValue().nodes().getFirst()))
-                .map(e -> new SavedLine(e.getValue().nodes(), e.getValue().complete())).toList();
+    @SubscribeEvent public static void tick(LevelTickEvent.Post event) {
+        if (!(event.getLevel() instanceof ServerLevel level)) return;
+        var lines = level.getDataStorage().get(TYPE);
+        if (lines == null) return;
+        boolean active = level.tickRateManager().runsNormally();
+        for (var route : lines.byStart.values()) {
+            if (route.cargo == null) continue;
+            var ports = active ? route.ports(level) : null;
+            if (ports != null && route.cargo.tick(ports, null)) lines.setDirty();
+        }
     }
 
     public static RopewayLines get(ServerLevel level) { return level.getDataStorage().computeIfAbsent(TYPE); }
 
     public @Nullable Line at(BlockPos pos) { return byNode.get(pos); }
 
-    private @Nullable Line index(List<BlockPos> nodes, boolean complete) {
-        var path = RopewayPath.create(nodes);
-        if (path.isEmpty()) return null;
-        var line = new Line(List.copyOf(nodes), complete, path.get());
-        for (var pos : nodes) byNode.put(pos, line);
-        return line;
+    private void index(Route route) {
+        byStart.put(route.line.nodes.getFirst(), route);
+        for (var pos : route.line.nodes) byNode.put(pos, route.line);
     }
 
     @Nullable Line extend(BlockPos start, @Nullable Line previous, BlockPos end, boolean station) {
         var nodes = new ArrayList<>(previous == null ? List.of(start) : previous.nodes());
         nodes.add(end.immutable());
-        var line = index(nodes, station);
-        if (line != null) setDirty();
+        var line = new SavedLine(nodes, station).build().orElse(null);
+        if (line == null) return null;
+        index(new Route(line, station ? new RopewayCargo(line.path) : null));
+        setDirty();
         return line;
     }
 
     int disconnect(ServerLevel level, BlockPos pos) {
         var line = byNode.get(pos);
         if (line == null) return 0;
+        var route = byStart.remove(line.nodes.getFirst());
         for (var node : line.nodes()) byNode.remove(node);
         setDirty();
         int spans = line.nodes().size() - 1;
         var rope = new ItemStack(RopewayBlock.ROPE.get(), spans);
         while (!rope.isEmpty()) Block.popResource(level, pos, rope.split(rope.getMaxStackSize()));
+        if (route.cargo != null) for (var stack : route.cargo.drain()) Block.popResource(level, pos, stack);
         return spans;
     }
 }

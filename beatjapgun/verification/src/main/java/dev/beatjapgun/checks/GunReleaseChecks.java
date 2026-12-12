@@ -54,6 +54,7 @@ public final class GunReleaseChecks {
         tests.register("power_cable_transfer", () -> PowerGridChecks::cableTransfer);
         tests.register("power_aerial_wire", () -> PowerGridChecks::aerialWire);
         tests.register("ropeway_link", () -> RopewayChecks::link);
+        tests.register("ropeway_cargo", () -> RopewayChecks::cargo);
         tests.register("power_battery_storage", () -> PowerGridChecks::batteryStorage);
         tests.register("generator_fuel", () -> GeneratorChecks::fuel);
         tests.register("generator_ambient", () -> GeneratorChecks::ambient);
