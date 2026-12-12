@@ -1,0 +1,10 @@
+{
+  "neoforge:conditions": [
+    { "type": "neoforge:mod_loaded", "modid": "beatjap" }
+  ],
+  "type": "minecraft:function",
+  "environment": { "type": "minecraft:all_of", "definitions": [] },
+  "structure": "beatjapgun_checks:skill_arena",
+  "function": "beatjapgun_checks:soldier_response",
+  "max_ticks": 130
+}
