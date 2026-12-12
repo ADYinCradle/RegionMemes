@@ -77,7 +77,7 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 @EventBusSubscriber(modid = "beatjapgun_checks", value = Dist.CLIENT)
 public final class ArmoryClientChecks {
-    private enum Stage { TITLE, WORLD, POWER, GENERATOR_FUEL, GENERATOR_AMBIENT, FURNACE, PRESS_OPEN, PRESS_SELECTED, PRESS_OUTPUT, LATHE, LATHE_SELECTED,
+    private enum Stage { TITLE, WORLD, POWER, GENERATOR_FUEL, GENERATOR_AMBIENT, PROCESSOR, FURNACE, PRESS_OPEN, PRESS_SELECTED, PRESS_OUTPUT, LATHE, LATHE_SELECTED,
         OPEN, PREVIEW, BARE, SINGLE, FIT, BENCH_PICTURE, SCALED, TAKE, RETURN, LOAD, AIM, HOLD,
         HAND_PICTURE, INVENTORY_PICTURE, IRON_SIGHTS, PISTOL, SHIELD, SHIELD_FIRE, SAVING }
     private static Stage stage = Stage.TITLE;
@@ -279,7 +279,21 @@ public final class ArmoryClientChecks {
                 if (!GeneratorClientChecks.ambientReady(client)) return;
                 pass("generator models, menus and rotating geometry. Wind 15/28/35 FE/t, water wheel 15 FE/t.");
                 stage = Stage.SAVING;
-                picture(client, "generator-ambient.png", () -> openSteelFurnace(client));
+                picture(client, "generator-ambient.png", () -> {
+                    stage = Stage.PROCESSOR;
+                    ProcessorClientChecks.open(client);
+                });
+            }
+            case PROCESSOR -> {
+                if (!ProcessorClientChecks.ready(client)) return;
+                stage = Stage.SAVING;
+                picture(client, ProcessorClientChecks.pictureName(), () -> {
+                    if (ProcessorClientChecks.advance(client)) stage = Stage.PROCESSOR;
+                    else {
+                        pass("processor models, menus, gauges and batch results.");
+                        openSteelFurnace(client);
+                    }
+                });
             }
             case FURNACE -> {
                 if (!(client.gui.screen() instanceof SteelFurnaceScreen screen)) return;

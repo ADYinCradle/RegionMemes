@@ -241,5 +241,10 @@
   "gui.beatjapgun.machine.damaged": "已损毁",
   "gui.beatjapgun.lathe.electric": "电动 %s FE",
   "gui.beatjapgun.ammo_press.auto": "自动 %s FE",
-  "gui.beatjapgun.ammo_press.manual": "手压／脉冲"
+  "gui.beatjapgun.ammo_press.manual": "手压／脉冲",
+  "block.beatjapgun.arc_furnace": "电弧炉",
+  "block.beatjapgun.plate_press": "插板压机",
+  "block.beatjapgun.vehicle_part_press": "重型零件机",
+  "block.beatjapgun.oil_refinery": "榨油精炼机",
+  "container.beatjapgun.processor.oil": "柴油 %s / %s mB"
 }

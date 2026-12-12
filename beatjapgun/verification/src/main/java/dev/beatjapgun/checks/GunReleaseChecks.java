@@ -46,6 +46,8 @@ public final class GunReleaseChecks {
         tests.register("power_battery_storage", () -> PowerGridChecks::batteryStorage);
         tests.register("generator_fuel", () -> GeneratorChecks::fuel);
         tests.register("generator_ambient", () -> GeneratorChecks::ambient);
+        tests.register("processor_power", () -> ProcessorChecks::power);
+        tests.register("processor_batches", () -> ProcessorChecks::batches);
         tests.register(bus);
     }
 }

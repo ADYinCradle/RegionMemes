@@ -241,5 +241,10 @@
   "gui.beatjapgun.machine.damaged": "Damaged",
   "gui.beatjapgun.lathe.electric": "Motor %s FE",
   "gui.beatjapgun.ammo_press.auto": "Auto %s FE",
-  "gui.beatjapgun.ammo_press.manual": "Hand / Pulse"
+  "gui.beatjapgun.ammo_press.manual": "Hand / Pulse",
+  "block.beatjapgun.arc_furnace": "Arc Furnace",
+  "block.beatjapgun.plate_press": "Plate Press",
+  "block.beatjapgun.vehicle_part_press": "Heavy Parts Press",
+  "block.beatjapgun.oil_refinery": "Oil Refinery",
+  "container.beatjapgun.processor.oil": "Diesel %s / %s mB"
 }
