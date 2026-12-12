@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import dev.beatjapgun.BeatjapGun;
 import dev.beatjapgun.armory.Armory;
 import dev.beatjapgun.industry.MaterialTier;
+import java.util.Locale;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
@@ -11,6 +12,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
@@ -29,10 +31,18 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import org.jspecify.annotations.Nullable;
 
 public final class OfficerSword extends MeleeItem {
+    public enum Tassel implements StringRepresentable {
+        COMPANY, GENERAL;
+
+        @Override public String getSerializedName() { return name().toLowerCase(Locale.ROOT); }
+    }
+
     private static final Identifier DRAWN = Armory.id(MeleeConfig.TYPE98.id());
     private static final Identifier SHEATHED = Armory.id(MeleeConfig.TYPE98.id() + "_sheathed");
     private static final DeferredRegister.DataComponents COMPONENTS =
             DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, BeatjapGun.MOD_ID);
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Tassel>> TASSEL =
+            COMPONENTS.registerComponentType("sword_tassel", builder -> builder.persistent(StringRepresentable.fromEnum(Tassel::values)));
     private static final DeferredHolder<DataComponentType<?>, DataComponentType<Long>> NEXT_REPAIR =
             COMPONENTS.registerComponentType("sword_repair_at", builder -> builder.persistent(Codec.LONG));
 

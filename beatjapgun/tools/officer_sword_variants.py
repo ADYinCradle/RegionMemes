@@ -15,12 +15,12 @@ from PIL import Image, ImageDraw
 # 只借用甲版的色表、UV 和本地模型渲染器，不调用其生成入口或原版对照图。
 base = SimpleNamespace(**run_path(str(Path(__file__).with_name("officer_sword_assets.py"))))
 ITEM = base.ASSETS / "textures/item"
-OUTPUT = ITEM / "officer_sword_variants"
+OUTPUT = ITEM / base.VARIANTS
 PREVIEW = base.WORKTREE / "_preview/art-officer-variants.png"
 STATES = ("drawn", "sheathed")
 RANKS = {"field": "佐官", "company": "尉官", "general": "将官"}
 TIERS = {"factory": "原厂", "gold": "金", "diamond": "钻石", "netherite": "下界合金", "star": "星"}
-SILK_TILES = ("cord", "knot", "fusa")
+SILK_TILES = base.TASSEL_TILES
 
 
 def colors(values):
@@ -77,7 +77,7 @@ def fittings(page, bright, dark):
     patch = Image.new("RGBA", page.size)
     ramps = {"brass_dark": [bright[0], bright[1], bright[3]],
              "saya_metal": dark, "ring": [dark[1], dark[3], bright[4]]}
-    for name in ("brass", "brass_dark", "tsuba_face", "habaki", "saya_metal", "menuki", "ring"):
+    for name in base.METAL_TILES:
         box = tile_box(name)
         tile = page.crop(box)
         # 甲版各格独立取色，尤其挂环与刀身共用钢色，不能整页替换。

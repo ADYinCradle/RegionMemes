@@ -1,0 +1,6 @@
+{
+  "parent": "beatjapgun:item/officer_sword_variants/metal_drawn",
+  "textures": {
+    "metal": "beatjapgun:item/officer_sword_variants/metal_gold"
+  }
+}

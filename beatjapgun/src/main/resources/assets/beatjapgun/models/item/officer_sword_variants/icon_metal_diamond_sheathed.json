@@ -1,0 +1,16 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "particle": "beatjapgun:item/type98_officer_sword_sheathed",
+    "layer0": "beatjapgun:item/officer_sword_variants/icon_metal_diamond_sheathed"
+  },
+  "display": {
+    "gui": {
+      "translation": [
+        0,
+        0,
+        2
+      ]
+    }
+  }
+}

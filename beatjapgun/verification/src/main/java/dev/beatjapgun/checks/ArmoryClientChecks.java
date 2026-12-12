@@ -87,7 +87,7 @@ public final class ArmoryClientChecks {
         MORTAR, IMPACT, DISMOUNT,
         GENERATOR_FUEL, GENERATOR_AMBIENT, PROCESSOR, FURNACE, PRESS_OPEN, PRESS_SELECTED, PRESS_OUTPUT, LATHE, LATHE_SELECTED,
         OPEN, PREVIEW, BARE, SINGLE, FIT, BENCH_PICTURE, SCALED, TAKE, RETURN, LOAD, AIM, HOLD,
-        HAND_PICTURE, INVENTORY_PICTURE, IRON_SIGHTS, PISTOL, SHIELD, SHIELD_FIRE, SAVING }
+        HAND_PICTURE, INVENTORY_PICTURE, IRON_SIGHTS, PISTOL, SHIELD, SHIELD_FIRE, SWORDS, SAVING }
     private static Stage stage = Stage.TITLE;
     private static Path report;
     private static final List<WeaponBody> PREVIEWS = List.of(WeaponBody.C96, WeaponBody.BAYI_CARBINE, WeaponBody.HANYANG_88);
@@ -676,8 +676,18 @@ public final class ArmoryClientChecks {
                 pass("blank-driven workshop, vector fittings at two GUI scales, baked models, "
                         + "reload and melee bindings, scope and iron sights, automatic reload, semi-automatic fire, "
                         + "and one-handed shield fire.");
-                client.stop();
+                OfficerSwordClientChecks.arrange(client);
+                frames = 0;
+                stage = Stage.SWORDS;
+            }
+            case SWORDS -> {
+                if (!OfficerSwordClientChecks.ready(client) || ++frames < 15) return;
                 stage=Stage.SAVING;
+                picture(client, OfficerSwordClientChecks.pictureName(), () -> {
+                    frames = 0;
+                    if (OfficerSwordClientChecks.advance(client)) stage = Stage.SWORDS;
+                    else client.stop();
+                });
             }
             default -> {}
         }
@@ -751,12 +761,13 @@ public final class ArmoryClientChecks {
         }
         for (var part : PARTS)
             verifyMaterialModel(client, new ItemStack(Armory.module(part)), Armory.id(part.getSerializedName()));
-        var sample = MeleeItems.OFFICER_SWORD.toStack();
-        for (String name : List.of("type98_officer_sword_sheathed", "type98_officer_sword")) {
-            var id = sample.get(DataComponents.ITEM_MODEL);
-            if (!Armory.id(name).equals(id)) throw new AssertionError("Unexpected officer sword model " + id);
-            verifyModel(client, sample, id, Armory.id("item/" + name), Armory.id("item/officer_sword_materials"));
-            OfficerSword.toggle(sample);
+        for (var sample : OfficerSwordClientChecks.samples()) {
+            for (String name : List.of("type98_officer_sword_sheathed", "type98_officer_sword")) {
+                var id = sample.get(DataComponents.ITEM_MODEL);
+                if (!Armory.id(name).equals(id)) throw new AssertionError("Unexpected officer sword model " + id);
+                verifyModel(client, sample, id, Armory.id("item/" + name), Armory.id("item/officer_sword_materials"));
+                OfficerSword.toggle(sample);
+            }
         }
         pass("officer sword display contexts, drawn and sheathed.");
     }
@@ -774,9 +785,11 @@ public final class ArmoryClientChecks {
             var state=new TrackingItemStackRenderState();
             client.getItemModelResolver().updateForLiving(state,stack,context,client.player);
             var material=state.pickParticleMaterial(RandomSource.create(0));
+            var base = context == ItemDisplayContext.GUI ? icon : held;
             if (state.getModelBoundingBox().getSize()<=0 || material==null ||
-                    !material.sprite().contents().name().equals(context == ItemDisplayContext.GUI ? icon : held))
+                    !material.sprite().contents().name().equals(base))
                 throw new AssertionError("Missing weapon geometry or shared material for "+id+" in "+context);
+            if (stack.is(MeleeItems.OFFICER_SWORD.get())) OfficerSwordClientChecks.verifyLayers(state, stack, context, base);
         }
     }
 
