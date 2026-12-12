@@ -70,13 +70,13 @@ public final class LatheMenu extends AbstractContainerMenu {
             @Override public void set(int index, int value) {}
             @Override public int getCount() { return DATA_COUNT; }
         };
-        addMachineSlot(container, INPUT, 18, 18);
-        addMachineSlot(container, FUEL, 18, 37);
-        addMachineSlot(container, OUTPUT, 144, 36);
-        addMachineSlot(container, BLUEPRINT, 18, 56);
-        addMachineSlot(container, TEMPLATE, 134, 58);
-        addMachineSlot(container, COPY_BASE, 154, 58);
-        addStandardInventorySlots(inventory, 8, 84);
+        addMachineSlot(container, INPUT, 21, 43);
+        addMachineSlot(container, FUEL, 21, 62);
+        addMachineSlot(container, OUTPUT, 141, 47);
+        addMachineSlot(container, BLUEPRINT, 21, 81);
+        addMachineSlot(container, TEMPLATE, 131, 81);
+        addMachineSlot(container, COPY_BASE, 151, 81);
+        addStandardInventorySlots(inventory, 8, 120);
         addDataSlots(data);
     }
 
@@ -104,6 +104,18 @@ public final class LatheMenu extends AbstractContainerMenu {
     public int energy() { return data.get(ENERGY); }
     public boolean damaged() { return data.get(DAMAGED) != 0; }
     public boolean fueled() { return data.get(FUELED) != 0; }
+
+    public boolean missingIngredient(int slot) {
+        var recipe = recipes.get(selectedRecipeIndex()).recipe();
+        var stack = getSlot(slot).getItem();
+        return switch (slot) {
+            case INPUT -> !recipe.input().test(stack);
+            case BLUEPRINT -> recipe.blueprint().isPresent() && !recipe.acceptsBlueprint(stack);
+            case TEMPLATE -> recipe.copyBase().isPresent() && !LatheRecipe.isOrdnanceTemplate(stack);
+            case COPY_BASE -> recipe.copyBase().isPresent() && !recipe.copyBase().get().test(stack);
+            default -> false;
+        };
+    }
 
     private int selectedIndex(@Nullable Identifier id) {
         if (id != null) for (int i = 0; i < recipes.size(); i++) if (recipes.get(i).id().equals(id)) return i;
