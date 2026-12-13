@@ -1,4 +1,4 @@
-"""City centre candidate. Run python -I beatjap-world/tools/city_clock.py [--no-preview]."""
+"""City centre. Run python -I beatjap-world/tools/city_clock.py [--no-preview]."""
 import argparse
 from pathlib import Path
 import sys
@@ -13,12 +13,13 @@ from structure_nbt import Template
 from humor_v3_structures import Structure
 from city_street import (AIR, BEAM, BRICK, CLIENT, INK, LIME, MUTED, OUTPUT, PAPER, RED,
                          ROOT, STONE, TEAL, Lot, Models, Scene, corner_shops, fit, label,
-                         street, unit)
+                         household, street, unit)
 
 PLATES = ROOT / "_preview/art-city-clock"
 COPPER = "waxed_oxidized_cut_copper"
 SLATE = "polished_deepslate"
 HEIGHT = 32
+RECEPTION = (6, 1, 3)
 
 
 class Tower(Lot):
@@ -196,7 +197,13 @@ def plaza():
 
 
 def customs_clock() -> Template:
-    return street(HEIGHT, customs_house(), garden(), garden(), plaza())
+    # Only the first four neighbours are fixed. All their exits use the weighted pool.
+    t = street(HEIGHT, customs_house(), garden(), garden(), plaza(),
+               pools=("homes", "homes", "homes", "bookshop"))
+    # Anchor the crossing, not a rotated corner, inside the eight-chunk reference limit.
+    t.jigsaw((15, 1, 15), "down_north", name="beatjap_world:city/centre")
+    household(t, RECEPTION, (5, 1, 2), (6, 1, 2))
+    return t
 
 
 class StreetView(Scene):
@@ -247,7 +254,6 @@ VIEWS = (
 # also appears in the perspective views, unrotated, at (-32, 1).
 NEIGHBOURS = (("北", 1, -1, -32), ("东", 2, 32, -1),
               ("南", 3, 1, 32), ("西", 0, -32, 1))
-RECEPTION = ((5, 1, 3), (7, 1, 3))
 
 
 def plan(scene):
@@ -291,10 +297,10 @@ def floor_plan(scene):
     draw.line([(416, 1010), (416, 416), (1010, 416)], fill=PAPER, width=10)
     draw.polygon(((984, 394), (1016, 416), (984, 438)), fill=PAPER)
     draw.polygon(((394, 984), (416, 1016), (438, 984)), fill=PAPER)
-    for i, (x, _, z) in enumerate(RECEPTION, 1):
-        u, v = x * 64 + 32, z * 64 + 32
-        draw.ellipse((u - 30, v - 30, u + 30, v + 30), fill=RED, outline=PAPER, width=3)
-        label(draw, u, v - 2, f"R{i}", 26, PAPER, True, "mm")
+    x, _, z = RECEPTION
+    u, v = x * 64 + 32, z * 64 + 32
+    draw.ellipse((u - 30, v - 30, u + 30, v + 30), fill=RED, outline=PAPER, width=3)
+    label(draw, u, v - 2, "R1", 26, PAPER, True, "mm")
     return page
 
 
@@ -304,7 +310,7 @@ CAPTIONS = {
     "entrance": ("步行入口", "从南门直达柜台，向右可穿到东街。"),
     "plan": ("四向接路", "北向上，青色标出错位后重合的三格。"),
     "hall": ("接待门厅", "北窗下留出柜后通道，西侧是等候长椅。"),
-    "floor": ("首层剖面", "R1、R2 为接待预留位，青色通道宽三格，净高至少三格。"),
+    "floor": ("首层剖面", "R1 为住户初始位置，青色通道宽三格，净高至少三格。"),
 }
 
 
@@ -325,8 +331,8 @@ def overview(pictures, size):
     draw = ImageDraw.Draw(page)
     draw.rectangle((64, 49, 75, 131), fill=RED)
     label(draw, 100, 84, "海关钟楼", 74, INK, True)
-    label(draw, 459, 94, "都市中心起始街区候选", 34, TEAL, True)
-    label(draw, 2238, 71, "第 38 批    /    离线预览", 32, RED, True, "rm")
+    label(draw, 459, 94, "都市中心起始街区", 34, TEAL, True)
+    label(draw, 2238, 71, "第 39 批    /    离线预览", 32, RED, True, "rm")
     label(draw, 2238, 119, f"{size} 格     ·     地坪 y=0", 25, MUTED, False, "rm")
     layout = (("street", 64, 184, 960, 1280), ("skyline", 1064, 184, 1176, 588),
               ("entrance", 1064, 892, 572, 572), ("plan", 1668, 892, 572, 572))
@@ -342,7 +348,7 @@ def overview(pictures, size):
 
 def notes(template, size):
     lines = [
-        "# 海关钟楼 · 都市中心起始候选（离线预览）", "",
+        "# 海关钟楼 · 都市中心（离线预览）", "",
         f"`beatjap_world:city/customs_clock`，尺寸 {size} 格。局部坐标按 (x,y,z) 排列，"
         "范围均含两端。东为 +X，南为 +Z。地坪 y=0，脚位 y=1，步行镜头 y=2.62。", "",
         "## 空间与通路", "",
@@ -353,18 +359,19 @@ def notes(template, size):
         "- 东门在 x=11、z=5…7。从柜前往东沿 z=5…7 走到 x=14…17 主街。"
         "南、东入口的木过梁在 y=4，下方 y=1…3 净空，转角 x、z=5…7 同样畅通。",
         "- 接待柜台 x=4…8、z=4，正中为制图台。"
-        f"柜后预留 R1 {RECEPTION[0]}、R2 {RECEPTION[1]}，朝南。"
+        f"柜后 R1 {RECEPTION} 生成一名无业成年人，床尾 (5,1,2) 朝向床头 (6,1,2)。"
         "沿 z=3、x=3…9 横向通行，两端可从 x=3 或 9 绕过柜台，净高至少三格。"
-        "落点仅在 floor.png 标注，没有放置住户。", "",
+        "职业和床位由村民自行认领。", "",
         "## 拼图口与旋转", "",
         "沿用 city_street.street 从 city_block 读取的路面与接口。"
-        "x 或 z 落在 14…17 的整条路为平滑石头，路口无占位砖。除四个 y=1 接口外，"
-        "道路上方 y=1…31 为空气。下表按接口处理后的通路计。", "",
+        "x 或 z 落在 14…17 的整条路为平滑石头。路心 (15,1,15) 的 city/centre 只定位起点。"
+        "定位点和四个接口均替换为空气，道路上方 y=1…31 净空。", "",
         "| 方向 | 局部坐标 | orientation | name | target | pool | joint | final_state |",
         "|---|---|---|---|---|---|---|---|",
     ]
     ports = [(pos, dict(props)["orientation"], nbt)
-             for pos, ((block, props), nbt) in template._blocks.items() if block == "minecraft:jigsaw"]
+             for pos, ((block, props), nbt) in template._blocks.items()
+             if block == "minecraft:jigsaw" and nbt["name"] == "beatjap_world:city/street"]
     for pos, facing, nbt in ports:
         direction = {"north_up": "北", "east_up": "东", "south_up": "南", "west_up": "西"}[facing]
         fields = [nbt[k] for k in ("name", "target", "pool", "joint", "final_state")]
@@ -386,7 +393,7 @@ def notes(template, size):
         "第一条生成 NBT 和预览，第二条只写 NBT。所有钟楼图直接使用写出 NBT 的方块数据。"
         "取材于指定的 26.3 客户端 jar。透视图西邻来自 corner_shops()，书店与钟楼使用相同地坪和比例。"
         "光影为离线近似，拼接图和首层剖面上的文字与色块仅为图注。", "",
-        "仅交中心候选，未配置起始池或普通循环池。未放置实体、战利品或事件，未实机加载或验证自然生成。",
+        "钟楼西侧接书店，其余三侧接有住户的里弄。四个邻块再从 city/blocks 池向外扩展。",
     ]
     (PLATES / "接口说明.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 

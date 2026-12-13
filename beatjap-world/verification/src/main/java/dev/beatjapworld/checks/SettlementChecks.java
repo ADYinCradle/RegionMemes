@@ -1,6 +1,7 @@
 package dev.beatjapworld.checks;
 
 import com.mojang.logging.LogUtils;
+import java.util.HashSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.Registries;
@@ -51,17 +52,7 @@ final class SettlementChecks {
         var wallBounds = piece(town, "county/walls").getBoundingBox();
         for (var corner : wallCorners(wallBounds)) assertBlock(helper, corner, Blocks.STONE_BRICKS);
         var streetOrigin = new BlockPos(wallBounds.minX(), wallBounds.minY(), wallBounds.minZ());
-        // Walk both streets from gate to gate and check the full width of each entrance.
-        for (int i = 1; i < 95; i++) {
-            assertStreet(helper, streetOrigin.offset(i, 0, 47));
-            assertStreet(helper, streetOrigin.offset(47, 0, i));
-        }
-        for (int end : new int[]{0, 95}) {
-            for (int lane = 46; lane <= 49; lane++) {
-                assertStreet(helper, streetOrigin.offset(end, 0, lane));
-                assertStreet(helper, streetOrigin.offset(lane, 0, end));
-            }
-        }
+        assertCrossroads(helper, streetOrigin, 96, Blocks.POLISHED_ANDESITE);
         assertMarker(helper, town, "county/house", new BlockPos(5, 1, 6), Blocks.SPRUCE_DOOR);
         assertMarker(helper, town, "county/court", new BlockPos(7, 1, 2), Blocks.BED.blue());
         assertMarker(helper, town, "county/teahouse", new BlockPos(6, 1, 3), Blocks.BARREL);
@@ -73,9 +64,7 @@ final class SettlementChecks {
 
         var city = place(helper, "city", origin.offset(512, 0, 0));
         helper.assertValueInBetween(25, city.getPieces().size(), 49, "city piece count");
-        for (var piece : city.getPieces()) {
-            assertBlock(helper, markerPos((PoolElementStructurePiece) piece, new BlockPos(15, 1, 15)), Blocks.BRICKS);
-        }
+        assertCity(helper, city);
 
         var template = level.getStructureTemplateManager().get(id("county/walls")).orElseThrow();
         helper.assertValueEqual(template.getSize(), new Vec3i(96, 8, 96), "single county template size");
@@ -93,11 +82,76 @@ final class SettlementChecks {
         helper.succeed();
     }
 
-    private static void assertStreet(GameTestHelper helper, BlockPos floor) {
+    private static void assertCity(GameTestHelper helper, StructureStart city) {
         var level = helper.getLevel();
-        helper.assertTrue(level.getBlockState(floor).is(Blocks.POLISHED_ANDESITE)
+        var start = city.getChunkPos();
+        helper.assertTrue(city.getBoundingBox().intersectingChunks().allMatch(c ->
+                Math.abs(c.x() - start.x()) <= 8 && Math.abs(c.z() - start.z()) <= 8),
+                "City extends beyond the structure reference range");
+        var origins = new HashSet<BlockPos>();
+        int shops = 0, homes = 0;
+        for (var part : city.getPieces()) {
+            var lot = (PoolElementStructurePiece) part;
+            var name = ((SinglePoolElement) lot.getElement()).getTemplateLocation();
+            var box = lot.getBoundingBox();
+            var nw = new BlockPos(box.minX(), box.minY(), box.minZ());
+            if (origins.isEmpty()) {
+                helper.assertValueEqual(name, id("city/customs_clock"), "city start");
+                assertBed(helper, markerPos(lot, new BlockPos(5, 1, 2)));
+            } else {
+                // Each new street meets an earlier one at the same height with three shared lanes.
+                helper.assertTrue(origins.contains(nw.offset(32, 0, -1)) || origins.contains(nw.offset(-32, 0, 1))
+                        || origins.contains(nw.offset(1, 0, 32)) || origins.contains(nw.offset(-1, 0, -32)),
+                        "Disconnected city block " + nw);
+                if (name.equals(id("city/corner_shops"))) {
+                    shops++;
+                    assertBed(helper, markerPos(lot, new BlockPos(9, 1, 4)));
+                } else if (name.equals(id("city/lane_houses"))) {
+                    homes++;
+                    assertBed(helper, markerPos(lot, new BlockPos(24, 1, 11)));
+                } else {
+                    helper.assertValueEqual(name, id("city/lane_houses_empty"), "unexpected city block");
+                }
+            }
+            origins.add(nw);
+            assertCrossroads(helper, nw, 32, Blocks.SMOOTH_STONE);
+        }
+        helper.assertTrue(shops > 0 && homes > 0, "Missing bookshop or inhabited lane");
+        var residents = level.getEntitiesOfClass(Villager.class, AABB.of(city.getBoundingBox()));
+        helper.assertValueEqual(residents.size(), 1 + shops + homes, "city residents");
+        helper.assertTrue(residents.stream().allMatch(v -> !v.isBaby() && v.getVillagerData().profession().is(VillagerProfession.NONE)),
+                "Expected city adults without preset jobs");
+    }
+
+    // Walk both streets and check the full four-block width at every exit.
+    private static void assertCrossroads(GameTestHelper helper, BlockPos origin, int width, Block paving) {
+        int middle = width / 2 - 1;
+        for (int i = 1; i < width - 1; i++) {
+            assertStreet(helper, origin.offset(i, 0, middle), paving);
+            assertStreet(helper, origin.offset(middle, 0, i), paving);
+        }
+        for (int end : new int[]{0, width - 1}) {
+            for (int lane = middle - 1; lane <= middle + 2; lane++) {
+                assertStreet(helper, origin.offset(end, 0, lane), paving);
+                assertStreet(helper, origin.offset(lane, 0, end), paving);
+            }
+        }
+    }
+
+    private static void assertStreet(GameTestHelper helper, BlockPos floor, Block paving) {
+        var level = helper.getLevel();
+        helper.assertTrue(level.getBlockState(floor).is(paving)
                 && level.isEmptyBlock(floor.above()) && level.isEmptyBlock(floor.above(2)) && level.isEmptyBlock(floor.above(3)),
-                "Missing or obstructed county street at " + floor);
+                "Missing or obstructed street at " + floor);
+    }
+
+    private static void assertBed(GameTestHelper helper, BlockPos foot) {
+        var level = helper.getLevel();
+        var state = level.getBlockState(foot);
+        helper.assertTrue(state.getBlock() instanceof BedBlock && state.getValue(BedBlock.PART) == BedPart.FOOT,
+                "Missing bed foot " + foot);
+        var head = foot.relative(state.getValue(BedBlock.FACING));
+        helper.assertTrue(level.getBlockState(head) == state.setValue(BedBlock.PART, BedPart.HEAD), "Broken bed " + head);
     }
 
     private static void assertCourtyard(GameTestHelper helper, PoolElementStructurePiece lot, Block job, int... beds) {
@@ -113,12 +167,7 @@ final class SettlementChecks {
         assertBlock(helper, door.above(), Blocks.SPRUCE_DOOR);
         assertBlock(helper, markerPos(lot, new BlockPos(9, 3, 9)), job);
         for (int x : beds) {
-            var foot = markerPos(lot, new BlockPos(x, 3, 3));
-            var state = level.getBlockState(foot);
-            helper.assertTrue(state.getBlock() instanceof BedBlock && state.getValue(BedBlock.PART) == BedPart.FOOT,
-                    "Missing bed foot " + foot);
-            var head = foot.relative(state.getValue(BedBlock.FACING));
-            helper.assertTrue(level.getBlockState(head) == state.setValue(BedBlock.PART, BedPart.HEAD), "Broken bed " + head);
+            assertBed(helper, markerPos(lot, new BlockPos(x, 3, 3)));
         }
         var residents = level.getEntitiesOfClass(Villager.class, AABB.of(lot.getBoundingBox()));
         helper.assertValueEqual(residents.size(), 2, "courtyard residents");

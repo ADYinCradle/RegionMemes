@@ -26,7 +26,7 @@ GameTest 报告位于 `verification/build/gametest.xml`。专用服每次在 `ve
 
 - **A · 维度覆盖**。GameTest 使用 `FLAT_ALL_DIMENSIONS` 世界预设。两个 `minecraft:normal` 专用服新档分别启用 `data/minecraft/dimension/the_nether.json` 和 `data/minecraft/worldgen/world_preset/normal.json`，两种路径都能单独覆盖下界。两份日志均记录 `source=FixedBiomeSource, biomes=[minecraft:basalt_deltas], replaced=true`。试验数据包位于验证工程，发布 jar 仅含主模组资源。
 - **B · 单块城郭**。`beatjap_world_checks:settlement_generation` 验证 96×8×96 模板可加载并直接放置四角，按 `/place structure` 的生成与放置路径得到农村 7 件、县城 17 件、都市 49 件。自然生成探针检查四个实体墙角和城心下方的 `beard_box` 地基密度。
-- **自然分布抽样**。种子 `5023`，从主世界 `(0, 64, 0)` 执行 `/locate structure`，农村 407 格（368, -176），县城 352 格（16, -352），都市 1312 格（-352, -1264）。
+- **自然分布抽样**。种子 `5023`，从主世界 `(0, 64, 0)` 执行 `/locate structure`，农村 407 格（368, -176），县城 352 格（16, -352）。都市改用路心定位后，同种子新档最近的都市在（272, -1760），原记录（-352, -1264）的新取样点属于河流群系。
 
 ## 当前占位配置
 
@@ -47,6 +47,18 @@ GameTest 报告位于 `verification/build/gametest.xml`。专用服每次在 `ve
 两店和九户各生成一名无业成年村民，共 11 人、16 张床。茶馆木桶、后院炼药锅和当铺讲台可分别吸引渔夫、皮匠和图书管理员。联动修械所另有三个兵工匠工位和一个国军军需商工位。村民自行认领职业和床位，兵工匠实际人数可能超过初始的两名。
 
 街道和住宅见 `tools/county.py`。在仓库根目录依次运行 `python -I beatjap-world/tools/generate_templates.py`、`python -I beatjap-world/tools/county_shops.py --no-preview`、`python -I beatjap-world/tools/arsenal_structures.py --no-preview`，分别重生普通城郭和宅院、两店、联动城郭。
+
+## 都市
+
+新都市由 `city/start` 放置一座海关钟楼。起始区块对准路心 `city/centre`，使旋转后的城边仍在原版八区块引用范围内。钟楼局部西侧接街角书店，其余三侧接有人里弄。邻块继续从 `city/blocks` 抽取无人里弄、有人里弄、书店，权重为 9∶2∶1。旧 `city/block` 保留供已有结构引用。
+
+从旋转后包围盒西北角计，向东一块偏移 (32,−1)，向南偏移 (1,32)。四格宽主街在接缝处重合三格，拼图块替换为空气。城外不续路，陡坡上方仍可能有山体覆盖。
+
+钟楼、书店和有人里弄各在首层生成一名无业成年人和一张床。柜台制图台、讲台、织布机和天井水锅都可由村民自行认领。无人里弄保留天井，不生成床或村民。首五块固定五户，外围每块有 1/4 概率带住户，49 块时平均 16 人，最多 49 人。人数只计生成时放入的居民。
+
+种子 `5023` 的自然都市起始区块 (167, 106) 有钟楼 1 块、书店 7 块、有人里弄 14 块、无人里弄 27 块。22 人入夜后各自认领床位并睡下，退出重进后仍是这 22 人。84 处接缝都能通行。北端与农村重叠，另有部分路面被熔岩和树叶影响，街区外沿和其他结构之间尚未做避让。
+
+在仓库根目录运行 `python -I beatjap-world/tools/city_street.py --no-preview` 和 `python -I beatjap-world/tools/city_clock.py --no-preview` 可只重生都市模板。去掉 `--no-preview` 并传入 `--client-jar <26.3 客户端 jar 路径>` 可同时生成离线图。
 
 ## 数据规则
 
