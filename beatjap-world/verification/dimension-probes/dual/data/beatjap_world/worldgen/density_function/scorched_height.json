@@ -1,0 +1,34 @@
+{
+  "type": "minecraft:add",
+  "left": {
+    "type": "minecraft:gradient",
+    "axis": "y",
+    "from_coordinate": 0,
+    "from_value": 1,
+    "to_coordinate": 128,
+    "to_value": -1
+  },
+  "right": {
+    "type": "minecraft:add",
+    "left": {
+      "type": "minecraft:mul",
+      "left": 0.29,
+      "right": {
+        "type": "minecraft:noise",
+        "noise": "beatjap_world:rolling",
+        "xz_scale": 1.0,
+        "y_scale": 0.0
+      }
+    },
+    "right": {
+      "type": "minecraft:mul",
+      "left": 0.055,
+      "right": {
+        "type": "minecraft:noise",
+        "noise": "beatjap_world:cinders",
+        "xz_scale": 1.0,
+        "y_scale": 0.0
+      }
+    }
+  }
+}

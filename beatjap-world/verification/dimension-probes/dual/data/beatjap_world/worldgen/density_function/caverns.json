@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:lerp",
+  "alpha": {
+    "type": "minecraft:gradient",
+    "axis": "y",
+    "from_coordinate": -8,
+    "from_value": 0.0,
+    "to_coordinate": 24,
+    "to_value": 1.0
+  },
+  "first": 2.5,
+  "second": {
+    "type": "minecraft:lerp",
+    "alpha": {
+      "type": "minecraft:gradient",
+      "axis": "y",
+      "from_coordinate": 104,
+      "from_value": 1.0,
+      "to_coordinate": 128,
+      "to_value": 0.0
+    },
+    "first": 0.9375,
+    "second": "minecraft:nether/base_3d_noise"
+  }
+}
