@@ -16,8 +16,10 @@ import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.BedPart;
+import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
 import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.BuiltinStructureSets;
 import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.pools.SinglePoolElement;
@@ -28,6 +30,15 @@ import net.minecraft.world.phys.AABB;
 final class SettlementChecks {
     static void generate(GameTestHelper helper) {
         var level = helper.getLevel();
+        var sets = level.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET);
+        var chunks = level.getChunkSource();
+        var state = ChunkGeneratorStructureState.createForNormal(chunks.randomState(), 5023L, new ChunkPos(0, 0),
+                chunks.getGenerator().getBiomeSource(), sets);
+        var villages = sets.getOrThrow(BuiltinStructureSets.VILLAGES).value().placement();
+        // Rural candidates at city distances 11 and 12, then one at county distance 10.
+        helper.assertTrue(!villages.isStructureChunk(state, -14, -139) && villages.isStructureChunk(state, 55, 37)
+                && !villages.isStructureChunk(state, -10, -45), "Rural exclusion boundaries changed for seed 5023");
+
         var origin = helper.absolutePos(BlockPos.ZERO);
         var rural = place(helper, "rural_village", origin.offset(64, 0, 0));
         helper.assertValueEqual(rural.getPieces().size(), 7, "rural piece count");
@@ -57,6 +68,7 @@ final class SettlementChecks {
         assertMarker(helper, town, "county/court", new BlockPos(7, 1, 2), Blocks.BED.blue());
         assertMarker(helper, town, "county/teahouse", new BlockPos(6, 1, 3), Blocks.BARREL);
         assertMarker(helper, town, "county/pawnshop", new BlockPos(8, 1, 4), Blocks.LECTERN);
+        assertMarker(helper, town, "county/drum_tower", new BlockPos(5, 3, 6), Blocks.BONE_BLOCK);
         var residents = level.getEntitiesOfClass(Villager.class, AABB.of(wallBounds));
         helper.assertValueEqual(residents.size(), 11, "county residents");
         helper.assertTrue(residents.stream().allMatch(v -> !v.isBaby() && v.getVillagerData().profession().is(VillagerProfession.NONE)),
