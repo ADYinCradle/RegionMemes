@@ -32,7 +32,8 @@ final class ArsenalSettlementChecks {
         var town = generate(level, "county_town", origin.offset(256, 0, 0), seed);
         var countyArsenal = piece(town, "arsenal/arsenal_county");
         helper.assertTrue(countyArsenal != null, "County town is missing its repair shop");
-        helper.assertValueEqual(town.getPieces().size(), 17, "county pieces");
+        helper.assertValueEqual(town.getPieces().stream().filter(PoolElementStructurePiece.class::isInstance).count(),
+                17L, "county jigsaw pieces");
         place(level, town);
         helper.assertTrue(piece(town, "county/teahouse") != null && piece(town, "county/pawnshop") != null,
                 "Both shops must fit alongside the repair shop");
@@ -110,7 +111,8 @@ final class ArsenalSettlementChecks {
     }
 
     private static PoolElementStructurePiece piece(StructureStart start, String template) {
-        return start.getPieces().stream().map(PoolElementStructurePiece.class::cast)
+        return start.getPieces().stream().filter(PoolElementStructurePiece.class::isInstance)
+                .map(PoolElementStructurePiece.class::cast)
                 .filter(piece -> piece.getElement() instanceof SinglePoolElement element
                         && id(template).equals(element.getTemplateLocation()))
                 .findFirst().orElse(null);

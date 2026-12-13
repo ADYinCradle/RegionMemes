@@ -220,7 +220,8 @@ final class SettlementChecks {
     }
 
     static PoolElementStructurePiece piece(StructureStart start, String template) {
-        return start.getPieces().stream().map(PoolElementStructurePiece.class::cast)
+        return start.getPieces().stream().filter(PoolElementStructurePiece.class::isInstance)
+                .map(PoolElementStructurePiece.class::cast)
                 .filter(piece -> piece.getElement() instanceof SinglePoolElement element
                         && id(template).equals(element.getTemplateLocation()))
                 .findFirst().orElseThrow(() -> new IllegalStateException("Missing piece " + template));
