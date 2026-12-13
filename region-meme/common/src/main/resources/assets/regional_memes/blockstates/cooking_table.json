@@ -1,3 +1,13 @@
 {
-  "variants": { "": { "model": "regional_memes:block/guangdong/cooking_table" } }
+  "multipart": [
+    {"apply":{"model":"regional_memes:block/guangdong/cooking_table"}},
+    {"when":{"north":"true"},"apply":{"model":"regional_memes:block/guangdong/cooking_table_join","y":0}},
+    {"when":{"north":"false","west":"false"},"apply":{"model":"regional_memes:block/guangdong/cooking_table_leg","y":0}},
+    {"when":{"east":"true"},"apply":{"model":"regional_memes:block/guangdong/cooking_table_join","y":90}},
+    {"when":{"east":"false","north":"false"},"apply":{"model":"regional_memes:block/guangdong/cooking_table_leg","y":90}},
+    {"when":{"south":"true"},"apply":{"model":"regional_memes:block/guangdong/cooking_table_join","y":180}},
+    {"when":{"south":"false","east":"false"},"apply":{"model":"regional_memes:block/guangdong/cooking_table_leg","y":180}},
+    {"when":{"west":"true"},"apply":{"model":"regional_memes:block/guangdong/cooking_table_join","y":270}},
+    {"when":{"west":"false","south":"false"},"apply":{"model":"regional_memes:block/guangdong/cooking_table_leg","y":270}}
+  ]
 }

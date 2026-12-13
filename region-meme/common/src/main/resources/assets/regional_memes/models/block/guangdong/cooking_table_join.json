@@ -1,0 +1,13 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "minecraft:block/dark_oak_planks",
+    "wood": "minecraft:block/stripped_spruce_log",
+    "frame": "minecraft:block/dark_oak_planks"
+  },
+  "elements": [
+    {"from":[0,0,0],"to":[16,2,1],"faces":{"west":{"texture":"#frame"},"east":{"texture":"#frame"},"down":{"texture":"#frame"}}},
+    {"from":[0,2,0],"to":[16,13,1],"faces":{"west":{"texture":"#wood"},"east":{"texture":"#wood"}}},
+    {"from":[0,13,0],"to":[16,14,1],"faces":{"west":{"texture":"#frame"},"east":{"texture":"#frame"}}}
+  ]
+}

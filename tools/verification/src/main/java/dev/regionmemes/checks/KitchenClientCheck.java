@@ -13,29 +13,51 @@ import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemContainerContents;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CrossCollisionBlock;
 import net.minecraft.world.level.block.LayeredCauldronBlock;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 
 final class KitchenClientCheck {
     private static boolean started;
     private static boolean done;
-    private enum Step { MIX, PICK_UP, SWITCH, PLACE_SAUCE, PLATE, COLLECT, EXTEND, RACK_TAB, DRY, BARREL_TAB, FERMENT, WOK_TAB, FRY, FRIED, ADD_STATIONS, BASKET_TAB, WASH, PRESS_TAB, PRESS, POT_TAB, BOIL, COOKED, DISCONNECT, CLOSED }
+    private enum Step { MIX, PICK_UP, SWITCH, PLACE_SAUCE, PLATE, COLLECT, EXTEND, RACK_TAB, DRY, BARREL_TAB,
+        FERMENT, WOK_TAB, FRY, FRIED, ADD_STATIONS, BASKET_TAB, WASH, PRESS_TAB, PRESS, POT_TAB, BOIL, COOKED,
+        DISCONNECT, CLOSED, COUNTER_VIEW, COUNTER_BOIL, COUNTER_BOWL, COUNTER_MIX, SERVE, SERVED, FINISH }
     private static Step step = Step.MIX;
     private static boolean bowlCaptured;
     private static int dishFrames;
     private static int friedFrames;
     private static int cookedFrames;
+    private static BlockPos counter;
+    private static int viewFrames, readyFrames;
+    private static float previousYaw, previousPitch;
+    private static boolean hidHud;
+
+    static int counterParts(BlockState state) {
+        int count = 1;
+        var sides = CrossCollisionBlock.PROPERTY_BY_DIRECTION;
+        for (var side : Direction.Plane.HORIZONTAL) {
+            // One bridge per connected edge, one leg per exposed corner.
+            if (state.getValue(sides.get(side))) count++;
+            else if (!state.getValue(sides.get(side.getCounterClockWise()))) count++;
+        }
+        return count;
+    }
 
     // Run before the rendering checks so the other stages can use their own screens and screenshots.
     static boolean running(Minecraft client) {
@@ -46,13 +68,82 @@ final class KitchenClientCheck {
             openKitchen(client);
         } else if (client.gui.screen() instanceof CookingScreen screen) {
             checkKitchen(client, screen);
-        } else if (step == Step.CLOSED && client.gui.screen() == null
-                && client.player.containerMenu == client.player.inventoryMenu) {
-            done = true;
-            System.out.println("PASS: mixed sauce, plated San Zhi, dried, fermented, fried a cicada, washed ingredients, "
-                    + "pressed oil, boiled a filled dumpling and disconnected the remote board.");
+        } else if (client.gui.screen() == null && client.player.containerMenu == client.player.inventoryMenu) {
+            if (step == Step.CLOSED) buildCounter(client);
+            else if (step == Step.COUNTER_VIEW) inspectCounter(client);
+            else if (step == Step.FINISH) {
+                done = true;
+                System.out.println("PASS: mixed sauce, plated San Zhi, dried, fermented, fried a cicada, washed ingredients, "
+                        + "pressed oil, boiled a filled dumpling, disconnected the remote board, opened joined counters "
+                        + "and collected two freshly cooked outputs and their containers.");
+            }
         }
         return !done;
+    }
+
+    private static void fillPot(CookingMenu station) {
+        var raw = new ItemStack(ReleaseChecks.item("raw_dumpling"));
+        raw.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(List.of(new ItemStack(Items.GOLDEN_CARROT))));
+        station.getSlot(0).set(raw);
+        station.getSlot(1).set(new ItemStack(Items.WATER_BUCKET));
+    }
+
+    // Separate from the previous network so only this counter's dishes can be collected.
+    private static void buildCounter(Minecraft client) {
+        var server = client.getSingleplayerServer();
+        var uuid = client.player.getUUID();
+        server.execute(() -> {
+            var cook = server.getPlayerList().getPlayer(uuid);
+            var level = cook.level();
+            // Keep the previous test's campfire smoke out of the scene, and look down onto the work surface.
+            var view = counter.south(4).west(2);
+            level.setBlockAndUpdate(view, Blocks.SMOOTH_STONE.defaultBlockState());
+            cook.teleportTo(view.getX() + 0.5, view.getY() + 1.0, view.getZ() + 0.5);
+            var cabinets = List.of(counter.west(2), counter.west(), counter, counter.east(), counter.east(2), counter.east(2).south());
+            var tools = List.of(Kitchen.PRESS.get(), Kitchen.BOWL.get(), Kitchen.POT.get(), Kitchen.WOK.get(),
+                    RegionalMemes.BREWING_BARREL.get(), Kitchen.BOARD.get());
+            level.setBlockAndUpdate(counter.below(), Blocks.CAMPFIRE.defaultBlockState());
+            for (int i = 0; i < cabinets.size(); i++) {
+                var p = cabinets.get(i);
+                level.setBlockAndUpdate(p, Block.updateFromNeighbourShapes(Kitchen.COUNTER.get().defaultBlockState(), level, p));
+                level.setBlockAndUpdate(p.above(), tools.get(i).defaultBlockState());
+            }
+            for (var pos : List.of(counter.above(), counter.west().above())) {
+                var station = (CookingMenu) level.getBlockState(pos).getMenuProvider(level, pos).createMenu(0, cook.getInventory(), cook);
+                if (pos.equals(counter.above())) fillPot(station);
+                else {
+                    station.getSlot(0).set(new ItemStack(Items.HONEY_BOTTLE));
+                    station.getSlot(1).set(new ItemStack(Items.GLOW_BERRIES));
+                }
+            }
+        });
+        previousYaw = client.player.getYRot();
+        previousPitch = client.player.getXRot();
+        hidHud = !client.gui.hud.isHidden();
+        if (hidHud) client.gui.hud.toggle();
+        step = Step.COUNTER_VIEW;
+    }
+
+    private static void inspectCounter(Minecraft client) {
+        var player = client.player;
+        var center = Vec3.atCenterOf(counter);
+        var delta = center.add(0, 0.4, 0).subtract(player.getEyePosition());
+        player.setYRot((float) Math.toDegrees(Math.atan2(-delta.x, delta.z)));
+        player.setXRot((float) Math.toDegrees(Math.atan2(-delta.y, delta.horizontalDistance())));
+        var corner = counter.east(2);
+        if (!client.level.getBlockState(corner.south().above()).is(Kitchen.BOARD.get()) || ++viewFrames < 20) return;
+        var state = client.level.getBlockState(corner);
+        var sides = CrossCollisionBlock.PROPERTY_BY_DIRECTION;
+        if (!state.getValue(sides.get(Direction.WEST)) || !state.getValue(sides.get(Direction.SOUTH))
+                || state.getValue(sides.get(Direction.NORTH)) || state.getValue(sides.get(Direction.EAST)))
+            throw new AssertionError("Incorrect counter corner " + state);
+        screenshot(client, "kitchen-joined-counters.png");
+        if (hidHud) client.gui.hud.toggle();
+        player.setYRot(previousYaw);
+        player.setXRot(previousPitch);
+        var hit = new BlockHitResult(center.add(0, 0, 0.5), Direction.SOUTH, counter, false);
+        client.gameMode.useItemOn(player, InteractionHand.MAIN_HAND, hit);
+        step = Step.COUNTER_BOIL;
     }
 
     private static void openKitchen(Minecraft client) {
@@ -188,12 +279,7 @@ final class KitchenClientCheck {
                         else if (p.equals(press)) {
                             station.getSlot(0).set(new ItemStack(Items.PUMPKIN_SEEDS, 4));
                             station.getSlot(1).set(new ItemStack(Items.GLASS_BOTTLE));
-                        } else {
-                            var raw = new ItemStack(ReleaseChecks.item("raw_dumpling"));
-                            raw.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(List.of(new ItemStack(Items.GOLDEN_CARROT))));
-                            station.getSlot(0).set(raw);
-                            station.getSlot(1).set(new ItemStack(Items.WATER_BUCKET));
-                        }
+                        } else fillPot(station);
                     }
                 });
                 step = Step.BASKET_TAB;
@@ -228,10 +314,41 @@ final class KitchenClientCheck {
                 if (!out.is(RegionalMemes.SAN_ZHI.get())) {
                     throw new AssertionError("Changing kitchen layout lost the current utensil");
                 }
+                counter = anchor.north(12);
                 server.execute(() -> server.overworld().setBlockAndUpdate(anchor.east(4).below(), Blocks.AIR.defaultBlockState()));
                 step = Step.CLOSED;
             }
-            case CLOSED -> { }
+            case COUNTER_BOIL -> {
+                if (!menu.assembled() || !menu.canStart()) return;
+                if (menu.tabs().size() != 6 || !menu.currentTab().pos().equals(counter.above()) || menu.needsHeat())
+                    throw new AssertionError("Counter did not open the heated stockpot " + menu.tabs());
+                if (clickAction(screen, "boil")) step = Step.COUNTER_BOWL;
+            }
+            case COUNTER_BOWL -> {
+                if (menu.working() && selectStation(screen, Technique.MIX)) step = Step.COUNTER_MIX;
+            }
+            case COUNTER_MIX -> {
+                if (menu.currentTab().method() == Technique.MIX && menu.canStart() && clickAction(screen, "mix")) step = Step.SERVE;
+            }
+            case SERVE -> {
+                if (menu.readyCount() != 2 || !out.is(RegionalMemes.DIPPING_SAUCE.get()) || ++readyFrames < 4) return;
+                if (readyFrames == 4) screenshot(client, "kitchen-counter-collect.png");
+                if (click(screen, Component.translatable("gui.regional_memes.cooking.collect", menu.readyCount()))) step = Step.SERVED;
+            }
+            case SERVED -> {
+                var inventory = player.getInventory();
+                if (menu.readyCount() != 0 || !out.isEmpty() || menu.getSlot(CookingMenu.RETURN_SLOT).hasItem()) return;
+                if (inventory.countItem(RegionalMemes.TABLE_DUMPLING_ITEM.get()) != 1
+                        || inventory.countItem(RegionalMemes.DIPPING_SAUCE.get()) != 1
+                        || inventory.countItem(Items.GLASS_BOTTLE) != 1 || inventory.countItem(Items.BUCKET) != 1
+                        || !inventory.contains(stack -> stack.is(RegionalMemes.TABLE_DUMPLING_ITEM.get())
+                                && stack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).copyOne().is(Items.GOLDEN_CARROT))
+                        || !inventory.contains(stack -> stack.is(RegionalMemes.DIPPING_SAUCE.get()) && stack.has(DataComponents.POTION_CONTENTS)))
+                    throw new AssertionError("Counter collection lost, duplicated or changed an output");
+                player.closeContainer();
+                step = Step.FINISH;
+            }
+            case CLOSED, COUNTER_VIEW, FINISH -> { }
         }
     }
 

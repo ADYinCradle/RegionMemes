@@ -56,6 +56,7 @@ public final class ReleaseChecks {
         tests.register("six_menu_chains", () -> FoodProductionChecks::menu);
         tests.register("food_sources", () -> FoodProductionChecks::sources);
         tests.register("kitchen_redstone", () -> FoodProductionChecks::redstone);
+        tests.register("connected_counter", () -> CounterChecks::run);
         tests.register("barrel_brewing", () -> ReleaseChecks::barrelBrewing);
         tests.register("infantry_combat", () -> ReleaseChecks::infantryCombat);
         tests.register(bus);

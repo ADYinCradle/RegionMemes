@@ -59,7 +59,7 @@ tasks.named('runGameTestServer') {
             if (!passed.contains('regionmemes_checks:' + it)) throw new GradleException("Missing successful test " + it)
         }
         def kitchenTests = ['guangdong_cooking', 'regional_kitchen', 'six_menu_chains',
-                            'food_sources', 'kitchen_redstone', 'barrel_brewing', 'regional_tasting']
+                            'food_sources', 'kitchen_redstone', 'connected_counter', 'barrel_brewing', 'regional_tasting']
         kitchenTests.each {
             if (!passed.contains('regionmemes_checks:' + it)) throw new GradleException("Missing successful test " + it)
         }

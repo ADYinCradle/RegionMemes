@@ -145,8 +145,11 @@ public final class ClientChecks {
                 boolean loadedRack = state.hasProperty(DryingRackBlock.LOAD) && state.getValue(DryingRackBlock.LOAD) != DryingRackBlock.Load.EMPTY;
                 boolean missingTexture = parts.stream().anyMatch(part -> part.particleMaterial().sprite().contents().name()
                         .equals(MissingTextureAtlasSprite.getLocation()));
-                if (parts.size() != (loadedRack ? 2 : 1) || parts.contains(models.getMissingModels().blockPart()) || missingTexture) {
-                    throw new AssertionError("Missing block geometry: " + state);
+                int expected = loadedRack ? 2 : 1;
+                if (block == Kitchen.COUNTER.get()) expected = KitchenClientCheck.counterParts(state);
+                if (parts.size() != expected || parts.contains(models.getMissingModels().blockPart()) || missingTexture) {
+                    throw new AssertionError("Missing block geometry: " + state + " expected " + expected + ", got " + parts.size()
+                            + ", missing texture " + missingTexture);
                 }
             }
         }

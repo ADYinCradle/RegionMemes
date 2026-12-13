@@ -29,7 +29,7 @@ public final class Kitchen {
 
     // Keep the original block and item ID in existing kitchens.
     public static final DeferredBlock<Block> COUNTER = BLOCKS.registerBlock("cooking_table",
-            ServingCounterBlock::new, properties -> properties.strength(2.5F).sound(SoundType.WOOD));
+            ServingCounterBlock::new, properties -> properties.strength(2.5F).sound(SoundType.WOOD).noOcclusion());
     public static final DeferredBlock<KitchenUtensilBlock> BOWL = BLOCKS.registerBlock("seasoning_bowl",
             properties -> new KitchenUtensilBlock(properties, CookingRecipe.Technique.MIX, KitchenUtensilBlock.BOWL),
             properties -> properties.strength(0.8F).sound(SoundType.DECORATED_POT).noOcclusion());

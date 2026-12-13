@@ -1,0 +1,10 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "minecraft:block/dark_oak_planks",
+    "frame": "minecraft:block/dark_oak_planks"
+  },
+  "elements": [
+    {"from":[0,0,0],"to":[1.5,14,1.5],"faces":{"west":{"texture":"#frame"},"east":{"texture":"#frame"},"north":{"texture":"#frame"},"south":{"texture":"#frame"},"down":{"texture":"#frame"}}}
+  ]
+}
