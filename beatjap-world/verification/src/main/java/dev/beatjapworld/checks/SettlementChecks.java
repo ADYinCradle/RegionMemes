@@ -68,6 +68,7 @@ final class SettlementChecks {
         assertMarker(helper, town, "county/court", new BlockPos(7, 1, 2), Blocks.BED.blue());
         assertMarker(helper, town, "county/teahouse", new BlockPos(6, 1, 3), Blocks.BARREL);
         assertMarker(helper, town, "county/pawnshop", new BlockPos(8, 1, 4), Blocks.LECTERN);
+        assertMarker(helper, town, "county/drum_tower", new BlockPos(5, 3, 6), Blocks.BONE_BLOCK);
         var residents = level.getEntitiesOfClass(Villager.class, AABB.of(wallBounds));
         helper.assertValueEqual(residents.size(), 11, "county residents");
         helper.assertTrue(residents.stream().allMatch(v -> !v.isBaby() && v.getVillagerData().profession().is(VillagerProfession.NONE)),
