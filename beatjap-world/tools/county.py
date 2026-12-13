@@ -65,8 +65,9 @@ def county_walls(*, arsenal=False):
         lot(a, 44, "north", "court")
         lot(a, 51, "south", "house")
     lot(44, 9, "west", "drum_tower")
-    for x, z, direction in ((86, 44, "north"), (51, 86, "east"), (9, 51, "south")):
-        lot(x, z, direction, "garden")
+    lot(86, 44, "north", "yamen")
+    lot(51, 86, "east", "garden")
+    lot(9, 51, "south", "garden")
     return b
 
 
