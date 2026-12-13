@@ -59,7 +59,11 @@ final class SettlementChecks {
         helper.assertValueEqual(weavers, 1, "weaver courtyards");
 
         var town = place(helper, "county_town", origin.offset(256, 0, 0));
-        helper.assertValueEqual(town.getPieces().size(), 17, "county piece count");
+        helper.assertValueEqual(town.getPieces().size(), 17 + 4, "county with four exits");
+        var countyStart = town.getChunkPos();
+        helper.assertTrue(town.getBoundingBox().intersectingChunks().allMatch(c ->
+                Math.abs(c.x() - countyStart.x()) <= 8 && Math.abs(c.z() - countyStart.z()) <= 8),
+                "County exits extend beyond the structure reference range");
         var wallBounds = piece(town, "county/walls").getBoundingBox();
         for (var corner : wallCorners(wallBounds)) assertBlock(helper, corner, Blocks.STONE_BRICKS);
         var streetOrigin = new BlockPos(wallBounds.minX(), wallBounds.minY(), wallBounds.minZ());

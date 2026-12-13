@@ -1,5 +1,5 @@
 {
-  "type": "minecraft:jigsaw",
+  "type": "beatjap_world:county",
   "biomes": "#beatjap_world:has_structure/urban_settlement",
   "step": "surface_structures",
   "spawn_overrides": {},
