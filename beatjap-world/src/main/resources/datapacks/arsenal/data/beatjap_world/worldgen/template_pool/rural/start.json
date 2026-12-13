@@ -6,7 +6,7 @@
       "element": {
         "element_type": "minecraft:single_pool_element",
         "location": "beatjap_world:rural/plaza",
-        "processors": "minecraft:empty",
+        "processors": "beatjap_world:rural/plaza",
         "projection": "rigid"
       }
     },
@@ -15,7 +15,7 @@
       "element": {
         "element_type": "minecraft:single_pool_element",
         "location": "beatjap_world:rural/plaza_large",
-        "processors": "minecraft:empty",
+        "processors": "beatjap_world:rural/plaza",
         "projection": "rigid"
       }
     }

@@ -40,6 +40,7 @@ import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.world.entity.ai.goal.MoveTowardsRestrictionGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
@@ -60,6 +61,8 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.capabilities.EntityCapability;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import org.jspecify.annotations.Nullable;
 
 @EventBusSubscriber(modid = Beatjap.MOD_ID)
@@ -87,6 +90,7 @@ public class FactionSoldier extends PathfinderMob {
     private @Nullable BlockPos battleTarget;
     private @Nullable UUID battleCaptive;
     private @Nullable BlockPos guardPost;
+    private boolean garrison;
     private boolean crew;
     private int noticeExpires;
     private SoldierSuppressionGoal suppressionGoal;
@@ -209,6 +213,14 @@ public class FactionSoldier extends PathfinderMob {
     @Nullable BlockPos getGuardPost() {
         return guardPost;
     }
+
+    void stationAt(BlockPos home) {
+        garrison = true;
+        setHomeTo(home, 12);
+        setPersistenceRequired();
+    }
+
+    public boolean isGarrison() { return garrison; }
 
     public boolean onCrew() { return crew; }
 
@@ -360,6 +372,7 @@ public class FactionSoldier extends PathfinderMob {
             output.store("owner", UUIDUtil.CODEC, owner);
         }
         if (recruited) output.putBoolean("recruited", true);
+        if (garrison) output.putBoolean("rural_garrison", true);
         if (playerDamage > 0) output.putFloat("player_damage", playerDamage);
         if (guardPost != null && !crew) {
             output.store("guard_post", BlockPos.CODEC, guardPost);
@@ -379,6 +392,7 @@ public class FactionSoldier extends PathfinderMob {
         battleCaptive = input.read("battle_captive", UUIDUtil.CODEC).orElse(null);
         entityData.set(OWNER, input.read("owner", UUIDUtil.CODEC).map(EntityReference::of));
         recruited = getOwnerId() != null || input.getBooleanOr("recruited", false);
+        garrison = input.getBooleanOr("rural_garrison", false) && hasHome() && !recruited && !isSquadMember() && battleId == null;
         playerDamage = input.getFloatOr("player_damage", 0);
         crew = false;
         guardPost = getOwnerId() == null ? null : input.read("guard_post", BlockPos.CODEC).orElse(null);
@@ -410,6 +424,9 @@ public class FactionSoldier extends PathfinderMob {
         this.goalSelector.addGoal(1, new RecruitMovementGoal(this));
         this.goalSelector.addGoal(1, new BattleSapperGoal(this));
         this.goalSelector.addGoal(1, new BattlePostGoal());
+        this.goalSelector.addGoal(1, new MoveTowardsRestrictionGoal(this, 1.0) {
+            @Override public boolean canUse() { return garrison && super.canUse(); }
+        });
         this.registerAttackGoals();
         this.goalSelector.addGoal(6, new SquadMarchGoal(this));
         this.goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 1.0) {
@@ -483,7 +500,7 @@ public class FactionSoldier extends PathfinderMob {
             this.targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, IronGolem.class, true) {
                 @Override
                 public boolean canUse() {
-                    return getOwnerId() == null && super.canUse();
+                    return !garrison && getOwnerId() == null && super.canUse();
                 }
             });
         }
@@ -518,6 +535,7 @@ public class FactionSoldier extends PathfinderMob {
     }
 
     private boolean validTarget(LivingEntity target) {
+        if (garrison && (isVillageResident(target) || !isWithinHome(target.position()))) return false;
         boolean owned = getOwnerId() != null;
         return (!owned || !isAlliedTo(target) && (guardPost == null
                         || guardPost.closerToCenterThan(target.position(), RecruitMovementGoal.GUARD_RADIUS)))
@@ -526,6 +544,23 @@ public class FactionSoldier extends PathfinderMob {
                 && (!(target instanceof FactionSoldier soldier) || getCombatFaction().isEnemyOf(soldier.getCombatFaction()))
                 && super.canAttack(target)
                 && (!(target instanceof ServerPlayer player) || canAttackPassHolder(player));
+    }
+
+    private static boolean isVillageResident(Entity entity) {
+        return entity instanceof AbstractVillager || entity instanceof IronGolem;
+    }
+
+    // Golems can assign an Enemy on collision without running their normal target selector.
+    @SubscribeEvent
+    public static void protectGarrison(LivingChangeTargetEvent event) {
+        if (event.getEntity() instanceof IronGolem && event.getNewAboutToBeSetTarget() instanceof FactionSoldier soldier
+                && soldier.garrison) event.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    public static void protectResidents(LivingIncomingDamageEvent event) {
+        if (event.getSource().getEntity() instanceof FactionSoldier soldier && soldier.garrison
+                && isVillageResident(event.getEntity())) event.setCanceled(true);
     }
 
     private boolean canAttackPassHolder(ServerPlayer player) {
@@ -569,6 +604,7 @@ public class FactionSoldier extends PathfinderMob {
 
     @Override
     protected boolean considersEntityAsAlly(Entity entity) {
+        if (garrison && isVillageResident(entity)) return true;
         UUID owner = getOwnerId();
         if (owner != null && (owner.equals(entity.getUUID())
                 || entity instanceof Player player && PlayerRecruitData.faction(player) == getCombatFaction())) {
@@ -589,7 +625,7 @@ public class FactionSoldier extends PathfinderMob {
 
     @Override
     public void setTarget(@Nullable LivingEntity target) {
-        super.setTarget(crew || target != null && getOwnerId() != null && !validTarget(target) ? null : target);
+        super.setTarget(crew || target != null && (garrison || getOwnerId() != null) && !validTarget(target) ? null : target);
     }
 
     @Override
@@ -599,7 +635,7 @@ public class FactionSoldier extends PathfinderMob {
                 entityData.set(ORDER_NOTICE, Optional.empty());
                 noticeExpires = 0;
             }
-            if (getOwnerId() != null && getTarget() != null && !canAttack(getTarget())) {
+            if ((garrison || getOwnerId() != null) && getTarget() != null && !canAttack(getTarget())) {
                 setTarget(null);
                 getNavigation().stop();
             }
@@ -627,7 +663,7 @@ public class FactionSoldier extends PathfinderMob {
 
     @Override
     public boolean canUsePortal(boolean allowPassengers) {
-        return battleId == null && guardPost == null && super.canUsePortal(allowPassengers);
+        return !garrison && battleId == null && guardPost == null && super.canUsePortal(allowPassengers);
     }
 
     @Override
