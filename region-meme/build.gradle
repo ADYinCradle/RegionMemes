@@ -63,10 +63,12 @@ tasks.named('processResources', ProcessResources) {
     doLast {
         def extensions = [
             'minecraft/tags/block/mineable/axe'              : 'block/kitchen_axes',
-            'minecraft/tags/block/mineable/pickaxe'          : 'block/kitchen_pickaxes',
-            'regional_memes/tags/item/regions/guangdong'     : 'item/kitchen/guangdong',
-            'regional_memes/tags/item/regions/shandong'      : 'item/kitchen/shandong'
+            'minecraft/tags/block/mineable/pickaxe'          : 'block/kitchen_pickaxes'
         ]
+        new File(dataRoot, 'regional_memes/tags/item/kitchen').eachFileMatch(~/.*\.json/) { supplement ->
+            def region = supplement.name - '.json'
+            extensions['regional_memes/tags/item/regions/' + region] = 'item/kitchen/' + region
+        }
         def reader = new groovy.json.JsonSlurper()
         extensions.each { path, supplement ->
             def source = new File(dataRoot, path + '.json')

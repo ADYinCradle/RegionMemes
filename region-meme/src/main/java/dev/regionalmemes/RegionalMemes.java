@@ -102,6 +102,7 @@ public final class RegionalMemes {
         registerRegion("guangdong", RAT);
         REGION_TABS.register(modBus);
         KitchenContent.register(modBus);
+        DishTabs.registerMissing(REGION_TABS);
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
         BLOCK_ENTITIES.register(modBus);
@@ -112,9 +113,13 @@ public final class RegionalMemes {
     }
 
     private static void registerRegion(String region, DeferredItem<?> icon) {
+        registerRegion(region, icon, "itemGroup.regional_memes." + region);
+    }
+
+    static void registerRegion(String region, DeferredItem<?> icon, String titleKey) {
         TagKey<Item> contents = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(MOD_ID, "regions/" + region));
         REGION_TABS.register(region, () -> CreativeModeTab.builder()
-                .title(Component.translatable("itemGroup.regional_memes." + region))
+                .title(Component.translatable(titleKey))
                 .icon(icon::toStack)
                 .displayItems((parameters, output) -> parameters.holders().lookupOrThrow(Registries.ITEM)
                         .get(contents).ifPresent(items -> items.forEach(item -> output.accept(item.value()))))
