@@ -7,6 +7,7 @@ import dev.beatjap.recruit.Recruitment;
 import dev.beatjap.skill.Skills;
 import dev.beatjap.soldier.FactionSoldier;
 import dev.beatjap.soldier.HostileSoldier;
+import dev.beatjap.soldier.RuralGarrison;
 import dev.beatjap.soldier.SoldierFaction;
 import dev.beatjap.soldier.SoldierSquads;
 import dev.beatjap.soldier.SoldierUnit;
@@ -63,6 +64,7 @@ public final class Beatjap {
         Recruitment.register(modBus, container);
         Skills.register(modBus, container);
         SoldierSquads.register(container);
+        RuralGarrison.register(modBus, container);
         JapaneseBattles.register(container);
         JapaneseCapture.register(container);
         modBus.addListener((AddPackFindersEvent event) -> event.addPackFinders(
