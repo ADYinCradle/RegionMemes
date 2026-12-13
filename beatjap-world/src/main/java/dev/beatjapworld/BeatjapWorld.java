@@ -14,6 +14,9 @@ public final class BeatjapWorld {
         var processors = DeferredRegister.create(Registries.STRUCTURE_PROCESSOR, MOD_ID);
         processors.register("county_bank", () -> CountyBankProcessor.CODEC);
         processors.register(bus);
+        var placements = DeferredRegister.create(Registries.STRUCTURE_PLACEMENT, MOD_ID);
+        placements.register("dual_exclusion", () -> DualExclusionPlacement.CODEC);
+        placements.register(bus);
         ArsenalStructures.register(bus);
     }
 }
