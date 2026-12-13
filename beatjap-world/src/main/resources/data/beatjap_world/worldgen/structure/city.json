@@ -4,7 +4,8 @@
   "step": "surface_structures",
   "spawn_overrides": {},
   "terrain_adaptation": "beard_box",
-  "start_pool": "beatjap_world:city/blocks",
+  "start_pool": "beatjap_world:city/start",
+  "start_jigsaw_name": "beatjap_world:city/centre",
   "size": 7,
   "start_height": {
     "absolute": 0

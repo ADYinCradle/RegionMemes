@@ -5,7 +5,25 @@
       "weight": 1,
       "element": {
         "element_type": "minecraft:single_pool_element",
-        "location": "beatjap_world:city/block",
+        "location": "beatjap_world:city/corner_shops",
+        "processors": "minecraft:empty",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "beatjap_world:city/lane_houses",
+        "processors": "minecraft:empty",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 9,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "beatjap_world:city/lane_houses_empty",
         "processors": "minecraft:empty",
         "projection": "rigid"
       }

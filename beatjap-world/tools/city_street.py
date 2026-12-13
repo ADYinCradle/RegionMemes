@@ -34,12 +34,9 @@ def rotate(x, z, turns):
     return x, z
 
 
-def street(height, *lots):
+def street(height, *lots, pools=("blocks",) * 4):
     """Each lot faces south in the NW quadrant. Rotate the lots, never the street datum."""
-    result = Template((32, height, 32))
-    for pos, ((block, properties), nbt) in city_block()._blocks.items():
-        if pos[1] == 0 or nbt:
-            result.block(pos, block, properties=dict(properties), nbt=nbt)
+    result = city_block(height, pools)
     for turns, lot in enumerate(lots):
         sides = {d: DIRECTIONS[(i + turns) % 4] for i, d in enumerate(DIRECTIONS)}
         axes = {"x": "z", "z": "x"} if turns % 2 else {}
@@ -276,8 +273,25 @@ def square():
     return b
 
 
+def household(template, resident, foot, head):
+    facing = "east" if head[0] > foot[0] else "west"
+    for pos, part in ((foot, "foot"), (head, "head")):
+        template.block(pos, "minecraft:red_bed", properties={
+            "facing": facing, "part": part, "occupied": "false"})
+    template.entity(resident, {"id": "minecraft:villager", "Age": 0})
+
+
+BOOKSELLER = (7, 1, 5), (9, 1, 4), (10, 1, 4)
+LECTERN = (7, 1, 6)
+
+
 def corner_shops():
-    return street(13, bookshop(), side_shop(False), square(), side_shop(True))
+    t = street(13, bookshop(), side_shop(False), square(), side_shop(True))
+    # Keep the doors and both ends of the counter clear.
+    t.block(LECTERN, "minecraft:lectern", properties={
+        "facing": "north", "has_book": "false", "powered": "false"}, nbt={"id": "minecraft:lectern"})
+    household(t, *BOOKSELLER)
+    return t
 
 
 def courtyard(tall):
@@ -399,25 +413,30 @@ def rear_yard():
     return b
 
 
-def lane_houses():
-    return street(12, courtyard(True), alley(), rear_yard(), courtyard(False))
+WEAVER = (26, 1, 11), (24, 1, 11), (23, 1, 11)
+LOOM = (27, 1, 11)
 
 
-# Suggested feet positions only. No residents, beds or job sites are placed.
-# (x, y, z) for each point and (foot, head) for each two-block bed.
+def lane_houses(occupied=True):
+    t = street(12, courtyard(True), alley(), rear_yard(), courtyard(False))
+    if occupied:
+        t.block(LOOM, "minecraft:loom", properties={"facing": "north"})
+        household(t, *WEAVER)
+    return t
+
+
+# Ground-floor households in the two occupied streets.
 SITES = {
     "corner_shops": {
-        "居民": [(7, 1, 5), (24, 1, 6), (7, 1, 25)],
-        "床位": [((10, 6, 5), (10, 6, 4)), ((6, 5, 24), (5, 5, 24))],
-        "工位": [(5, 1, 4), (26, 1, 9), (8, 1, 22)],
+        "居民": [BOOKSELLER[0]],
+        "床位": [BOOKSELLER[1:]],
+        "工位": [LECTERN],
         "留地": (21, 23, 29, 29),
     },
     "lane_houses": {
-        "居民": [(6, 1, 5), (25, 1, 4), (4, 1, 25), (25, 1, 10), (23, 1, 28)],
-        "床位": [((9, 5, 4), (9, 5, 3)), ((23, 5, 4), (22, 5, 4)),
-                 ((4, 1, 22), (3, 1, 22)), ((24, 1, 11), (23, 1, 11)),
-                 ((21, 1, 29), (20, 1, 29))],
-        "工位": [(10, 1, 5), (28, 1, 11), (5, 1, 24)],
+        "居民": [WEAVER[0]],
+        "床位": [WEAVER[1:]],
+        "工位": [LOOM],
         "留地": (20, 19, 29, 25),
     },
 }
@@ -682,7 +701,7 @@ def plan(name, scene):
     label(d, 1060, 118, "图上横轴 X、纵轴 Z，坐标含高度 Y。", 23, MUTED)
     row = 184
     for kind, prefix, color in (("居民", "R", TEAL), ("工位", "W", GOLD), ("床位", "B", RED)):
-        heading = {"居民": "居民站位", "工位": "工位预留", "床位": "建议床位    床尾 → 床头"}[kind]
+        heading = {"居民": "居民站位", "工位": "主要工位", "床位": "床尾 → 床头"}[kind]
         label(d, 1060, row, heading, 26, color, True)
         row += 48
         for i, site in enumerate(data[kind], 1):
@@ -703,9 +722,9 @@ def plan(name, scene):
             row += 40
         row += 26
     label(d, 1060, 959, "青色方格为拼图接口。", 22, TEAL, True)
-    label(d, 1060, 997, "二楼点位投影到一层，落点以 Y 值为准。", 21, MUTED)
-    plate(name + "-plan", TITLES[name] + "   /   首层与预留位置",
-          "平面截至 y = 2。点位仅作建议，模板内未放置居民、床或工位。", page)
+    label(d, 1060, 997, "居民自行认领床位和工位。", 21, MUTED)
+    plate(name + "-plan", TITLES[name] + "   /   首层与住户",
+          "平面截至 y = 2。无人里弄变体不放置居民、床或织布机。", page)
 
 
 def mosaic(roofs):
@@ -760,7 +779,7 @@ def overview(pictures, stitched):
     sheet = Image.new("RGB", (2200, 2990), PAPER)
     d = ImageDraw.Draw(sheet)
     label(d, 60, 74, "都市街巷", 64, INK, True)
-    label(d, 373, 87, "第 37 批     /     城市街区模板", 30, MUTED)
+    label(d, 373, 87, "第 39 批     /     城市街区模板", 30, MUTED)
     label(d, 2140, 82, "离线预览     ·     Minecraft 26.3", 30, RED, True, "rm")
     d.line((60, 146, 2140, 146), INK, 3)
     for x, name, color, index, caption in (
@@ -779,7 +798,7 @@ def overview(pictures, stitched):
     label(d, 60, 1887, "店堂与天井", 37, INK, True)
     label(d, 1120, 1887, "四向拼接    /    2 × 2", 37, INK, True)
     label(d, 2140, 1887, "北 ↑", 28, TEAL, True, "rm")
-    for i, (key, caption) in enumerate((("shop-interior", "书店内堂    /    木梯通往二楼，柜后预留居民站位。"),
+    for i, (key, caption) in enumerate((("shop-interior", "书店内堂    /    柜台设讲台，柜后设一张床。"),
                                         ("lane-court", "正屋前院    /    石门内的天井兼作晾衣处。"))):
         y = 1940 + i * 518
         photo = fit(pictures[key], (1020, 612))
@@ -809,7 +828,7 @@ def notes(templates):
             lines.append(f"| {side} | {pos} | {face} | {nbt['name']} | {nbt['pool']} |")
     lines += [
         "", "两套模板均沿用 city_block 的接口。name 与 target 相同，joint 为 `aligned`，"
-        "final_state 为 `minecraft:structure_void`。净空按拼图接口处理后计算。", "",
+        "final_state 为 `minecraft:air`。净空按拼图接口处理后计算。", "",
         "俯视图用旋转后包围盒的西北角作起点，坐标为 (X,Z)。向东平移 (32,−1)，"
         "向南平移 (1,32)，每段接缝的主路重合三格。", "",
     ]
@@ -818,8 +837,8 @@ def notes(templates):
     lines += [
         "", "顺时针 90° 时 (x,z) 变为 (31−z,x)，然后加起点。四块之间的 (32,31) "
         "位于非道路角点，未被任何模板覆盖，保留原地形。", "",
-        "下列建议仅标注在预览中。床位按床尾、床头顺序给出，二楼位置按实际高度标注。"
-        "两份 NBT 的 entities 均为空。晾衣处使用贴墙旗帜方块。", "",
+        "两份模板各有一名无业成年人。床位按床尾、床头顺序给出。"
+        "lane_houses_empty 保留天井水锅和晾衣处，不放居民、床或织布机。", "",
     ]
     for name, t in templates.items():
         ids = sorted({block.split(":")[1] for (block, _), _ in t._blocks.values() if block not in AIR})
@@ -842,7 +861,7 @@ def notes(templates):
     lines += ["## 图像说明", "",
               "所有图均由写入 NBT 的同一份方块数据绘制。使用客户端方块模型与原版贴图，"
               "灯光、阴影与静止的晾衣布面为离线近似。拼接图与点位图的色块为图注，未写进结构。"
-              "未接入模板池，未实机加载。"]
+              "游戏内的职业和住处由村民自行认领。"]
     (PLATES / "接口说明.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
@@ -855,6 +874,8 @@ def main():
     parser.add_argument("--preview", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--client-jar", type=Path, default=CLIENT)
     args = parser.parse_args()
+    city_block().write(OUTPUT / "city/block.nbt")
+    lane_houses(occupied=False).write(OUTPUT / "city/lane_houses_empty.nbt")
     templates = {"corner_shops": corner_shops(), "lane_houses": lane_houses()}
     for name, t in templates.items():
         t.write(OUTPUT / "city" / (name + ".nbt"))
