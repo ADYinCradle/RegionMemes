@@ -25,7 +25,7 @@ GameTest 报告位于 `verification/build/gametest.xml`。专用服每次在 `ve
 ## 试验结果
 
 - **A · 维度覆盖**。GameTest 使用 `FLAT_ALL_DIMENSIONS` 世界预设。两个 `minecraft:normal` 专用服新档分别启用 `data/minecraft/dimension/the_nether.json` 和 `data/minecraft/worldgen/world_preset/normal.json`，两种路径都能单独覆盖下界。两份日志均记录 `source=FixedBiomeSource, biomes=[minecraft:basalt_deltas], replaced=true`。试验数据包位于验证工程，发布 jar 仅含主模组资源。
-- **B · 单块城郭**。`beatjap_world_checks:settlement_generation` 验证 96×8×96 模板可加载并直接放置四角，按 `/place structure` 的生成与放置路径得到农村 7 件、县城 17 件、都市 49 件。自然生成探针检查四个实体墙角和城心下方的 `beard_box` 地基密度。
+- **B · 单块城郭**。`beatjap_world_checks:settlement_generation` 验证 96×8×96 模板可加载并直接放置四角，按 `/place structure` 的生成与放置路径得到农村 7 件、县城 17 件拼图和 4 件门外范围、都市 49 件。县城增加了八区块引用范围检查。自然生成探针检查四个实体墙角和城心下方的 `beard_box` 地基密度。
 - **自然分布抽样**。种子 `5023`，从主世界 `(0, 64, 0)` 执行 `/locate structure`，农村 407 格（368, -176），县城 352 格（16, -352）。都市改用路心定位后，同种子新档最近的都市在（272, -1760），原记录（-352, -1264）的新取样点属于河流群系。
 
 ## 当前占位配置
@@ -45,6 +45,10 @@ GameTest 报告位于 `verification/build/gametest.xml`。专用服每次在 `ve
 农村布局在 `tools/rural.py`。改动后先运行 `python -I beatjap-world/tools/generate_templates.py`，再运行 `python -I beatjap-world/tools/arsenal_structures.py --no-preview` 同步大村打谷场。
 
 新县城的城墙高出路面 4 格，父件留足 8 层容纳屋顶。两种入口均保留 `county_bank`，按接收端名称固定茶馆、当铺、四间单床民居、五间双床民居、北门内街的鼓楼、东门内街的县署和三座空院。安装 `beatjapgun` 后，路口的一座空院换成修械所，另有两名兵工匠。
+
+`beatjap_world:county` 沿用原版拼图生成城内部分，再按旋转后的城郭边界给四门各留一件不参与地形整平的出口。仅在新区块自然生成时铺设。近岸铺门槛或台阶，临空时用石梁、边墩和护栏围出短平台。前方或侧面能落脚时留出通道，没有安全落点时封住外沿。水下用含水墙作墩，山体、水源和洞穴保留，附近流水仍可能漫过门槛。旧城不回填。
+
+近岸和平台出口检查连续两排落脚点，相邻高度差不超过一格。每城根据基础地形高度预选一门。等地形生成后，`county/approach` 的 14×13 格须全部同高、下层有干燥实体承托、上方六格可清空，且街尾外四格同高可走。通过才放置四格宽关厢街、摊棚和长凳，否则按普通出口处理。每门最多跨 2×2 个区块，首个生成的区块在已有地形窗口内检查整片，结果随区块保存。其余区块沿用同一决定，模板及支撑只写当前区块。用 `python -I beatjap-world/tools/county_approach.py --no-preview` 可单独重生关厢。
 
 两店和九户各生成一名无业成年村民，共 11 人、16 张床。茶馆木桶、后院炼药锅和当铺讲台可分别吸引渔夫、皮匠和图书管理员。联动修械所另有三个兵工匠工位和一个国军军需商工位。村民自行认领职业和床位，兵工匠实际人数可能超过初始的两名。
 
