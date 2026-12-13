@@ -12,15 +12,19 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 
-/** A snapshot of the loaded, face-connected kitchen starting at the utensil the player opened. */
+/** A snapshot of the loaded, face-connected kitchen starting at the counter or utensil the player opened. */
 final class KitchenNetwork {
+    // Keep searches and menu packets bounded even on large automation builds.
+    static final int MAX_BLOCKS = 96;
     private static final TagKey<Block> CONNECTORS = TagKey.create(Registries.BLOCK, Kitchen.id("kitchen_connectors"));
     final List<CookingMenu.Tab> tabs;
+    final boolean hasCounter;
     private final Map<BlockPos, BlockPos> previous;
 
-    private KitchenNetwork(List<CookingMenu.Tab> tabs, Map<BlockPos, BlockPos> previous) {
+    private KitchenNetwork(List<CookingMenu.Tab> tabs, Map<BlockPos, BlockPos> previous, boolean hasCounter) {
         this.tabs = List.copyOf(tabs);
         this.previous = previous;
+        this.hasCounter = hasCounter;
     }
 
     static boolean kitchenBlock(Level level, BlockPos pos) {
@@ -33,14 +37,18 @@ final class KitchenNetwork {
         var previous = new HashMap<BlockPos, BlockPos>();
         var tabs = new ArrayList<CookingMenu.Tab>();
         var queue = new ArrayDeque<BlockPos>();
+        boolean counter = false;
+        if (!kitchenBlock(level, origin)) return new KitchenNetwork(tabs, previous, false);
         previous.put(origin, origin);
         queue.add(origin);
         while (!queue.isEmpty()) {
             var pos = queue.remove();
+            if (level.getBlockState(pos).is(Kitchen.COUNTER.get())) counter = true;
             if (level.getBlockEntity(pos) instanceof KitchenUtensilEntity utensil) {
                 tabs.add(new CookingMenu.Tab(pos, utensil.getBlockState().getBlock()));
             }
             for (var face : Direction.values()) {
+                if (previous.size() >= MAX_BLOCKS) break;
                 var next = pos.relative(face);
                 if (!previous.containsKey(next) && kitchenBlock(level, next)) {
                     previous.put(next, pos);
@@ -48,7 +56,7 @@ final class KitchenNetwork {
                 }
             }
         }
-        return new KitchenNetwork(tabs, previous);
+        return new KitchenNetwork(tabs, previous, counter);
     }
 
     List<BlockPos> pathTo(BlockPos target) {

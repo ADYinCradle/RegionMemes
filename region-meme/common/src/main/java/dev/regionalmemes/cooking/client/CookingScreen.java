@@ -26,6 +26,8 @@ public final class CookingScreen extends AbstractContainerScreen<CookingMenu> {
     private static final int TEXT_COLOR = 0xFF404040;
     private static final int PER_PAGE = 6;
     private Button action;
+    private Button collect;
+    private int lastReady;
     private int page;
 
     public CookingScreen(CookingMenu menu, Inventory inventory, Component title) {
@@ -55,7 +57,7 @@ public final class CookingScreen extends AbstractContainerScreen<CookingMenu> {
             int index = i;
             var builder = Button.builder(name, b -> send(CookingMenu.tabButton(index)))
                     .bounds(startX + 23 * (i % PER_PAGE), topPos - 21, 23, 22).tooltip(Tooltip.create(name));
-            var widget = addRenderableWidget(new UtensilTab(builder, new ItemStack(tab.block()), tab.equals(menu.currentTab())));
+            var widget = addRenderableWidget(new UtensilTab(builder, new ItemStack(tab.block()), index));
             widget.active = !tab.equals(menu.currentTab());
         }
         var id = BuiltInRegistries.BLOCK.getKey(menu.currentTab().block());
@@ -66,6 +68,20 @@ public final class CookingScreen extends AbstractContainerScreen<CookingMenu> {
         action = addRenderableWidget(Button.builder(actionLabel(), button -> send(CookingMenu.START))
                 .bounds(actionX(), topPos + 62, 68, 18).build());
         action.active = menu.canStart();
+        collect = addRenderableWidget(Button.builder(Component.empty(), b -> send(CookingMenu.COLLECT))
+                .bounds(leftPos + 95, topPos + 84, 73, 14).tooltip(Tooltip.create(label("collect_help"))).build());
+        lastReady = -1;
+        updateCollection();
+    }
+
+    private void updateCollection() {
+        collect.visible = menu.assembled();
+        int ready = menu.readyCount();
+        if (lastReady != ready) {
+            lastReady = ready;
+            collect.active = ready > 0;
+            collect.setMessage(Component.translatable("gui.regional_memes.cooking.collect", ready));
+        }
     }
 
     private void pageButton(int x, int delta, String glyph, boolean enabled) {
@@ -109,6 +125,7 @@ public final class CookingScreen extends AbstractContainerScreen<CookingMenu> {
         action.active = menu.canStart();
         action.setX(actionX());
         action.setMessage(actionLabel());
+        updateCollection();
     }
 
     @Override
@@ -154,14 +171,17 @@ public final class CookingScreen extends AbstractContainerScreen<CookingMenu> {
         g.text(font, text, menu.getSlot(index).x + 8 - font.width(text) / 2, 19, TEXT_COLOR, false);
     }
 
-    private static final class UtensilTab extends Button.Plain {
+    private final class UtensilTab extends Button.Plain {
         private final ItemStack icon;
+        private final int index;
         private final boolean selected;
+        private int lastState = -1;
 
-        UtensilTab(Builder builder, ItemStack icon, boolean selected) {
+        UtensilTab(Builder builder, ItemStack icon, int index) {
             super(builder);
             this.icon = icon;
-            this.selected = selected;
+            this.index = index;
+            this.selected = menu.tabs().get(index).equals(menu.currentTab());
         }
 
         @Override
@@ -169,6 +189,25 @@ public final class CookingScreen extends AbstractContainerScreen<CookingMenu> {
             extractDefaultSprite(g);
             g.item(icon, getX() + 4, getY() + 3);
             if (selected) g.fill(getX() + 3, getY() + 19, getX() + 20, getY() + 21, 0xFFEDEDED);
+            int state = menu.stateAt(index);
+            if (lastState != state) {
+                lastState = state;
+                String key = switch (state) {
+                    case CookingMenu.READY -> "ready";
+                    case CookingMenu.RUNNING -> "running";
+                    case CookingMenu.PAUSED -> "paused";
+                    default -> "idle";
+                };
+                setTooltip(Tooltip.create(getMessage().copy().append("\n").append(label(key))));
+            }
+            int lamp = switch (state) {
+                case CookingMenu.READY -> 0xFF66F78C;
+                case CookingMenu.RUNNING -> 0xFFFFC044;
+                case CookingMenu.PAUSED -> 0xFFFF6460;
+                default -> 0xFFADB3BD;
+            };
+            g.fill(getX() + 15, getY() + 2, getX() + 21, getY() + 8, 0xFF302C2B);
+            g.fill(getX() + 16, getY() + 3, getX() + 20, getY() + 7, lamp);
         }
     }
 }

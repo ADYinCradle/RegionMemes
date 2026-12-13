@@ -91,7 +91,10 @@ public class KitchenUtensilEntity extends BlockEntity implements MenuProvider, S
     }
 
     private boolean heated() {
-        var below = level.getBlockState(worldPosition.below());
+        var pos = worldPosition.below();
+        // A single countertop supports a pot or wok above a real heat source.
+        if (level.getBlockState(pos).is(Kitchen.COUNTER.get())) pos = pos.below();
+        var below = level.getBlockState(pos);
         return below.is(HEAT) && below.getValueOrElse(BlockStateProperties.LIT, true);
     }
 
@@ -100,6 +103,14 @@ public class KitchenUtensilEntity extends BlockEntity implements MenuProvider, S
         for (Direction side : Direction.Plane.HORIZONTAL) {
             var next = worldPosition.relative(side);
             if (level.hasChunkAt(next) && level.getBlockState(next).is(Blocks.WATER_CAULDRON)) return next;
+        }
+        var base = worldPosition.below();
+        if (level.getBlockState(base).is(Kitchen.COUNTER.get())) {
+            if (level.getBlockState(base.below()).is(Blocks.WATER_CAULDRON)) return base.below();
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                var next = base.relative(side);
+                if (level.hasChunkAt(next) && level.getBlockState(next).is(Blocks.WATER_CAULDRON)) return next;
+            }
         }
         return null;
     }
@@ -257,7 +268,7 @@ public class KitchenUtensilEntity extends BlockEntity implements MenuProvider, S
 
     @Override
     public CookingMenu createMenu(int id, Inventory inventory, Player player) {
-        return CookingMenu.openAt(id, inventory, this, this);
+        return CookingMenu.openAt(id, inventory, this);
     }
 
     @Override
