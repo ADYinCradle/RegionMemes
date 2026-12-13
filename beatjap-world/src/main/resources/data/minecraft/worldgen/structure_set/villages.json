@@ -1,12 +1,16 @@
 {
   "placement": {
-    "type": "minecraft:random_spread",
+    "type": "beatjap_world:dual_exclusion",
     "spacing": 16,
     "separation": 7,
     "salt": 10387312,
     "exclusion_zone": {
       "other_set": "beatjap_world:county_towns",
       "chunk_count": 10
+    },
+    "additional_exclusion_zone": {
+      "other_set": "beatjap_world:cities",
+      "chunk_count": 11
     }
   },
   "structures": [

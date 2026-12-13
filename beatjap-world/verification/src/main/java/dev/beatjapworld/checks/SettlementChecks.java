@@ -16,8 +16,10 @@ import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.BedPart;
+import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
 import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.BuiltinStructureSets;
 import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.pools.SinglePoolElement;
@@ -28,6 +30,15 @@ import net.minecraft.world.phys.AABB;
 final class SettlementChecks {
     static void generate(GameTestHelper helper) {
         var level = helper.getLevel();
+        var sets = level.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET);
+        var chunks = level.getChunkSource();
+        var state = ChunkGeneratorStructureState.createForNormal(chunks.randomState(), 5023L, new ChunkPos(0, 0),
+                chunks.getGenerator().getBiomeSource(), sets);
+        var villages = sets.getOrThrow(BuiltinStructureSets.VILLAGES).value().placement();
+        // Rural candidates at city distances 11 and 12, then one at county distance 10.
+        helper.assertTrue(!villages.isStructureChunk(state, -14, -139) && villages.isStructureChunk(state, 55, 37)
+                && !villages.isStructureChunk(state, -10, -45), "Rural exclusion boundaries changed for seed 5023");
+
         var origin = helper.absolutePos(BlockPos.ZERO);
         var rural = place(helper, "rural_village", origin.offset(64, 0, 0));
         helper.assertValueEqual(rural.getPieces().size(), 7, "rural piece count");
