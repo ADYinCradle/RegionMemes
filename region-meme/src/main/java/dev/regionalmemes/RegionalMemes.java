@@ -63,7 +63,8 @@ public final class RegionalMemes {
             properties -> properties.strength(0.5F).sound(SoundType.WOOL).noOcclusion());
     // Decode the filling as a template while item components are still being bound.
     public static final DeferredItem<BlockItem> TABLE_DUMPLING_ITEM = ITEMS.registerSimpleBlockItem(
-            TABLE_DUMPLING_BLOCK, properties -> properties.delayedComponent(DataComponents.CONTAINER, registries ->
+            TABLE_DUMPLING_BLOCK, properties -> DishServing.TABLE_DUMPLING.plate(properties)
+                    .delayedComponent(DataComponents.CONTAINER, registries ->
                     ItemContainerContents.CODEC.parse(registries.createSerializationContext(JsonOps.INSTANCE),
                             JsonParser.parseString("[{\"slot\":0,\"item\":\"minecraft:bread\"}]")).getOrThrow()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TableDumplingBlockEntity>>
@@ -72,9 +73,9 @@ public final class RegionalMemes {
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<TableDumplingRecipe>>
             TABLE_DUMPLING_RECIPE = RECIPE_SERIALIZERS.register("table_dumpling", () -> TableDumplingRecipe.SERIALIZER);
     public static final DeferredItem<Item> STINKY_FISH = ITEMS.registerSimpleItem("stinky_fish",
-            properties -> properties.food(new FoodProperties.Builder().nutrition(5).saturationModifier(0.6F).build()));
+            properties -> DishServing.STINKY_FISH.food(properties, 5, 0.6F));
     public static final DeferredItem<Item> CURED_MEAT = ITEMS.registerSimpleItem("cured_meat",
-            properties -> properties.food(new FoodProperties.Builder().nutrition(7).saturationModifier(0.8F).build()));
+            properties -> DishServing.CURED_MEAT.food(properties, 7, 0.8F));
     public static final DeferredItem<Item> DIPPING_SAUCE = KitchenContent.DIPPING_SAUCE;
     public static final DeferredItem<Item> SAN_ZHI = KitchenContent.SAN_ZHI;
     public static final DeferredItem<Item> FRIED_CICADA = KitchenContent.FRIED_CICADA;

@@ -160,10 +160,14 @@ final class CookingChecks {
         RegionalMemes.SAN_ZHI.toStack().finishUsingItem(level, player);
         test.assertTrue(player.getMaxHealth() == baseHealth + 2 && !player.hasEffect(MobEffects.NIGHT_VISION), "Plain first taste");
         for (int i = 0; i < 2; i++) {
+            player.removeEffect(MobEffects.REGENERATION);
             flavored.copy().finishUsingItem(level, player);
             var effect = player.getEffect(MobEffects.NIGHT_VISION);
             test.assertTrue(player.getMaxHealth() == baseHealth + 2 && effect != null && effect.getDuration() == 600,
                     "Seasoning failed to apply on each use or duplicated the permanent bonus");
+            test.assertTrue(player.hasEffect(MobEffects.REGENERATION)
+                    && player.getEffect(MobEffects.REGENERATION).getDuration() == 240,
+                    "Flavored San Zhi lost its regular serving bonus");
             player.removeEffect(MobEffects.NIGHT_VISION);
         }
         var saved = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());

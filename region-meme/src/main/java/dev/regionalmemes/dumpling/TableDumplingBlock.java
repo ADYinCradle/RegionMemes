@@ -1,5 +1,6 @@
 package dev.regionalmemes.dumpling;
 
+import dev.regionalmemes.DishServing;
 import dev.regionalmemes.RegionalMemes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -88,7 +89,7 @@ public final class TableDumplingBlock extends BaseEntityBlock {
 
         ItemStack filling = dumpling.getFilling();
         FoodProperties food = filling.get(DataComponents.FOOD);
-        if (food == null || !player.canEat(food.canAlwaysEat())) {
+        if (food == null || !player.canEat(true)) {
             return InteractionResult.PASS;
         }
 
@@ -107,6 +108,8 @@ public final class TableDumplingBlock extends BaseEntityBlock {
         } else {
             player.getFoodData().eat(food);
         }
+        // Use the plate ID for the dish bonus regardless of filling type or custom name.
+        DishServing.TABLE_DUMPLING.serve(level, player, RegionalMemes.TABLE_DUMPLING_ITEM.toStack());
         return InteractionResult.SUCCESS_SERVER;
     }
 }

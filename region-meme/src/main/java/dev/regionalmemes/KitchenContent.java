@@ -2,7 +2,6 @@ package dev.regionalmemes;
 
 import dev.regionalmemes.cooking.BrewingBarrelBlock;
 import dev.regionalmemes.cooking.BrewingBarrelBlockEntity;
-import dev.regionalmemes.cooking.DishBonus;
 import dev.regionalmemes.cooking.FoodSources;
 import dev.regionalmemes.cooking.Kitchen;
 import java.util.List;
@@ -16,16 +15,13 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.TagKey;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.Consumables;
 import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.consume_effects.PlaySoundConsumeEffect;
 import net.minecraft.world.level.block.LeavesBlock;
@@ -54,15 +50,13 @@ final class KitchenContent {
     private static final TagKey<Item> FUNCTIONAL_BLOCKS = tabItems("functional_blocks");
 
     static final DeferredItem<Item> DIPPING_SAUCE = ITEMS.registerSimpleItem("dipping_sauce");
-    static final DeferredItem<Item> SAN_ZHI = ITEMS.registerSimpleItem("san_zhi", properties -> properties
-            .food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.6F).alwaysEdible().build(),
-                    Consumables.defaultFood().onConsume(new DishBonus(Attributes.MAX_HEALTH, 2))
-                            .onConsume(new PlaySoundConsumeEffect(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.BAT_AMBIENT))).build())
-            .component(DataComponents.LORE, new ItemLore(List.of(Component.translatable("tooltip.regional_memes.san_zhi")))));
+    static final DeferredItem<Item> SAN_ZHI = ITEMS.registerSimpleItem("san_zhi",
+            properties -> DishServing.SAN_ZHI.food(properties, 6, 0.6F,
+                    new PlaySoundConsumeEffect(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.BAT_AMBIENT))));
     static final DeferredItem<Item> FRIED_CICADA = ITEMS.registerSimpleItem("fried_cicada",
-            properties -> properties.food(new FoodProperties.Builder().nutrition(5).saturationModifier(0.6F).build()));
+            properties -> DishServing.FRIED_CICADA.food(properties, 5, 0.6F));
     static final DeferredItem<Item> SOYBEAN_PASTE = ITEMS.registerSimpleItem("soybean_paste",
-            properties -> properties.food(new FoodProperties.Builder().nutrition(2).saturationModifier(0.3F).build()));
+            properties -> DishServing.SOYBEAN_PASTE.food(properties, 2, 0.3F));
     static final DeferredItem<Item> SEED_OIL = ITEMS.registerSimpleItem("seed_oil",
             properties -> properties.stacksTo(16).craftRemainder(Items.GLASS_BOTTLE));
     static final DeferredItem<Item> RAT = ITEMS.registerSimpleItem("rat", properties -> properties
