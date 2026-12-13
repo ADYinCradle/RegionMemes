@@ -19,6 +19,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemContainerContents;
@@ -94,6 +95,8 @@ final class RegionalKitchenChecks {
             var dish = pot.getSlot(2).remove(1);
             test.assertTrue(dish.is(RegionalMemes.TABLE_DUMPLING_ITEM.get()) &&
                     ItemStack.matches(dish.get(DataComponents.CONTAINER).copyOne(), namedHoney), "Boiling lost filling");
+            test.assertTrue(!dish.has(DataComponents.FOOD) && dish.has(DataComponents.LORE)
+                    && dish.get(DataComponents.LORE).lines().size() >= 3, "Dumpling needs serving info and must stay placeable");
             pot.getSlot(3).remove(1);
             test.setBlock(TABLE.below(), Blocks.STONE);
             var top = test.absolutePos(TABLE.below());
@@ -102,11 +105,33 @@ final class RegionalKitchenChecks {
             RegionalMemes.TABLE_DUMPLING_ITEM.get().place(new BlockPlaceContext(new UseOnContext(cook, InteractionHand.MAIN_HAND, hit)));
             test.assertTrue(test.getBlockState(TABLE).is(RegionalMemes.TABLE_DUMPLING_BLOCK.get()), "Kitchen dumpling not placeable");
             ReleaseChecks.reload(test, TABLE);
+            var luck = cook.getAttributeValue(Attributes.LUCK);
             cook.getFoodData().setFoodLevel(6);
             level.getBlockState(test.absolutePos(TABLE)).useWithoutItem(level, cook, hit.withPosition(test.absolutePos(TABLE)));
             test.assertTrue(test.getBlockState(TABLE).isAir() && cook.getFoodData().getFoodLevel() > 6
                     && cook.getInventory().countItem(Items.GLASS_BOTTLE) == 1, "Placed dish lost its filling or bottle");
+            var plateKey = Identifier.parse("regional_memes:dish/regional_memes/table_dumpling");
+            test.assertTrue(cook.getAttribute(Attributes.LUCK).hasModifier(plateKey)
+                    && cook.getAttributeValue(Attributes.LUCK) == luck + 1 && cook.hasEffect(MobEffects.ABSORPTION)
+                    && cook.getEffect(MobEffects.ABSORPTION).getDuration() == 1800, "Missing placed dumpling bonuses");
 
+            // The same dish can be eaten directly or as filling. Neither it nor the plate may stack.
+            cook.removeEffect(MobEffects.ABSORPTION);
+            var jump = cook.getAttributeValue(Attributes.JUMP_STRENGTH);
+            RegionalMemes.FRIED_CICADA.toStack().finishUsingItem(level, cook);
+            var afterCicada = cook.getAttributeValue(Attributes.JUMP_STRENGTH);
+            test.assertTrue(afterCicada > jump, "Direct first taste failed");
+            cook.removeEffect(MobEffects.SPEED);
+            cook.getFoodData().setFoodLevel(20);
+            var second = RegionalMemes.TABLE_DUMPLING_ITEM.toStack();
+            second.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(List.of(RegionalMemes.FRIED_CICADA.toStack())));
+            cook.setItemInHand(InteractionHand.MAIN_HAND, second);
+            RegionalMemes.TABLE_DUMPLING_ITEM.get().place(new BlockPlaceContext(new UseOnContext(cook, InteractionHand.MAIN_HAND, hit)));
+            level.getBlockState(test.absolutePos(TABLE)).useWithoutItem(level, cook, hit.withPosition(test.absolutePos(TABLE)));
+            test.assertTrue(test.getBlockState(TABLE).isAir() && cook.hasEffect(MobEffects.ABSORPTION)
+                    && cook.hasEffect(MobEffects.SPEED) && cook.getAttributeValue(Attributes.LUCK) == luck + 1
+                    && cook.getAttributeValue(Attributes.JUMP_STRENGTH) == afterCicada,
+                    "Changing filling stacked a bonus or failed to reapply the dish and filling effects");
         });
         test.runAfterDelay(86, () -> {
             var oil = press.getSlot(2).remove(1);
@@ -152,8 +177,15 @@ final class RegionalKitchenChecks {
         test.runAfterDelay(958, () -> {
             var meat = item(pot, 2);
             test.assertTrue(meat.is(RegionalMemes.CURED_MEAT.get()) && item(bowl, 2).is(RegionalMemes.DIPPING_SAUCE.get()), "Cross-region recipes");
+            var armor = cook.getAttributeValue(Attributes.ARMOR);
             meat.copy().finishUsingItem(level, cook);
             test.assertTrue(cook.hasEffect(MobEffects.HASTE) && cook.getEffect(MobEffects.HASTE).getDuration() == 600, "Seasoning has no eating effect");
+            test.assertTrue(cook.getAttributeValue(Attributes.ARMOR) == armor + 1 && cook.hasEffect(MobEffects.RESISTANCE),
+                    "Seasoned pork lost its base effects");
+            cook.removeEffect(MobEffects.RESISTANCE);
+            RegionalMemes.CURED_MEAT.toStack().finishUsingItem(level, cook);
+            test.assertTrue(cook.getAttributeValue(Attributes.ARMOR) == armor + 1 && cook.hasEffect(MobEffects.RESISTANCE),
+                    "Plain and seasoned pork must share the same first-taste key");
             test.succeed();
         });
     }

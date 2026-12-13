@@ -20,6 +20,11 @@ import net.neoforged.neoforge.common.util.FakePlayer;
 final class RegionalTastingChecks {
     private record Dish(String name, Holder<Attribute> attribute, double amount, Holder<MobEffect> effect) {}
     private static final List<Dish> DISHES = List.of(
+            new Dish("san_zhi", Attributes.MAX_HEALTH, 2, MobEffects.REGENERATION),
+            new Dish("cured_meat", Attributes.ARMOR, 1, MobEffects.RESISTANCE),
+            new Dish("stinky_fish", Attributes.SUBMERGED_MINING_SPEED, 0.1, MobEffects.WATER_BREATHING),
+            new Dish("fried_cicada", Attributes.JUMP_STRENGTH, 0.02, MobEffects.SPEED),
+            new Dish("soybean_paste", Attributes.KNOCKBACK_RESISTANCE, 0.05, MobEffects.HASTE),
             new Dish("douzhi", Attributes.MAX_HEALTH, 2, MobEffects.REGENERATION),
             new Dish("stinky_amaranth", Attributes.ARMOR, 1, MobEffects.RESISTANCE),
             new Dish("niubie_hotpot", Attributes.ATTACK_DAMAGE, 1, MobEffects.STRENGTH),
@@ -42,6 +47,9 @@ final class RegionalTastingChecks {
             var id = Identifier.fromNamespaceAndPath("regional_memes", name);
             var stack = new ItemStack(BuiltInRegistries.ITEM.getOptional(id).orElseThrow());
             test.assertTrue(stack.has(DataComponents.FOOD) && stack.has(DataComponents.CONSUMABLE), "Inedible " + id);
+            test.assertTrue(stack.get(DataComponents.FOOD).canAlwaysEat(), "Cannot taste at full hunger: " + id);
+            test.assertTrue(stack.has(DataComponents.LORE) && stack.get(DataComponents.LORE).lines().size() >= 2,
+                    "Missing first taste and timed bonus information for " + id);
 
             stack.copy().finishUsingItem(level, player);
             var key = Identifier.fromNamespaceAndPath("regional_memes", "dish/regional_memes/" + name);

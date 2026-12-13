@@ -1,6 +1,7 @@
 {
   "tooltip.regional_memes.first_helping": "初尝一次 · %s 永久 +%s",
   "tooltip.regional_memes.each_helping": "每次食用 · %s %s 秒",
+  "tooltip.regional_memes.table_dumpling.serve": "先摆桌再右键食用，保留馅料效果。换馅不重复获得永久加成。",
   "item.regional_memes.douzhi": "北京豆汁儿",
   "item.regional_memes.stinky_amaranth": "浙江臭苋菜梗",
   "item.regional_memes.niubie_hotpot": "贵州牛瘪火锅",
@@ -22,7 +23,6 @@
   "item.regional_memes.dipping_sauce": "蘸汁",
   "item.regional_memes.san_zhi": "三吱",
   "tooltip.regional_memes.rat": "从鼠舍取得后，用沥水篮洗料，再配蘸汁装盘。",
-  "tooltip.regional_memes.san_zhi": "首次食用后，生命上限永久增加一颗心。",
   "message.regional_memes.first_taste": "初尝%s，获得永久加成！",
   "gui.regional_memes.cooking.base": "底料",
   "gui.regional_memes.cooking.extra": "加料（可选）",

@@ -1,6 +1,7 @@
 {
   "tooltip.regional_memes.first_helping": "First taste only · %s +%s permanently",
   "tooltip.regional_memes.each_helping": "Each serving · %s for %s s",
+  "tooltip.regional_memes.table_dumpling.serve": "Place and right-click to eat. Keeps filling effects. All fillings share the first-taste bonus.",
   "item.regional_memes.douzhi": "Beijing Douzhi",
   "item.regional_memes.stinky_amaranth": "Zhejiang Fermented Amaranth Stalks",
   "item.regional_memes.niubie_hotpot": "Guizhou Niubie Hotpot",
@@ -22,7 +23,6 @@
   "item.regional_memes.dipping_sauce": "Dipping Sauce",
   "item.regional_memes.san_zhi": "San Zhi",
   "tooltip.regional_memes.rat": "Raise in a hutch, wash in a draining basket, and plate with sauce.",
-  "tooltip.regional_memes.san_zhi": "First taste permanently grants one extra heart.",
   "message.regional_memes.first_taste": "First taste of %s! Permanent bonus gained.",
   "gui.regional_memes.cooking.base": "Base",
   "gui.regional_memes.cooking.extra": "Extra (opt.)",

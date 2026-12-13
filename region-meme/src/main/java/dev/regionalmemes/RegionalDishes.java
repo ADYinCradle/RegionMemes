@@ -1,21 +1,13 @@
 package dev.regionalmemes;
 
-import dev.regionalmemes.cooking.DishBonus;
 import java.util.List;
 import net.minecraft.core.Holder;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.effect.MobEffect;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.component.Consumables;
-import net.minecraft.world.item.component.ItemLore;
-import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -39,21 +31,8 @@ final class RegionalDishes {
 
     private static DeferredItem<Item> dish(String id, int nutrition, Holder<Attribute> attribute,
             double bonus, Holder<MobEffect> effect, int seconds) {
-        return ITEMS.registerSimpleItem(id, properties -> properties
-                .food(new FoodProperties.Builder().nutrition(nutrition).saturationModifier(0.6F).alwaysEdible().build(),
-                        Consumables.defaultFood()
-                                .onConsume(new DishBonus(attribute, bonus))
-                                .onConsume(new ApplyStatusEffectsConsumeEffect(new MobEffectInstance(effect, seconds * 20)))
-                                .build())
-                .component(DataComponents.LORE, new ItemLore(List.of(
-                        Component.translatable("tooltip.regional_memes.first_helping",
-                                Component.translatable(attribute.value().getDescriptionId()), format(bonus)),
-                        Component.translatable("tooltip.regional_memes.each_helping",
-                                effect.value().getDisplayName(), seconds)))));
-    }
-
-    private static String format(double value) {
-        return java.math.BigDecimal.valueOf(value).stripTrailingZeros().toPlainString();
+        var serving = new DishServing(attribute, bonus, effect, seconds);
+        return ITEMS.registerSimpleItem(id, properties -> serving.food(properties, nutrition, 0.6F));
     }
 
     static void register(IEventBus bus) {
