@@ -1,0 +1,19 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 8,
+    "separation": 5,
+    "salt": 52273143,
+    "locate_offset": [15, 0, 15],
+    "exclusion_zone": {
+      "other_set": "minecraft:end_cities",
+      "chunk_count": 9
+    }
+  },
+  "structures": [
+    {
+      "structure": "beatjap_world:island_wharf",
+      "weight": 1
+    }
+  ]
+}

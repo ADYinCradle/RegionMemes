@@ -1,0 +1,7 @@
+{
+  "type": "beatjap_world:island_wharf",
+  "biomes": "#beatjap_world:has_structure/island_wharf",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

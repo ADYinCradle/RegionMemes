@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:clamp",
+  "input": {
+    "type": "minecraft:add",
+    "left": 0.3,
+    "right": {
+      "type": "minecraft:mul",
+      "left": 2.5,
+      "right": {
+        "type": "minecraft:noise",
+        "noise": "beatjap_world:exposure",
+        "xz_scale": 1.0,
+        "y_scale": 0.0
+      }
+    }
+  },
+  "min": 0,
+  "max": 1
+}
