@@ -44,11 +44,11 @@ GameTest 报告位于 `verification/build/gametest.xml`。专用服每次在 `ve
 
 农村布局在 `tools/rural.py`。改动后先运行 `python -I beatjap-world/tools/generate_templates.py`，再运行 `python -I beatjap-world/tools/arsenal_structures.py --no-preview` 同步大村打谷场。
 
-新县城的城墙高出路面 4 格，父件留足 8 层容纳屋顶。两种入口均保留 `county_bank`，按接收端名称固定茶馆、当铺、四间单床民居、五间双床民居、北门内街的一座鼓楼和四座空院。安装 `beatjapgun` 后，路口的一座空院换成修械所，另有两名兵工匠。
+新县城的城墙高出路面 4 格，父件留足 8 层容纳屋顶。两种入口均保留 `county_bank`，按接收端名称固定茶馆、当铺、四间单床民居、五间双床民居、北门内街的鼓楼、东门内街的县署和三座空院。安装 `beatjapgun` 后，路口的一座空院换成修械所，另有两名兵工匠。
 
 两店和九户各生成一名无业成年村民，共 11 人、16 张床。茶馆木桶、后院炼药锅和当铺讲台可分别吸引渔夫、皮匠和图书管理员。联动修械所另有三个兵工匠工位和一个国军军需商工位。村民自行认领职业和床位，兵工匠实际人数可能超过初始的两名。
 
-街道和住宅见 `tools/county.py`。在仓库根目录依次运行 `python -I beatjap-world/tools/generate_templates.py`、`python -I beatjap-world/tools/county_shops.py --no-preview`、`python -I beatjap-world/tools/county_drum.py --no-preview`、`python -I beatjap-world/tools/arsenal_structures.py --no-preview`，分别重生普通城郭和宅院、两店、鼓楼、联动城郭。
+街道和住宅见 `tools/county.py`。在仓库根目录依次运行 `python -I beatjap-world/tools/generate_templates.py`、`python -I beatjap-world/tools/county_shops.py --no-preview`、`python -I beatjap-world/tools/county_drum.py --no-preview`、`python -I beatjap-world/tools/county_yamen.py --no-preview`、`python -I beatjap-world/tools/arsenal_structures.py --no-preview`，分别重生普通城郭和宅院、两店、鼓楼、县署、联动城郭。
 
 ## 都市
 
