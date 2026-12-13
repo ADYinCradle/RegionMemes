@@ -14,10 +14,14 @@ const regionDir = data + "/tags/item/regions/";
 const kitchenDir = data + "/tags/item/kitchen/";
 const additions = new Map(readdirSync(new URL(kitchenDir, root)).map(file =>
     [file, json(kitchenDir + file).values]));
-const categories = new Map(readdirSync(new URL(regionDir, root)).sort().map(file => {
-    const name = lang["itemGroup.regional_memes." + file.slice(0, -5)];
+const regionFiles = new Set(readdirSync(new URL(regionDir, root)));
+const regionNames = new Set([...regionFiles, ...additions.keys()]);
+const categories = new Map([...regionNames].sort().map(file => {
+    const region = file.slice(0, -5);
+    const name = lang["itemGroup.regional_memes." + region] ?? lang["itemGroup.regional_memes.cuisine." + region];
     if (!name) throw new Error("分类缺少中文名称 " + file);
-    return [name, [...json(regionDir + file).values, ...(additions.get(file) ?? [])]];
+    const original = regionFiles.has(file) ? json(regionDir + file).values : [];
+    return [name, [...new Set([...original, ...(additions.get(file) ?? [])])]];
 }));
 const regions = new Map(categories);
 const generalTabs = data + "/tags/item/creative_tabs/";
@@ -26,7 +30,13 @@ categories.set("原材料", json(generalTabs + "ingredients.json").values);
 const functional = json(generalTabs + "functional_blocks.json").values.flatMap(id =>
     id.startsWith("#regional_memes:") ? json(data + "/tags/item/" + id.slice("#regional_memes:".length) + ".json").values : [id]);
 categories.set("功能方块", functional);
-categories.set("食物与饮品", json(generalTabs + "regional_dishes.json").values);
+const dishes = json(generalTabs + "regional_dishes.json").values;
+for (const dish of dishes) {
+    if ([...regions.values()].filter(ids => ids.includes(dish)).length !== 1) {
+        throw new Error("地方菜应当有一个地区分类 " + dish);
+    }
+}
+categories.set("食物与饮品", dishes);
 const regionRows = ["| 物品 | 关联地区 | 获取命令 |", "| --- | --- | --- |"];
 const kitchenItems = new Set([...additions.values()].flat().concat("regional_memes:soybean_paste"));
 const row = (id, tabs) =>

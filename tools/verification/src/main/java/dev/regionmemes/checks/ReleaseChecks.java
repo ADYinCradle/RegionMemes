@@ -259,6 +259,7 @@ public final class ReleaseChecks {
         checkTab(test, parameters, "kitchenware", List.of("cooking_table", "cutting_board", "seasoning_bowl", "drying_rack", "wok", "brewing_barrel", "draining_basket", "stockpot", "hand_press"));
         var ingredients = BuiltInRegistries.CREATIVE_MODE_TAB.getValueOrThrow(CreativeModeTabs.INGREDIENTS);
         ingredients.buildContents(parameters);
+        DishTabChecks.verify(test, parameters, ingredients);
         for (var item : List.of(RegionalMemes.SOYBEAN, RegionalMemes.SOY_SAUCE, RegionalMemes.VINEGAR)) {
             test.assertTrue(ingredients.getDisplayItems().stream().anyMatch(stack -> stack.is(item.get())),
                     "Missing from vanilla Ingredients: " + item.getId());
@@ -288,6 +289,8 @@ public final class ReleaseChecks {
                 if (region.equals("northeast")) contents.add("soybean_paste");
             }
         }
+        String dish = DishTabChecks.SPECIALTIES.get(region);
+        if (dish != null) contents.add(dish);
         var expected = contents.stream().map(id -> "regional_memes:" + id).toList();
         test.assertTrue(actual.equals(expected), "Contents of " + region + ": " + actual);
     }
